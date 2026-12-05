@@ -4177,7 +4177,7 @@ function stmtHtml(t,m){
   var payRows='<table><tbody>'+
     '<tr><th style="width:42%">نظام الحساب</th><td>'+esc(payLabel(e))+'</td></tr>'+
     '<tr><th>سعر الساعة</th><td>'+(rate!=null&&rate!==''?money2(rate)+' ريال':'—')+'</td></tr>'+
-    '<tr><th>الساعات المحتسبة</th><td>'+(daily?hrs(t.pm/60):'—')+'</td></tr>'+
+    '<tr><th>الساعات المحتسبة</th><td>'+(daily?hrs(t.pm):'—')+'</td></tr>'+
     '<tr><th>إجمالي المستحق</th><td><b>'+(daily?money2(gross)+' ريال':'—')+'</b></td></tr>'+
     '<tr><th>السلف والخصومات</th><td>'+(adv?money2(adv)+' ريال':'0.00 ريال')+'</td></tr>'+
     '<tr><th>الصافي</th><td><b>'+(daily?money2(net)+' ريال':'—')+'</b></td></tr>'+

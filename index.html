@@ -4230,25 +4230,23 @@ function openStmt(code){
     sendPdf(doc,'statement-'+t.emp.code+'-'+m+'.pdf',false,true);
   };
 }
-var _rm=renderMonthly;
-renderMonthly=function(){
-  _rm();
+function addBtns(){
   try{
     var b=document.getElementById('mBody');if(!b)return;
     Array.prototype.forEach.call(b.querySelectorAll('tr'),function(tr){
       if(tr.querySelector('[data-stmt]'))return;
       var td=tr.firstElementChild;if(!td)return;
-      var code=null;
-      var sm=tr.querySelector('small');
-      if(sm)code=sm.textContent.trim();
-      if(!code)return;
+      var sm=tr.querySelector('small');if(!sm)return;
+      var code=sm.textContent.trim();if(!code)return;
       var btn=document.createElement('button');
       btn.className='btn sm';btn.setAttribute('data-stmt',code);btn.textContent='كشف حساب';
       btn.style.marginInlineStart='6px';
-      td.appendChild(btn);
+      var cell=tr.children[1]||td;cell.appendChild(btn);
     });
   }catch(e){window.__e2=String(e)}
-};
+}
+(function(){var b=document.getElementById('mBody');if(!b)return;
+  new MutationObserver(function(){addBtns()}).observe(b,{childList:true});addBtns();})();
 window.__f2=1;
 document.addEventListener('click',function(ev){
   var b=ev.target.closest&&ev.target.closest('[data-stmt]');

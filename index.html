@@ -1818,11 +1818,12 @@ $('#dReceipt').addEventListener('click',async e=>{
 });
 $('#dPrint').addEventListener('click',()=>{
   const rows=dailyRows().filter(r=>r.key!=='future');
+  const staff=rows.filter(r=>!r.ext),lab=rows.filter(r=>r.ext);
   const sh=$('#dShift').value,py=$('#dPay').value;
   const sub=longDate(S.date)+(sh?' · '+SHIFT_L[sh]:'')+(py?' · '+(PAY_L[py]||'غير محدد'):'');
-  const t1=tbl(['الموظف','المهنة','الحالة','حضور','انصراف','ملاحظات'],rows.map(r=>[r.emp.name,r.emp.job||'',ST[r.key].label,fmt(r.in),fmt(r.out),[isExcl(r.emp)?exclTxt(r.emp)+exclWhy(r.emp):'',r.late?'تأخير '+r.late+' د':'',r.ext&&r.out!=null?'ساعات '+hrs(r.wh):'',r.ot?'إضافي '+hrs(r.ot):'',r.note].filter(Boolean).join(' · ')]));
-  const rc=shiftsShown().map(s=>{const r=S.receipts[recId(S.date,s)];return '<p>'+esc(SHIFT_L[s])+': '+(r?'تم الاستلام '+esc(fmtAt(r.at))+(r.by&&S.names[r.by]?' بواسطة '+esc(S.names[r.by]):''):'لم يتم الاستلام')+'</p>'}).join('');
-  dayOut(sub,PV+dayDash(dailyRows(true),true)+'</div>'+t1);
+  const t1=staff.length?tbl(['الموظف','المهنة','الحالة','حضور','انصراف','ملاحظات'],staff.map(r=>[r.emp.name,r.emp.job||'',ST[r.key].label,fmt(r.in),fmt(r.out),[isExcl(r.emp)?exclTxt(r.emp)+exclWhy(r.emp):'',r.late?'تأخير '+r.late+' د':'',r.ot?'إضافي '+hrs(r.ot):'',r.note].filter(Boolean).join(' · ')])):'';
+  const t2=lab.length?'<h2>عمالة يومية (خارجية) — إجماليات حسب المهنة</h2>'+labTradeTbl(lab):'';
+  dayOut(sub,PV+dayDash(dailyRows(true),true)+'</div>'+t1+t2);
 });
 ['change','input'].forEach(ev=>['#mShift','#mPay','#mSup','#mFrom','#mTo'].forEach(q=>$(q).addEventListener(ev,renderMonthly)));
 $('#mPdf').addEventListener('click',()=>{outMode='pdf';$('#mPrint').click();outMode='html'});
@@ -2216,6 +2217,15 @@ function costHtml(rows,print){
 
 $('#dCost').addEventListener('click',e=>{const b=e.target.closest('[data-job]');if(!b)return;const k=b.dataset.job;S.jobF=S.jobF===k?'':k;renderDaily()});
 
+function labTradeTbl(rows){
+  const g={};
+  rows.forEach(r=>{if(r.key==='future'||r.key==='excluded')return;const k=jobOf(r.emp),o=g[k]=g[k]||{k:k,n:0,h:0,wh:0,a:0};if(r.key==='present')o.n++;o.h+=r.hours||0;o.wh+=r.wh||0;o.a+=(r.wh||0)/60*rateOf(r.emp)});
+  const list=Object.keys(g).map(k=>g[k]).sort((a,b)=>b.n-a.n||a.k.localeCompare(b.k,'ar'));
+  const T=list.reduce((a,o)=>({n:a.n+o.n,h:a.h+o.h,wh:a.wh+o.wh,a:a.a+o.a}),{n:0,h:0,wh:0,a:0});
+  const body=list.map(o=>[o.k,o.n,hrs(o.h),hrs(o.wh),money(o.a)]);
+  if(list.length>1)body.push(['الإجمالي',T.n,hrs(T.h),hrs(T.wh),money(T.a)]);
+  return tbl(['المهنة','عدد العاملين','الساعات','الساعات المحتسبة','التكلفة (ريال)'],body);
+}
 function dayOut(sub,body){
   const doc=printHtml('تقرير الحضور اليومي',sub,body);
   if(outMode==='html')saveHtml('attendance-'+S.date+'.html',doc);else sendPdf(doc,'attendance-'+S.date+'.pdf',outMode==='wa');

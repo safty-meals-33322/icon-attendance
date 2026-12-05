@@ -4153,7 +4153,7 @@ async function loadAdj(){try{if(!WDB)WDB=await window.claude.use('db');var sn=aw
 window.claude.use('db').then(function(d){WDB=d}).catch(function(){});
 (function sub(){
   if(!WDB){window.__sw=(window.__sw||0)+1;setTimeout(sub,700);return}
-  try{WWDB.collection('wadj').onSnapshot(function(sn){
+  try{WDB.collection('wadj').onSnapshot(function(sn){
     window.__sc=(window.__sc||0)+1;var o={};sn.docs.forEach(function(d){o[d.id]=d.data()});S.wadj=o;
     try{var mo=document.getElementById('stmtModal');if(mo&&!mo.hidden&&stmtCode)openStmt(stmtCode,true)}catch(e){}
     try{renderMonthly()}catch(e){}

@@ -2052,13 +2052,17 @@ $('#rsOk').addEventListener('click',async()=>{
 function renderTicker(){
   const tr=$('#tkTrack');if(!tr)return;
   const day=S.tkDate||TODAY;$('#ticker').classList.toggle('fri',parseYmd(day).getDay()===5);$('#tkDate').value=day;$('#tkDate').max=TODAY;const wd=parseYmd(day).toLocaleDateString(LANG==='en'?'en-GB':'ar-EG',{weekday:'long'});$('#tkLbl').textContent=(day===TODAY?'اليوم · ':'')+wd+' '+dmy(day);
-  const ex=S.emps.some(e=>e.kind==='ext'),list=activeEmps().filter(e=>!ex||e.kind==='ext');
+  const list=activeEmps().filter(e=>e.kind!=='ext');
   const rows=list.filter(e=>!exclOn(e,day)).map(e=>({e:e,r:dayStatus(e,day)})),pres=rows.filter(x=>x.r.key==='present');
   const dt=parseYmd(day).toLocaleDateString(LANG==='en'?'en-GB':'ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const it=['<span class="tk-date">📅 <b>'+dt+'</b></span>','<span>إجمالي الحاضرين: <b>'+pres.length+'</b>/'+rows.length+'</span>'];
   ['1','2'].forEach(k=>{const m=rows.filter(x=>shiftOf(x.e)===k);if(m.length)it.push('<span>'+SHIFT_L[k]+': <b>'+m.filter(x=>x.r.key==='present').length+'</b>/'+m.length+' حاضر</span>')});
   const g={};rows.forEach(x=>{const k=x.e.job||'غير محدد',o=g[k]=g[k]||{n:0,t:0};o.t++;if(x.r.key==='present')o.n++});
   Object.keys(g).sort((a,b)=>g[b].n-g[a].n).forEach(k=>{if(g[k].t)it.push('<span>'+esc(k)+': <b>'+g[k].n+'</b>/'+g[k].t+'</span>')});
+  {const lb=activeEmps().filter(e=>e.kind==='ext');if(lb.length)it.push('<span>عمالة اليومية: <b>'+lb.filter(e=>dayStatus(e,day).key==='present').length+'</b></span>')}
+  {const labX={iqexp:'الإقامة',ctexp:'العقد',pmexp:'رخصة العمل',scexp:'كارنيه المهندسين'};
+   const xi=expRows().sort((a,b)=>a.left-b.left).map(x=>'<span class="tk-exp'+(x.left<0?' bad':'')+'">⚠ '+esc(x.e.name)+' · '+esc(x.label||labX[x.type]||x.type)+' · '+(x.left<0?'انتهت منذ '+(-x.left)+' يوم':(x.left===0?'تنتهي اليوم':'بعد '+x.left+' يوم'))+'</span>');
+   if(xi.length)it.splice(1,0,...xi)}
   const one=it.join('<i>◆</i>')+'<i>◆</i>';
   tr.innerHTML='<div>'+one+'</div><div>'+one+'</div>';
   requestAnimationFrame(()=>{tr.style.animationDuration=Math.max(30,Math.round(tr.scrollWidth/2/60))+'s'});
@@ -4487,7 +4491,7 @@ function renderExpX(){
 window.__expxFill=function(x){xs().forEach(function(f){var i=document.getElementById('eXp_'+f.id);if(i)i.value=(x&&x['exp_'+f.id])||''})};
 window.__expxSave=function(doc){xs().forEach(function(f){var i=document.getElementById('eXp_'+f.id);if(i&&i.value)doc['exp_'+f.id]=i.value})};
 window.claude.use('db').then(function(d){PDB=d;
-  PDB.collection('expx').onSnapshot(function(s){S.expx=s.docs.map(function(q){return q.data()});renderExpX();try{renderAlerts()}catch(e){}});
+  PDB.collection('expx').onSnapshot(function(s){S.expx=s.docs.map(function(q){return q.data()});renderExpX();try{renderAlerts()}catch(e){}try{renderTicker()}catch(e){}});
 });
 document.addEventListener('click',function(e){
   var a=e.target.closest('#eXpAdd'),dl=e.target.closest('[data-expxdel]');
@@ -4637,6 +4641,7 @@ section{padding-bottom:8px}
 }
 .sup.viewer .adjin,.sup.viewer .adjsv{display:revert!important}
 .sup.viewer #dBody td>div:has(.adjin){display:revert!important}
+.tk-exp{color:#ffd166;font-weight:700}.tk-exp.bad{color:#ff8a80}
 
 </style>
 </body></html>

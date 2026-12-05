@@ -760,7 +760,7 @@ function rpc(fn,args){
    .then(function(r){return r.text().then(function(t){if(!r.ok)throw new Error(fn+' '+r.status+' '+t.slice(0,120));try{return JSON.parse(t)}catch(e){return null}})});
 }
 function dev(){try{return localStorage.getItem('did')||''}catch(e){return ''}}
-function notify(k){(subs[k]||[]).slice().forEach(function(f){try{f()}catch(e){}})}
+function notify(k){(subs[k]||[]).slice().forEach(function(f){try{f(k.charAt(0)==='c'?snapCol(k.slice(2)):snapDoc(k.slice(2)))}catch(e){}})}
 function notifyAll(){Object.keys(subs).forEach(notify)}
 function persistTok(t){TOKEN=t;try{if(t)localStorage.setItem('iktok',t);else localStorage.removeItem('iktok')}catch(e){}}
 function banner(msg){

@@ -2162,7 +2162,7 @@ function renderLogin(){
   const need=!!us&&!first&&!!AUTH.access&&!(dev&&dev.status==='approved');
   if(need&&!dev&&!AUTH.reqSent){AUTH.reqSent=true;try{Promise.resolve(DB.collection('access').doc(DEV).set({id:DEV,name:'',ua:devInfo(),at:new Date().toISOString(),status:'pending'})).catch(()=>{AUTH.reqSent=false})}catch(e){AUTH.reqSent=false}}
   $('#lgReq').hidden=!need;
-  $('#lgForm').hidden=!(!!us&&(first||!AUTH.access||!need||AUTH.adminMode));
+  $('#lgForm').hidden=!!(AUTH.access&&need&&!AUTH.adminMode);
   $('#lgAdminBtn').hidden=AUTH.adminMode;
   $('#lgReqTxt').textContent=!dev?'جاري إرسال طلب الدخول للمدير...':dev.status==='rejected'?'تم رفض طلب دخولك. تواصل مع المدير.':'تم إرسال طلب دخولك للمدير. انتظر الموافقة وسيظهر لك تسجيل الدخول تلقائياً.';
   $('#lgConf').hidden=!first;var scw=$('#setupCodeWrap');if(scw)scw.hidden=!first;
@@ -2212,8 +2212,8 @@ $('#lgMsg').textContent='جاري تحميل المستخدمين...';
 setTimeout(()=>{if(!AUTH.users||(AUTH.users.length&&!AUTH.access))$('#lgMsg').textContent='تعذر تحميل المستخدمين. افتح الصفحة من حسابك وتأكد من الاتصال.'},12000);
 $('#lgGo').addEventListener('click',async()=>{
   const u=$('#lgUser').value.trim(),p=$('#lgPass').value,msg=$('#lgMsg');
-  if(!AUTH.users||!DB){msg.textContent='جاري تحميل المستخدمين، حاول بعد لحظات';return}
-  const wasFirst=window.IK.firstRun();if(!wasFirst&&!AUTH.access){msg.textContent='جاري التحميل، حاول بعد لحظات';return}
+  if(!DB){msg.textContent='جاري التحميل، حاول بعد لحظات';return}
+  const wasFirst=window.IK.firstRun();
   if(!u||!p){msg.textContent='اكتب اسم المستخدم وكلمة المرور';return}
   try{
     if(window.IK.firstRun()){

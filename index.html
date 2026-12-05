@@ -787,6 +787,9 @@ function diffLog(cn,id,oldV,newV){
       var a=oldV&&oldV.mins!=null?oldV.mins:null,b=newV&&newV.mins!=null?newV.mins:null;
       if(a!==b)logIt('hours',id,'الساعات المعدّلة: من '+(a==null?'—':(Math.floor(a/60)+':'+String(a%60).padStart(2,'0')))+' إلى '+(b==null?'—':(Math.floor(b/60)+':'+String(b%60).padStart(2,'0'))));
     }
+    if(cn==='pfix'&&newV&&(!oldV||JSON.stringify(oldV)!==JSON.stringify(newV))){
+      logIt('punch',newV.code+' '+newV.date,newV.restored?('إرجاع البصمات الأصلية للعامل '+newV.code+' يوم '+newV.date):('تصحيح بصمة العامل '+newV.code+' يوم '+newV.date+': دخول '+(newV.in||'—')+' خروج '+(newV.out||'—')+(newV.reason?' · السبب: '+newV.reason:'')));
+    }
     if(cn==='invoices'){
       if(!oldV&&newV)logIt('invoice',(newV.no||id),'إصدار فاتورة '+(newV.type==='meals'?'وجبات':'مقاول')+' بمبلغ '+(newV.total||0));
       else if(oldV&&newV&&JSON.stringify(oldV.pay||null)!==JSON.stringify(newV.pay||null))logIt('invoice',(newV.no||id),'تسجيل دفعة: المسدد '+((newV.pay&&newV.pay.paid)||0)+' من '+(newV.total||0));
@@ -4106,7 +4109,7 @@ function renderLogs(){
     anchor.insertAdjacentElement('afterend',box);
   }
   const list=Object.values(S.logs||{}).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,40);
-  const L={rate:'سعر ساعة',hours:'ساعات',invoice:'فاتورة'};
+  const L={rate:'سعر ساعة',hours:'ساعات',invoice:'فاتورة',punch:'تصحيح بصمة'};
   box.innerHTML='<div class="card" style="margin-top:12px"><h3 style="margin:0 0 8px">سجل التعديلات</h3>'+
     (list.length?'<div class="tablebox"><table><thead><tr><th>الوقت</th><th>بواسطة</th><th>النوع</th><th>التفاصيل</th></tr></thead><tbody>'+
     list.map(r=>'<tr><td>'+dmy(String(r.at).slice(0,10))+' '+String(r.at).slice(11,16)+'</td><td>'+esc(r.by||'—')+'</td><td>'+esc(L[r.kind]||r.kind)+'</td><td>'+esc(r.txt)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">لا توجد تعديلات مسجلة بعد.</p>')+'</div>';
@@ -4345,6 +4348,73 @@ document.addEventListener('click',async function(ev){
   ev.preventDefault();
   await loadAdj();openStmt(b.getAttribute('data-stmt'));
 });
+})();
+
+/* FEAT3 */
+/* ---------- feat3: punch-time correction ---------- */
+(function(){
+var PDB=null;
+window.claude.use('db').then(function(d){PDB=d}).catch(function(){});
+function isAdmin(){return !document.body.classList.contains('viewer')&&!document.body.classList.contains('locked')}
+function hhmm(m){if(m==null)return '';var h=Math.floor(m/60),n=m%60;return String(h).padStart(2,'0')+':'+String(n).padStart(2,'0')}
+function empOf(code){return S.emps.filter(function(e){return String(e.code)===String(code)})[0]||{name:code,code:code}}
+async function getFix(code,date){try{var d=await PDB.collection('pfix').doc(code+'_'+date).get();return d.exists?d.data():null}catch(e){return null}}
+async function openFix(code,date){
+  if(!PDB)PDB=await window.claude.use('db');
+  var e=empOf(code),r=dayStatus(e.code?e:empOf(code),date);
+  var fx=await getFix(code,date);
+  var mo=document.getElementById('pfixModal');
+  if(!mo){mo=document.createElement('div');mo.id='pfixModal';mo.style.cssText='position:fixed;inset:0;background:rgba(12,68,112,.45);z-index:9100;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';document.body.appendChild(mo)}
+  var orig=fx&&fx.orig?fx.orig:((S.punchDocs[date]&&S.punchDocs[date].items)||[]).filter(function(it){return String(it).split('@')[0]===String(code)});
+  mo.hidden=false;
+  mo.innerHTML='<div class="card" style="max-width:460px;width:100%;background:#fff">'+
+    '<h2 style="margin:0 0 6px">تصحيح البصمة</h2>'+
+    '<p class="muted" style="margin:0 0 10px">'+esc(e.name)+' ('+esc(code)+') · '+dmy(date)+'</p>'+
+    '<p style="margin:0 0 10px;font-size:13px">البصمات الحالية: دخول <b>'+(r.in!=null?hhmm(r.in):'—')+'</b> · خروج <b>'+(r.out!=null?hhmm(r.out):'—')+'</b></p>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap"><div class="field"><label for="pfIn">وقت الدخول</label><input type="time" id="pfIn" value="'+hhmm(r.in)+'"></div><div class="field"><label for="pfOut">وقت الخروج</label><input type="time" id="pfOut" value="'+hhmm(r.out)+'"></div></div>'+
+    '<div class="field" style="margin-top:8px"><label for="pfWhy">السبب</label><input id="pfWhy" placeholder="مثال: نسي البصمة عند الانصراف" value="'+esc((fx&&!fx.restored&&fx.reason)||'')+'"></div>'+
+    (fx&&!fx.restored?'<p class="muted" style="font-size:12px;margin:8px 0 0">تم تصحيح هذا اليوم قبل ذلك ('+esc(fx.by||'')+'). البصمات الأصلية محفوظة ويمكن إرجاعها.</p>':'')+
+    '<div id="pfMsg" class="muted" style="margin-top:6px"></div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary" id="pfSave">حفظ التصحيح</button>'+(fx&&!fx.restored?'<button class="btn" id="pfRest">إرجاع الأصلي</button>':'')+'<button class="btn" id="pfClose">إغلاق</button></div></div>';
+  var msg=function(t){document.getElementById('pfMsg').textContent=t};
+  document.getElementById('pfClose').onclick=function(){mo.hidden=true};
+  function setItems(items){var cur=((S.punchDocs[date]&&S.punchDocs[date].items)||[]).filter(function(it){return String(it).split('@')[0]!==String(code)});return cur.concat(items).sort()}
+  document.getElementById('pfSave').onclick=async function(){
+    var i=document.getElementById('pfIn').value,o=document.getElementById('pfOut').value,why=document.getElementById('pfWhy').value.trim();
+    if(!i&&!o){msg('اكتب وقت الدخول أو الخروج');return}
+    if(i&&o&&o<=i){msg('وقت الخروج لازم يكون بعد الدخول');return}
+    if(!why){msg('اكتب السبب');return}
+    var items=[];if(i)items.push(code+'@'+i+'@I');if(o)items.push(code+'@'+o+'@O');
+    try{
+      await PDB.collection('punches').doc(date).set({date:date,items:setItems(items)});
+      await PDB.collection('pfix').doc(code+'_'+date).set({id:code+'_'+date,code:String(code),date:date,orig:orig,in:i,out:o,reason:why,by:(AUTH.user&&AUTH.user.u)||'',at:new Date().toISOString(),restored:false});
+      msg('تم التصحيح');setTimeout(function(){mo.hidden=true},700);
+    }catch(er){msg('تعذر الحفظ')}
+  };
+  var rb=document.getElementById('pfRest');
+  if(rb)rb.onclick=async function(){
+    try{
+      await PDB.collection('punches').doc(date).set({date:date,items:setItems(orig)});
+      await PDB.collection('pfix').doc(code+'_'+date).set(Object.assign({},fx,{restored:true,at:new Date().toISOString(),by:(AUTH.user&&AUTH.user.u)||''}));
+      msg('تم إرجاع البصمات الأصلية');setTimeout(function(){mo.hidden=true},700);
+    }catch(er){msg('تعذر الحفظ')}
+  };
+}
+function addFixBtns(){
+  try{
+    var b=document.getElementById('dBody');if(!b||!isAdmin())return;
+    Array.prototype.forEach.call(b.querySelectorAll('tr'),function(tr){
+      if(tr.querySelector('[data-pfix]'))return;
+      var sm=tr.querySelector('small');if(!sm)return;
+      var code=sm.textContent.split('·')[0].trim();
+      var last=tr.lastElementChild;if(!last||tr.children.length<8)return;
+      var btn=document.createElement('button');btn.className='btn sm';btn.setAttribute('data-pfix',code);btn.textContent='تصحيح البصمة';btn.style.marginInlineStart='6px';
+      last.appendChild(btn);
+    });
+  }catch(e){window.__e4=String(e)}
+}
+(function(){var b=document.getElementById('dBody');if(!b)return;new MutationObserver(addFixBtns).observe(b,{childList:true});addFixBtns()})();
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-pfix]');if(!b)return;ev.preventDefault();openFix(b.getAttribute('data-pfix'),S.date)});
 })();
 
 })();

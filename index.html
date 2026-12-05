@@ -4513,6 +4513,32 @@ try{renderExpX()}catch(e){}
 try{new MutationObserver(function(){renderExpX()}).observe(document.body,{attributes:true,attributeFilter:['class']})}catch(e){}
 })();
 
+/* FEAT6 */
+/* ---------- feat6: morning summary text (read by the assistant, not shown in the UI) ---------- */
+(function(){
+window.__morning=function(){
+  var ref=ctlRef(),emps=activeEmps(),staff=emps.filter(function(e){return e.kind!=='ext'}),lab=emps.filter(function(e){return e.kind==='ext'});
+  var rows=staff.map(function(e){return dayStatus(e,ref)}).filter(function(r){return r.key!=='future'});
+  var pres=rows.filter(function(r){return r.key==='present'}),abs=rows.filter(function(r){return r.key==='absent'}),late=pres.filter(function(r){return r.late});
+  var off=rows.length&&rows.every(function(r){return r.key==='holiday'||r.key==='weekend'});
+  var L=['صباح الخير ☀️ ملخص ICON KSA','بصمات آخر يوم: '+longDate(ref)];
+  if(off)L.push('اليوم عطلة أو إجازة رسمية، لا يُحسب غياب.');
+  else{
+    L.push('الموظفون الدائمون: حضر '+pres.length+' من '+rows.length);
+    L.push(abs.length?'الغياب ('+abs.length+'): '+abs.map(function(r){return r.emp.name}).join('، '):'الغياب: لا يوجد');
+    L.push(late.length?'المتأخرون ('+late.length+'): '+late.map(function(r){return r.emp.name+' '+r.late+'د'}).join('، '):'المتأخرون: لا يوجد');
+  }
+  var lr=lab.map(function(e){return dayStatus(e,ref)}).filter(function(r){return r.key==='present'}),h=0,wh=0,cost=0;
+  lr.forEach(function(r){h+=r.hours||0;wh+=r.wh||0;cost+=(r.wh||0)/60*rateOf(r.emp)});
+  if(lab.length)L.push('عمالة اليومية: '+lr.length+' عامل · '+hrs(h)+' ساعة · '+money(cost)+' ريال');
+  var ex=alCompute().filter(function(a){return /exp$|^expx$/.test(a.type)&&!a.res});
+  L.push(ex.length?'وثائق تنتهي أو انتهت ('+ex.length+'):\n'+ex.map(function(a){return '• '+a.e.name+': '+a.reason.replace(/\s*\(\d\d\/\d\d\/\d{4}\)$/,'')+' ('+(LANG==='en'?ALT[a.type].en:ALT[a.type].ar).replace(' (موظف)','')+')'}).join('\n'):'الوثائق: لا يوجد انتهاء خلال 60 يوم');
+  var iv=(S.invs||[]).map(function(x){var t=+x.total||0,p=+((x.pay&&x.pay.paid)||0);return {x:x,rem:Math.max(0,t-p)}}).filter(function(o){return o.rem>0.005});
+  L.push(iv.length?'فواتير غير مسددة ('+iv.length+'): إجمالي المتبقي '+money(iv.reduce(function(a,o){return a+o.rem},0))+' ريال\n'+iv.map(function(o){return '• '+o.x.no+' · '+(o.x.name||'—')+': متبقي '+money(o.rem)}).join('\n'):'الفواتير: لا يوجد متبقي');
+  return L.join('\n');
+};
+})();
+
 })();
 </script>
 

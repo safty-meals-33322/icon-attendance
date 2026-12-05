@@ -772,6 +772,27 @@ function applyData(d){
   notifyAll();
 }
 function payload(){return {c:ST.c,d:ST.d}}
+function userName(){try{return sessionStorage.getItem('sess')||''}catch(e){return ''}}
+function logIt(kind,ref,txt){
+  if(ROLE!=='admin')return;
+  var rec={id:'L'+Date.now()+Math.random().toString(36).slice(2,6),at:new Date().toISOString(),by:userName(),kind:kind,ref:ref,txt:txt};
+  ST.c.logs=ST.c.logs||{};ST.c.logs[rec.id]=rec;notify('c:logs');
+}
+function diffLog(cn,id,oldV,newV){
+  try{
+    if(cn==='employees'&&oldV&&newV&&String(oldV.rate)!==String(newV.rate)){
+      logIt('rate',(newV.name||oldV.name||id),'سعر الساعة: من '+(oldV.rate==null||oldV.rate===''?'بدون':oldV.rate)+' إلى '+(newV.rate==null||newV.rate===''?'بدون':newV.rate));
+    }
+    if(cn==='hadj'){
+      var a=oldV&&oldV.mins!=null?oldV.mins:null,b=newV&&newV.mins!=null?newV.mins:null;
+      if(a!==b)logIt('hours',id,'الساعات المعدّلة: من '+(a==null?'—':(Math.floor(a/60)+':'+String(a%60).padStart(2,'0')))+' إلى '+(b==null?'—':(Math.floor(b/60)+':'+String(b%60).padStart(2,'0'))));
+    }
+    if(cn==='invoices'){
+      if(!oldV&&newV)logIt('invoice',(newV.no||id),'إصدار فاتورة '+(newV.type==='meals'?'وجبات':'مقاول')+' بمبلغ '+(newV.total||0));
+      else if(oldV&&newV&&JSON.stringify(oldV.pay||null)!==JSON.stringify(newV.pay||null))logIt('invoice',(newV.no||id),'تسجيل دفعة: المسدد '+((newV.pay&&newV.pay.paid)||0)+' من '+(newV.total||0));
+    }
+  }catch(e){}
+}
 function push(){
   if(!TOKEN||ROLE!=='admin'||pushing||STALE)return;
   pushing=true;
@@ -802,15 +823,15 @@ function docRef(cn,id){
         return;
       }
       if(STALE)deny();
-      ST.c[cn]=ST.c[cn]||{};fn();notify('c:'+cn);notify('d:'+path);schedule();return;
+      ST.c[cn]=ST.c[cn]||{};var o1=ST.c[cn][id]?JSON.parse(JSON.stringify(ST.c[cn][id])):null;fn();diffLog(cn,id,o1,ST.c[cn][id]);notify('c:'+cn);notify('d:'+path);schedule();return;
     }
     if(ROLE!=='admin'||STALE)deny();
-    ST.c[cn]=ST.c[cn]||{};fn();notify('c:'+cn);notify('d:'+path);schedule();
+    ST.c[cn]=ST.c[cn]||{};var o0=ST.c[cn][id]?JSON.parse(JSON.stringify(ST.c[cn][id])):null;fn();diffLog(cn,id,o0,ST.c[cn][id]);notify('c:'+cn);notify('d:'+path);schedule();
   }
   return {
     set:function(v){w(function(){ST.c[cn][id]=JSON.parse(JSON.stringify(v))});return Promise.resolve()},
     update:function(pt){w(function(){ST.c[cn][id]=Object.assign({},ST.c[cn][id]||{},pt)});return Promise.resolve()},
-    delete:function(){w(function(){delete ST.c[cn][id]});return Promise.resolve()},
+    delete:function(){var old=ST.c[cn]&&ST.c[cn][id];if(cn==='invoices'&&old)logIt('invoice',(old.no||id),'حذف فاتورة بمبلغ '+(old.total||0));w(function(){delete ST.c[cn][id]});return Promise.resolve()},
     get:function(){return Promise.resolve(snapDoc(path))},
     onSnapshot:function(cb){var k='d:'+path;(subs[k]=subs[k]||[]).push(cb);setTimeout(function(){cb(snapDoc(path))},0);return function(){}}
   };
@@ -4041,6 +4062,85 @@ function startDb(){
     startDb();
   }catch(e){$('#netNote').textContent='تعذر تشغيل التخزين.';$('#netNote').hidden=false}
 })();
+/* FEAT1 */
+/* ---------- feat1: invoice payment status + edit log ---------- */
+S.logs=S.logs||{};
+const invPaid=x=>+((x.pay&&x.pay.paid)||0);
+const invStatus=x=>{const t=+x.total||0,p=invPaid(x);return p<=0?'unpaid':(p>=t-0.005?'paid':'part')};
+const invPill=x=>{const s=invStatus(x);const c=s==='paid'?'var(--ok)':(s==='part'?'#a8700f':'var(--bad)');const l=s==='paid'?'مدفوعة':(s==='part'?'مدفوعة جزئياً':'غير مدفوعة');return '<span class="pill" style="--c:'+c+';margin-inline-end:4px">'+l+'</span>'};
+const _ril=renderInvLog;
+renderInvLog=function(){
+  _ril();
+  try{
+    const b=document.getElementById('lBody');if(!b)return;
+    const sel=document.getElementById('lType'),t=sel?sel.value:'';
+    const vis=(S.invs||[]).filter(x=>!t||x.type===t).sort((a,c)=>String(c.issuedAt).localeCompare(String(a.issuedAt)));
+    Array.from(b.querySelectorAll('tr')).forEach((tr,i)=>{
+      const x=vis[i];if(!x)return;const last=tr.lastElementChild;if(!last||!last.querySelector('[data-ipdf]'))return;
+      const rem=Math.max(0,(+x.total||0)-invPaid(x));
+      last.insertAdjacentHTML('afterbegin','<span style="display:inline-flex;align-items:center;gap:4px;margin-inline-end:6px">'+invPill(x)+(rem>0.005?'<small class="muted">متبقي '+money(rem)+'</small>':'')+' <button class="btn sm" data-ipay="'+esc(x.id)+'">دفعة</button></span>');
+    });
+    renderPaySum();renderLogs();
+  }catch(e){}
+};
+function renderPaySum(){
+  const box=document.getElementById('paySum');if(!box)return;
+  const g={};
+  (S.invs||[]).forEach(x=>{const k=x.type+'|'+(x.name||'—');const o=g[k]=g[k]||{type:x.type,name:x.name||'—',tot:0,paid:0};o.tot+=+x.total||0;o.paid+=invPaid(x)});
+  const rows=Object.values(g).filter(o=>o.tot>0);
+  if(!rows.length){box.innerHTML='';return}
+  const cT=rows.filter(o=>o.type==='contractor').reduce((a,o)=>({tot:a.tot+o.tot,paid:a.paid+o.paid}),{tot:0,paid:0});
+  const mT=rows.filter(o=>o.type==='meals').reduce((a,o)=>({tot:a.tot+o.tot,paid:a.paid+o.paid}),{tot:0,paid:0});
+  const kp=(l,v)=>'<div class="kpi"><small>'+l+'</small><b>'+v+'</b></div>';
+  box.innerHTML='<div class="kpis">'+kp('متبقي للمقاولين (ريال)',money(Math.max(0,cT.tot-cT.paid)))+kp('متبقي للمطاعم (ريال)',money(Math.max(0,mT.tot-mT.paid)))+'</div>'+
+   '<div class="tablebox"><table><thead><tr><th>النوع</th><th>الاسم</th><th>الإجمالي</th><th>المسدد</th><th>المتبقي</th></tr></thead><tbody>'+
+   rows.sort((a,b)=>(a.type==='contractor'?0:1)-(b.type==='contractor'?0:1)).map(o=>'<tr><td>'+(o.type==='meals'?'وجبات':'مقاول')+'</td><td>'+esc(o.name)+'</td><td>'+money(o.tot)+'</td><td>'+money(o.paid)+'</td><td><b style="color:'+(o.tot-o.paid>0.005?'var(--bad)':'var(--ok)')+'">'+money(Math.max(0,o.tot-o.paid))+'</b></td></tr>').join('')+
+   '</tbody></table></div>';
+}
+function renderLogs(){
+  let box=document.getElementById('logsBox');
+  if(!box){
+    const anchor=document.getElementById('paySum')||document.getElementById('lKpi');
+    if(!anchor)return;
+    box=document.createElement('div');box.id='logsBox';
+    anchor.insertAdjacentElement('afterend',box);
+  }
+  const list=Object.values(S.logs||{}).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,40);
+  const L={rate:'سعر ساعة',hours:'ساعات',invoice:'فاتورة'};
+  box.innerHTML='<div class="card" style="margin-top:12px"><h3 style="margin:0 0 8px">سجل التعديلات</h3>'+
+    (list.length?'<div class="tablebox"><table><thead><tr><th>الوقت</th><th>بواسطة</th><th>النوع</th><th>التفاصيل</th></tr></thead><tbody>'+
+    list.map(r=>'<tr><td>'+dmy(String(r.at).slice(0,10))+' '+String(r.at).slice(11,16)+'</td><td>'+esc(r.by||'—')+'</td><td>'+esc(L[r.kind]||r.kind)+'</td><td>'+esc(r.txt)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">لا توجد تعديلات مسجلة بعد.</p>')+'</div>';
+}
+function payDlg(x){
+  if(isViewer()){toast('حسابك للمشاهدة فقط');return}
+  const t=+x.total||0,paid=invPaid(x),rem=Math.max(0,t-paid);
+  const d=document.createElement('div');
+  d.id='payDlg';
+  d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,28,43,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+  d.innerHTML='<div class="card" style="max-width:420px;width:100%;background:var(--surface,#fff);padding:16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2)">'+
+   '<h3 style="margin:0 0 6px">تسجيل دفعة · '+esc(x.no)+'</h3>'+
+   '<p class="muted" style="margin:0 0 10px">الإجمالي '+money(t)+' ريال · المسدد '+money(paid)+' · المتبقي '+money(rem)+'</p>'+
+   '<div class="field"><label for="payAmt">إجمالي المسدد على الفاتورة (ريال)</label><input id="payAmt" type="number" min="0" step="any" value="'+paid+'"></div>'+
+   '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" id="paySave">حفظ</button><button class="btn" id="payFull">سداد كامل</button><button class="btn" id="payZero">إلغاء السداد</button><button class="btn" id="payClose">إغلاق</button></div></div>';
+  document.body.appendChild(d);
+  const amt=()=>d.querySelector('#payAmt');
+  d.querySelector('#payFull').onclick=()=>{amt().value=t};
+  d.querySelector('#payZero').onclick=()=>{amt().value=0};
+  d.querySelector('#payClose').onclick=()=>d.remove();
+  d.addEventListener('click',e=>{if(e.target===d)d.remove()});
+  d.querySelector('#paySave').onclick=async()=>{
+    const v=Math.max(0,Math.min(t,+amt().value||0));
+    const up=Object.assign({},x,{pay:{paid:v,at:new Date().toISOString(),by:AUTH.user?AUTH.user.u:''}});
+    if(!needDb())return;
+    if(!await safe(()=>DB.collection('invoices').doc(x.id).set(up)))return;
+    S.invs=(S.invs||[]).map(y=>y.id===x.id?up:y);
+    d.remove();renderInvLog();toast(v>=t-0.005?'تم تسجيل سداد كامل':(v>0?'تم تسجيل دفعة جزئية':'تم إلغاء السداد'));
+  };
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ipay]');if(!b)return;const x=(S.invs||[]).find(y=>y.id===b.dataset.ipay);if(x)payDlg(x)});
+(function waitDb(){try{if(DB){DB.collection('logs').onSnapshot(s=>{S.logs={};s.docs.forEach(d=>{S.logs[d.id]=d.data()});renderLogs()});return}}catch(e){}setTimeout(waitDb,600)})();
+(function waitSum(){try{if(document.getElementById('lKpi')&&!document.getElementById('paySum')){const b=document.createElement('div');b.id='paySum';document.getElementById('lKpi').insertAdjacentElement('afterend',b);renderPaySum();renderLogs();return}}catch(e){}setTimeout(waitSum,600)})();
+
 })();
 </script>
 

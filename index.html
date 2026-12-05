@@ -4141,6 +4141,122 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ipay]');if
 (function waitDb(){try{if(DB){DB.collection('logs').onSnapshot(s=>{S.logs={};s.docs.forEach(d=>{S.logs[d.id]=d.data()});renderLogs()});return}}catch(e){}setTimeout(waitDb,600)})();
 (function waitSum(){try{if(document.getElementById('lKpi')&&!document.getElementById('paySum')){const b=document.createElement('div');b.id='paySum';document.getElementById('lKpi').insertAdjacentElement('afterend',b);renderPaySum();renderLogs();return}}catch(e){}setTimeout(waitSum,600)})();
 
+/* FEAT2 */
+/* ---------- feat2: worker statement (كشف حساب العامل) ---------- */
+(function(){
+var stmtCode=null,stmtMonth=null;
+function money2(n){try{return money(n)}catch(e){return (+n||0).toFixed(2)}}
+function advFor(code,m){
+  var out=0;
+  try{
+    var a=(window.S&&S.adv)||{};
+    Object.keys(a).forEach(function(k){var r=a[k];if(!r)return;
+      if(String(r.code)!==String(code))return;
+      var d=String(r.date||'');if(d.slice(0,7)!==m)return;
+      out+=(+r.amount||0);
+    });
+  }catch(e){}
+  return out;
+}
+function stmtData(code,m){
+  var st=monthStats(m,mFilt(),mRng());
+  var t=null;
+  for(var i=0;i<st.length;i++){if(String(st[i].emp.code)===String(code)||String(st[i].emp.id)===String(code)){t=st[i];break}}
+  return t;
+}
+function stmtHtml(t,m){
+  var e=t.emp,ds=monthDays(m).filter(function(d){var rng=mRng();return !rng||(+d.slice(8)>=rng[0]&&+d.slice(8)<=rng[1])});
+  var rows=t.detail.map(function(r,i){
+    var d=ds[i]||'',stt=ST[r.key]||{label:''};
+    return '<tr><td>'+dmy(d)+'</td><td>'+(d?parseYmd(d).toLocaleDateString(LANG==='en'?'en-GB':'ar-EG',{weekday:'long'}):'')+'</td>'+
+      '<td>'+esc(stt.label)+'</td><td>'+(r.in?fmt(r.in):'—')+'</td><td>'+(r.out?fmt(r.out):'—')+'</td>'+
+      '<td>'+(r.worked!=null?hrs(r.worked):'—')+'</td><td>'+(r.ot?hrs(r.ot):'—')+'</td><td>'+(r.mult&&r.mult>1?'× '+r.mult:'—')+'</td></tr>';
+  }).join('');
+  var rate=rateOf(e),daily=(t.ext||payOf(e)==='daily');
+  var gross=daily?t.amt:0,adv=advFor(e.code,m),net=gross-adv;
+  var payRows='<table><tbody>'+
+    '<tr><th style="width:42%">نظام الحساب</th><td>'+esc(payLabel(e))+'</td></tr>'+
+    '<tr><th>سعر الساعة</th><td>'+(rate!=null&&rate!==''?money2(rate)+' ريال':'—')+'</td></tr>'+
+    '<tr><th>الساعات المحتسبة</th><td>'+(daily?hrs(t.pm/60):'—')+'</td></tr>'+
+    '<tr><th>إجمالي المستحق</th><td><b>'+(daily?money2(gross)+' ريال':'—')+'</b></td></tr>'+
+    '<tr><th>السلف والخصومات</th><td>'+(adv?money2(adv)+' ريال':'0.00 ريال')+'</td></tr>'+
+    '<tr><th>الصافي</th><td><b>'+(daily?money2(net)+' ريال':'—')+'</b></td></tr>'+
+    '</tbody></table>';
+  var sum='<table><tbody><tr>'+
+    '<th>أيام الحضور</th><td>'+t.present+'</td><th>أيام الغياب</th><td>'+t.absent+'</td>'+
+    '<th>الإجازات</th><td>'+(t.leave||0)+'</td><th>المرضي</th><td>'+(t.sick||0)+'</td></tr><tr>'+
+    '<th>المأموريات</th><td>'+(t.mission||0)+'</td><th>السفر</th><td>'+(t.travel||0)+'</td>'+
+    '<th>مرات التأخير</th><td>'+t.lateN+'</td><th>دقائق التأخير</th><td>'+t.lateM+'</td></tr><tr>'+
+    '<th>ساعات العمل</th><td>'+hrs(t.worked)+'</td><th>ساعات الإضافي</th><td>'+hrs(t.ot)+'</td>'+
+    '<th>الوردية</th><td>'+(shiftOf(e)==='2'?'الثانية':'الأولى')+'</td><th>المهنة</th><td>'+esc(e.job||'—')+'</td></tr>'+
+    '</tbody></table>';
+  return '<h2>ملخص الشهر</h2>'+sum+'<h2>المستحقات</h2>'+payRows+
+    '<h2>تفصيل الأيام</h2><table><thead><tr><th>التاريخ</th><th>اليوم</th><th>الحالة</th><th>دخول</th><th>خروج</th><th>ساعات</th><th>إضافي</th><th>المضاعف</th></tr></thead><tbody>'+
+    (rows||'<tr><td colspan="8">لا توجد أيام في هذه الفترة.</td></tr>')+'</tbody></table>'+
+    '<p style="font-size:11px;margin-top:6px">العطلة الأسبوعية والإجازات الرسمية لا تُحسب غياباً. اليومية والعمالة الخارجية: الراتب = الساعات المحتسبة × سعر الساعة، والجمعة بالمضاعف. المعيّن بدون راتب محسوب في هذا الكشف.</p>';
+}
+function stmtSub(t,m){
+  var e=t.emp;
+  return 'شهر '+m+' · '+e.name+' ('+e.code+')'+(e.job?' · '+e.job:'')+(e.sup?' · '+e.sup:'');
+}
+function openStmt(code){
+  var m=$('#mMonth').value||TODAY.slice(0,7);
+  var t=stmtData(code,m);
+  if(!t){toast('لا توجد بيانات لهذا العامل في هذا الشهر');return}
+  stmtCode=code;stmtMonth=m;
+  var mo=document.getElementById('stmtModal');
+  if(!mo){
+    mo=document.createElement('div');
+    mo.id='stmtModal';
+    mo.style.cssText='position:fixed;inset:0;background:rgba(12,68,112,.45);z-index:9000;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto';
+    document.body.appendChild(mo);
+  }
+  mo.innerHTML='<div class="card" style="max-width:900px;width:100%;background:#fff;margin:auto">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">'+
+      '<h2 style="margin:0">كشف حساب العامل</h2>'+
+      '<div class="dnav"><button class="btn primary" id="stmtPdf">تحميل PDF</button>'+
+      '<button class="btn" id="stmtPrint">ملف للطباعة</button>'+
+      '<button class="btn" id="stmtClose">إغلاق</button></div></div>'+
+    '<p class="muted" style="margin:0 0 10px">'+esc(stmtSub(t,m))+'</p>'+
+    '<div id="stmtBody">'+stmtHtml(t,m)+'</div></div>';
+  mo.hidden=false;
+  document.getElementById('stmtClose').onclick=function(){mo.hidden=true};
+  document.getElementById('stmtPrint').onclick=function(){
+    var doc=printHtml('كشف حساب العامل',stmtSub(t,m),stmtHtml(t,m));
+    saveHtml('statement-'+t.emp.code+'-'+m+'.html',doc);
+  };
+  document.getElementById('stmtPdf').onclick=function(){
+    var doc=printHtml('كشف حساب العامل',stmtSub(t,m),stmtHtml(t,m));
+    sendPdf(doc,'statement-'+t.emp.code+'-'+m+'.pdf',false,true);
+  };
+}
+var _rm=renderMonthly;
+renderMonthly=function(){
+  _rm();
+  try{
+    var b=document.getElementById('mBody');if(!b)return;
+    Array.prototype.forEach.call(b.querySelectorAll('tr'),function(tr){
+      if(tr.querySelector('[data-stmt]'))return;
+      var td=tr.firstElementChild;if(!td)return;
+      var code=null;
+      var sm=tr.querySelector('small');
+      if(sm)code=sm.textContent.trim();
+      if(!code)return;
+      var btn=document.createElement('button');
+      btn.className='btn sm';btn.setAttribute('data-stmt',code);btn.textContent='كشف حساب';
+      btn.style.marginInlineStart='6px';
+      td.appendChild(btn);
+    });
+  }catch(e){}
+};
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest&&ev.target.closest('[data-stmt]');
+  if(!b)return;
+  ev.preventDefault();
+  openStmt(b.getAttribute('data-stmt'));
+});
+})();
+
 })();
 </script>
 

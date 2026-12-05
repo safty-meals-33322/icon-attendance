@@ -715,7 +715,8 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div class="field"><label for="lgUser">اسم المستخدم</label><input id="lgUser" autocomplete="username"></div>
     <div class="field"><label for="lgPass">كلمة المرور</label><input id="lgPass" type="password" autocomplete="current-password"></div>
     <div class="field" id="lgConf" hidden><label for="lgConf2">تأكيد كلمة المرور</label><input id="lgConf2" type="password" autocomplete="new-password"></div>
-    <button class="btn primary" id="lgGo" style="width:100%">دخول</button>
+    <div class="field" id="setupCodeWrap" hidden><label for="setupCode">رمز التهيئة</label><input id="setupCode" autocomplete="off" placeholder="رمز التهيئة الذي وصلك"></div>
+<button class="btn primary" id="lgGo" style="width:100%">دخول</button>
   </div>
   <p class="muted" id="lgMsg" style="margin:10px 0 0;font-size:13px"></p>
 </div></div>
@@ -752,14 +753,19 @@ print(len(rows), "punches saved to", name)
 (function(){
 var SB='https://fvyslgkikgkuvuqpuuhd.supabase.co';
 var KEY='sb_publishable_cLLCxoru5p5DfXjzP6cohQ_qgsnUX2r';
-var ST={c:{},d:{}},USERS=[],TOKEN=null,ROLE=null,subs={},dirty=false,pushing=false,tm=null,lastVer=0;
+var ST={c:{},d:{}},USERS=[],TOKEN=null,ROLE=null,subs={},dirty=false,pushing=false,tm=null,lastVer=0,FIRST=false,STALE=false;
 function rpc(fn,args){
   return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})})
    .then(function(r){return r.text().then(function(t){if(!r.ok)throw new Error(fn+' '+r.status+' '+t.slice(0,120));try{return JSON.parse(t)}catch(e){return null}})});
 }
+function dev(){try{return localStorage.getItem('did')||''}catch(e){return ''}}
 function notify(k){(subs[k]||[]).slice().forEach(function(f){try{f()}catch(e){}})}
 function notifyAll(){Object.keys(subs).forEach(notify)}
 function persistTok(t){TOKEN=t;try{if(t)localStorage.setItem('iktok',t);else localStorage.removeItem('iktok')}catch(e){}}
+function banner(msg){
+  var el=document.querySelector('#netNote');
+  if(el){el.textContent=msg;el.hidden=false}
+}
 function applyData(d){
   if(!d||typeof d!=='object')return;
   ST.c=d.c||{};ST.d=d.d||{};
@@ -767,11 +773,15 @@ function applyData(d){
 }
 function payload(){return {c:ST.c,d:ST.d}}
 function push(){
-  if(!TOKEN||ROLE!=='admin'||pushing)return;
+  if(!TOKEN||ROLE!=='admin'||pushing||STALE)return;
   pushing=true;
-  rpc('att_put',{p_token:TOKEN,p_data:payload()}).then(function(r){
-    pushing=false;if(r&&r.ok){dirty=false;lastVer=r.ver}else{console.warn('att_put',r)}
-    if(dirty)schedule();
+  rpc('att_put',{p_token:TOKEN,p_data:payload(),p_ver:lastVer}).then(function(r){
+    pushing=false;
+    if(r&&r.ok){dirty=false;lastVer=r.ver}
+    else if(r&&r.err==='stale'){STALE=true;dirty=false;lastVer=r.ver;
+      banner('عُدّلت البيانات من جهاز آخر بعد فتح هذه الصفحة. لم يُحفظ آخر تغيير هنا حتى لا يُلغي عمل الجهاز الآخر. أعد تحميل الصفحة ثم أعد المحاولة.');return}
+    else{console.warn('att_put',r);setTimeout(push,4000);return}
+    if(dirty&&!STALE)schedule();
   }).catch(function(e){pushing=false;console.warn('att_put failed',e);setTimeout(push,4000)});
 }
 function schedule(){dirty=true;clearTimeout(tm);tm=setTimeout(push,900)}
@@ -784,7 +794,19 @@ function snapDoc(p){var v=ST.d[p];return {exists:!!v,id:p,data:function(){return
 function deny(){throw new Error('forbidden')}
 function docRef(cn,id){
   var path=cn+'/'+id;
-  function w(fn){if(ROLE!=='admin')deny();ST.c[cn]=ST.c[cn]||{};fn();notify('c:'+cn);notify('d:'+path);schedule()}
+  function w(fn){
+    if(cn==='access'){
+      if(ROLE!=='admin'){
+        var rec=(ST.c[cn]&&ST.c[cn][id])||{};
+        rpc('att_devreq',{p_token:TOKEN,p_dev:id,p_name:rec.name||'',p_ua:rec.ua||''}).then(function(){notify('c:access');notify('d:'+path)}).catch(function(){});
+        return;
+      }
+      if(STALE)deny();
+      ST.c[cn]=ST.c[cn]||{};fn();notify('c:'+cn);notify('d:'+path);schedule();return;
+    }
+    if(ROLE!=='admin'||STALE)deny();
+    ST.c[cn]=ST.c[cn]||{};fn();notify('c:'+cn);notify('d:'+path);schedule();
+  }
   return {
     set:function(v){w(function(){ST.c[cn][id]=JSON.parse(JSON.stringify(v))});return Promise.resolve()},
     update:function(pt){w(function(){ST.c[cn][id]=Object.assign({},ST.c[cn][id]||{},pt)});return Promise.resolve()},
@@ -799,22 +821,24 @@ function col(n){
    onSnapshot:function(cb){var k='c:'+n;(subs[k]=subs[k]||[]).push(cb);setTimeout(function(){cb(snapCol(n))},0);return function(){}},
    get:function(){return Promise.resolve(snapCol(n))}};
 }
-function loadUsers(){return rpc('att_public').then(function(r){USERS=(r&&r.users)||[];notify('c:users');return USERS}).catch(function(){return USERS})}
-function loadState(){return rpc('att_get',{p_token:TOKEN}).then(function(r){
-  if(r&&r.ok){ROLE=r.role;lastVer=r.ver;applyData(r.data);return true}
-  persistTok(null);ROLE=null;try{sessionStorage.removeItem('sess')}catch(e){}return false;
+function loadUsers(){return rpc('att_public').then(function(r){FIRST=!!(r&&r.first);notify('c:users');return USERS}).catch(function(){return USERS})}
+function loadState(){return rpc('att_get',{p_token:TOKEN,p_dev:dev()}).then(function(r){
+  if(r&&r.ok){ROLE=r.role;lastVer=r.ver;USERS=r.users||[];applyData(r.data);notify('c:users');return true}
+  persistTok(null);ROLE=null;USERS=[];try{sessionStorage.removeItem('sess')}catch(e){}return false;
 })}
+function afterAuth(){return loadState().then(function(){return loadUsers()})}
 window.IK={
- setup:function(u,p){return rpc('att_setup',{p_u:u,p_p:p}).then(function(r){
-   if(r&&r.token){persistTok(r.token);ROLE='admin';return loadState().then(function(){return loadUsers()}).then(function(){return {ok:true}}) }
+ setup:function(u,p,code){return rpc('att_setup',{p_u:u,p_p:p,p_code:code}).then(function(r){
+   if(r&&r.token){persistTok(r.token);ROLE='admin';return afterAuth().then(function(){return {ok:true}}) }
    return {ok:false,err:(r&&r.err)||'err'}}).catch(function(e){return {ok:false,err:'net'}})},
  login:function(u,p){return rpc('att_login',{p_u:u,p_p:p}).then(function(r){
-   if(r&&r.token){persistTok(r.token);ROLE=r.role;return loadState().then(function(){return loadUsers()}).then(function(){return {ok:true,role:r.role}}) }
+   if(r&&r.token){persistTok(r.token);ROLE=r.role;return afterAuth().then(function(){return {ok:true,role:r.role}}) }
    return {ok:false,err:(r&&r.err)||'bad'}}).catch(function(e){return {ok:false,err:'net'}})},
- adduser:function(u,p,role){return rpc('att_adduser',{p_token:TOKEN,p_u:u,p_p:p,p_role:role||'viewer'}).then(function(r){return loadUsers().then(function(){return r})}).catch(function(){return {ok:false}})},
- deluser:function(u){return rpc('att_deluser',{p_token:TOKEN,p_u:u}).then(function(r){return loadUsers().then(function(){return r})}).catch(function(){return {ok:false}})},
+ adduser:function(u,p,role){return rpc('att_adduser',{p_token:TOKEN,p_u:u,p_p:p,p_role:role||'viewer'}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},
+ deluser:function(u){return rpc('att_deluser',{p_token:TOKEN,p_u:u}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},
  logout:function(){if(TOKEN)rpc('att_logout',{p_token:TOKEN}).catch(function(){});persistTok(null);ROLE=null},
- token:function(){return TOKEN},role:function(){return ROLE},ver:function(){return lastVer}
+ token:function(){return TOKEN},role:function(){return ROLE},ver:function(){return lastVer},
+ firstRun:function(){return FIRST},stale:function(){return STALE}
 };
 window.claude={use:function(n){
   if(n==='db'){
@@ -2018,14 +2042,14 @@ if(!DEV){DEV=hx(crypto.getRandomValues(new Uint8Array(8)));try{localStorage.setI
 const devInfo=()=>(navigator.platform||'')+' · '+((navigator.userAgent.match(/(Edg|Chrome|Firefox|Safari)\/\d+/)||[''])[0]);
 function applyAuth(){const on=!!AUTH.user;if(on)setTimeout(hashTab,0);document.body.classList.toggle('locked',!on);document.body.classList.toggle('viewer',on&&AUTH.user.role!=='admin');$('#outBtn').hidden=!on;$('#outName').textContent=on?'('+AUTH.user.u+')':''}
 function renderLogin(){
-  const us=AUTH.users,first=!!us&&!us.length,dev=AUTH.access&&AUTH.access.find(x=>x.id===DEV);
+  const us=AUTH.users,first=!!us&&(window.IK&&window.IK.firstRun?window.IK.firstRun():!us.length),dev=AUTH.access&&AUTH.access.find(x=>x.id===DEV);
   const need=!!us&&!first&&!!AUTH.access&&!(dev&&dev.status==='approved');
   if(need&&!dev&&!AUTH.reqSent){AUTH.reqSent=true;try{Promise.resolve(DB.collection('access').doc(DEV).set({id:DEV,name:'',ua:devInfo(),at:new Date().toISOString(),status:'pending'})).catch(()=>{AUTH.reqSent=false})}catch(e){AUTH.reqSent=false}}
   $('#lgReq').hidden=!need;
   $('#lgForm').hidden=!(!!us&&(first||(!!AUTH.access&&(!need||AUTH.adminMode))));
   $('#lgAdminBtn').hidden=AUTH.adminMode;
   $('#lgReqTxt').textContent=!dev?'جاري إرسال طلب الدخول للمدير...':dev.status==='rejected'?'تم رفض طلب دخولك. تواصل مع المدير.':'تم إرسال طلب دخولك للمدير. انتظر الموافقة وسيظهر لك تسجيل الدخول تلقائياً.';
-  $('#lgConf').hidden=!first;
+  $('#lgConf').hidden=!first;var scw=$('#setupCodeWrap');if(scw)scw.hidden=!first;
   $('#lgTitle').textContent=first?'إنشاء حساب المدير':(need&&!AUTH.adminMode?'طلب الدخول':'تسجيل الدخول');
   $('#lgGo').textContent=first?'إنشاء الحساب':'دخول';
   if(us&&!need){
@@ -2073,13 +2097,13 @@ setTimeout(()=>{if(!AUTH.users||(AUTH.users.length&&!AUTH.access))$('#lgMsg').te
 $('#lgGo').addEventListener('click',async()=>{
   const u=$('#lgUser').value.trim(),p=$('#lgPass').value,msg=$('#lgMsg');
   if(!AUTH.users||!DB){msg.textContent='جاري تحميل المستخدمين، حاول بعد لحظات';return}
-  const wasFirst=!AUTH.users.length;if(!wasFirst&&!AUTH.access){msg.textContent='جاري التحميل، حاول بعد لحظات';return}
+  const wasFirst=window.IK.firstRun();if(!wasFirst&&!AUTH.access){msg.textContent='جاري التحميل، حاول بعد لحظات';return}
   if(!u||!p){msg.textContent='اكتب اسم المستخدم وكلمة المرور';return}
   try{
-    if(!AUTH.users.length){
+    if(window.IK.firstRun()){
       if(p.length<6){msg.textContent='كلمة المرور 6 أحرف على الأقل';return}
       if(p!==$('#lgConf2').value){msg.textContent='كلمة المرور غير متطابقة';return}
-      const r0=await IK.setup(u,p);if(!r0.ok){msg.textContent=(r0.err==='exists')?'يوجد حساب مدير بالفعل':'تعذر إنشاء الحساب ('+r0.err+')';return}AUTH.user={u:u,role:'admin'};
+      const r0=await IK.setup(u,p,($('#setupCode')||{}).value||'');if(!r0.ok){msg.textContent=(r0.err==='exists')?'يوجد حساب مدير بالفعل':(r0.err==='code'?'رمز التهيئة غير صحيح':'تعذر إنشاء الحساب ('+r0.err+')');return}AUTH.user={u:u,role:'admin'};
     }else{
       const r1=await IK.login(u,p);
       if(!r1.ok){msg.textContent=(r1.err==='net')?'تعذر الاتصال بالخادم، حاول بعد لحظات':'اسم المستخدم أو كلمة المرور غير صحيحة';return}

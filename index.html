@@ -4247,8 +4247,9 @@ renderMonthly=function(){
       btn.style.marginInlineStart='6px';
       td.appendChild(btn);
     });
-  }catch(e){}
+  }catch(e){window.__e2=String(e)}
 };
+window.__f2=1;
 document.addEventListener('click',function(ev){
   var b=ev.target.closest&&ev.target.closest('[data-stmt]');
   if(!b)return;

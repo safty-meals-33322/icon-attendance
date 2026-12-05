@@ -4147,13 +4147,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ipay]');if
 var stmtCode=null,stmtMonth=null;
 function money2(n){try{return money(n)}catch(e){return (+n||0).toFixed(2)}}
 S.wadj=S.wadj||{};
+var WDB=null;
+function wdb(){return WDB}
+async function loadAdj(){try{if(!WDB)WDB=await window.claude.use('db');var sn=await WDB.collection('wadj').get();var o={};sn.docs.forEach(function(d){o[d.id]=d.data()});S.wadj=o}catch(e){window.__se=String(e)}}
+window.claude.use('db').then(function(d){WDB=d}).catch(function(){});
 (function sub(){
-  if(typeof DB==='undefined'||!DB){setTimeout(sub,700);return}
-  try{DB.collection('wadj').onSnapshot(function(sn){
-    var o={};sn.docs.forEach(function(d){o[d.id]=d.data()});S.wadj=o;
+  if(!WDB){window.__sw=(window.__sw||0)+1;setTimeout(sub,700);return}
+  try{WWDB.collection('wadj').onSnapshot(function(sn){
+    window.__sc=(window.__sc||0)+1;var o={};sn.docs.forEach(function(d){o[d.id]=d.data()});S.wadj=o;
     try{var mo=document.getElementById('stmtModal');if(mo&&!mo.hidden&&stmtCode)openStmt(stmtCode,true)}catch(e){}
     try{renderMonthly()}catch(e){}
-  },function(){})}catch(e){setTimeout(sub,2000)}
+  },function(){})}catch(e){window.__se=String(e);setTimeout(sub,2000)}
 })();
 var KIND_L={advance:'سلفة',deduction:'خصم',bonus:'مكافأة'},MODE_L={fixed:'مبلغ ثابت',pct:'نسبة من المستحق',perday:'مبلغ عن كل يوم حضور'};
 function adjList(code,m){
@@ -4266,14 +4270,14 @@ function openStmt(code,keep){
       var d=document.getElementById('adD').value||TODAY;
       var id='A'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
       var rec={id:id,code:String(t.emp.code),month:m,kind:document.getElementById('adK').value,mode:document.getElementById('adM').value,value:v,minh:+document.getElementById('adH').value||0,reason:document.getElementById('adR').value.trim(),date:d,at:new Date().toISOString(),by:(AUTH.user&&AUTH.user.u)||''};
-      try{await DB.collection('wadj').doc(id).set(rec);msg.textContent='تمت الإضافة'}catch(e){msg.textContent='تعذر الحفظ'}
+      try{await WDB.collection('wadj').doc(id).set(rec);await loadAdj();openStmt(stmtCode,true);msg.textContent='تمت الإضافة'}catch(e){msg.textContent='تعذر الحفظ'}
     };
     var ov=document.createElement('div');ov.style.cssText='display:flex;gap:8px;align-items:flex-end;margin-top:10px;flex-wrap:wrap';
     ov.innerHTML='<div class="field"><label>نسبة المكافأة لهذا العامل % (فارغ = النسبة العامة '+defPct()+'%)</label><input type="number" id="ovP" min="0" step="0.1" style="width:110px" value="'+(ovPct(t.emp.code)!=null?ovPct(t.emp.code):'')+'"></div><button class="btn" id="ovGo">حفظ النسبة</button>';
     f.appendChild(ov);
     document.getElementById('ovGo').onclick=async function(){
       var v=document.getElementById('ovP').value,id='_ov_'+t.emp.code;
-      try{if(v==='')await DB.collection('wadj').doc(id).delete();else await DB.collection('wadj').doc(id).set({id:id,pct:+v,at:new Date().toISOString()});document.getElementById('adMsg').textContent='تم حفظ النسبة'}catch(e){document.getElementById('adMsg').textContent='تعذر الحفظ'}
+      try{if(v==='')await WDB.collection('wadj').doc(id).delete();else await WDB.collection('wadj').doc(id).set({id:id,pct:+v,at:new Date().toISOString()});await loadAdj();openStmt(stmtCode,true);document.getElementById('adMsg').textContent='تم حفظ النسبة'}catch(e){document.getElementById('adMsg').textContent='تعذر الحفظ'}
     };
     var list=adjList(t.emp.code,m);
     if(list.length){var ul=document.createElement('div');ul.style.marginTop='8px';ul.innerHTML=list.map(function(r){return '<div style="display:flex;gap:8px;align-items:center;margin:2px 0"><span>'+dmy(r.date)+' · '+KIND_L[r.kind]+' · '+MODE_L[r.mode]+' · '+r.value+(r.reason?' · '+esc(r.reason):'')+'</span><button class="btn sm" data-wadel="'+esc(r.id)+'">حذف</button></div>'}).join('');f.appendChild(ul)}
@@ -4318,7 +4322,7 @@ function addBtns(){
   }catch(e){window.__e2=String(e)}
 }
 (function(){var b=document.getElementById('mBody');if(!b)return;
-  new MutationObserver(function(){addBtns();adjBadges()}).observe(b,{childList:true});addBtns();adjBadges();})();
+  new MutationObserver(function(){addBtns();adjBadges()}).observe(b,{childList:true});addBtns();loadAdj().then(adjBadges);})();
 function setupCard(){
   var p=document.getElementById('p-setup');if(!p||document.getElementById('bonCard'))return;
   var c=document.createElement('div');c.className='card';c.id='bonCard';c.style.marginTop='12px';
@@ -4327,7 +4331,7 @@ function setupCard(){
   document.getElementById('bonDef').value=defPct()||'';
   document.getElementById('bonSave').onclick=async function(){
     var v=+document.getElementById('bonDef').value||0;
-    try{await DB.collection('wadj').doc('_cfg').set({id:'_cfg',pct:v,at:new Date().toISOString()});document.getElementById('bonMsg').textContent='تم الحفظ'}catch(e){document.getElementById('bonMsg').textContent='تعذر الحفظ'}
+    try{await WDB.collection('wadj').doc('_cfg').set({id:'_cfg',pct:v,at:new Date().toISOString()});document.getElementById('bonMsg').textContent='تم الحفظ'}catch(e){document.getElementById('bonMsg').textContent='تعذر الحفظ'}
   };
 }
 setupCard();
@@ -4335,11 +4339,11 @@ setInterval(function(){var i=document.getElementById('bonDef');if(i&&document.ac
 window.__f2=1;
 document.addEventListener('click',async function(ev){
   var dl=ev.target.closest&&ev.target.closest('[data-wadel]');
-  if(dl){try{await DB.collection('wadj').doc(dl.getAttribute('data-wadel')).delete()}catch(e){toast('تعذر الحذف')}return}
+  if(dl){try{await WDB.collection('wadj').doc(dl.getAttribute('data-wadel')).delete();await loadAdj();openStmt(stmtCode,true)}catch(e){toast('تعذر الحذف')}return}
   var b=ev.target.closest&&ev.target.closest('[data-stmt]');
   if(!b)return;
   ev.preventDefault();
-  openStmt(b.getAttribute('data-stmt'));
+  await loadAdj();openStmt(b.getAttribute('data-stmt'));
 });
 })();
 

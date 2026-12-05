@@ -390,7 +390,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
           <div class="field"><label for="eShift">الوردية</label><select id="eShift"><option value="">الأولى (افتراضي)</option><option value="2">الثانية</option></select></div>
           <div class="field"><label for="ePay">نظام الحساب</label><select id="ePay"><option value="">غير محدد</option><option value="monthly">معين</option><option value="daily">يومية</option></select></div>
           <div class="field"><label for="eRate">سعر الساعة</label><input type="number" id="eRate" min="0" step="0.01" inputmode="decimal"></div>
-          <div class="field"><label for="eNat">الجنسية</label><input id="eNat"></div><div class="field"><label for="eJob">المهنة</label><input id="eJob"></div><div class="field"><label for="eSup">شركة توريد العمالة</label><input id="eSup"></div><div class="field"><label for="eProj">المشروع</label><input id="eProj"></div><div class="field"><label for="eRc">جهة التعيين</label><select id="eRc"><option value="">بدون (عمالة خارجية)</option></select></div><div class="field"><label for="eLv">رصيد الإجازات (يوم)</label><input id="eLv" type="number" step="0.5" inputmode="decimal"></div><div class="field"><label for="eIqx">انتهاء الإقامة (للموظف)</label><input id="eIqx" type="date"></div><div class="field"><label for="eCtx">انتهاء العقد (للموظف)</label><input id="eCtx" type="date"></div><div class="field"><label for="ePmx">انتهاء رخصة العمل (للموظف)</label><input id="ePmx" type="date"></div><div class="field"><label for="eScx">انتهاء كارنيه هيئة المهندسين السعودية (للموظف)</label><input id="eScx" type="date"></div><div class="field"><label for="eTrade">المهنة</label><select id="eTrade"></select></div>
+          <div class="field"><label for="eNat">الجنسية</label><input id="eNat"></div><div class="field"><label for="eJob">المهنة</label><input id="eJob"></div><div class="field"><label for="eSup">شركة توريد العمالة</label><input id="eSup"></div><div class="field"><label for="eProj">المشروع</label><input id="eProj"></div><div class="field"><label for="eRc">جهة التعيين</label><select id="eRc"><option value="">بدون (عمالة خارجية)</option></select></div><div class="field"><label for="eLv">رصيد الإجازات (يوم)</label><input id="eLv" type="number" step="0.5" inputmode="decimal"></div><div class="field"><label for="eIqx">انتهاء الإقامة (للموظف)</label><input id="eIqx" type="date"></div><div class="field"><label for="eCtx">انتهاء العقد (للموظف)</label><input id="eCtx" type="date"></div><div class="field"><label for="ePmx">انتهاء رخصة العمل (للموظف)</label><input id="ePmx" type="date"></div><div class="field"><label for="eScx">انتهاء كارنيه هيئة المهندسين السعودية (للموظف)</label><input id="eScx" type="date"></div><div id="eExpX" style="display:contents"></div><div class="field"><label for="eTrade">المهنة</label><select id="eTrade"></select></div>
           <div class="field"><label for="eIqama">رقم الإقامة</label><input id="eIqama" inputmode="numeric"></div>
           <div class="field"><label for="eHire">تاريخ بدء العمل</label><input type="date" id="eHire"></div>
         </div>
@@ -490,7 +490,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <div class="row" style="margin-top:10px">
         <div class="field"><label for="uName">اسم المستخدم</label><input id="uName" autocomplete="off"></div>
         <div class="field"><label for="uPass">كلمة المرور</label><input id="uPass" type="password" autocomplete="new-password"></div>
-        <div class="field"><label for="uRole">الصلاحية</label><select id="uRole"><option value="viewer">مستخدم (مشاهدة فقط)</option><option value="admin">مدير</option></select></div>
+        <div class="field"><label for="uRole">الصلاحية</label><select id="uRole"><option value="viewer">مستخدم (مشاهدة فقط)</option><option value="supervisor">مشرف (مشروع أو مهنة)</option><option value="admin">مدير</option></select></div><div class="field" id="uScopeWrap" hidden><label for="uScopeK">نطاق المشرف</label><select id="uScopeK"><option value="proj">المشروع</option><option value="job">المهنة</option></select></div><div class="field" id="uScopeVW" hidden><label for="uScopeV">اسم المشروع أو المهنة (مثل المكتوب في بيانات الموظف)</label><input id="uScopeV" list="uScopeL" autocomplete="off"><datalist id="uScopeL"></datalist></div>
         <button class="btn primary" id="uAdd">إضافة / تغيير كلمة المرور</button>
       </div>
       <p class="muted" style="font-size:13px;margin-bottom:0">المدير يرى كل التبويبات ويعدّل كل شيء. «مستخدم» يتصفح التقارير فقط: لا يعدّل ساعات ولا يؤكد استلام البيانات ولا يرى الموظفين والاستيراد والإعدادات. شاشة الدخول تمنع الاستخدام العرضي فقط وليست حماية قوية للبيانات.</p>
@@ -754,7 +754,7 @@ print(len(rows), "punches saved to", name)
 (function(){
 var SB='https://fvyslgkikgkuvuqpuuhd.supabase.co';
 var KEY='sb_publishable_cLLCxoru5p5DfXjzP6cohQ_qgsnUX2r';
-var ST={c:{},d:{}},USERS=[],TOKEN=null,ROLE=null,subs={},dirty=false,pushing=false,tm=null,lastVer=0,FIRST=false,STALE=false;
+var ST={c:{},d:{}},USERS=[],TOKEN=null,ROLE=null,SCOPE=null,subs={},dirty=false,pushing=false,tm=null,lastVer=0,FIRST=false,STALE=false;
 function rpc(fn,args){
   return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})})
    .then(function(r){return r.text().then(function(t){if(!r.ok)throw new Error(fn+' '+r.status+' '+t.slice(0,120));try{return JSON.parse(t)}catch(e){return null}})});
@@ -775,7 +775,7 @@ function applyData(d){
 function payload(){return {c:ST.c,d:ST.d}}
 function userName(){try{return sessionStorage.getItem('sess')||''}catch(e){return ''}}
 function logIt(kind,ref,txt){
-  if(ROLE!=='admin')return;
+  if(ROLE!=='admin'&&!(ROLE==='supervisor'&&(kind==='punch'||kind==='hours')))return;
   var rec={id:'L'+Date.now()+Math.random().toString(36).slice(2,6),at:new Date().toISOString(),by:userName(),kind:kind,ref:ref,txt:txt};
   ST.c.logs=ST.c.logs||{};ST.c.logs[rec.id]=rec;notify('c:logs');
 }
@@ -798,7 +798,7 @@ function diffLog(cn,id,oldV,newV){
   }catch(e){}
 }
 function push(){
-  if(!TOKEN||ROLE!=='admin'||pushing||STALE)return;
+  if(!TOKEN||(ROLE!=='admin'&&ROLE!=='supervisor')||pushing||STALE)return;
   pushing=true;
   rpc('att_put',{p_token:TOKEN,p_data:payload(),p_ver:lastVer}).then(function(r){
     pushing=false;
@@ -811,7 +811,7 @@ function push(){
 }
 function schedule(){dirty=true;clearTimeout(tm);tm=setTimeout(push,900)}
 function snapCol(n){
-  if(n==='users')return {docs:USERS.map(function(x){return {id:x.u,data:function(){return {u:x.u,role:x.role}}}}),metadata:{fromCache:false},size:USERS.length};
+  if(n==='users'){var UL=USERS.length?USERS:((TOKEN&&ROLE&&userName())?[{u:userName(),role:ROLE,scope_kind:SCOPE&&SCOPE.k,scope_val:SCOPE&&SCOPE.v}]:[]);return {docs:UL.map(function(x){return {id:x.u,data:function(){return {u:x.u,role:x.role,scope_kind:x.scope_kind||null,scope_val:x.scope_val||null}}}}),metadata:{fromCache:false},size:UL.length}}
   var o=ST.c[n]||{};
   return {docs:Object.keys(o).map(function(id){return {id:id,data:function(){return o[id]}}}),metadata:{fromCache:false},size:Object.keys(o).length};
 }
@@ -829,7 +829,8 @@ function docRef(cn,id){
       if(STALE)deny();
       ST.c[cn]=ST.c[cn]||{};var o1=ST.c[cn][id]?JSON.parse(JSON.stringify(ST.c[cn][id])):null;fn();diffLog(cn,id,o1,ST.c[cn][id]);notify('c:'+cn);notify('d:'+path);schedule();return;
     }
-    if(ROLE!=='admin'||STALE)deny();
+    if(STALE)deny();
+    if(ROLE==='supervisor'){if(cn!=='punches'&&cn!=='pfix'&&cn!=='hadj')deny()}else if(ROLE!=='admin')deny();
     ST.c[cn]=ST.c[cn]||{};var o0=ST.c[cn][id]?JSON.parse(JSON.stringify(ST.c[cn][id])):null;fn();diffLog(cn,id,o0,ST.c[cn][id]);notify('c:'+cn);notify('d:'+path);schedule();
   }
   return {
@@ -848,7 +849,7 @@ function col(n){
 }
 function loadUsers(){return rpc('att_public').then(function(r){FIRST=!!(r&&r.first);notify('c:users');return USERS}).catch(function(){return USERS})}
 function loadState(){return rpc('att_get',{p_token:TOKEN,p_dev:dev()}).then(function(r){
-  if(r&&r.ok){ROLE=r.role;lastVer=r.ver;USERS=r.users||[];applyData(r.data);notify('c:users');return true}
+  if(r&&r.ok){ROLE=r.role;SCOPE=r.scope_kind?{k:r.scope_kind,v:r.scope_val}:null;lastVer=r.ver;USERS=r.users||[];applyData(r.data);notify('c:users');return true}
   persistTok(null);ROLE=null;USERS=[];try{sessionStorage.removeItem('sess')}catch(e){}return false;
 })}
 function afterAuth(){return loadState().then(function(){return loadUsers()})}
@@ -859,7 +860,7 @@ window.IK={
  login:function(u,p){return rpc('att_login',{p_u:u,p_p:p}).then(function(r){
    if(r&&r.token){persistTok(r.token);ROLE=r.role;return afterAuth().then(function(){return {ok:true,role:r.role}}) }
    return {ok:false,err:(r&&r.err)||'bad'}}).catch(function(e){return {ok:false,err:'net'}})},
- adduser:function(u,p,role){return rpc('att_adduser',{p_token:TOKEN,p_u:u,p_p:p,p_role:role||'viewer'}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},
+ adduser:function(u,p,role,sk,sv){return rpc('att_adduser',{p_token:TOKEN,p_u:u,p_p:p,p_role:role||'viewer',p_sk:sk||null,p_sv:sv||null}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},
  deluser:function(u){return rpc('att_deluser',{p_token:TOKEN,p_u:u}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},
  logout:function(){if(TOKEN)rpc('att_logout',{p_token:TOKEN}).catch(function(){});persistTok(null);ROLE=null},
  token:function(){return TOKEN},role:function(){return ROLE},ver:function(){return lastVer},
@@ -927,9 +928,9 @@ async function saveFile(name,text){
 }
 const csvCell=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const toCsv=rows=>rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
-const isViewer=()=>{try{return !!(AUTH.user&&AUTH.user.role!=='admin')}catch(e){return false}};
-async function safe(fn){if(isViewer()){toast('حسابك للمشاهدة فقط');return false}try{await fn();return true}catch(e){toast('تعذر الحفظ ('+((e&&e.code)||'خطأ')+')');return false}}
-function needDb(){if(isViewer()){toast('حسابك للمشاهدة فقط');return false}if(!DB){toast('التخزين غير متاح في هذا العرض. افتح الصفحة من حسابك');return false}return true}
+const isViewer=()=>{try{return !!(AUTH.user&&AUTH.user.role!=='admin')}catch(e){return false}};const isSup=()=>{try{return !!(AUTH.user&&AUTH.user.role==='supervisor')}catch(e){return false}};
+async function safe(fn){if(isViewer()&&!isSup()){toast('حسابك للمشاهدة فقط');return false}try{await fn();return true}catch(e){toast('تعذر الحفظ ('+((e&&e.code)||'خطأ')+')');return false}}
+function needDb(){if(isViewer()&&!isSup()){toast('حسابك للمشاهدة فقط');return false}if(!DB){toast('التخزين غير متاح في هذا العرض. افتح الصفحة من حسابك');return false}return true}
 
 /* ---------- indexes ---------- */
 function rebuild(){
@@ -1207,7 +1208,7 @@ function renderEmps(){
   if(cur)vs.value=cur;
 }
 const empDocId=c=>'e'+c.replace(/[^A-Za-z0-9_-]/g,'_');
-function resetEmpForm(){S.editId=null;['#eCode','#eName','#eDept','#eStart','#eEnd','#eKind','#eShift','#ePay','#eRate','#eNat','#eJob','#eTrade','#eSup','#eProj','#eRc','#eLv','#eIqx','#eCtx','#ePmx','#eScx','#eIqama','#eHire'].forEach(s=>{$(s).value=''});$('#eCode').disabled=false;$('#eFormTitle').textContent='إضافة موظف';$('#eCancel').hidden=true;try{fillExclBox(null)}catch(e){}}
+function resetEmpForm(){S.editId=null;try{window.__expxFill(null)}catch(e){}['#eCode','#eName','#eDept','#eStart','#eEnd','#eKind','#eShift','#ePay','#eRate','#eNat','#eJob','#eTrade','#eSup','#eProj','#eRc','#eLv','#eIqx','#eCtx','#ePmx','#eScx','#eIqama','#eHire'].forEach(s=>{$(s).value=''});$('#eCode').disabled=false;$('#eFormTitle').textContent='إضافة موظف';$('#eCancel').hidden=true;try{fillExclBox(null)}catch(e){}}
 
 /* ---------- EVENTS ---------- */
 function renderEvents(){
@@ -1457,6 +1458,7 @@ $('#eSave').addEventListener('click',async()=>{
   if($('#eCtx').value)doc.ctx=$('#eCtx').value;
   if($('#ePmx').value)doc.pmx=$('#ePmx').value;
   if($('#eScx').value)doc.scx=$('#eScx').value;
+  try{window.__expxSave(doc)}catch(e){}
   if($('#eIqama').value.trim())doc.iqama=$('#eIqama').value.trim();
   if($('#eHire').value)doc.hire=$('#eHire').value;
   const old=S.editId&&S.emps.find(x=>x.id===S.editId);
@@ -1483,7 +1485,7 @@ $('#eBody').addEventListener('click',async e=>{
   if(ed){
     const x=S.emps.find(v=>v.id===ed.dataset.edit);if(!x)return;
     S.editId=x.id;$('#eCode').value=x.code;$('#eCode').disabled=true;$('#eName').value=x.name;$('#eDept').value=x.dept||'';
-    $('#eStart').value=x.start||'';$('#eEnd').value=x.end||'';$('#eKind').value=x.kind||'';$('#eNat').value=x.nat||'';$('#eJob').value=x.job||'';trFill('#eTrade',L2('— بدون —','— none —'),x.trade||'');$('#eSup').value=x.sup||'';$('#eProj').value=x.proj||'';rcEnsure(x.rc);$('#eRc').value=x.rc||'';$('#eLv').value=x.lvb!=null?x.lvb:'';$('#eIqx').value=x.iqx||'';$('#eCtx').value=x.ctx||'';$('#ePmx').value=x.pmx||'';$('#eScx').value=x.scx||'';$('#eIqama').value=x.iqama||'';$('#eHire').value=x.hire||'';$('#eShift').value=x.shift||'';$('#ePay').value=x.pay||'';$('#eRate').value=x.rate!=null?x.rate:'';$('#eFormTitle').textContent='تعديل موظف';$('#eCancel').hidden=false;
+    $('#eStart').value=x.start||'';$('#eEnd').value=x.end||'';$('#eKind').value=x.kind||'';$('#eNat').value=x.nat||'';$('#eJob').value=x.job||'';trFill('#eTrade',L2('— بدون —','— none —'),x.trade||'');$('#eSup').value=x.sup||'';$('#eProj').value=x.proj||'';rcEnsure(x.rc);$('#eRc').value=x.rc||'';$('#eLv').value=x.lvb!=null?x.lvb:'';$('#eIqx').value=x.iqx||'';$('#eCtx').value=x.ctx||'';$('#ePmx').value=x.pmx||'';$('#eScx').value=x.scx||'';try{window.__expxFill(x)}catch(e){}$('#eIqama').value=x.iqama||'';$('#eHire').value=x.hire||'';$('#eShift').value=x.shift||'';$('#ePay').value=x.pay||'';$('#eRate').value=x.rate!=null?x.rate:'';$('#eFormTitle').textContent='تعديل موظف';$('#eCancel').hidden=false;
     try{fillExclBox(x)}catch(e){}
     $('#eName').focus();
   }else if(del){
@@ -2070,7 +2072,7 @@ const uid=u=>hx(new TextEncoder().encode(u));
 let DEV;try{DEV=localStorage.getItem('did')}catch(e){}
 if(!DEV){DEV=hx(crypto.getRandomValues(new Uint8Array(8)));try{localStorage.setItem('did',DEV)}catch(e){}}
 const devInfo=()=>(navigator.platform||'')+' · '+((navigator.userAgent.match(/(Edg|Chrome|Firefox|Safari)\/\d+/)||[''])[0]);
-function applyAuth(){const on=!!AUTH.user;if(on)setTimeout(hashTab,0);document.body.classList.toggle('locked',!on);document.body.classList.toggle('viewer',on&&AUTH.user.role!=='admin');$('#outBtn').hidden=!on;$('#outName').textContent=on?'('+AUTH.user.u+')':''}
+function applyAuth(){const on=!!AUTH.user;if(on)setTimeout(hashTab,0);document.body.classList.toggle('locked',!on);document.body.classList.toggle('viewer',on&&AUTH.user.role!=='admin');document.body.classList.toggle('sup',on&&AUTH.user.role==='supervisor');$('#outBtn').hidden=!on;$('#outName').textContent=on?'('+AUTH.user.u+')':''}
 function renderLogin(){
   const us=AUTH.users,first=!!us&&(window.IK&&window.IK.firstRun?window.IK.firstRun():!us.length),dev=AUTH.access&&AUTH.access.find(x=>x.id===DEV);
   const need=!!us&&!first&&!!AUTH.access&&!(dev&&dev.status==='approved');
@@ -2120,7 +2122,7 @@ $('#lgNameGo').addEventListener('click',async()=>{
 function renderUsers(){
   const b=$('#uBody');if(!b||!AUTH.users)return;
   const adm=AUTH.users.filter(x=>x.role==='admin').length;
-  b.innerHTML=AUTH.users.map(x=>'<tr><td>'+esc(x.u)+'</td><td>'+(x.role==='admin'?'مدير':'مستخدم')+'</td><td>'+((AUTH.user&&x.u===AUTH.user.u)||(x.role==='admin'&&adm<2)?'':'<button class="btn sm" data-udel="'+esc(x.u)+'">حذف</button>')+'</td></tr>').join('')||'<tr><td colspan="3" class="empty">لا يوجد</td></tr>';
+  b.innerHTML=AUTH.users.map(x=>'<tr><td>'+esc(x.u)+'</td><td>'+(x.role==='admin'?'مدير':x.role==='supervisor'?'مشرف ('+(x.scope_kind==='proj'?'مشروع':'مهنة')+': '+esc(x.scope_val||'')+')':'مستخدم')+'</td><td>'+((AUTH.user&&x.u===AUTH.user.u)||(x.role==='admin'&&adm<2)?'':'<button class="btn sm" data-udel="'+esc(x.u)+'">حذف</button>')+'</td></tr>').join('')||'<tr><td colspan="3" class="empty">لا يوجد</td></tr>';
 }
 $('#lgMsg').textContent='جاري تحميل المستخدمين...';
 setTimeout(()=>{if(!AUTH.users||(AUTH.users.length&&!AUTH.access))$('#lgMsg').textContent='تعذر تحميل المستخدمين. افتح الصفحة من حسابك وتأكد من الاتصال.'},12000);
@@ -2155,7 +2157,7 @@ $('#uAdd').addEventListener('click',async()=>{
   const u=$('#uName').value.trim(),p=$('#uPass').value;
   if(!AUTH.user||AUTH.user.role!=='admin')return;
   if(!u||p.length<6){toast('اكتب اسم المستخدم وكلمة مرور 6 أحرف على الأقل');return}
-  try{const rr=await IK.adduser(u,p,$('#uRole')?$('#uRole').value:'viewer');if(!rr||!rr.ok){toast('تعذر حفظ المستخدم');return}$('#uName').value='';$('#uPass').value='';toast('تم حفظ المستخدم')}catch(e){toast('تعذر حفظ المستخدم')}
+  try{const rr=await IK.adduser(u,p,$('#uRole')?$('#uRole').value:'viewer',($('#uScopeK')||{}).value,($('#uScopeV')||{}).value);if(!rr||!rr.ok){toast(rr&&rr.err==='scope'?'اكتب اسم المشروع أو المهنة للمشرف':'تعذر حفظ المستخدم');return}$('#uName').value='';$('#uPass').value='';toast('تم حفظ المستخدم')}catch(e){toast('تعذر حفظ المستخدم')}
 });
 $('#uBody').addEventListener('click',async e=>{const b=e.target.closest('[data-udel]');if(!b||!AUTH.user||AUTH.user.role!=='admin')return;try{const rr=await IK.deluser(b.dataset.udel);if(!rr||!rr.ok){toast(rr&&rr.err==='self'?'لا يمكن حذف حسابك':'تعذر الحذف');return}toast('تم الحذف')}catch(x){toast('تعذر الحذف')}});
 
@@ -2796,10 +2798,10 @@ function renderTrCharts(){
   box.innerHTML='<h3 style="margin:6px 0 10px">'+L2('المهن · الحضور والساعات للشهر','Trades · attendance and hours for the month')+' <small class="muted">'+esc(m)+'</small></h3><div class="mg-grid"><div class="mg-card s7" style="grid-column:span 6"><h3>'+L2('نسبة الحضور لكل مهنة','Attendance rate by trade')+'</h3><div class="tr-bars">'+keys.map(rowR).join('')+'</div></div><div class="mg-card s5" style="grid-column:span 6"><h3>'+L2('إجمالي الساعات لكل مهنة','Total hours by trade')+'</h3><div class="tr-bars">'+keys.map(rowH).join('')+'</div></div></div>';
 }
 /* --- alerts --- */
-const ALT={pmexp:{ar:'انتهاء رخصة العمل (موظف)',en:'Work permit expiry',c:'#b45309'},scexp:{ar:'انتهاء كارنيه هيئة المهندسين (موظف)',en:'Engineers card expiry',c:'#a16207'},iqexp:{ar:'انتهاء الإقامة (موظف)',en:'Iqama expiry',c:'#b45309'},ctexp:{ar:'انتهاء العقد (موظف)',en:'Contract expiry',c:'#9a3412'},late:{ar:'تأخر عن الحضور',en:'Late arrival',c:'#d99a1c'},absent:{ar:'غياب بدون إذن',en:'Absence without notice',c:'#d62b34'},nopo:{ar:'نسيان بصمة الانصراف',en:'Missing punch-out',c:'#7c4ab8'},hours:{ar:'تجاوز حد ساعات اليوم',en:'Over daily hours cap',c:'#0f5fa8'},streak:{ar:'غياب متتالي',en:'Consecutive absence',c:'#8b1a1a'}};
+const ALT={expx:{ar:'انتهاء مستند (حقل إضافي)',en:'Document expiry',c:'#a16207'},pmexp:{ar:'انتهاء رخصة العمل (موظف)',en:'Work permit expiry',c:'#b45309'},scexp:{ar:'انتهاء كارنيه هيئة المهندسين (موظف)',en:'Engineers card expiry',c:'#a16207'},iqexp:{ar:'انتهاء الإقامة (موظف)',en:'Iqama expiry',c:'#b45309'},ctexp:{ar:'انتهاء العقد (موظف)',en:'Contract expiry',c:'#9a3412'},late:{ar:'تأخر عن الحضور',en:'Late arrival',c:'#d99a1c'},absent:{ar:'غياب بدون إذن',en:'Absence without notice',c:'#d62b34'},nopo:{ar:'نسيان بصمة الانصراف',en:'Missing punch-out',c:'#7c4ab8'},hours:{ar:'تجاوز حد ساعات اليوم',en:'Over daily hours cap',c:'#0f5fa8'},streak:{ar:'غياب متتالي',en:'Consecutive absence',c:'#8b1a1a'}};
 const AL={res:null};let alMemo={sig:'',list:[]};
 const daysBetween=(a,b)=>Math.round((parseYmd(b)-parseYmd(a))/864e5);
-function alSig(){let n=0;Object.keys(S.punchDocs||{}).forEach(k=>{n+=((S.punchDocs[k]||{}).items||[]).length});return [S.emps.length,n,Object.keys(S.hadj||{}).length,JSON.stringify(S.ar),JSON.stringify(S.cfg),TODAY,S.alres.length,LANG,JSON.stringify(S.emps.map(e=>(e.trade||'')+(e.iqx||'')+(e.ctx||'')+(e.pmx||'')+(e.scx||'')))].join('|')}
+function alSig(){let n=0;Object.keys(S.punchDocs||{}).forEach(k=>{n+=((S.punchDocs[k]||{}).items||[]).length});return [S.emps.length,n,Object.keys(S.hadj||{}).length,JSON.stringify(S.ar),JSON.stringify(S.cfg),TODAY,S.alres.length,LANG,JSON.stringify(S.emps.map(e=>(e.trade||'')+(e.iqx||'')+(e.ctx||'')+(e.pmx||'')+(e.scx||'')+Object.keys(e).filter(k=>k.slice(0,4)==='exp_').map(k=>e[k]).join()+JSON.stringify(S.expx||[])))].join('|')}
 function alCompute(){
   const sig=alSig();if(alMemo.sig===sig)return alMemo.list;
   const cfg=arCfg(),R=cfg.rules,ref=ctlRef(),cs=S.cfg,days=[],out=[],res={};
@@ -2825,7 +2827,7 @@ function alCompute(){
     close();
     if(R.absent.on&&abs.length>=R.absent.v)abs.forEach(d=>T('absent','absent|'+e.code+'|'+d,d,e,L2('غياب بدون إذن','Absence without notice')+(abs.length>1?' ('+abs.length+' '+L2('في الفترة','in window')+')':'')));
   });
-  expRows().forEach(x=>T(x.type,'exp|'+x.e.code+'|'+x.type+'|'+x.date,x.date,x.e,expReason(x)));
+  expRows().forEach(x=>T(x.type,'exp|'+x.e.code+'|'+(x.f||x.type)+'|'+x.date,x.date,x.e,(x.label?x.label+': ':'')+expReason(x)));
   out.sort((a,b)=>b.date.localeCompare(a.date)||String(a.e.name).localeCompare(String(b.e.name)));
   alMemo={sig:sig,list:out};return out;
 }
@@ -3789,10 +3791,10 @@ function expRows(){
   const out=[];
   activeEmps().forEach(e=>{
     if(e.kind==='ext')return;
-    [['iqx','iqexp'],['ctx','ctexp'],['pmx','pmexp'],['scx','scexp']].forEach(f=>{
-      const d=e[f[0]];if(!d)return;
+    [['iqx','iqexp'],['ctx','ctexp'],['pmx','pmexp'],['scx','scexp']].concat((S.expx||[]).map(x=>['exp_'+x.id,'expx',x.ar])).forEach(f=>{
+      const d=e[f[0]];if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return;
       const left=daysBetween(TODAY,d);
-      if(left<=EXP_DAYS)out.push({e:e,type:f[1],date:d,left:left});
+      if(left<=EXP_DAYS)out.push({e:e,type:f[1],date:d,left:left,f:f[0],label:f[2]});
     });
   });
   return out;
@@ -4362,7 +4364,7 @@ document.addEventListener('click',async function(ev){
 (function(){
 var PDB=null;
 window.claude.use('db').then(function(d){PDB=d}).catch(function(){});
-function isAdmin(){return !document.body.classList.contains('viewer')&&!document.body.classList.contains('locked')}
+function isAdmin(){return (!document.body.classList.contains('viewer')||document.body.classList.contains('sup'))&&!document.body.classList.contains('locked')}
 function hhmm(m){if(m==null)return '';var h=Math.floor(m/60),n=m%60;return String(h).padStart(2,'0')+':'+String(n).padStart(2,'0')}
 function empOf(code){return S.emps.filter(function(e){return String(e.code)===String(code)})[0]||{name:code,code:code}}
 async function getFix(code,date){try{var d=await PDB.collection('pfix').doc(code+'_'+date).get();return d.exists?d.data():null}catch(e){return null}}
@@ -4469,6 +4471,48 @@ var mk=document.getElementById('mKind');if(mk)mk.addEventListener('change',funct
 try{renderDaily();renderMonthly()}catch(e){}
 })();
 
+/* FEAT5 */
+/* ---------- feat5: custom expiry fields + supervisor scope picker ---------- */
+(function(){
+var PDB=null;
+function admin(){return !document.body.classList.contains('viewer')&&!document.body.classList.contains('locked')}
+function xs(){return (S.expx||[])}
+function renderExpX(){
+  var box=document.getElementById('eExpX');if(!box)return;
+  var keep={};[].forEach.call(box.querySelectorAll('input[data-expx]'),function(i){keep[i.dataset.expx]=i.value});
+  box.innerHTML=xs().map(function(x){return '<div class="field"><label for="eXp_'+esc(x.id)+'">'+esc(x.ar)+'</label><div style="display:flex;gap:4px"><input type="date" id="eXp_'+esc(x.id)+'" data-expx="'+esc(x.id)+'" style="flex:1">'+(admin()?'<button type="button" class="btn sm" data-expxdel="'+esc(x.id)+'" title="حذف الحقل" aria-label="حذف الحقل">×</button>':'')+'</div></div>'}).join('')
+   +(admin()?'<div class="field" style="grid-column:1/-1"><label for="eXpNew">حقل تاريخ انتهاء جديد (ينبّه قبل 60 يوم من تاريخه، للموظفين الدائمين)</label><div style="display:flex;gap:6px"><input id="eXpNew" placeholder="مثال: شهادة السلامة" style="flex:1"><button type="button" class="btn sm" id="eXpAdd">إضافة الحقل</button></div></div>':'');
+  [].forEach.call(box.querySelectorAll('input[data-expx]'),function(i){if(keep[i.dataset.expx]!=null)i.value=keep[i.dataset.expx]});
+}
+window.__expxFill=function(x){xs().forEach(function(f){var i=document.getElementById('eXp_'+f.id);if(i)i.value=(x&&x['exp_'+f.id])||''})};
+window.__expxSave=function(doc){xs().forEach(function(f){var i=document.getElementById('eXp_'+f.id);if(i&&i.value)doc['exp_'+f.id]=i.value})};
+window.claude.use('db').then(function(d){PDB=d;
+  PDB.collection('expx').onSnapshot(function(s){S.expx=s.docs.map(function(q){return q.data()});renderExpX();try{renderAlerts()}catch(e){}});
+});
+document.addEventListener('click',function(e){
+  var a=e.target.closest('#eXpAdd'),dl=e.target.closest('[data-expxdel]');
+  if(!a&&!dl)return;
+  if(!admin()||!PDB)return;
+  if(a){var n=(document.getElementById('eXpNew').value||'').trim();if(!n)return;
+    if(xs().some(function(x){return x.ar===n})){toast('الحقل موجود بالفعل');return}
+    var id='x'+Date.now().toString(36);PDB.collection('expx').doc(id).set({id:id,ar:n}).then(function(){toast('تمت إضافة الحقل')}).catch(function(){toast('تعذر الحفظ')})}
+  else{var id2=dl.dataset.expxdel,f=xs().filter(function(x){return x.id===id2})[0];
+    if(!f||!confirm('حذف الحقل «'+f.ar+'»؟ التنبيهات الخاصة به ستتوقف، وتواريخه تبقى في بيانات الموظفين.'))return;
+    PDB.collection('expx').doc(id2).delete().then(function(){toast('تم حذف الحقل')}).catch(function(){toast('تعذر الحذف')})}
+});
+/* supervisor scope picker */
+function scopeUi(){
+  var r=document.getElementById('uRole');if(!r)return;
+  var sup=r.value==='supervisor';
+  document.getElementById('uScopeWrap').hidden=!sup;document.getElementById('uScopeVW').hidden=!sup;
+  if(sup){var k=document.getElementById('uScopeK').value,vals={};S.emps.forEach(function(e){var v=String(e[k]||'').trim();if(v)vals[v]=1});
+    document.getElementById('uScopeL').innerHTML=Object.keys(vals).sort().map(function(v){return '<option value="'+esc(v)+'">'}).join('')}
+}
+['uRole','uScopeK'].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener('change',scopeUi)});
+try{renderExpX()}catch(e){}
+try{new MutationObserver(function(){renderExpX()}).observe(document.body,{attributes:true,attributeFilter:['class']})}catch(e){}
+})();
+
 })();
 </script>
 
@@ -4565,6 +4609,8 @@ section{padding-bottom:8px}
   input,select,textarea{height:32px;font-size:13px;width:100%}
   .tablebox{border-radius:8px}
 }
+.sup.viewer .adjin,.sup.viewer .adjsv{display:revert!important}
+.sup.viewer #dBody td>div:has(.adjin){display:revert!important}
 
 </style>
 </body></html>

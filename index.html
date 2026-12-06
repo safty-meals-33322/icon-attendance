@@ -407,13 +407,6 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
         </div>
         <p class="muted" style="margin:0;font-size:13px">اترك بداية ونهاية الدوام فارغة ليأخذ الموظف الدوام العام من الإعدادات. العمالة الخارجية تُحسب ساعاتها من أول بصمة حتى آخر بصمة، ويوم الجمعة يُضرب في المضاعف المحدد في الإعدادات.</p>
       </div>
-      <div class="card">
-        <h2>إضافة جماعية</h2>
-        <p class="muted" style="margin-top:0;font-size:13px">سطر لكل موظف: الكود، الاسم، القسم (مفصولة بفاصلة أو Tab). يمكنك لصقها من Excel.</p>
-        <textarea id="eBulk" placeholder="101, أحمد محمد, المبيعات&#10;102, منى علي, الحسابات" style="direction:rtl;text-align:right"></textarea>
-        <div class="field" style="margin-top:8px"><label for="eBTradeAdd">المهنة للمضافين (اختياري)</label><select id="eBTradeAdd"></select></div>
-        <div class="row" style="margin:10px 0 0"><button class="btn primary" id="eBulkGo">إضافة الكل</button></div>
-      </div>
     </div>
     <div class="card">
       <h2>رفع شيت Excel بالموظفين</h2>
@@ -499,11 +492,6 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <h2>طلبات الدخول والأجهزة</h2>
       <div class="tablebox"><table><thead><tr><th>الاسم</th><th>الجهاز</th><th>الحالة</th><th></th></tr></thead><tbody id="accBody"></tbody></table></div>
       <p class="muted" style="font-size:13px;margin-bottom:0">أي جهاز يفتح الرابط للمرة الأولى يظهر هنا كطلب. لن يظهر له تسجيل الدخول إلا بعد قبولك. الإشعار يصل لك فقط والصفحة مفتوحة عندك.</p>
-    </div>
-    <div class="card" id="lkCard" style="margin-top:16px">
-      <h2>روابط المشاركة</h2>
-      <div class="tablebox"><table><thead><tr><th>الصفحة</th><th>الرابط</th><th></th></tr></thead><tbody id="lkBody"></tbody></table></div>
-      <p class="muted" style="font-size:13px;margin-bottom:0">الرابط يفتح الصفحة أو التبويب المحدد. المستلم لازم يكون عنده صلاحية فتح الصفحة من زر المشاركة في claude.ai، ثم يسجّل الدخول وتوافق أنت على جهازه. لا يمكن وضع الشهر أو الشركة داخل الرابط، التبويب فقط.</p>
     </div>
   </div>
         <div class="cc-body" id="trMgr"></div>
@@ -1488,19 +1476,6 @@ $('#eSave').addEventListener('click',async()=>{
   if(await safe(()=>DB.collection('employees').doc(S.editId||empDocId(code)).set(doc))){toast('تم الحفظ');resetEmpForm()}
 });
 $('#eCancel').addEventListener('click',resetEmpForm);
-$('#eBulkGo').addEventListener('click',async()=>{
-  if(!needDb())return;
-  let n=0,skip=0;
-  for(const line of $('#eBulk').value.split(/\r?\n/)){
-    const p=line.split(/[,\t;]/).map(s=>s.trim());
-    const code=normCode(p[0]);
-    if(!code||!p[1]){if(line.trim())skip++;continue}
-    if(empByCode[code]){skip++;continue}
-    if(!await safe(()=>DB.collection('employees').doc(empDocId(code)).set(Object.assign({code,name:p[1],dept:p[2]||'',active:true},$('#eBTradeAdd').value?{trade:$('#eBTradeAdd').value}:{}))))return;
-    n++;
-  }
-  toast('تمت إضافة '+n+' موظف'+(skip?' وتجاهل '+skip+' سطر':''));if(n)$('#eBulk').value='';
-});
 $('#eBody').addEventListener('click',async e=>{
   const ed=e.target.closest('[data-edit]'),del=e.target.closest('[data-del]');
   if(ed){

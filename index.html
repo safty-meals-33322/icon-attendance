@@ -2193,22 +2193,21 @@ const devInfo=()=>(navigator.platform||'')+' · '+((navigator.userAgent.match(/(
 function applyAuth(){const on=!!AUTH.user;if(on)setTimeout(hashTab,0);document.body.classList.toggle('locked',!on);document.body.classList.toggle('viewer',on&&AUTH.user.role!=='admin');document.body.classList.toggle('sup',on&&AUTH.user.role==='supervisor');$('#outBtn').hidden=!on;$('#outName').textContent=on?'('+AUTH.user.u+')':''}
 function renderLogin(){
   const us=AUTH.users,first=!!us&&(window.IK&&window.IK.firstRun?window.IK.firstRun():!us.length),dev=AUTH.access&&AUTH.access.find(x=>x.id===DEV);
-  const need=!!us&&!first&&!!AUTH.access&&!(dev&&dev.status==='approved');
-  if(need&&!dev&&!AUTH.reqSent){AUTH.reqSent=true;try{Promise.resolve(DB.collection('access').doc(DEV).set({id:DEV,name:'',ua:devInfo(),at:new Date().toISOString(),status:'pending'})).catch(()=>{AUTH.reqSent=false})}catch(e){AUTH.reqSent=false}}
-  $('#lgReq').hidden=!need;
-  $('#lgForm').hidden=!!(AUTH.access&&need&&!AUTH.adminMode);
-  $('#lgAdminBtn').hidden=AUTH.adminMode;
-  $('#lgReqTxt').textContent=!dev?'جاري إرسال طلب الدخول للمدير...':dev.status==='rejected'?'تم رفض طلب دخولك. تواصل مع المدير.':'تم إرسال طلب دخولك للمدير. انتظر الموافقة وسيظهر لك تسجيل الدخول تلقائياً.';
+  const rej=!!(dev&&dev.status==='rejected')&&!first;
+  $('#lgReq').hidden=!rej;
+  $('#lgReqTxt').textContent='تم رفض اعتماد هذا الجهاز. تواصل مع المدير.';
+  $('#lgForm').hidden=false;
   $('#lgConf').hidden=!first;var scw=$('#setupCodeWrap');if(scw)scw.hidden=!first;
-  $('#lgTitle').textContent=first?'إنشاء حساب المدير':(need&&!AUTH.adminMode?'طلب الدخول':'تسجيل الدخول');
+  $('#lgTitle').textContent=first?'إنشاء حساب المدير':'تسجيل الدخول';
   $('#lgGo').textContent=first?'إنشاء الحساب':'دخول';
-  if(us&&!need){
+  if(us&&us.length){
     if(!AUTH.user){let n=null;try{n=sessionStorage.getItem('sess')}catch(e){}const u=us.find(x=>x.u===n);if(u)AUTH.user=u}
     else{const u=us.find(x=>x.u===AUTH.user.u);AUTH.user=u||null}
     if($('#lgMsg').textContent==='جاري تحميل المستخدمين...')$('#lgMsg').textContent='';
   }
   applyAuth();renderUsers();renderAccess();adminAlert();
 }
+function withTimeout(p,ms){return Promise.race([Promise.resolve(p).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),ms))])}
 let lastPend=-1;
 function ping(x){
   try{const C=window.AudioContext||window.webkitAudioContext,a=new C(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.15;o.start();setTimeout(()=>{o.stop();a.close()},350)}catch(e){}
@@ -2249,25 +2248,31 @@ $('#lgGo').addEventListener('click',async()=>{
   if(!DB){msg.textContent='جاري التحميل، حاول بعد لحظات';return}
   const wasFirst=window.IK.firstRun();
   if(!u||!p){msg.textContent='اكتب اسم المستخدم وكلمة المرور';return}
+  const go=$('#lgGo');go.disabled=true;msg.textContent='جاري الدخول...';
   try{
-    if(window.IK.firstRun()){
+    if(wasFirst){
       if(p.length<6){msg.textContent='كلمة المرور 6 أحرف على الأقل';return}
       if(p!==$('#lgConf2').value){msg.textContent='كلمة المرور غير متطابقة';return}
-      const r0=await IK.setup(u,p,($('#setupCode')||{}).value||'');if(!r0.ok){msg.textContent=(r0.err==='exists')?'يوجد حساب مدير بالفعل':(r0.err==='code'?'رمز التهيئة غير صحيح':'تعذر إنشاء الحساب ('+r0.err+')');return}AUTH.user={u:u,role:'admin'};
+      const r0=await withTimeout(IK.setup(u,p,($('#setupCode')||{}).value||''),20000);
+      if(!r0){msg.textContent='تعذر الاتصال بالخادم (انتهت المهلة). تحقق من الإنترنت وحاول مرة أخرى.';return}
+      if(!r0.ok){msg.textContent=(r0.err==='exists')?'يوجد حساب مدير بالفعل':(r0.err==='code'?'رمز التهيئة غير صحيح':(r0.err==='net'?'تعذر الاتصال بالخادم، حاول بعد لحظات':'تعذر إنشاء الحساب ('+r0.err+')'));return}
+      AUTH.user={u:u,role:'admin'};
     }else{
-      const r1=await IK.login(u,p);
+      const r1=await withTimeout(IK.login(u,p),20000);
+      if(!r1){msg.textContent='تعذر الاتصال بالخادم (انتهت المهلة). تحقق من الإنترنت وحاول مرة أخرى.';return}
       if(!r1.ok){msg.textContent=(r1.err==='net')?'تعذر الاتصال بالخادم، حاول بعد لحظات':'اسم المستخدم أو كلمة المرور غير صحيحة';return}
       AUTH.user={u:u,role:r1.role};
     }
-    const dv=AUTH.access&&AUTH.access.find(y=>y.id===DEV);
-    if(!(dv&&dv.status==='approved')){
-      if(AUTH.user.role==='admin'||wasFirst){await DB.collection('access').doc(DEV).set({id:DEV,name:AUTH.user.u,ua:devInfo(),at:new Date().toISOString(),status:'approved'})}
-      else{AUTH.user=null;msg.textContent='يلزم موافقة المدير على هذا الجهاز أولاً';return}
+    if(AUTH.user.role==='admin'||wasFirst){
+      const dv=AUTH.access&&AUTH.access.find(y=>y.id===DEV);
+      if(!(dv&&dv.status==='approved')){try{await DB.collection('access').doc(DEV).set({id:DEV,name:AUTH.user.u,ua:devInfo(),at:new Date().toISOString(),status:'approved'})}catch(e){}}
+      try{Notification.requestPermission()}catch(e){}
     }
-    if(AUTH.user.role==='admin'){try{Notification.requestPermission()}catch(e){}}
     try{sessionStorage.setItem('sess',AUTH.user.u)}catch(e){}
-    msg.textContent='';$('#lgPass').value='';$('#lgConf2').value='';applyAuth();renderAll();
-  }catch(e){msg.textContent='تعذر تسجيل الدخول'}
+    msg.textContent='';$('#lgPass').value='';$('#lgConf2').value='';
+    renderLogin();applyAuth();renderAll();
+  }catch(e){msg.textContent='تعذر تسجيل الدخول. تحقق من الإنترنت وحاول مرة أخرى.'}
+  finally{go.disabled=false}
 });
 ['#lgUser','#lgPass','#lgConf2'].forEach(q=>$(q).addEventListener('keydown',e=>{if(e.key==='Enter')$('#lgGo').click()}));
 $('#outBtn').addEventListener('click',()=>{try{IK.logout()}catch(e){}AUTH.user=null;try{sessionStorage.removeItem('sess')}catch(e){}applyAuth()});

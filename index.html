@@ -1930,16 +1930,39 @@ async function mailOpen(X){
   let b=X.text;if(b.length>1500)b=b.slice(0,1500)+'...';
   try{window.location.href='mailto:?subject='+encodeURIComponent(X.subject)+'&body='+encodeURIComponent(b)}catch(e){copyText(X.text)}
 }
-async function xDeliver(X,file,blob,name){
-  if(X.mode==='wa'){
-    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name,text:X.text});return}catch(e){if(e&&e.name==='AbortError')return}}
-    if(DL){try{await DL.save({filename:name,data:blob})}catch(e){}}
-    waTextFallback(X);return;
-  }
+function xDlg(html,btns){
+  let o=document.getElementById('xdlg');if(o)o.remove();
+  o=document.createElement('div');o.id='xdlg';
+  o.style.cssText='position:fixed;inset:0;background:rgba(10,20,35,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+  const c=document.createElement('div');c.dir='rtl';
+  c.style.cssText='background:#fff;color:#0f1c2b;border-radius:14px;max-width:420px;width:100%;padding:18px;font:15px/1.7 Tahoma,Arial,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.35)';
+  const p=document.createElement('div');p.innerHTML=html;c.appendChild(p);
+  const r=document.createElement('div');r.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:14px';
+  btns.forEach(b=>{const e=document.createElement('button');e.className='btn'+(b.main?' primary':'');e.textContent=b.t;e.style.cssText='flex:1;min-width:120px;padding:10px 12px;font-size:14px';e.addEventListener('click',()=>{if(b.keep!==true)o.remove();b.f&&b.f()});r.appendChild(e)});
+  c.appendChild(r);o.appendChild(c);document.body.appendChild(o);return o;
+}
+async function xFallback(X,file,blob,name,why){
   let saved=false;
   if(DL){try{await DL.save({filename:name,data:blob});saved=true}catch(e){if(e&&e.code==='declined')return}}
-  await mailOpen(X);
-  toast(saved?'تم تنزيل ملف PDF ('+name+'). أرفقه يدوياً في الإيميل، الرابط لا يستطيع إرفاق الملف تلقائياً':'تعذر تنزيل الملف، لن يكون مرفقاً. أنشئ PDF من زر تحميل PDF وأرفقه يدوياً');
+  const wa=X.mode==='wa';
+  window.__xfb=(wa?'wa':'mail')+(saved?':saved':':nosave');
+  const msg='<b>'+esc(why||'هذا الجهاز أو المتصفح لا يسمح بإرفاق الملف تلقائياً.')+'</b><br>'+(saved?'تم تنزيل ملف PDF باسم: <span dir="ltr">'+esc(name)+'</span>.<br>لن يكون الملف مرفقاً تلقائياً، أرفقه بنفسك من التنزيلات بعد فتح '+(wa?'واتساب':'الإيميل')+'.':'تعذر تنزيل الملف، ولن يكون مرفقاً. أنشئ الملف من زر «تحميل PDF» ثم أرفقه بنفسك.');
+  xDlg(msg,[{t:wa?'فتح واتساب بالملخص':'فتح الإيميل بالملخص',main:true,f:()=>{wa?waTextFallback(X):mailOpen(X)}},{t:'نسخ الملخص',keep:true,f:()=>{copyText(X.text);toast('تم نسخ الملخص')}},{t:'إغلاق'}]);
+}
+async function xDeliver(X,file,blob,name){
+  const can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));
+  window.__xcan=can;
+  if(!can){await xFallback(X,file,blob,name,'مشاركة الملف غير مدعومة هنا (غالباً متصفح الكمبيوتر). افتح الرابط من الجوال لإرسال الملف مباشرة.');return}
+  const data={files:[file],title:X.subject||name,text:X.text};
+  try{await navigator.share(data);return}
+  catch(e){
+    if(e&&e.name==='AbortError')return;
+    if(e&&e.name==='NotAllowedError'){
+      xDlg('الملف جاهز. اضغط الزر لاختيار '+(X.mode==='wa'?'واتساب':'Gmail أو Outlook')+' وسيُرفق الملف مع الرسالة.',[{t:'مشاركة الملف الآن',main:true,keep:true,f:async()=>{try{await navigator.share(data);const o=document.getElementById('xdlg');o&&o.remove()}catch(e2){if(e2&&e2.name==='AbortError')return;const o=document.getElementById('xdlg');o&&o.remove();await xFallback(X,file,blob,name,'تعذرت مشاركة الملف.')}}},{t:'إلغاء'}]);
+      return;
+    }
+    await xFallback(X,file,blob,name,'تعذرت مشاركة الملف.');
+  }
 }
 const kpiHtml=st=>{const h=st.reduce((a,t)=>a+t.tot,0),a=st.reduce((a,t)=>a+t.amt,0);return '<div class="calc-total"><span>إجمالي الساعات</span><b>'+hrs(h)+'</b><span>إجمالي الرواتب المنصرفة</span><b>'+money(a)+' ريال</b><small>'+hcN(st)+' عامل'+'</small></div>'};
 function gridTbl(st,x,rg,m,cp){

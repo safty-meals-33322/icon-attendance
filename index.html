@@ -755,7 +755,7 @@ print(len(rows), "punches saved to", name)
 (function(){
 var SB='https://fvyslgkikgkuvuqpuuhd.supabase.co';
 var KEY='sb_publishable_cLLCxoru5p5DfXjzP6cohQ_qgsnUX2r';
-var ST={c:{},d:{}},USERS=[],TOKEN=null,ROLE=null,SCOPE=null,subs={},dirty=false,pushing=false,tm=null,lastVer=0,FIRST=false,STALE=false;
+var LOCKS=[],ST={c:{},d:{}},USERS=[],TOKEN=null,ROLE=null,SCOPE=null,subs={},dirty=false,pushing=false,tm=null,lastVer=0,FIRST=false,STALE=false;
 function rpc(fn,args){
   return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})})
    .then(function(r){return r.text().then(function(t){if(!r.ok)throw new Error(fn+' '+r.status+' '+t.slice(0,120));try{return JSON.parse(t)}catch(e){return null}})});
@@ -813,7 +813,7 @@ function push(){
       return}
     else{console.warn('att_put',r);setTimeout(push,4000);return}
     if(dirty&&!STALE)schedule();
-  }).catch(function(e){pushing=false;console.warn('att_put failed',e);setTimeout(push,4000)});
+  }).catch(function(e){pushing=false;if(e&&/LOCKED\|/.test(String(e.message))){onLocked(e);return}console.warn('att_put failed',e);setTimeout(push,4000)});
 }
 function schedule(){dirty=true;clearTimeout(tm);tm=setTimeout(push,900)}
 function snapCol(n){
@@ -823,6 +823,20 @@ function snapCol(n){
 }
 function snapDoc(p){var v=ST.d[p];return {exists:!!v,id:p,data:function(){return v},metadata:{fromCache:false}}}
 function deny(){throw new Error('forbidden')}
+function closedMonths(){return LOCKS.filter(function(x){return x.status==='closed'}).map(function(x){return x.month})}
+function pullLocks(){if(!TOKEN)return Promise.resolve(LOCKS);return rpc('att_locks_get',{p_token:TOKEN}).then(function(r){if(r&&r.ok){LOCKS=r.locks||[];try{window.dispatchEvent(new Event('ik-locks'))}catch(e){}}return LOCKS}).catch(function(){return LOCKS})}
+function lockCheck(cn,id){
+  if(cn!=='punches'&&cn!=='hadj'&&cn!=='pfix')return;
+  var m=/(\d{4}-\d{2})-\d{2}/.exec(String(id));if(!m)return;
+  if(closedMonths().indexOf(m[1])>=0){var e=new Error('locked');e.locked=true;e.month=m[1];e.code='مغلق';throw e}
+}
+function onLocked(e){
+  var mm=/LOCKED\|([^|]*)\|/.exec(String(e&&e.message||''));
+  var what=mm&&/^\d{4}-\d{2}$/.test(mm[1])?('شهر '+mm[1]+' مغلق'):'الأسعار وقواعد الدوام مقفلة لوجود شهر مغلق';
+  STALE=true;dirty=false;pullLocks();
+  banner('تم رفض آخر تعديل: '+what+'. لفتحه: الإعدادات ثم «فتح الشهر» مع كتابة السبب. جاري تحديث الصفحة بالبيانات المحفوظة...');
+  loadState().then(function(){STALE=false;setTimeout(function(){var el=document.querySelector('#netNote');if(el&&!STALE&&/تم رفض/.test(el.textContent))el.hidden=true},20000)}).catch(function(){STALE=false});
+}
 function docRef(cn,id){
   var path=cn+'/'+id;
   function w(fn){
@@ -836,6 +850,7 @@ function docRef(cn,id){
       ST.c[cn]=ST.c[cn]||{};var o1=ST.c[cn][id]?JSON.parse(JSON.stringify(ST.c[cn][id])):null;fn();diffLog(cn,id,o1,ST.c[cn][id]);notify('c:'+cn);notify('d:'+path);schedule();return;
     }
     if(STALE)deny();
+    lockCheck(cn,id);
     if(ROLE==='supervisor'){if(cn!=='punches'&&cn!=='pfix'&&cn!=='hadj')deny()}else if(ROLE!=='admin')deny();
     ST.c[cn]=ST.c[cn]||{};var o0=ST.c[cn][id]?JSON.parse(JSON.stringify(ST.c[cn][id])):null;fn();diffLog(cn,id,o0,ST.c[cn][id]);notify('c:'+cn);notify('d:'+path);schedule();
   }
@@ -858,7 +873,7 @@ function loadState(){return rpc('att_get',{p_token:TOKEN,p_dev:dev()}).then(func
   if(r&&r.ok){ROLE=r.role;SCOPE=r.scope_kind?{k:r.scope_kind,v:r.scope_val}:null;lastVer=r.ver;USERS=r.users||[];applyData(r.data);notify('c:users');return true}
   persistTok(null);ROLE=null;USERS=[];try{sessionStorage.removeItem('sess')}catch(e){}return false;
 })}
-function afterAuth(){return loadState().then(function(){return loadUsers()})}
+function afterAuth(){return loadState().then(function(){return loadUsers()}).then(function(){pullLocks()})}
 window.IK={
  setup:function(u,p,code){return rpc('att_setup',{p_u:u,p_p:p,p_code:code}).then(function(r){
    if(r&&r.token){persistTok(r.token);ROLE='admin';return afterAuth().then(function(){return {ok:true}}) }
@@ -870,7 +885,7 @@ window.IK={
  deluser:function(u){return rpc('att_deluser',{p_token:TOKEN,p_u:u}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},
  logout:function(){if(TOKEN)rpc('att_logout',{p_token:TOKEN}).catch(function(){});persistTok(null);ROLE=null},
  token:function(){return TOKEN},role:function(){return ROLE},ver:function(){return lastVer},
- firstRun:function(){return FIRST},stale:function(){return STALE},rpc:rpc
+ firstRun:function(){return FIRST},stale:function(){return STALE},rpc:rpc,locks:function(){return LOCKS},pullLocks:pullLocks
 };
 window.claude={use:function(n){
   if(n==='db'){
@@ -935,7 +950,7 @@ async function saveFile(name,text){
 const csvCell=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const toCsv=rows=>rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
 const isViewer=()=>{try{return !!(AUTH.user&&AUTH.user.role!=='admin')}catch(e){return false}};const isSup=()=>{try{return !!(AUTH.user&&AUTH.user.role==='supervisor')}catch(e){return false}};
-async function safe(fn){if(isViewer()&&!isSup()){toast('حسابك للمشاهدة فقط');return false}try{await fn();return true}catch(e){toast('تعذر الحفظ ('+((e&&e.code)||'خطأ')+')');return false}}
+async function safe(fn){if(isViewer()&&!isSup()){toast('حسابك للمشاهدة فقط');return false}try{await fn();return true}catch(e){if(e&&e.locked){toast('الشهر '+e.month+' مغلق: التعديل مرفوض. لفتحه اذهب إلى الإعدادات ثم «فتح الشهر» واكتب السبب.');return false}toast('تعذر الحفظ ('+((e&&e.code)||'خطأ')+')');return false}}
 function needDb(){if(isViewer()&&!isSup()){toast('حسابك للمشاهدة فقط');return false}if(!DB){toast('التخزين غير متاح في هذا العرض. افتح الصفحة من حسابك');return false}return true}
 
 /* ---------- indexes ---------- */
@@ -4366,7 +4381,7 @@ function renderLogs(){
     anchor.insertAdjacentElement('afterend',box);
   }
   const list=Object.values(S.logs||{}).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,40);
-  const L={rate:'سعر ساعة',hours:'ساعات',invoice:'فاتورة',punch:'تصحيح بصمة'};
+  const L={rate:'سعر ساعة',hours:'ساعات',invoice:'فاتورة',punch:'تصحيح بصمة',lock:'إغلاق/فتح شهر',restore:'استرجاع نسخة'};
   box.innerHTML='<div class="card" style="margin-top:12px"><h3 style="margin:0 0 8px">سجل التعديلات</h3>'+
     (list.length?'<div class="tablebox"><table><thead><tr><th>الوقت</th><th>بواسطة</th><th>النوع</th><th>التفاصيل</th></tr></thead><tbody>'+
     list.map(r=>'<tr><td>'+dmy(String(r.at).slice(0,10))+' '+String(r.at).slice(11,16)+'</td><td>'+esc(r.by||'—')+'</td><td>'+esc(L[r.kind]||r.kind)+'</td><td>'+esc(r.txt)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">لا توجد تعديلات مسجلة بعد.</p>')+'</div>';
@@ -4888,4 +4903,95 @@ section{padding-bottom:8px}
 .tk-exp{color:#ffd166;font-weight:700}.tk-exp.bad{color:#ff8a80}
 
 </style>
+<script>
+(function(){
+var IK=window.IK;if(!IK)return;
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(m){var t=$('#toast');if(!t)return;t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},5000)}
+function dt(s){if(!s)return '—';var d=new Date(s);if(isNaN(d))return String(s).slice(0,16);var p=function(n){return String(n).padStart(2,'0')};
+  var c=new Date(d.getTime()+2*3600*1000);return p(c.getUTCDate())+'/'+p(c.getUTCMonth()+1)+'/'+c.getUTCFullYear()+' '+p(c.getUTCHours())+':'+p(c.getUTCMinutes())}
+function ML(m){var N=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];var a=String(m).split('-');return (N[(+a[1])-1]||a[1])+' '+a[0]}
+function isAdmin(){return IK.role&&IK.role()==='admin'}
+function call(fn,args){return IK.rpc(fn,args)}
+var BK=[];
+function bar(){
+  var L=IK.locks?IK.locks():[];var cl=L.filter(function(x){return x.status==='closed'});
+  var b=$('#lockBar');
+  if(!cl.length){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='lockBar';b.style.cssText='background:#7a1f1f;color:#fff;padding:6px 12px;font-size:13px;text-align:center;position:sticky;top:0;z-index:50';document.body.insertBefore(b,document.body.firstChild)}
+  b.textContent='🔒 أشهر مغلقة: '+cl.map(function(x){return ML(x.month)}).join('، ')+' · التعديل فيها مرفوض إلا بعد «فتح الشهر» بسبب مكتوب';
+}
+function badge(){
+  var m=$('#mMonth');if(!m)return;var host=m.closest('.field');if(!host)return;
+  var e=$('#mLockBadge');if(!e){e=document.createElement('span');e.id='mLockBadge';e.style.cssText='display:inline-block;margin-top:4px;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:700';host.appendChild(e)}
+  var L=(IK.locks?IK.locks():[]).filter(function(x){return x.month===m.value});var x=L[0];
+  if(x&&x.status==='closed'){e.textContent='🔒 مغلق منذ '+dt(x.closed_at);e.style.background='#fde8e8';e.style.color='#7a1f1f';e.hidden=false;e.title=x.reason||''}
+  else if(x){e.textContent='🔓 مفتوح (أُعيد فتحه)';e.style.background='#fff4d6';e.style.color='#7a5a00';e.hidden=false}
+  else{e.textContent='';e.hidden=true}
+}
+function lockCard(){
+  var p=$('#p-setup');if(!p||!isAdmin())return;
+  var c=$('#lkmCard');
+  if(!c){c=document.createElement('div');c.className='card';c.id='lkmCard';c.style.marginTop='12px';
+    c.innerHTML='<h2 style="margin:0 0 8px">إغلاق الأشهر</h2><p class="muted" style="font-size:13px;margin:0 0 8px">بعد إصدار فواتير شهر، أغلقه: أي تعديل على سعر أو ساعات أو بصمة داخل شهر مغلق يُرفض. لا يُفتح إلا بكتابة سبب، ويُسجل في سجل التعديلات.</p>'+
+      '<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><div class="field"><label for="lkMonth">الشهر</label><input type="month" id="lkMonth"></div><div class="field"><label for="lkNote">ملاحظة (اختياري)</label><input id="lkNote" style="width:220px"></div><button class="btn primary" id="lkClose">إغلاق الشهر</button></div>'+
+      '<div id="lkTbl" style="margin-top:10px"></div><p class="muted" style="font-size:12.5px;margin:8px 0 0">ملاحظة: ما دام أي شهر مغلقاً، تعديل أسعار الساعات وقواعد الدوام العامة مرفوض أيضاً لأنها تؤثر على كل الأشهر.</p>';
+    p.appendChild(c);
+    var d=new Date();$('#lkMonth').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    $('#lkClose').onclick=async function(){
+      var m=$('#lkMonth').value;if(!m){toast('اختر الشهر');return}
+      if(!confirm('إغلاق شهر '+ML(m)+'؟ بعد الإغلاق لن يمكن تعديل أي سعر أو ساعات أو بصمة فيه.'))return;
+      var r=await call('att_month_close',{p_token:IK.token(),p_month:m,p_note:$('#lkNote').value||''}).catch(function(){return null});
+      if(r&&r.ok){toast('تم إغلاق شهر '+ML(m));$('#lkNote').value='';await IK.pullLocks();draw()}else toast('تعذر الإغلاق');
+    };
+    c.addEventListener('click',async function(e){
+      var b=e.target.closest('[data-lkopen]');if(!b)return;var m=b.dataset.lkopen;
+      var why=prompt('فتح شهر '+ML(m)+': اكتب سبب الفتح (5 حروف على الأقل). سيُسجل في سجل التعديلات.');
+      if(why==null)return;why=why.trim();if(why.length<5){toast('السبب مطلوب (5 حروف على الأقل)');return}
+      var r=await call('att_month_open',{p_token:IK.token(),p_month:m,p_reason:why}).catch(function(){return null});
+      if(r&&r.ok){toast('تم فتح الشهر وتسجيل السبب');await IK.pullLocks();draw()}else toast('تعذر فتح الشهر');
+    });
+  }
+  var L=(IK.locks?IK.locks():[]);
+  $('#lkTbl').innerHTML=L.length?'<div class="tablebox"><table><thead><tr><th>الشهر</th><th>الحالة</th><th>تاريخ الإغلاق</th><th>بواسطة</th><th>السجل</th><th></th></tr></thead><tbody>'+
+    L.map(function(x){var h=(x.history||[]).map(function(a){return (a.action==='close'?'إغلاق':'فتح')+' '+dt(a.at)+' ('+esc(a.by||'')+')'+(a.reason?': '+esc(a.reason):'')}).join('<br>');
+      return '<tr><td>'+esc(ML(x.month))+'</td><td>'+(x.status==='closed'?'<b style="color:#7a1f1f">🔒 مغلق</b>':'🔓 مفتوح')+'</td><td>'+(x.status==='closed'?dt(x.closed_at):'—')+'</td><td>'+esc(x.closed_by||'')+'</td><td style="font-size:12.5px">'+h+'</td><td>'+(x.status==='closed'?'<button class="btn" data-lkopen="'+esc(x.month)+'">فتح الشهر</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="muted">لا توجد أشهر مغلقة.</p>';
+}
+function bkCard(){
+  var p=$('#p-setup');if(!p||!isAdmin())return;
+  var c=$('#bsCard');
+  if(!c){c=document.createElement('div');c.className='card';c.id='bsCard';c.style.marginTop='12px';
+    c.innerHTML='<h2 style="margin:0 0 8px">النسخ الاحتياطي التلقائي</h2><p class="muted" style="font-size:13px;margin:0 0 8px">يأخذ النظام نسخة تلقائية كل يوم دون أن تضغط شيئاً، ويحتفظ بها 30 يوماً. النسخة اليومية تمثل حالة البيانات في بداية ذلك اليوم.</p><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="bsNow">أخذ نسخة الآن</button><span id="bsMsg" class="muted"></span></div><div id="bsTbl" style="margin-top:10px"></div>';
+    p.appendChild(c);
+    $('#bsNow').onclick=async function(){
+      var r=await call('att_backup_now',{p_token:IK.token(),p_note:'يدوية من الإعدادات'}).catch(function(){return null});
+      if(r&&r.ok){toast('تم حفظ نسخة الآن');loadBk()}else toast('تعذر حفظ النسخة');
+    };
+    c.addEventListener('click',async function(e){
+      var b=e.target.closest('[data-bsrest]');if(!b)return;var id=+b.dataset.bsrest;var x=BK.find(function(y){return y.id===id});if(!x)return;
+      var msg='تحذير: الرجوع لنسخة يوم '+x.day+' (حالة البيانات '+dt(x.state_at||x.taken_at)+', '+x.emps+' موظف، '+x.punch_days+' يوم بصمات) سيستبدل كل البيانات الحالية: أي بصمات أو تعديلات أو فواتير بعد هذه النسخة ستُحذف من الشاشة (وتبقى نسخة أمان تُحفظ قبل الاسترجاع). تبقى صلاحيات الدخول وسجل التعديلات كما هي.\n\nللتأكيد اكتب: استرجاع';
+      var t=prompt(msg);if(t==null)return;
+      if(t.trim()!=='استرجاع'){toast('لم يتم الاسترجاع: الكلمة غير مطابقة');return}
+      var r=await call('att_restore',{p_token:IK.token(),p_id:id,p_confirm:'RESTORE'}).catch(function(){return null});
+      if(r&&r.ok){toast('تم الاسترجاع. جاري تحديث الصفحة...');setTimeout(function(){location.reload()},1500)}else toast('تعذر الاسترجاع، لم يتغير شيء');
+    });
+  }
+  drawBk();
+}
+var KL={daily:'تلقائية',manual:'يدوية','pre-restore':'أمان قبل استرجاع'};
+function drawBk(){var t=$('#bsTbl');if(!t)return;
+  t.innerHTML=BK.length?'<div class="tablebox"><table><thead><tr><th>اليوم</th><th>النوع</th><th>حالة البيانات</th><th>موظفون</th><th>أيام بصمات</th><th>فواتير</th><th></th></tr></thead><tbody>'+
+   BK.map(function(x){return '<tr><td>'+esc(x.day)+'</td><td>'+esc(KL[x.kind]||x.kind)+'</td><td>'+dt(x.state_at||x.taken_at)+'</td><td>'+x.emps+'</td><td>'+x.punch_days+'</td><td>'+x.invoices+'</td><td><button class="btn danger" data-bsrest="'+x.id+'">رجوع لنسخة يوم '+esc(x.day)+'</button></td></tr>'}).join('')+'</tbody></table></div>':'<p class="muted">لا توجد نسخ بعد.</p>'}
+async function loadBk(){if(!isAdmin()||!IK.token())return;var r=await call('att_backup_list',{p_token:IK.token()}).catch(function(){return null});if(r&&r.ok){BK=r.list||[];drawBk()}}
+function draw(){bar();badge();lockCard();bkCard()}
+window.addEventListener('ik-locks',draw);
+setInterval(function(){badge();if(IK.token()&&IK.role()){lockCard();bkCard()}},1500);
+(function boot(n){if(IK.token()&&IK.role()){IK.pullLocks().then(function(){draw();loadBk()});return}if(n<120)setTimeout(function(){boot(n+1)},1000)})(0);
+setInterval(function(){if(IK.token())IK.pullLocks().then(bar)},60000);
+setInterval(loadBk,300000);
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='mMonth')badge()});
+})();
+</script>
+
 </body></html>

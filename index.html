@@ -4065,6 +4065,14 @@ $('#alAll').addEventListener('click',async()=>{
   alMemo.sig='';renderAlerts();toast('تم حل '+n+' تنبيه');
 });
 
+let __dayInit=false;
+function initDayDefaults(){
+  if(__dayInit)return;const ks=Object.keys(S.punchDocs||{}).filter(k=>k<=TODAY).sort();if(!ks.length)return;__dayInit=true;
+  const last=ks[ks.length-1];
+  if(!S.punchDocs[TODAY]){if(S.date===TODAY)S.date=last;if(!S.tkDate)S.tkDate=last}
+  const cur=TODAY.slice(0,7),cnt={};ks.forEach(k=>{const m=k.slice(0,7);cnt[m]=(cnt[m]||0)+1});
+  if((cnt[cur]||0)<5){const ms=Object.keys(cnt).filter(m=>m<=cur&&cnt[m]>=5).sort();if(ms.length){const el=document.getElementById('mMonth');if(el&&el.value===cur)el.value=ms[ms.length-1]}}
+}
 function startDb(){
   const note=$('#netNote');
   const timer=setTimeout(()=>{note.textContent='تعذر الوصول للبيانات حتى الآن. قد تكون البيانات المعروضة غير محدثة.';note.hidden=false},10000);
@@ -4073,7 +4081,7 @@ function startDb(){
   DB.collection('employees').onSnapshot(s=>{S.emps=s.docs.map(d=>Object.assign({id:d.id},d.data()));ok(s);rebuild()},err);
   DB.collection('events').onSnapshot(s=>{S.events=s.docs.map(d=>Object.assign({id:d.id},d.data()));ok(s);renderAll()},err);
   DB.collection('hadj').onSnapshot(s=>{S.hadj={};s.docs.forEach(d=>{S.hadj[d.id]=d.data()});ok(s);renderAll()},err);
-  DB.collection('punches').onSnapshot(s=>{S.punchDocs={};s.docs.forEach(d=>{S.punchDocs[d.id]=d.data()});ok(s);rebuild()},err);
+  DB.collection('punches').onSnapshot(s=>{S.punchDocs={};s.docs.forEach(d=>{S.punchDocs[d.id]=d.data()});try{initDayDefaults()}catch(e){console.error(e)}ok(s);rebuild()},err);
   DB.collection('receipts').onSnapshot(s=>{S.receipts={};s.docs.forEach(d=>{S.receipts[d.id]=d.data()});ok(s);renderDaily();resolveNames()},err);
   DB.collection('users').onSnapshot(s=>{AUTH.users=s.docs.map(d=>d.data());ok(s);renderLogin()},err);
   DB.collection('access').onSnapshot(s=>{AUTH.access=s.docs.map(d=>d.data());ok(s);renderLogin()},err);

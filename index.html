@@ -804,7 +804,12 @@ function push(){
     pushing=false;
     if(r&&r.ok){dirty=false;lastVer=r.ver}
     else if(r&&r.err==='stale'){STALE=true;dirty=false;lastVer=r.ver;
-      banner('عُدّلت البيانات من جهاز آخر بعد فتح هذه الصفحة. لم يُحفظ آخر تغيير هنا حتى لا يُلغي عمل الجهاز الآخر. أعد تحميل الصفحة ثم أعد المحاولة.');return}
+      banner('البيانات عُدّلت من جهاز آخر. جاري تحديث الصفحة تلقائياً...');
+      loadState().then(function(ok){
+        if(ok){STALE=false;banner('تم تحديث البيانات لأنها عُدّلت من جهاز آخر. آخر تغيير لم يُحفظ، من فضلك أعد إدخاله.');setTimeout(function(){var el=document.querySelector('#netNote');if(el&&!STALE&&/تم تحديث البيانات/.test(el.textContent))el.hidden=true},20000)}
+        else banner('تعذر تحديث البيانات. أعد تحميل الصفحة وسجل الدخول ثم أعد المحاولة.')
+      }).catch(function(){banner('تعذر تحديث البيانات. أعد تحميل الصفحة ثم أعد المحاولة.')});
+      return}
     else{console.warn('att_put',r);setTimeout(push,4000);return}
     if(dirty&&!STALE)schedule();
   }).catch(function(e){pushing=false;console.warn('att_put failed',e);setTimeout(push,4000)});

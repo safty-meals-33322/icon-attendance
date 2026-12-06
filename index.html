@@ -149,14 +149,14 @@ pre{direction:ltr;text-align:left;overflow-x:auto;background:color-mix(in srgb,v
 .ar-rule .ar-v{display:flex;gap:6px;align-items:center;flex:1 1 200px;min-width:0}.ar-rule input[type=number]{width:84px}
 .mg-filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-bottom:14px}.mg-filters select,.mg-filters input{height:36px}
 .mg-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:14px}
-.mg-k{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:relative;overflow:hidden}
+.mg-k{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;position:relative;overflow:hidden}
 .mg-k:before{content:"";position:absolute;top:0;bottom:0;inset-inline-start:0;width:4px;background:var(--c,var(--accent))}
 .mg-k small{display:block;color:var(--muted);font-size:12.5px;margin-bottom:6px}
 .mg-k b{display:block;font-family:var(--font-head);font-size:25px;line-height:1.15;font-variant-numeric:tabular-nums}
 .mg-k .dl{display:inline-block;margin-top:8px;font-size:12px;padding:1px 9px;border-radius:99px;font-weight:700;background:rgba(127,127,127,.15);color:var(--muted)}
 .mg-k .dl.up{background:rgba(23,128,60,.15);color:#17803c}.mg-k .dl.dn{background:rgba(214,43,52,.15);color:#d62b34}.mg-k .dl.nt{background:rgba(15,95,168,.13);color:var(--accent)}
 .mg-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-bottom:14px}
-.mg-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.mg-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-width:0}
 .mg-card h3{margin:0 0 12px;font-size:15px}
 .mg-grid .s12{grid-column:span 12}.mg-grid .s7{grid-column:span 7}.mg-grid .s5{grid-column:span 5}
 @media (max-width:900px){.mg-grid .s7,.mg-grid .s5{grid-column:span 12}.mg-k b{font-size:22px}}
@@ -223,7 +223,7 @@ select{text-overflow:ellipsis}
 .ex-filt select,.ex-filt input,.ex-filt .btn{width:100%;min-width:0;height:38px}
 .ex-period{display:flex;flex-wrap:wrap;gap:6px 22px;background:color-mix(in srgb,#f5b800 14%,var(--surface));border:1px solid color-mix(in srgb,#f5b800 55%,var(--line));border-inline-start:5px solid #f5b800;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13.5px}
 .ex-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:14px}
-.ex-k{text-align:start;font:inherit;color:var(--ink);cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:relative;overflow:hidden;transition:box-shadow .15s,transform .15s}
+.ex-k{text-align:start;font:inherit;color:var(--ink);cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;position:relative;overflow:hidden;transition:box-shadow .15s,transform .15s}
 .ex-k:before{content:"";position:absolute;top:0;bottom:0;inset-inline-start:0;width:5px;background:var(--c)}
 .ex-k:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(11,42,74,.12)}
 .ex-k[aria-pressed="true"]{border-color:#f5b800;box-shadow:0 0 0 2px rgba(245,184,0,.4)}
@@ -231,7 +231,7 @@ select{text-overflow:ellipsis}
 .ex-dl{display:inline-block;margin-top:8px;font-size:12px;padding:1px 9px;border-radius:99px;font-weight:700;background:rgba(127,127,127,.15);color:var(--muted)}
 .ex-dl.up{background:rgba(23,128,60,.15);color:#17803c}.ex-dl.dn{background:rgba(214,43,52,.15);color:#d62b34}.ex-dl.nt{background:rgba(11,42,74,.1);color:var(--accent)}
 .ex-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
-.ex-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0;margin-bottom:14px}.ex-grid .ex-card{margin-bottom:0}
+.ex-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-width:0;margin-bottom:14px}.ex-grid .ex-card{margin-bottom:0}
 .ex-card.wide{grid-column:1/-1}.ex-card h3{margin:0 0 4px;font-size:15.5px;color:var(--accent)}.ex-sub{margin:0 0 10px;color:var(--muted);font-size:12.5px}.ex-h4{margin:14px 0 4px;font-size:13.5px}
 .ex-ins ul{margin:6px 0 0;padding-inline-start:20px}.ex-ins li{margin:5px 0}
 .ex-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin:0 0 8px}.ex-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:5px}
@@ -663,6 +663,8 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
           <button class="btn primary" id="mPdf">تحميل PDF</button>
           <button class="btn" id="mPrint">ملف للطباعة</button>
           <button class="btn" id="mCopy">نسخ ملخص الشهر</button>
+          <button class="btn" id="mWa">إرسال على واتساب</button>
+          <button class="btn" id="mMail">إرسال بالإيميل</button>
           <button class="btn" id="mXls">تصدير Excel</button>
           <button class="btn" id="mMgmt">تقرير الإدارة PDF (صفحة)</button>
           <button class="btn" id="mInv">فاتورة المقاول لنفس الفترة</button>
@@ -1833,6 +1835,74 @@ $('#dPrint').addEventListener('click',()=>{
 ['change','input'].forEach(ev=>['#mShift','#mPay','#mSup','#mFrom','#mTo'].forEach(q=>$(q).addEventListener(ev,renderMonthly)));
 $('#mPdf').addEventListener('click',()=>{outMode='pdf';$('#mPrint').click();outMode='html'});
 $('#mCopy').addEventListener('click',()=>copyText(monthlySummaryText()));
+function monthShareText(){
+  const m=$('#mMonth').value,st=monthStats(m,mFilt(),mRng());
+  const k=$('#mKind'),lab=k&&k.selectedOptions&&k.selectedOptions[0]?k.selectedOptions[0].textContent:'';
+  const h=st.reduce((a,t)=>a+t.tot,0),a=st.reduce((a,t)=>a+t.amt,0);
+  const head='تقرير الحضور الشهري - '+m+rngTxt();
+  return [head,'الفئة: '+lab,'إجمالي العمال: '+hcN(st),'إجمالي الساعات: '+hrs(h),'إجمالي التكلفة: '+money(a)+' ريال سعودي'].join('\n');
+}
+const AR_MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function execSummaryHtml(m,st,rng){
+  const lg=$('.logo'),logo=lg?lg.src:'';
+  const yy=m.slice(0,4),mn=AR_MON[+m.slice(5,7)-1]||m;
+  const k=$('#mKind'),kl=k&&k.selectedOptions&&k.selectedOptions[0]?k.selectedOptions[0].textContent:'';
+  const sum=f=>st.reduce((a,t)=>a+f(t),0);
+  const n=hcN(st),hours=sum(t=>t.tot),cost=sum(t=>t.amt);
+  const days=monthDays(m).filter(d=>!rng||(+d.slice(8)>=rng[0]&&+d.slice(8)<=rng[1]));
+  const cnt=days.map(d=>st.reduce((a,t)=>a+((t.dm[+d.slice(8)-1]||{}).k==='present'?1:0),0));
+  const worked=cnt.filter(c=>c>0).length;
+  const wk=(S.cfg.weekend||[5]);
+  const mx=Math.max.apply(null,cnt.concat([1])),avg=worked?Math.round(cnt.reduce((a,c)=>a+c,0)/worked):0,pk=cnt.indexOf(Math.max.apply(null,cnt));
+  const pr=sum(t=>t.present),ab=sum(t=>t.absent),rate=(pr+ab)?Math.round(pr/(pr+ab)*1000)/10:0;
+  const job={};st.forEach(t=>{const key=t.emp.job||'غير محدد',o=job[key]=job[key]||{c:0,h:0,n:0};o.c+=t.amt;o.h+=t.tot;o.n++});
+  let jk=Object.keys(job).filter(x=>job[x].c>0).sort((a,b)=>job[b].c-job[a].c);
+  const top=jk,rest=[];
+  const rows=top.map(x=>({k:x,c:job[x].c,n:job[x].n}));
+  if(rest.length)rows.push({k:'مهن أخرى ('+rest.length+')',c:rest.reduce((a,x)=>a+job[x].c,0),n:rest.reduce((a,x)=>a+job[x].n,0)});
+  const cmax=Math.max.apply(null,rows.map(r=>r.c).concat([1]));
+  const perm=st.filter(t=>t.emp.kind!=='ext'&&!isExcl(t.emp)),dly=st.filter(t=>t.emp.kind==='ext'&&!isExcl(t.emp));
+  const pH=perm.reduce((a,t)=>a+t.tot,0),dH=dly.reduce((a,t)=>a+t.tot,0),dC=dly.reduce((a,t)=>a+t.amt,0),pC=perm.reduce((a,t)=>a+t.amt,0);
+  const co={};st.filter(t=>t.emp.kind==='ext'&&!isExcl(t.emp)).forEach(t=>{const key=(t.emp.sup||'').trim()||'بدون شركة',o=co[key]=co[key]||{n:0,h:0,c:0};o.n++;o.h+=t.tot;o.c+=t.amt});
+  const cok=Object.keys(co).sort((a,b)=>co[b].c-co[a].c||co[b].n-co[a].n),cmx=Math.max.apply(null,cok.map(x=>co[x].c).concat([1]));
+  const NV='#0c4470',BL='#0f5fa8',RD='#d62b34',GR='#566478',LG='#e8eef5';
+  const card=(l,v,u)=>'<div style="flex:1;background:#fff;border:1px solid #d5deea;border-top:4px solid '+RD+';border-radius:8px;padding:16px 8px;text-align:center"><div style="font-size:13px;color:'+GR+'">'+l+'</div><div style="font-size:28px;font-weight:700;color:'+NV+';margin-top:4px;direction:ltr">'+v+'</div><div style="font-size:11px;color:'+GR+';height:14px">'+(u||'')+'</div></div>';
+  const box=(t,b,sty)=>'<div style="background:#fff;border:1px solid #d5deea;border-radius:8px;padding:12px 16px;'+(sty||'')+'"><div style="font-size:14px;font-weight:700;color:'+NV+';margin-bottom:10px">'+t+'</div>'+b+'</div>';
+  const tradeBars=rows.length?rows.map(r=>'<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><div style="width:170px;font-size:11.5px;color:#0f1c2b;text-align:right">'+esc(r.k)+'</div><div style="flex:1;background:'+LG+';height:16px;border-radius:3px;direction:ltr"><div style="width:'+Math.max(2,Math.round(r.c/cmax*100))+'%;height:16px;background:'+BL+';border-radius:3px"></div></div><div style="width:92px;font-size:12.5px;font-weight:700;color:'+NV+';text-align:left;direction:ltr">'+money(r.c)+'</div></div>').join(''):'<div style="color:'+GR+';font-size:12px">لا توجد تكلفة للفترة.</div>';
+  const colH=108;
+  const cols='<div style="display:flex;align-items:flex-end;gap:3px;height:'+(colH+14)+'px;border-bottom:1px solid #94a3b8;direction:ltr">'+cnt.map((c,i)=>{const wd=wk.indexOf(parseYmd(days[i]).getDay())>=0;return '<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:'+(colH+14)+'px"><div style="font-size:7.5px;color:'+GR+';line-height:10px">'+(c||'')+'</div><div style="width:100%;background:'+(wd?'#c3ccd8':BL)+';height:'+(c?Math.max(2,Math.round(c/mx*colH)):1)+'px;border-radius:2px 2px 0 0"></div></div>'}).join('')+'</div><div style="display:flex;gap:3px;direction:ltr;font-size:7.5px;color:'+GR+';margin-top:2px">'+days.map(d=>'<div style="flex:1;text-align:center">'+(+d.slice(8))+'</div>').join('')+'</div>';
+  const tot=pH+dH||1,ang=dH/tot*2*Math.PI,R=62,C=2*Math.PI*R;
+  const donut='<svg width="160" height="160" viewBox="0 0 160 160"><circle cx="80" cy="80" r="'+R+'" fill="none" stroke="'+NV+'" stroke-width="26"/><circle cx="80" cy="80" r="'+R+'" fill="none" stroke="'+BL+'" stroke-width="26" stroke-dasharray="'+(C*dH/tot).toFixed(2)+' '+C.toFixed(2)+'" transform="rotate(-90 80 80)"/></svg>';
+  const lgd=(c,l,a,b,d,pc)=>'<div style="margin:4px 0"><div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#0f1c2b"><span style="display:inline-block;width:11px;height:11px;border-radius:2px;background:'+c+'"></span>'+l+'</div><div style="font-size:11px;color:'+GR+';margin-right:17px;line-height:1.55">'+a+' عامل · '+b+' ساعة'+(d?' · '+d+' ريال':'')+' · '+pc+'%'+'</div></div>';
+  const split='<div style="display:flex;align-items:center;gap:12px;justify-content:center"><div style="direction:ltr">'+donut+'</div><div>'+lgd(BL,'عمالة يومية',dly.length,hrs(dH),money(dC),Math.round(dH/tot*1000)/10)+lgd(NV,'موظفون معينون',perm.length,hrs(pH),pC?money(pC):'',Math.round(pH/tot*1000)/10)+'<div style="font-size:10px;color:'+GR+';margin-top:4px">النسبة حسب ساعات العمل</div></div></div>';
+  const cr=(a,b,c,d,e,sty)=>'<div style="display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid #e3e9f1;'+(sty||'')+'"><div style="width:150px;font-size:13px">'+a+'</div><div style="width:70px;text-align:center;font-size:13px">'+b+'</div><div style="width:90px;text-align:center;font-size:13px;direction:ltr">'+c+'</div><div style="width:105px;text-align:left;font-size:13px;font-weight:700;direction:ltr">'+d+'</div><div style="flex:1;direction:ltr">'+e+'</div></div>';
+  const coTbl=cr('الشركة','العمالة','الساعات','التكلفة ريال','','font-size:12px;color:'+GR+';font-weight:700;border-bottom:2px solid '+NV)+cok.map(x=>cr(esc(x),co[x].n,hrs(co[x].h),money(co[x].c),'<div style="height:14px;background:'+LG+';border-radius:3px"><div style="width:'+Math.max(2,Math.round(co[x].c/cmx*100))+'%;height:14px;background:'+BL+';border-radius:3px"></div></div>')).join('')+cr('الإجمالي',cok.reduce((a,x)=>a+co[x].n,0),hrs(cok.reduce((a,x)=>a+co[x].h,0)),money(cok.reduce((a,x)=>a+co[x].c,0)),'','font-weight:700;color:'+NV+';border-bottom:0;border-top:2px solid '+NV);
+  const miss=days.filter((d,i)=>cnt[i]===0&&wk.indexOf(parseYmd(d).getDay())<0).map(d=>(+d.slice(8))+' '+mn);
+  const partial=m===TODAY.slice(0,7);
+  const notes=[];
+  if(partial)notes.push('الشهر غير مكتمل، الأرقام حتى '+dmy(TODAY)+'.');
+  if(miss.length)notes.push('ملاحظة بيانات: لا توجد بصمات مسجلة في '+(miss.length>1?'الأيام':'اليوم')+' '+miss.join('، ')+'، ولذلك لا تظهر في الأرقام.');
+  const body='<div style="box-sizing:border-box;font-family:Arial,Tahoma,sans-serif;color:#0f1c2b;direction:rtl;background:#fff">'
+   +'<div style="background:'+NV+';color:#fff;padding:16px 22px;display:flex;align-items:center;gap:16px;border-bottom:5px solid '+RD+'">'+(logo?'<img src="'+logo+'" style="height:58px;background:#fff;border-radius:6px;padding:4px" alt="">':'')+'<div style="flex:1"><div style="font-size:24px;font-weight:700;letter-spacing:0">ICON KSA</div><div style="font-size:14px;opacity:.9;margin-top:2px">الملخص الشهري للحضور والعمالة</div></div><div style="text-align:left;direction:rtl"><div style="font-size:22px;font-weight:700">'+mn+' '+yy+'</div><div style="font-size:11px;opacity:.85;margin-top:2px">'+esc(kl)+rngTxt()+' · صدر '+dmy(TODAY)+'</div></div></div>'
+   +'<div style="padding:16px 22px 12px">'
+   +'<div style="display:flex;gap:10px;margin-bottom:12px">'+card('إجمالي العمالة',n,'عامل')+card('ساعات العمل',hrs(hours),'ساعة:دقيقة')+card('إجمالي التكلفة',money(cost),'ريال سعودي')+card('متوسط التكلفة للعامل',n?money(cost/n):'0.00','ريال سعودي')+'</div>'
+   +box('العمالة الخارجية حسب شركة التوريد',coTbl,'margin-bottom:14px')
+   +box('التكلفة حسب المهنة (ريال سعودي)',tradeBars,'margin-bottom:14px')
+   +box('عدد الحاضرين يومياً خلال الشهر','<div style="font-size:11px;color:'+GR+';margin:-4px 0 6px">المتوسط '+avg+' يومياً · الأعلى '+mx+(cnt[pk]?' يوم '+(+days[pk].slice(8)):'')+'</div>'+cols,'margin-bottom:12px')
+   +(perm.length?box('العمالة اليومية مقابل الموظفين المعينين',split,'margin-bottom:8px'):'')
+   +'<div style="font-size:9.5px;color:'+GR+';margin-top:6px;line-height:1.6">التكلفة للعمالة اليومية فقط (الساعات المحتسبة × سعر الساعة، الجمعة بالمضاعف). الأعمدة الرمادية عطلة أسبوعية.'+notes.map(x=>'<br>'+esc(x)).join('')+'</div>'
+   +'<div style="display:flex;justify-content:space-between;border-top:2px solid '+RD+';margin-top:10px;padding-top:6px;font-size:10px;color:'+GR+'"><span>إعداد: الموارد البشرية</span><span>ICON KSA</span></div></div></div>';
+  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>الملخص الشهري</title><style>body{margin:0;background:#fff}</style></head><body>'+body+'</body></html>';
+}
+function monthShare(mode){
+  const m=$('#mMonth').value;if(!m){toast('اختر الشهر أولاً');return}
+  if(!monthStats(m,mFilt(),mRng()).length){toast('لا توجد بيانات لهذه الفلاتر');return}
+  WAX={mode:mode,text:monthShareText(),subject:'تقرير الحضور الشهري - '+m+rngTxt()};
+  const st=monthStats(m,mFilt(),mRng());
+  sendPdf(execSummaryHtml(m,st,mRng()),'summary-'+m+'.pdf',false,true);
+}
+$('#mWa').addEventListener('click',()=>monthShare('wa'));
+$('#mMail').addEventListener('click',()=>monthShare('mail'));
 $('#mPrint').addEventListener('click',()=>{
   const m=$('#mMonth').value,st=monthStats(m,mFilt(),mRng());
   const sh=$('#mShift').value,py=$('#mPay').value;
@@ -1860,7 +1930,27 @@ $('#eBulkApply').addEventListener('click',async()=>{
 });
 
 /* ---------- grid / kpi / pdf ---------- */
-let outMode='html';
+let outMode='html';let WAX=null;
+function waTextFallback(X){
+  let w=null;try{w=window.open('https://wa.me/?text='+encodeURIComponent(X.text),'_blank')}catch(e){}
+  if(w)toast('تم فتح واتساب بملخص الشهر. أرفق ملف PDF من التنزيلات إن أردت');
+  else{copyText(X.text);toast('تعذر فتح واتساب، تم نسخ الملخص. الصقه في واتساب')}
+}
+async function mailOpen(X){
+  let b=X.text;if(b.length>1500)b=b.slice(0,1500)+'...';
+  try{window.location.href='mailto:?subject='+encodeURIComponent(X.subject)+'&body='+encodeURIComponent(b)}catch(e){copyText(X.text)}
+}
+async function xDeliver(X,file,blob,name){
+  if(X.mode==='wa'){
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name,text:X.text});return}catch(e){if(e&&e.name==='AbortError')return}}
+    if(DL){try{await DL.save({filename:name,data:blob})}catch(e){}}
+    waTextFallback(X);return;
+  }
+  let saved=false;
+  if(DL){try{await DL.save({filename:name,data:blob});saved=true}catch(e){if(e&&e.code==='declined')return}}
+  await mailOpen(X);
+  toast(saved?'تم تنزيل ملف PDF ('+name+'). أرفقه يدوياً في الإيميل، الرابط لا يستطيع إرفاق الملف تلقائياً':'تعذر تنزيل الملف، لن يكون مرفقاً. أنشئ PDF من زر تحميل PDF وأرفقه يدوياً');
+}
 const kpiHtml=st=>{const h=st.reduce((a,t)=>a+t.tot,0),a=st.reduce((a,t)=>a+t.amt,0);return '<div class="calc-total"><span>إجمالي الساعات</span><b>'+hrs(h)+'</b><span>إجمالي الرواتب المنصرفة</span><b>'+money(a)+' ريال</b><small>'+hcN(st)+' عامل'+'</small></div>'};
 function gridTbl(st,x,rg,m,cp){
   rg=rg||[1,31];const D=[];for(let i=rg[0];i<=rg[1];i++)D.push(i);
@@ -1894,8 +1984,9 @@ function monthOut(m,sub,st,body){
   if(outMode==='html')saveHtml('attendance-'+m+'.html',doc);else sendPdf(doc,'attendance-'+m+'.pdf',outMode==='wa');
 }
 async function sendPdf(doc,name,wa,port){
+  const X=WAX;WAX=null;
   const W=port?794:1123,PW=port?210:297,PH=port?297:210;
-  if(!window.html2canvas||!window.jspdf){toast('تعذر تحميل مكتبة PDF، تأكد من الاتصال بالإنترنت');return}
+  if(!window.html2canvas||!window.jspdf){toast('تعذر تحميل مكتبة PDF، تأكد من الاتصال بالإنترنت');if(X){if(X.mode==='wa')waTextFallback(X);else mailOpen(X)}return}
   toast('جاري تجهيز ملف PDF...');
   const fr=document.createElement('iframe');
   fr.style.cssText='position:fixed;left:-9999px;top:0;width:'+W+'px;height:900px;border:0;background:#fff';
@@ -1932,11 +2023,12 @@ async function sendPdf(doc,name,wa,port){
     });
     const blob=pdf.output('blob');
     const file=new File([blob],name,{type:'application/pdf'});if(GRAB){GRAB.push(file);return}
+    if(X){await xDeliver(X,file,blob,name);return}
     if(wa&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==='AbortError')return}}
     if(!DL){toast('التنزيل غير متاح في هذا العرض');return}
     await DL.save({filename:name,data:blob});
     toast(wa?'تم حفظ ملف PDF. اختر واتساب من القائمة أو أرفق الملف في المحادثة':'تم حفظ ملف PDF');
-  }catch(e){if(!(e&&e.code==='declined'))toast('تعذر إنشاء ملف PDF')}
+  }catch(e){if(!(e&&e.code==='declined')){toast('تعذر إنشاء ملف PDF');if(X){if(X.mode==='wa')waTextFallback(X);else mailOpen(X)}}}
   finally{fr.remove()}
 }
 

@@ -1353,7 +1353,7 @@ function monthlySummaryText(){
   const m=$('#mMonth').value,st=monthStats(m,mFilt(),mRng()),gs=monthTotals(st);
   return ['تقرير الحضور الشهري - '+m+rngTxt()].concat(gs.map(g=>'• '+SHIFT_L[g.shift]+(g.pay?' - '+PAY_L[g.pay]:'')+': '+g.n+' عامل | حضور '+g.present+' يوم | غياب '+g.absent+(g.lateM?' | تأخير '+g.lateM+' د':'')+' | ساعات '+hrs(g.worked))).join('\n');
 }
-let __mKindInit=false;function renderMonthly(){if(!__mKindInit&&S.emps&&S.emps.length){__mKindInit=true;if(!hasStaff()){const k=document.getElementById('mKind');if(k)k.value='all'}}const __r=renderMonthly0();try{window.__laborMonthly&&window.__laborMonthly()}catch(e){console.error(e)}return __r}
+let __mKindInit=false;function renderMonthly(){if(!__mKindInit&&S.emps&&S.emps.length){__mKindInit=true;{const k=document.getElementById('mKind');if(k)k.value='all'}}const __r=renderMonthly0();try{window.__laborMonthly&&window.__laborMonthly()}catch(e){console.error(e)}return __r}
 function renderMonthly0(){
   const m=$('#mMonth').value;if(!m)return;
   {const el=$('#mSup'),cur=el.value,ks=Array.from(new Set(S.emps.map(e=>e.sup||'غير محدد'))).sort((a,b)=>a==='غير محدد'?1:b==='غير محدد'?-1:a.localeCompare(b,'ar')),h='<option value="">الكل</option>'+ks.map(k=>'<option value="'+esc(k)+'">'+esc(k)+'</option>').join('');if(el.dataset.k!==h){el.innerHTML=h;el.dataset.k=h;el.value=ks.indexOf(cur)>=0?cur:''}}

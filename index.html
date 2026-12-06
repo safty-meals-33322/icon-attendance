@@ -663,8 +663,6 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
           <button class="btn primary" id="mPdf">تحميل PDF</button>
           <button class="btn" id="mPrint">ملف للطباعة</button>
           <button class="btn" id="mCopy">نسخ ملخص الشهر</button>
-          <button class="btn" id="mWa">إرسال على واتساب</button>
-          <button class="btn" id="mMail">إرسال بالإيميل</button>
           <button class="btn" id="mXls">تصدير Excel</button>
           <button class="btn" id="mMgmt">تقرير الإدارة PDF (صفحة)</button>
           <button class="btn" id="mInv">فاتورة المقاول لنفس الفترة</button>
@@ -1895,15 +1893,6 @@ function execSummaryHtml(m,st,rng,kl0){
    +'<div style="display:flex;justify-content:space-between;border-top:2px solid '+RD+';margin-top:10px;padding-top:6px;font-size:10px;color:'+GR+'"><span>إعداد: الموارد البشرية</span><span>ICON KSA</span></div></div></div>';
   return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>الملخص الشهري</title><style>body{margin:0;background:#fff}</style></head><body>'+body+'</body></html>';
 }
-function monthShare(mode){
-  const m=$('#mMonth').value;if(!m){toast('اختر الشهر أولاً');return}
-  if(!monthStats(m,mFilt(),mRng()).length){toast('لا توجد بيانات لهذه الفلاتر');return}
-  WAX={mode:mode,text:monthShareText(),subject:'تقرير الحضور الشهري - '+m+rngTxt()};
-  const st=monthStats(m,mFilt(),mRng());
-  sendPdf(execSummaryHtml(m,st,mRng()),'summary-'+m+'.pdf',false,true);
-}
-$('#mWa').addEventListener('click',()=>monthShare('wa'));
-$('#mMail').addEventListener('click',()=>monthShare('mail'));
 $('#mPrint').addEventListener('click',()=>{
   const m=$('#mMonth').value,st=monthStats(m,mFilt(),mRng());
   const sh=$('#mShift').value,py=$('#mPay').value;

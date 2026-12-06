@@ -1348,7 +1348,7 @@ function monthlySummaryText(){
   const m=$('#mMonth').value,st=monthStats(m,mFilt(),mRng()),gs=monthTotals(st);
   return ['تقرير الحضور الشهري - '+m+rngTxt()].concat(gs.map(g=>'• '+SHIFT_L[g.shift]+(g.pay?' - '+PAY_L[g.pay]:'')+': '+g.n+' عامل | حضور '+g.present+' يوم | غياب '+g.absent+(g.lateM?' | تأخير '+g.lateM+' د':'')+' | ساعات '+hrs(g.worked))).join('\n');
 }
-function renderMonthly(){const __r=renderMonthly0();try{window.__laborMonthly&&window.__laborMonthly()}catch(e){console.error(e)}return __r}
+let __mKindInit=false;function renderMonthly(){if(!__mKindInit&&S.emps&&S.emps.length){__mKindInit=true;if(!hasStaff()){const k=document.getElementById('mKind');if(k)k.value='all'}}const __r=renderMonthly0();try{window.__laborMonthly&&window.__laborMonthly()}catch(e){console.error(e)}return __r}
 function renderMonthly0(){
   const m=$('#mMonth').value;if(!m)return;
   {const el=$('#mSup'),cur=el.value,ks=Array.from(new Set(S.emps.map(e=>e.sup||'غير محدد'))).sort((a,b)=>a==='غير محدد'?1:b==='غير محدد'?-1:a.localeCompare(b,'ar')),h='<option value="">الكل</option>'+ks.map(k=>'<option value="'+esc(k)+'">'+esc(k)+'</option>').join('');if(el.dataset.k!==h){el.innerHTML=h;el.dataset.k=h;el.value=ks.indexOf(cur)>=0?cur:''}}
@@ -1939,7 +1939,7 @@ const RFL={job:'المهنة',nat:'الجنسية',sup:'شركة التوريد'
 
 /* ---------- daily dashboard by profession ---------- */
 const jobOf=e=>e[S.dGroup||'job']||'غير محدد';
-const dMode=()=>S.dKind||'staff';const extOnly=()=>dMode()==='ext';
+const hasStaff=()=>!S.emps||!S.emps.length||S.emps.some(e=>e.kind!=='ext');const dMode=()=>S.dKind||(hasStaff()?'staff':'all');const extOnly=()=>dMode()==='ext';
 function dashHtml(rows,print){
   const g={},ks=['present','absent'];
   rows.forEach(r=>{if(r.key==='future')return;const k=jobOf(r.emp),o=g[k]=g[k]||{k:k,n:0,c:{},h:0,late:0};o.n++;o.c[r.key]=(o.c[r.key]||0)+1;if(r.key==='present'){o.h+=r.worked||0;if(r.late)o.late++}});

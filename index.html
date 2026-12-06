@@ -914,9 +914,9 @@ const ST={
   holiday:{label:'إجازة رسمية',c:'--off'}, weekend:{label:'عطلة أسبوعية',c:'--off'}, future:{label:'—',c:'--off'}, excluded:{label:'مستبعد',c:'--off'}
 };
 const EV_LABEL={mission:'مأمورية',leave:'إجازة',sick:'إجازة مرضية',travel:'سفر',holiday:'إجازة رسمية'};
-const DEF={start:'08:00',end:'16:00',s2start:'16:00',s2end:'23:59',grace:10,ot:30,fmult:2,hrate:0,weekend:[5,6]};
+const DEF={start:'08:00',end:'16:00',s2start:'16:00',s2end:'23:59',grace:10,ot:30,fmult:2,hrate:0,weekend:[5]};
 
-const S={emps:[],events:[],punchDocs:{},cfg:Object.assign({},DEF),tab:'daily',date:TODAY,filter:'all',editId:null,confirm:null,receipts:{},names:{},sel:new Set(),calcEmp:null};
+const S={emps:[],events:[],punchDocs:{},cfg:Object.assign({},DEF),tab:'daily',date:TODAY,dateAuto:true,filter:'all',editId:null,confirm:null,receipts:{},names:{},sel:new Set(),calcEmp:null};
 let DB=null, DL=null, U=null, empByCode={}, dayIdx={}, dayTyp={}, pendingParse=null;
 
 /* ---------- helpers ---------- */
@@ -1422,10 +1422,10 @@ function setTab(t){
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)setTab(b.dataset.tab)});
 
 /* ---------- daily events ---------- */
-$('#dDate').addEventListener('change',e=>{if(e.target.value){S.date=e.target.value;renderDaily()}});
-$('#dPrev').addEventListener('click',()=>{S.date=addDays(S.date,-1);renderDaily()});
-$('#dNext').addEventListener('click',()=>{S.date=addDays(S.date,1);renderDaily()});
-$('#dToday').addEventListener('click',()=>{S.date=TODAY;renderDaily()});
+$('#dDate').addEventListener('change',e=>{if(e.target.value){S.date=e.target.value;S.dateAuto=(e.target.value===TODAY);renderDaily()}});
+$('#dPrev').addEventListener('click',()=>{S.date=addDays(S.date,-1);S.dateAuto=false;renderDaily()});
+$('#dNext').addEventListener('click',()=>{S.date=addDays(S.date,1);S.dateAuto=false;renderDaily()});
+$('#dToday').addEventListener('click',()=>{S.date=TODAY;S.dateAuto=true;renderDaily()});
 $('#dQ').addEventListener('input',renderDaily);
 $('#dDept').addEventListener('change',renderDaily);
 $('#dShift').addEventListener('change',renderDaily);
@@ -1944,7 +1944,7 @@ const RFL={job:'المهنة',nat:'الجنسية',sup:'شركة التوريد'
 
 /* ---------- daily dashboard by profession ---------- */
 const jobOf=e=>e[S.dGroup||'job']||'غير محدد';
-const hasStaff=()=>!S.emps||!S.emps.length||S.emps.some(e=>e.kind!=='ext');const dMode=()=>S.dKind||(hasStaff()?'staff':'all');const extOnly=()=>dMode()==='ext';
+const hasStaff=()=>!S.emps||!S.emps.length||S.emps.some(e=>e.kind!=='ext');const dMode=()=>S.dKind||'all';const extOnly=()=>dMode()==='ext';
 function dashHtml(rows,print){
   const g={},ks=['present','absent'];
   rows.forEach(r=>{if(r.key==='future')return;const k=jobOf(r.emp),o=g[k]=g[k]||{k:k,n:0,c:{},h:0,late:0};o.n++;o.c[r.key]=(o.c[r.key]||0)+1;if(r.key==='present'){o.h+=r.worked||0;if(r.late)o.late++}});
@@ -2058,14 +2058,15 @@ $('#rsOk').addEventListener('click',async()=>{
 function renderTicker(){
   const tr=$('#tkTrack');if(!tr)return;
   let day=S.tkDate||TODAY;if(!S.tkExpl&&!(S.punchDocs&&S.punchDocs[day])){const __k=Object.keys(S.punchDocs||{}).filter(k=>k<=TODAY).sort();if(__k.length){day=__k[__k.length-1];S.tkDate=day}}$('#ticker').classList.toggle('fri',parseYmd(day).getDay()===5);$('#tkDate').value=day;$('#tkDate').max=TODAY;const wd=parseYmd(day).toLocaleDateString(LANG==='en'?'en-GB':'ar-EG',{weekday:'long'});$('#tkLbl').textContent=(day===TODAY?'اليوم · ':'')+wd+' '+dmy(day);
-  const list=activeEmps().filter(e=>e.kind!=='ext'||!hasStaff());
-  const rows=list.filter(e=>!exclOn(e,day)).map(e=>({e:e,r:dayStatus(e,day)})),pres=rows.filter(x=>x.r.key==='present');
+  const rows=activeEmps().filter(e=>!exclOn(e,day)).map(e=>({e:e,r:dayStatus(e,day)})),pres=rows.filter(x=>x.r.key==='present');
+  const stf=rows.filter(x=>x.e.kind!=='ext'),lab=rows.filter(x=>x.e.kind==='ext');
   const dt=parseYmd(day).toLocaleDateString(LANG==='en'?'en-GB':'ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const it=['<span class="tk-date">📅 <b>'+dt+'</b></span>','<span>إجمالي الحاضرين: <b>'+pres.length+'</b>/'+rows.length+'</span>'];
   ['1','2'].forEach(k=>{const m=rows.filter(x=>shiftOf(x.e)===k);if(m.length)it.push('<span>'+SHIFT_L[k]+': <b>'+m.filter(x=>x.r.key==='present').length+'</b>/'+m.length+' حاضر</span>')});
+  if(stf.length)it.push('<span>الموظفون الدائمون: <b>'+stf.filter(x=>x.r.key==='present').length+'</b>/'+stf.length+'</span>');
   const g={};rows.forEach(x=>{const k=x.e.job||'غير محدد',o=g[k]=g[k]||{n:0,t:0};o.t++;if(x.r.key==='present')o.n++});
   Object.keys(g).sort((a,b)=>g[b].n-g[a].n).forEach(k=>{if(g[k].t)it.push('<span>'+esc(k)+': <b>'+g[k].n+'</b>/'+g[k].t+'</span>')});
-  {const lb=activeEmps().filter(e=>e.kind==='ext');if(lb.length)it.push('<span>عمالة اليومية: <b>'+lb.filter(e=>dayStatus(e,day).key==='present').length+'</b></span>')}
+  if(lab.length)it.push('<span>عمالة اليومية: <b>'+lab.filter(x=>x.r.key==='present').length+'</b>/'+lab.length+'</span>');
   {const labX={iqexp:'الإقامة',ctexp:'العقد',pmexp:'رخصة العمل',scexp:'كارنيه المهندسين'};
    const xi=expRows().sort((a,b)=>a.left-b.left).map(x=>'<span class="tk-exp'+(x.left<0?' bad':'')+'">⚠ '+esc(x.e.name)+' · '+esc(x.label||labX[x.type]||x.type)+' · '+(x.left<0?'انتهت منذ '+(-x.left)+' يوم':(x.left===0?'تنتهي اليوم':'بعد '+x.left+' يوم'))+'</span>');
    if(xi.length)it.splice(1,0,...xi)}
@@ -4066,10 +4067,18 @@ $('#alAll').addEventListener('click',async()=>{
 });
 
 let __dayInit=false;
+function syncToday(){
+  if(!S.dateAuto)return;
+  if(!(S.punchDocs&&S.punchDocs[TODAY]))return;
+  if(S.date!==TODAY){S.date=TODAY;const el=document.getElementById('dDate');if(el)el.value=TODAY;renderDaily()}
+  if(S.tkDate!==TODAY)S.tkDate=TODAY;
+}
 function initDayDefaults(){
-  if(__dayInit)return;const ks=Object.keys(S.punchDocs||{}).filter(k=>k<=TODAY).sort();if(!ks.length)return;__dayInit=true;
+  const ks=Object.keys(S.punchDocs||{}).filter(k=>k<=TODAY).sort();if(!ks.length)return;
   const last=ks[ks.length-1];
   if(!S.punchDocs[TODAY]){if(S.date===TODAY)S.date=last;if(!S.tkDate)S.tkDate=last}
+  else{if(S.dateAuto)S.date=TODAY;if(!S.tkDate)S.tkDate=TODAY}
+  if(__dayInit)return;__dayInit=true;
   const cur=TODAY.slice(0,7),cnt={};ks.forEach(k=>{const m=k.slice(0,7);cnt[m]=(cnt[m]||0)+1});
   if((cnt[cur]||0)<5){const ms=Object.keys(cnt).filter(m=>m<=cur&&cnt[m]>=5).sort();if(ms.length){const el=document.getElementById('mMonth');if(el&&el.value===cur)el.value=ms[ms.length-1]}}
 }
@@ -4081,7 +4090,7 @@ function startDb(){
   DB.collection('employees').onSnapshot(s=>{S.emps=s.docs.map(d=>Object.assign({id:d.id},d.data()));ok(s);rebuild()},err);
   DB.collection('events').onSnapshot(s=>{S.events=s.docs.map(d=>Object.assign({id:d.id},d.data()));ok(s);renderAll()},err);
   DB.collection('hadj').onSnapshot(s=>{S.hadj={};s.docs.forEach(d=>{S.hadj[d.id]=d.data()});ok(s);renderAll()},err);
-  DB.collection('punches').onSnapshot(s=>{S.punchDocs={};s.docs.forEach(d=>{S.punchDocs[d.id]=d.data()});try{initDayDefaults()}catch(e){console.error(e)}ok(s);rebuild()},err);
+  DB.collection('punches').onSnapshot(s=>{S.punchDocs={};s.docs.forEach(d=>{S.punchDocs[d.id]=d.data()});try{initDayDefaults();syncToday()}catch(e){console.error(e)}ok(s);rebuild()},err);
   DB.collection('receipts').onSnapshot(s=>{S.receipts={};s.docs.forEach(d=>{S.receipts[d.id]=d.data()});ok(s);renderDaily();resolveNames()},err);
   DB.collection('users').onSnapshot(s=>{AUTH.users=s.docs.map(d=>d.data());ok(s);renderLogin()},err);
   DB.collection('access').onSnapshot(s=>{AUTH.access=s.docs.map(d=>d.data());ok(s);renderLogin()},err);

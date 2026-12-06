@@ -689,7 +689,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
   </section>
 
   <section class="panel" id="p-exec" hidden>
-    <div class="ex-top"><div><h2 id="exTitle"></h2><p id="exSub"></p></div><div class="dnav"><button class="btn" id="exPdf"></button><button class="btn" id="exXls"></button></div></div>
+    <div class="ex-top"><div><h2 id="exTitle"></h2><p id="exSub"></p></div><div class="dnav"><button class="btn" id="exPdf"></button><button class="btn" id="exXls"></button><button class="btn" id="exWa">إرسال على واتساب</button><button class="btn" id="exMail">إرسال بالإيميل</button></div></div>
     <div class="card ex-filt" id="exFilt"></div>
     <div id="exPeriod"></div>
     <div class="ex-kpis" id="exKpi"></div>
@@ -1843,10 +1843,11 @@ function monthShareText(){
   return [head,'الفئة: '+lab,'إجمالي العمال: '+hcN(st),'إجمالي الساعات: '+hrs(h),'إجمالي التكلفة: '+money(a)+' ريال سعودي'].join('\n');
 }
 const AR_MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-function execSummaryHtml(m,st,rng){
+function execSummaryHtml(m,st,rng,kl0){
   const lg=$('.logo'),logo=lg?lg.src:'';
   const yy=m.slice(0,4),mn=AR_MON[+m.slice(5,7)-1]||m;
-  const k=$('#mKind'),kl=k&&k.selectedOptions&&k.selectedOptions[0]?k.selectedOptions[0].textContent:'';
+  const k=$('#mKind'),kl=kl0!==undefined?kl0:(k&&k.selectedOptions&&k.selectedOptions[0]?k.selectedOptions[0].textContent:'');
+  const rt0=(rng&&(rng[0]>1||rng[1]<31))?' · من يوم '+rng[0]+' إلى '+rng[1]:'';
   const sum=f=>st.reduce((a,t)=>a+f(t),0);
   const n=hcN(st),hours=sum(t=>t.tot),cost=sum(t=>t.amt);
   const days=monthDays(m).filter(d=>!rng||(+d.slice(8)>=rng[0]&&+d.slice(8)<=rng[1]));
@@ -1883,7 +1884,7 @@ function execSummaryHtml(m,st,rng){
   if(partial)notes.push('الشهر غير مكتمل، الأرقام حتى '+dmy(TODAY)+'.');
   if(miss.length)notes.push('ملاحظة بيانات: لا توجد بصمات مسجلة في '+(miss.length>1?'الأيام':'اليوم')+' '+miss.join('، ')+'، ولذلك لا تظهر في الأرقام.');
   const body='<div style="box-sizing:border-box;font-family:Arial,Tahoma,sans-serif;color:#0f1c2b;direction:rtl;background:#fff">'
-   +'<div style="background:'+NV+';color:#fff;padding:16px 22px;display:flex;align-items:center;gap:16px;border-bottom:5px solid '+RD+'">'+(logo?'<img src="'+logo+'" style="height:58px;background:#fff;border-radius:6px;padding:4px" alt="">':'')+'<div style="flex:1"><div style="font-size:24px;font-weight:700;letter-spacing:0">ICON KSA</div><div style="font-size:14px;opacity:.9;margin-top:2px">الملخص الشهري للحضور والعمالة</div></div><div style="text-align:left;direction:rtl"><div style="font-size:22px;font-weight:700">'+mn+' '+yy+'</div><div style="font-size:11px;opacity:.85;margin-top:2px">'+esc(kl)+rngTxt()+' · صدر '+dmy(TODAY)+'</div></div></div>'
+   +'<div style="background:'+NV+';color:#fff;padding:16px 22px;display:flex;align-items:center;gap:16px;border-bottom:5px solid '+RD+'">'+(logo?'<img src="'+logo+'" style="height:58px;background:#fff;border-radius:6px;padding:4px" alt="">':'')+'<div style="flex:1"><div style="font-size:24px;font-weight:700;letter-spacing:0">ICON KSA</div><div style="font-size:14px;opacity:.9;margin-top:2px">الملخص الشهري للحضور والعمالة</div></div><div style="text-align:left;direction:rtl"><div style="font-size:22px;font-weight:700">'+mn+' '+yy+'</div><div style="font-size:11px;opacity:.85;margin-top:2px">'+esc(kl)+rt0+' · صدر '+dmy(TODAY)+'</div></div></div>'
    +'<div style="padding:16px 22px 12px">'
    +'<div style="display:flex;gap:10px;margin-bottom:12px">'+card('إجمالي العمالة',n,'عامل')+card('ساعات العمل',hrs(hours),'ساعة:دقيقة')+card('إجمالي التكلفة',money(cost),'ريال سعودي')+card('متوسط التكلفة للعامل',n?money(cost/n):'0.00','ريال سعودي')+'</div>'
    +box('العمالة الخارجية حسب شركة التوريد',coTbl,'margin-bottom:14px')
@@ -3216,8 +3217,70 @@ function exInsights(C){
   if(A.rate!=null)o.push(L2('نسبة الحضور <b>'+exPct(A.rate)+'</b>'+(P.rate!=null?' (السابق '+exPct(P.rate)+')':'')+'، أيام الغياب <b>'+A.ab+'</b>، ساعات الإضافي <b>'+exDec(A.ot,1)+'</b>.','Attendance rate <b>'+exPct(A.rate)+'</b>'+(P.rate!=null?' (previous '+exPct(P.rate)+')':'')+', absence days <b>'+A.ab+'</b>, overtime hours <b>'+exDec(A.ot,1)+'</b>.'));
   return o;
 }
+/*EXSEND*/
+function exNotes(C){
+  const o=[];
+  if(C.done.length<C.all.length)o.push('الفترة غير مكتملة: '+C.done.length+' من '+C.all.length+' يوم منقضٍ، والأرقام تغطي الأيام المنقضية فقط.');
+  const ms=C.done.filter(d=>S.cfg.weekend.indexOf(parseYmd(d).getDay())<0&&!exIsHol(d)&&!(S.punchDocs&&S.punchDocs[d]));
+  if(ms.length){const sh=ms.slice(0,8).map(d=>d.slice(8)+'/'+d.slice(5,7)).join('، ')+(ms.length>8?' و'+(ms.length-8)+' أيام أخرى':'');o.push('ملاحظة بيانات: لا توجد بصمات مسجلة في '+(ms.length>1?'الأيام':'اليوم')+': '+sh+'، ولذلك لا تظهر في الأرقام.')}
+  return o;
+}
+function exShareText(C){
+  const A=C.A,fl=[['القسم',EX.dept],['المهنة',EX.job],['المشروع',EX.proj],['الوردية',EX.shift?exShL(EX.shift):''],['نظام الحساب',EX.pay?exPayL(EX.pay==='none'?'':EX.pay):'']].filter(x=>x[1]).map(x=>x[0]+': '+exLbl(x[1]));
+  return ['تقرير الحضور وتكلفة العمالة - ICON KSA','الفترة: من '+EX.from+' إلى '+EX.to+' ('+C.done.length+' من '+C.all.length+' يوم)'].concat(fl.length?['الفلاتر: '+fl.join(' · ')]:[],['إجمالي الموظفين: '+A.n,'إجمالي ساعات العمل: '+hrs(A.h),'إجمالي تكلفة العمالة: '+money(A.a)+' ريال سعودي'],exNotes(C)).join('\n');
+}
+async function exSendPdf(X){
+  if(!window.html2canvas||!window.jspdf){toast('تعذر تحميل مكتبة PDF، تأكد من الاتصال بالإنترنت');if(X.mode==='wa')waTextFallback(X);else mailOpen(X);return}
+  toast('جاري تجهيز ملف PDF...');
+  const C=exCtx(),A=C.A,lg=$('.logo'),logo=lg?lg.src:'';
+  const fr=document.createElement('iframe');fr.style.cssText='position:fixed;left:-9999px;top:0;width:1123px;height:794px;border:0;background:#fff';
+  fr.srcdoc='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>'+EXPCSS+'</style></head><body></body></html>';
+  document.body.appendChild(fr);
+  try{
+    await new Promise(r=>{fr.onload=r});await new Promise(r=>setTimeout(r,200));
+    const d=fr.contentDocument,body=d.body,pages=[];
+    const fl=[['القسم',EX.dept],['المهنة',EX.job],['المشروع',EX.proj],['الوردية',EX.shift?exShL(EX.shift):''],['نظام الحساب',EX.pay?exPayL(EX.pay==='none'?'':EX.pay):'']].filter(x=>x[1]).map(x=>x[0]+': '+exLbl(x[1]));
+    const sub='من '+EX.from+' إلى '+EX.to+' · الأيام المنقضية: '+C.done.length+' من '+C.all.length+(fl.length?' · '+fl.join(' · '):'');
+    const mk=()=>{const p=d.createElement('div');p.className='pg';p.innerHTML='<div class="ph">'+(logo?'<img src="'+logo+'" alt="">':'')+'<div><h1>'+esc('تقرير الحضور وتكلفة العمالة')+'</h1><p>'+esc(sub)+'</p></div><div class="sp"></div><div style="text-align:end;font-size:11px;color:#cfe0f3">ICON KSA<br>تاريخ الإصدار: '+TODAY+'</div></div><div class="pc"></div><div class="pf"></div>';body.appendChild(p);pages.push(p);return p.querySelector('.pc')};
+    const kv=[[EXK[0],A.n,'موظف'],[EXK[1],hrs(A.h),'ساعة:دقيقة'],[EXK[3],money(A.a),'ريال سعودي'],[EXK[4],money(A.n?A.a/A.n:0),'ريال سعودي']];
+    const cards='<div class="ks">'+kv.map(x=>'<div class="k" style="--c:'+x[0].c+'"><small>'+esc(x[0].l[0])+'</small><b>'+x[1]+'</b> <span class="u">'+esc(x[2])+'</span></div>').join('')+'</div>';
+    const NT=exNotes(C),notes=NT.map(x=>'<p class="muted" style="margin:4px 0 0;font-size:11.5px">'+esc(x)+'</p>').join('');
+    const useA=A.a>0,val=o=>useA?o.a:o.h,fm=v=>useA?money(v):exDec(v,1)+' h';
+    const jr=C.byJob.map(o=>({label:exLbl(o.k),v:[val(o)]}));
+    const c1=exCard('تكلفة العمالة حسب المهنة (ريال سعودي)','',exHBars(jr,[{n:'',c:EXN,f:fm}],{pr:true}),'');
+    const co=exGroup(C.st.filter(t=>t.emp.kind==='ext'),t=>(t.emp.sup||'').trim()||'بدون شركة').sort((a,b)=>b.a-a.a||b.n-a.n);
+    const tT=co.reduce((a,o)=>({n:a.n+o.n,h:a.h+o.h,a:a.a+o.a}),{n:0,h:0,a:0});
+    const ctbl=co.length?'<table><thead><tr><th>الشركة</th><th>العمالة</th><th>الساعات</th><th>التكلفة (ريال)</th></tr></thead><tbody>'+co.map(o=>'<tr><td class="nm">'+esc(o.k)+'</td><td>'+o.n+'</td><td>'+hrs(o.h)+'</td><td class="b">'+money(o.a)+'</td></tr>').join('')+'<tr class="tot"><td class="nm">الإجمالي</td><td>'+tT.n+'</td><td>'+hrs(tT.h)+'</td><td class="b">'+money(tT.a)+'</td></tr></tbody></table>':'';
+    const cc=ctbl?exCard('العمالة الخارجية حسب شركة التوريد','',ctbl,''):'';
+    const dc=C.all.map(dt=>{const f=C.done.indexOf(dt)<0;let h=0,w=0;if(!f)C.st.forEach(t=>{const x=t.by[dt];if(x&&x.m>0){h+=x.m/60;w++}});return{label:String(+dt.slice(8)),dim:f,v:[h],w:w}});
+    const c4=exCard('عدد العمال الحاضرين وساعات العمل يومياً','',exCols(dc,[{n:'ساعات العمل',c:EXN}],{pr:true,w:520,h:200,line:{v:dc.map(c=>c.dim?null:c.w),c:'#d62b34',n:'العمال الحاضرون'},maxl:16,lf:9}),'');
+    const two=(l,r)=>'<div class="cols"><div>'+l+'</div><div>'+r+'</div></div>';
+    let pc=mk();pc.innerHTML=cards+notes+two(c1,cc+c4);
+    if(pc.scrollHeight>pc.clientHeight+1){pc.innerHTML=cards+notes+(cc?two(c1,cc):c1);const p2=mk();p2.innerHTML='<div class="cols" style="grid-template-columns:1fr"><div>'+c4+'</div></div>'}
+    pages.forEach((p,i)=>{const pf=p.querySelector('.pf');if(pf)pf.textContent=''});
+    if(d.fonts&&d.fonts.ready)await d.fonts.ready;
+    fr.style.height=(794*pages.length)+'px';await new Promise(r=>setTimeout(r,150));
+    window.__exPages=pages.length;window.__exOver=pages.filter(p=>{const c=p.querySelector('.pc');return c.scrollHeight>c.clientHeight+1}).length;
+    const pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+    for(let i=0;i<pages.length;i++){
+      const cv=await html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',width:1123,height:794,windowWidth:1123});
+      if(i)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',0.93),'JPEG',0,0,297,210);
+    }
+    const blob=pdf.output('blob'),nm='executive-hr-'+EX.from+'_'+EX.to+'.pdf';
+    await xDeliver(X,new File([blob],nm,{type:'application/pdf'}),blob,nm);
+  }catch(e){window.__exPdfErr=String(e&&e.stack||e);if(!(e&&e.code==='declined')){toast('تعذر إنشاء ملف PDF');if(X.mode==='wa')waTextFallback(X);else mailOpen(X)}}
+  finally{fr.remove()}
+}
+function exShare(mode){
+  const C=exCtx();if(!activeEmps().length){toast('لا توجد بيانات');return}
+  const X={mode:mode,text:exShareText(C),subject:'تقرير الحضور وتكلفة العمالة - من '+EX.from+' إلى '+EX.to};
+  exSendPdf(X);
+}
+$('#exWa').addEventListener('click',()=>exShare('wa'));
+$('#exMail').addEventListener('click',()=>exShare('mail'));
 function exPeriodBar(C){
-  return '<div class="ex-period"><div><b>'+L2('الفترة المختارة','Selected period')+':</b> '+EX.from+' → '+EX.to+' <span class="muted">('+C.all.length+' '+L2('يوم','days')+')</span></div><div><b>'+L2('الأيام المنقضية الفعلية','Completed days')+':</b> '+C.done.length+' <span class="muted">('+C.wd+' '+L2('يوم عمل','working days')+')</span></div><div><b>'+L2('أيام قادمة غير محتسبة','Future days (not counted)')+':</b> '+(C.all.length-C.done.length)+'</div><div><b>'+L2('مقارنة مع','Compared with')+':</b> '+C.pf+' → '+C.pt+(EX.cmp==='same'?' <span class="muted">('+L2('نفس عدد الأيام','same days')+')</span>':'')+'</div></div>';
+  const __n=exNotes(C).map(x=>'<div class="muted" style="margin-top:6px;font-size:12.5px">'+esc(x)+'</div>').join('');
+  return '<div class="ex-period"><div><b>'+L2('الفترة المختارة','Selected period')+':</b> '+EX.from+' → '+EX.to+' <span class="muted">('+C.all.length+' '+L2('يوم','days')+')</span></div><div><b>'+L2('الأيام المنقضية الفعلية','Completed days')+':</b> '+C.done.length+' <span class="muted">('+C.wd+' '+L2('يوم عمل','working days')+')</span></div><div><b>'+L2('أيام قادمة غير محتسبة','Future days (not counted)')+':</b> '+(C.all.length-C.done.length)+'</div><div><b>'+L2('مقارنة مع','Compared with')+':</b> '+C.pf+' → '+C.pt+(EX.cmp==='same'?' <span class="muted">('+L2('نفس عدد الأيام','same days')+')</span>':'')+'</div></div>'+__n;
 }
 function exFiltBar(){
   const opt=(f,cur,all)=>'<option value="">'+all+'</option>'+exOpts(f).map(v=>'<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(exLbl(v))+'</option>').join('');

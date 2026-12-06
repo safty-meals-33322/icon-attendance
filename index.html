@@ -2568,7 +2568,7 @@ function mealInvSrc(){
 function curMealInv(d){return msrcMode()?mealInvSrc():mealInv(d||mealData())}
 function renderMeal(){
   try{msrcEnsure()}catch(e){}
-  try{const nt=$('#gSrcNote');if(nt)nt.textContent=msrcMode()?(MSRC.busy?'جاري قراءة أعداد برنامج الوجبات...':MSRC.err||(msrcReady()?'الفاتورة من أعداد وأسعار برنامج الوجبات، بدون ضريبة':'')):''}catch(e){}
+  try{const nt=$('#gSrcNote');if(nt)nt.textContent=msrcMode()?(MSRC.busy?'جاري قراءة أعداد برنامج الوجبات...':MSRC.err||(msrcReady()?'بأسعار برنامج الوجبات (شاملة الضريبة)، بدون سطر ضريبة منفصل':'')):''}catch(e){}
   const sel=$('#gSup');if(!sel)return;
   try{renderMealOut()}catch(e){}
   if(!mealInit){

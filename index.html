@@ -568,6 +568,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
         <div class="field"><label for="gRest">اسم المطعم</label><input id="gRest"></div>
         <div class="field"><label for="gVat">نسبة الضريبة % (اختياري)</label><input type="number" id="gVat" min="0" max="100" step="0.5" value="0"></div>
       </div>
+      <div class="field" style="max-width:360px;margin:8px 0"><label for="gSrc">مصدر أعداد وأسعار الفاتورة</label><select id="gSrc"><option value="att">أيام الحضور (الحالي)</option><option value="meals">أعداد برنامج الوجبات</option></select><small class="muted" id="gSrcNote"></small></div>
       <div class="mact"><div class="dnav"><button class="btn" id="gPdf">تقرير تفصيلي PDF</button><button class="btn primary" id="gInvPdf">إصدار الفاتورة المختصرة PDF</button><button class="btn" id="gInvDraft">مسودة فاتورة PDF</button><button class="btn" id="gSync">نفس فترة التقرير الشهري</button></div></div>
     </div>
     <div class="card" id="moBox" style="padding:10px 14px;margin-bottom:12px;border-inline-start:5px solid #f5b800">
@@ -869,7 +870,7 @@ window.IK={
  deluser:function(u){return rpc('att_deluser',{p_token:TOKEN,p_u:u}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},
  logout:function(){if(TOKEN)rpc('att_logout',{p_token:TOKEN}).catch(function(){});persistTok(null);ROLE=null},
  token:function(){return TOKEN},role:function(){return ROLE},ver:function(){return lastVer},
- firstRun:function(){return FIRST},stale:function(){return STALE}
+ firstRun:function(){return FIRST},stale:function(){return STALE},rpc:rpc
 };
 window.claude={use:function(n){
   if(n==='db'){
@@ -2538,7 +2539,36 @@ function mealInv(d){
   const r2=x=>Math.round(x*100)/100,daily=d.byDay.map(x=>({date:x.date,b:x.b,bv:r2(x.b*d.P.b),l:x.l,lv:r2(x.l*d.P.l),d:x.d,dv:r2(x.d*d.P.d),tot:r2(x.b*d.P.b+x.l*d.P.l+x.d*d.P.d)}));
   return{daily:daily,noPM:true,name:d.rest,from:d.f,to:d.t,pct:pc,lines:L,sub:sub,vat:vat,total:Math.round((sub+vat)*100)/100,noVat:!pc,lo:'Meal',lh:'Total Qty',lr:'Unit Price',lt:'Total Meals Invoice',sl:'Restaurant Name :',fmtH:x=>String(x)};
 }
+
+const MSRC={data:null,key:'',busy:false,err:'',ts:0};
+function msrcMode(){const e=$('#gSrc');return e&&e.value==='meals'}
+function msrcKey(){return ($('#gFrom').value||'')+'|'+($('#gTo').value||'')}
+function msrcEnsure(force){
+  const f=$('#gFrom').value,t=$('#gTo').value;
+  if(!f||!t||f>t||MSRC.busy||!window.IK||!IK.token||!IK.token()||!IK.rpc)return;
+  const k=f+'|'+t;if(!force&&MSRC.key===k&&MSRC.data&&Date.now()-MSRC.ts<30000)return;
+  if(!force&&MSRC.key===k&&MSRC.err&&Date.now()-MSRC.ts<30000)return;
+  MSRC.busy=true;MSRC.err='';
+  Promise.race([IK.rpc('att_meals_src',{p_token:IK.token(),p_from:f,p_to:t}),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),15000))]).then(r=>{
+    if(r&&r.ok){MSRC.data=r;MSRC.err=''}else{MSRC.data=null;MSRC.err='تعذر قراءة أعداد برنامج الوجبات'}
+  }).catch(()=>{MSRC.data=null;MSRC.err='تعذر الاتصال ببرنامج الوجبات'}).then(()=>{MSRC.key=k;MSRC.ts=Date.now();MSRC.busy=false;if(msrcKey()===k){try{renderMealOut()}catch(e){}try{renderMeal()}catch(e){}}else msrcEnsure()});
+}
+function msrcReady(){return !!(MSRC.data&&MSRC.key===msrcKey())}
+function mealInvSrc(){
+  const f=$('#gFrom').value,t=$('#gTo').value,r2=x=>Math.round(x*100)/100,n=v=>+v||0;
+  const base={noPM:true,name:S.mc.rest||'—',from:f,to:t,pct:0,vat:0,noVat:true,src:'meals',lo:'Meal',lh:'Total Qty',lr:'Unit Price',lt:'Total Meals Invoice',sl:'Restaurant Name :',fmtH:x=>String(x)};
+  if(!msrcReady())return Object.assign(base,{daily:[],lines:[],sub:0,total:0});
+  const D=MSRC.data,pr=D.prices||{},P={b:n(pr.breakfast),l:n(pr.lunch),d:n(pr.dinner)},cnt={b:0,l:0,d:0},daily=[];
+  Object.keys(D.days||{}).sort().forEach(k=>{if(k<f||k>t)return;const x=D.days[k]||{},b=n(x.breakfast),l=n(x.lunch),d=n(x.dinner);cnt.b+=b;cnt.l+=l;cnt.d+=d;
+    if(b||l||d)daily.push({date:k,b:b,bv:r2(b*P.b),l:l,lv:r2(l*P.l),d:d,dv:r2(d*P.d),tot:r2(b*P.b+l*P.l+d*P.d)})});
+  const lines=[['Breakfast','b'],['Lunch','l'],['Dinner','d']].filter(x=>cnt[x[1]]>0).map(x=>({job:x[0],h:cnt[x[1]],rate:P[x[1]],tot:r2(cnt[x[1]]*P[x[1]])}));
+  const sub=r2(lines.reduce((a,l)=>a+l.tot,0));
+  return Object.assign(base,{daily:daily,lines:lines,sub:sub,total:sub});
+}
+function curMealInv(d){return msrcMode()?mealInvSrc():mealInv(d||mealData())}
 function renderMeal(){
+  try{msrcEnsure()}catch(e){}
+  try{const nt=$('#gSrcNote');if(nt)nt.textContent=msrcMode()?(MSRC.busy?'جاري قراءة أعداد برنامج الوجبات...':MSRC.err||(msrcReady()?'الفاتورة من أعداد وأسعار برنامج الوجبات، بدون ضريبة':'')):''}catch(e){}
   const sel=$('#gSup');if(!sel)return;
   try{renderMealOut()}catch(e){}
   if(!mealInit){
@@ -2557,12 +2587,12 @@ function renderMeal(){
   const kp=(l,v)=>'<div class="kpi"><small>'+l+'</small><b>'+v+'</b></div>';
   box.innerHTML='<div class="kpis">'+kp('عدد العمال',d.rows.length)+kp('إجمالي أيام الحضور',d.days)+kp('عدد الوجبات',d.cnt.b+d.cnt.l+d.cnt.d)+kp('المبلغ المستحق للمطعم',fm(d.total)+' ريال سعودي')+'</div>'
    +'<p style="margin:0 0 10px">يُحوَّل مبلغ <b>'+fm(d.total)+' ريال سعودي</b> إلى مطعم <b>'+esc(d.rest)+'</b> عن الفترة '+dmy(d.f)+' ← '+dmy(d.t)+'.</p>'
-   +'<details open style="margin:12px 0"><summary style="cursor:pointer;font-weight:700;margin-bottom:8px">الفاتورة المختصرة</summary><div class="tablebox" style="background:#fff">'+invHtml(mealInv(d))+'</div></details>'
+   +'<details open style="margin:12px 0"><summary style="cursor:pointer;font-weight:700;margin-bottom:8px">الفاتورة المختصرة</summary><div class="tablebox" style="background:#fff">'+invHtml(curMealInv(d))+'</div></details>'
    +'<details open style="margin:12px 0"><summary style="cursor:pointer;font-weight:700;margin-bottom:8px">إجمالي الوجبات اليومي</summary><div class="tablebox">'+mealDayTbl(d)+'</div></details>'
    +'<details><summary style="cursor:pointer;font-weight:700;margin-bottom:8px">تفصيل كل عامل</summary><div class="tablebox">'+mealTbl(d)+'</div></details>';
 }
 function mealInvPdf(wa){
-  const d=mealData(),v=mealInv(d);if(!v.lines.length){toast('لا توجد وجبات لإنشاء الفاتورة');return}
+  const d=mealData(),v=curMealInv(d);if(msrcMode()&&!msrcReady()){toast(MSRC.err||'جاري قراءة أعداد برنامج الوجبات، حاول بعد لحظات');msrcEnsure(true);return}if(!v.lines.length){toast('لا توجد وجبات لإنشاء الفاتورة');return}
   sendPdf(invWrap(invHtml(v)),'meals-invoice-'+d.t+'.pdf',wa,true);
 }
 function mealPdf(wa){
@@ -2582,7 +2612,8 @@ $('#gExAdd').addEventListener('click',()=>{
 });
 $('#gExList').addEventListener('click',e=>{const b=e.target.closest('[data-exdel]');if(!b)return;S.mc.ex.splice(+b.dataset.exdel,1);mcSave();renderMeal();renderInv()});
 $('#gPdf').addEventListener('click',()=>mealPdf(false));
-$('#gInvPdf').addEventListener('click',()=>issueInv('meals',mealInv(mealData()),$('#gInvPdf'),'إصدار الفاتورة المختصرة PDF'));
+$('#gInvPdf').addEventListener('click',()=>{if(msrcMode()&&!msrcReady()){toast(MSRC.err||'جاري قراءة أعداد برنامج الوجبات، حاول بعد لحظات');msrcEnsure(true);return}issueInv('meals',curMealInv(),$('#gInvPdf'),'إصدار الفاتورة المختصرة PDF')});
+$('#gSrc').addEventListener('change',()=>{msrcEnsure(true);renderMeal()});
 $('#gInvDraft').addEventListener('click',()=>mealInvPdf(false));
 $('#gSync').addEventListener('click',()=>{const m=$('#mMonth').value;if(!m)return;const r=mRng(),last=new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();$('#gFrom').value=m+'-'+pad(r[0]);$('#gTo').value=m+'-'+pad(Math.min(r[1],last));renderMeal()});
 
@@ -2607,7 +2638,7 @@ async function issueInv(type,d,btn,label){
   }
   issueArm='';btn.textContent=label;
   const n=nextNo(type),rec={id:n.no,no:n.no,seq:n.seq,year:n.year,type:type,name:name,from:d.from,to:d.to,pct:d.pct,sub:d.sub,vat:d.vat,total:d.total,lines:d.lines.map(l=>({job:l.job,h:l.h,rate:l.rate,tot:l.tot})),issuedAt:new Date().toISOString(),by:AUTH.user?AUTH.user.u:''};
-  if(d.meal)rec.meal=d.meal;if(d.ded&&d.ded.length)rec.ded=d.ded;if(d.lo)rec.lbl={lo:d.lo,lh:d.lh,lr:d.lr};if(d.daily)rec.daily=d.daily;if(d.noPM)rec.noPM=true;
+  if(d.meal)rec.meal=d.meal;if(d.ded&&d.ded.length)rec.ded=d.ded;if(d.lo)rec.lbl={lo:d.lo,lh:d.lh,lr:d.lr};if(d.daily)rec.daily=d.daily;if(d.noPM)rec.noPM=true;if(d.src)rec.src=d.src;
   if(!await safe(()=>DB.collection('invoices').doc(rec.id).set(rec)))return;
   S.invs=(S.invs||[]).filter(x=>x.id!==rec.id).concat([rec]);
   renderInvLog();renderInv();renderMeal();
@@ -2626,7 +2657,7 @@ function renderInvLog(){
   const dk=x=>x.type+'|'+x.name+'|'+x.from+'|'+x.to,cnt={};all.forEach(x=>{cnt[dk(x)]=(cnt[dk(x)]||0)+1});
   const tot=list.reduce((a,x)=>a+(+x.total||0),0),kp=(l,v)=>'<div class="kpi"><small>'+l+'</small><b>'+v+'</b></div>';
   $('#lKpi').innerHTML='<div class="kpis">'+kp('عدد الفواتير',list.length)+kp('إجمالي الفواتير (ريال سعودي)',money(tot))+'</div>';
-  b.innerHTML=list.map(x=>'<tr><td><b>'+esc(x.no)+'</b>'+(cnt[dk(x)]>1?' <span title="أكثر من فاتورة لنفس الفترة">⚠</span>':'')+'</td><td>'+(x.type==='meals'?'وجبات':'مقاول')+'</td><td>'+esc(x.name)+'</td><td>'+dmy(x.from)+' ← '+dmy(x.to)+'</td><td>'+money(x.sub)+'</td><td>'+money(x.vat)+'</td><td><b>'+money(x.total)+'</b></td><td>'+dmy(String(x.issuedAt).slice(0,10))+'</td><td>'+esc(x.by||'')+'</td><td>'+(x.type==='contractor'?apvPill(x.apv)+' <button class="btn sm" data-iappv="'+esc(x.id)+'">'+(x.apv==='approved'?'إلغاء':'اعتماد')+'</button>':'—')+'</td><td><button class="btn sm" data-ipdf="'+esc(x.id)+'">PDF</button> <button class="btn sm" data-idel="'+esc(x.id)+'">حذف</button></td></tr>').join('')||'<tr><td colspan="11" class="empty">لا توجد فواتير مصدرة بعد.</td></tr>';
+  b.innerHTML=list.map(x=>'<tr><td><b>'+esc(x.no)+'</b>'+(cnt[dk(x)]>1?' <span title="أكثر من فاتورة لنفس الفترة">⚠</span>':'')+'</td><td>'+(x.type==='meals'?'وجبات'+(x.src==='meals'?' <small>(برنامج الوجبات)</small>':''):'مقاول')+'</td><td>'+esc(x.name)+'</td><td>'+dmy(x.from)+' ← '+dmy(x.to)+'</td><td>'+money(x.sub)+'</td><td>'+money(x.vat)+'</td><td><b>'+money(x.total)+'</b></td><td>'+dmy(String(x.issuedAt).slice(0,10))+'</td><td>'+esc(x.by||'')+'</td><td>'+(x.type==='contractor'?apvPill(x.apv)+' <button class="btn sm" data-iappv="'+esc(x.id)+'">'+(x.apv==='approved'?'إلغاء':'اعتماد')+'</button>':'—')+'</td><td><button class="btn sm" data-ipdf="'+esc(x.id)+'">PDF</button> <button class="btn sm" data-idel="'+esc(x.id)+'">حذف</button></td></tr>').join('')||'<tr><td colspan="11" class="empty">لا توجد فواتير مصدرة بعد.</td></tr>';
 }
 $('#lType').addEventListener('change',renderInvLog);
 let delArm='';
@@ -3802,16 +3833,23 @@ function moFill(){
 function renderMealOut(){
   const el=$('#moTbl');if(!el)return;
   if(!moDateInit){const ks=Object.keys(S.punchDocs||{}).sort();$('#moDate').value=ks.length?ks[ks.length-1]:TODAY;moDateInit=true;moFill()}
+  try{msrcEnsure()}catch(e){}
   const days=(S.mo&&S.mo.days)||{},f=$('#gFrom').value,t=$('#gTo').value;
-  const ks=Object.keys(days).filter(k=>(!f||k>=f)&&(!t||k<=t)).sort();
+  const bd=(msrcReady()&&MSRC.data.days)||{},hasB=msrcReady();
+  const inR=k=>(!f||k>=f)&&(!t||k<=t),set={};
+  Object.keys(days).filter(inR).forEach(k=>set[k]=1);Object.keys(bd).filter(inR).forEach(k=>{const x=bd[k]||{};if((+x.breakfast||0)+(+x.lunch||0)+(+x.dinner||0)>0)set[k]=1});
+  const ks=Object.keys(set).sort();
   $('#moSave').disabled=$('#moDel').disabled=isViewer();
   if(!ks.length){el.innerHTML='<span class="muted">لا توجد وجبات مصروفة مسجلة في الفترة المختارة. اختر اليوم وأدخل الأعداد ثم «حفظ الصرف».</span>';return}
   let exp={};try{mealData().byDay.forEach(x=>{exp[x.date]=x})}catch(e){}
-  const n=v=>v==null?0:+v||0,T={b:0,l:0,d:0,eb:0,el:0,ed:0};
-  const rows=ks.map(k=>{const x=days[k],e=exp[k]||{b:0,l:0,d:0};T.b+=n(x.b);T.l+=n(x.l);T.d+=n(x.d);T.eb+=e.b;T.el+=e.l;T.ed+=e.d;
-    return [dmy(k)+' · '+parseYmd(k).toLocaleDateString('ar-EG',{weekday:'long'}),n(x.b),n(x.l),n(x.d),n(x.b)+n(x.l)+n(x.d),e.b+e.l+e.d]});
-  rows.push(['الإجمالي',T.b,T.l,T.d,T.b+T.l+T.d,T.eb+T.el+T.ed]);
-  el.innerHTML='<div class="tablebox">'+tbl(['اليوم','فطار مصروف','غداء مصروف','عشاء مصروف','إجمالي المصروف','وجبات حسب الحضور (للمقارنة)'],rows)+'</div>';
+  const n=v=>v==null?0:+v||0,T={b:0,l:0,d:0,eb:0,el:0,ed:0,pb:0,pl:0,pd:0};
+  const rows=ks.map(k=>{const x=days[k]||{},e=exp[k]||{b:0,l:0,d:0},y=bd[k]||{};T.b+=n(x.b);T.l+=n(x.l);T.d+=n(x.d);T.eb+=e.b;T.el+=e.l;T.ed+=e.d;
+    const pb=n(y.breakfast),pl=n(y.lunch),pd=n(y.dinner);T.pb+=pb;T.pl+=pl;T.pd+=pd;
+    return [dmy(k)+' · '+parseYmd(k).toLocaleDateString('ar-EG',{weekday:'long'}),n(x.b),n(x.l),n(x.d),n(x.b)+n(x.l)+n(x.d),e.b+e.l+e.d].concat(hasB?[pb,pl,pd,pb+pl+pd,(pb+pl+pd)-(e.b+e.l+e.d)]:['—','—','—','—','—'])});
+  const tp=T.pb+T.pl+T.pd;
+  rows.push(['الإجمالي',T.b,T.l,T.d,T.b+T.l+T.d,T.eb+T.el+T.ed].concat(hasB?[T.pb,T.pl,T.pd,tp,tp-(T.eb+T.el+T.ed)]:['—','—','—','—','—']));
+  const note=hasB?'':'<div class="muted" style="margin-top:6px">'+(MSRC.busy?'جاري قراءة أعداد برنامج الوجبات...':MSRC.err||'أعداد برنامج الوجبات غير متاحة الآن')+'</div>';
+  el.innerHTML='<div class="tablebox">'+tbl(['اليوم','فطار مصروف','غداء مصروف','عشاء مصروف','إجمالي المصروف','وجبات حسب الحضور (للمقارنة)','من برنامج الوجبات: فطار','من برنامج الوجبات: غداء','من برنامج الوجبات: عشاء','من برنامج الوجبات: الإجمالي','الفرق (البرنامج − الحضور)'],rows)+'</div>'+note;
 }
 $('#moDate').addEventListener('change',moFill);
 $('#moSave').addEventListener('click',async()=>{

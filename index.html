@@ -421,6 +421,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div class="row"><h2 id="eCount" style="margin-inline-end:auto"></h2></div>
     <div class="bulkbar">
       <div class="field"><label for="eQ">بحث</label><input type="search" id="eQ" placeholder="اسم أو كود أو قسم"></div>
+      <div class="field"><label for="eFProj">تصفية بالمشروع</label><select id="eFProj"><option value="">كل المشاريع</option></select></div>
       <div class="field"><label for="eFTrade">تصفية بالمهنة</label><select id="eFTrade"></select></div>
       <div class="field"><label for="eBTrade">تعيين المهنة للمحددين</label><select id="eBTrade"></select></div>
       <div class="field"><label for="eBProj">تعيين المشروع للمحددين</label><select id="eBProj" style="width:160px"><option value="">بدون تغيير</option></select></div>
@@ -432,6 +433,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <span class="muted" id="eSelInfo"></span>
     </div>
     <div class="tablebox"><table><thead><tr><th><input type="checkbox" class="chk" id="eAll" aria-label="تحديد الكل"></th><th>الكود</th><th>الاسم</th><th>القسم</th><th>الجنسية</th><th>رقم الإقامة</th><th>بدء العمل</th><th>الوردية</th><th>النظام</th><th>سعر الساعة</th><th>الدوام</th><th></th></tr></thead><tbody id="eBody"></tbody></table></div>
+    <div id="ePager" class="row" style="display:none;align-items:center;gap:8px;margin:10px 0 0"></div>
   </div>
     </details>
     <details class="cc-sec cc-admin" id="cc-settings"><summary><span>الإعدادات</span></summary>
@@ -1215,17 +1217,30 @@ function dailySummaryText(){
 function empList(){
   const q=($('#eQ').value||'').trim().toLowerCase();
   const ft=($('#eFTrade')||{}).value||'';
-  return activeEmps().filter(e=>(!q||String(e.name).toLowerCase().includes(q)||String(e.code).includes(q)||String(e.dept||'').toLowerCase().includes(q))&&(!ft||(ft==='_none'?!(e.trade&&trObj(e.trade)):e.trade===ft)));
+  const fp=($('#eFProj')||{}).value||'';
+  return activeEmps().filter(e=>(!q||String(e.name).toLowerCase().includes(q)||String(e.code).includes(q)||String(e.dept||'').toLowerCase().includes(q))&&(!ft||(ft==='_none'?!(e.trade&&trObj(e.trade)):e.trade===ft))&&(!fp||(fp==='_none'?!e.proj:e.proj===fp)));
 }
+const EMP_PAGE=20;
+function empPageRows(list){const n=Math.max(1,Math.ceil(list.length/EMP_PAGE));if(!S.empPage||S.empPage<0)S.empPage=0;if(S.empPage>n-1)S.empPage=n-1;return {n:n,from:S.empPage*EMP_PAGE,rows:list.slice(S.empPage*EMP_PAGE,S.empPage*EMP_PAGE+EMP_PAGE)}}
 function updateSelInfo(){
-  const l=empList();
+  const pr=empPageRows(empList()),l=pr.rows;
   $('#eSelInfo').textContent=S.sel.size?'المحدد: '+S.sel.size:'';
   $('#eAll').checked=l.length>0&&l.every(e=>S.sel.has(e.id));
+  const pg=$('#ePager');
+  if(pg){
+    const tot=empList().length;
+    pg.style.display=tot>EMP_PAGE?'flex':'none';
+    if(tot>EMP_PAGE){
+      pg.innerHTML='<button class="btn sm" id="ePrev"'+(S.empPage<=0?' disabled':'')+'>السابق</button>'
+        +'<span class="muted" style="font-size:13px">صفحة '+(S.empPage+1)+' من '+pr.n+' · '+(pr.from+1)+'–'+(pr.from+l.length)+' من '+tot+'</span>'
+        +'<button class="btn sm" id="eNext"'+(S.empPage>=pr.n-1?' disabled':'')+'>التالى</button>';
+    }
+  }
 }
 function renderEmps(){
-  const all=activeEmps(),list=empList();
+  const all=activeEmps(),list=empList(),pr=empPageRows(list),pageRows=pr.rows;
   $('#eCount').textContent='الموظفون ('+(list.length===all.length?all.length:list.length+' من '+all.length)+')';
-  $('#eBody').innerHTML=list.length?list.map(e=>{
+  $('#eBody').innerHTML=pageRows.length?pageRows.map(e=>{
     const s2=shiftOf(e)==='2';
     return '<tr><td><input type="checkbox" class="chk" data-sel="'+esc(e.id)+'"'+(S.sel.has(e.id)?' checked':'')+' aria-label="تحديد"></td><td>'+esc(e.code)+'</td><td>'+esc(e.name)+(e.kind==='ext'&&(e.job||e.sup)?'<small>'+esc([e.job,e.sup].filter(Boolean).join(' · '))+'</small>':'')+(e.kind==='ext'?' <span class="pill" style="--c:var(--mission)">عمالة خارجية</span>':'')+(e.proj?' <span class="pill" style="--c:#0b2a4a">'+esc(e.proj)+'</span>':'')+(isExcl(e)?' '+exclBadge(e):'')+'</td><td>'+esc(e.dept||'')+'</td><td>'+esc(e.nat||'')+'</td><td>'+esc(e.iqama||'')+'</td><td>'+esc(e.hire||'')+'</td><td>'+(s2?'الثانية':'الأولى')+'</td><td>'+esc(payLabel(e))+'</td><td>'+(e.rate?money(e.rate):'—')+'</td><td>'+(e.kind==='ext'?'حسب البصمة':esc(e.start||(s2?S.cfg.s2start:S.cfg.start))+' – '+esc(e.end||(s2?S.cfg.s2end:S.cfg.end)))+'</td>'+
     '<td><button class="btn sm" data-edit="'+esc(e.id)+'">تعديل</button> <button class="btn sm'+(isExcl(e)?'':' danger')+'" data-excl="'+esc(e.id)+'">'+(isExcl(e)?'إلغاء الاستبعاد':'استبعاد')+'</button> <button class="btn sm danger" data-del="'+esc(e.id)+'">'+(S.confirm===e.id?'تأكيد الحذف':'حذف')+'</button></td></tr>';
@@ -1910,9 +1925,13 @@ $('#mPrint').addEventListener('click',()=>{
   const t1=tbl(['م','الموظف','المهنة','الكود','استبعاد من','الوردية','النظام','حضور','غياب','إجازة','مرضي','مأمورية','سفر','مرات التأخير','دقائق التأخير','ساعات الإضافي','ساعات العمل'],st.map((t,i)=>[i+1,t.emp.name,t.emp.job||'—',t.emp.code,isExcl(t.emp)?dmy(t.emp.excl):'—',shiftOf(t.emp)==='2'?'الثانية':'الأولى',payLabel(t.emp),t.present,t.absent,t.leave||0,t.sick||0,t.mission||0,t.travel||0,t.lateN,t.lateM,t.ext?'—':hrs(t.ot),hrs(t.worked)]));
   monthOut(m,sub,st,'');
 });
-$('#eQ').addEventListener('input',renderEmps);
+$('#eQ').addEventListener('input',()=>{S.empPage=0;renderEmps()});
 $('#eBody').addEventListener('change',e=>{const c=e.target.closest('[data-sel]');if(!c)return;if(c.checked)S.sel.add(c.dataset.sel);else S.sel.delete(c.dataset.sel);updateSelInfo()});
-$('#eAll').addEventListener('change',e=>{empList().forEach(x=>{if(e.target.checked)S.sel.add(x.id);else S.sel.delete(x.id)});renderEmps()});
+$('#eAll').addEventListener('change',e=>{empPageRows(empList()).rows.forEach(x=>{if(e.target.checked)S.sel.add(x.id);else S.sel.delete(x.id)});renderEmps()});
+document.addEventListener('click',e=>{
+  if(e.target.closest('#eNext')){S.empPage=(S.empPage||0)+1;renderEmps();return}
+  if(e.target.closest('#ePrev')){S.empPage=Math.max(0,(S.empPage||0)-1);renderEmps();return}
+});
 $('#eBulkApply').addEventListener('click',async()=>{
   const sh=$('#eBShift').value,py=$('#eBPay').value,rt=$('#eBRate').value,trd=$('#eBTrade').value,prj=$('#eBProj').value.trim();
   if(!S.sel.size){toast('حدد الموظفين أولاً');return}
@@ -3092,6 +3111,7 @@ function renderProjects(){
   const box=$('#pjMgr');if(!box)return;
   pjFill('#eProj',L2('بدون مشروع','No project'));
   pjFill('#eBProj',L2('بدون تغيير','No change'),undefined,'<option value="__none">'+L2('إزالة المشروع','Remove project')+'</option>');
+  pjFill('#eFProj',L2('كل المشاريع','All projects'),undefined,'<option value="__none">'+L2('بدون مشروع','No project')+'</option>');
   pjFill('#dProj',L2('كل المشاريع','All projects'));
   pjFill('#mProj',L2('كل المشاريع','All projects'));
   const ae=document.activeElement;if(ae&&box.contains(ae)&&/INPUT|SELECT/.test(ae.tagName))return;
@@ -3184,7 +3204,7 @@ $('#trMgr').addEventListener('click',async e=>{
   }
 });
 $('#trMgr').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='trNewN'||e.target.id==='trNewE')){const b=$('#trMgr [data-tra="add|"]');if(b)b.click()}});
-['#eFTrade'].forEach(q=>$(q).addEventListener('change',()=>renderEmps()));
+['#eFTrade','#eFProj'].forEach(q=>$(q).addEventListener('change',()=>{S.empPage=0;renderEmps()}));
 /* --- trades summary (Summary section, last punch day) --- */
 function renderTrSummary(){
   const box=$('#trSummary');if(!box)return;

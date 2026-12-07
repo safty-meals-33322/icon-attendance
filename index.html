@@ -4489,6 +4489,7 @@ function renderPaySum(){
    rows.sort((a,b)=>(a.type==='contractor'?0:1)-(b.type==='contractor'?0:1)).map(o=>'<tr><td>'+(o.type==='meals'?'وجبات':'مقاول')+'</td><td>'+esc(o.name)+'</td><td>'+money(o.tot)+'</td><td>'+money(o.paid)+'</td><td><b style="color:'+(o.tot-o.paid>0.005?'var(--bad)':'var(--ok)')+'">'+money(Math.max(0,o.tot-o.paid))+'</b></td></tr>').join('')+
    '</tbody></table></div>';
 }
+let logsOpen=false,logsAll=false;
 function renderLogs(){
   let box=document.getElementById('logsBox');
   if(!box){
@@ -4497,11 +4498,22 @@ function renderLogs(){
     box=document.createElement('div');box.id='logsBox';
     anchor.insertAdjacentElement('afterend',box);
   }
-  const list=Object.values(S.logs||{}).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,40);
+  const all=Object.values(S.logs||{}).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  const n=all.length,list=logsAll?all:all.slice(0,5);
   const L={rate:'سعر ساعة',hours:'ساعات',invoice:'فاتورة',punch:'تصحيح بصمة',lock:'إغلاق/فتح شهر',restore:'استرجاع نسخة'};
-  box.innerHTML='<div class="card" style="margin-top:12px"><h3 style="margin:0 0 8px">سجل التعديلات</h3>'+
-    (list.length?'<div class="tablebox"><table><thead><tr><th>الوقت</th><th>بواسطة</th><th>النوع</th><th>التفاصيل</th></tr></thead><tbody>'+
-    list.map(r=>'<tr><td>'+dmy(String(r.at).slice(0,10))+' '+String(r.at).slice(11,16)+'</td><td>'+esc(r.by||'—')+'</td><td>'+esc(L[r.kind]||r.kind)+'</td><td>'+esc(r.txt)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">لا توجد تعديلات مسجلة بعد.</p>')+'</div>';
+  const cl='padding:3px 8px;font-size:12px;line-height:1.35';
+  box.innerHTML='<div class="card" style="margin-top:10px;padding:8px 12px"><details id="logsDet"'+(logsOpen?' open':'')+'>'
+    +'<summary style="cursor:pointer;font-weight:700;font-size:15px;color:var(--ink);list-style:none;display:flex;align-items:center;gap:8px"><span>سجل التعديلات</span><span class="muted" style="font-weight:400;font-size:13px">('+n+')</span><span class="muted" style="margin-inline-start:auto;font-size:12px;font-weight:400">'+(logsOpen?'إخفاء':'عرض')+'</span></summary>'
+    +(n?'<div class="tablebox" style="margin-top:8px"><table style="font-size:12px"><thead><tr><th style="'+cl+'">الوقت</th><th style="'+cl+'">بواسطة</th><th style="'+cl+'">النوع</th><th style="'+cl+'">التفاصيل</th></tr></thead><tbody>'
+      +list.map(r=>'<tr><td style="'+cl+';white-space:nowrap">'+dmy(String(r.at).slice(0,10))+' '+String(r.at).slice(11,16)+'</td><td style="'+cl+'">'+esc(r.by||'—')+'</td><td style="'+cl+';white-space:nowrap">'+esc(L[r.kind]||r.kind)+'</td><td style="'+cl+'">'+esc(r.txt)+'</td></tr>').join('')
+      +'</tbody></table></div>'
+      +(n>5?'<div style="margin-top:6px"><button class="btn sm" data-logsall="1">'+(logsAll?'عرض أقل':'عرض الكل ('+n+')')+'</button></div>':'')
+      :'<p class="muted" style="margin:6px 0 0;font-size:13px">لا توجد تعديلات مسجلة بعد.</p>')
+    +'</details></div>';
+  if(!box.dataset.wired){box.dataset.wired='1';
+    box.addEventListener('click',e=>{const b=e.target.closest('[data-logsall]');if(!b)return;e.preventDefault();logsAll=!logsAll;renderLogs()});
+    box.addEventListener('toggle',e=>{const d=e.target;if(d&&d.id==='logsDet'){logsOpen=d.open;const s=d.querySelector('summary span:last-child');if(s)s.textContent=logsOpen?'إخفاء':'عرض'}},true);
+  }
 }
 function payDlg(x){
   if(isViewer()){toast('حسابك للمشاهدة فقط');return}

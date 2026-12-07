@@ -901,6 +901,17 @@ window.__ik={ST:ST,IK:window.IK};
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
+/* ---------- Saudi time core ----------
+   Everything that needs "now" or a calendar day is anchored to Asia/Riyadh (UTC+3, no DST),
+   never to the clock/timezone of the device the page is opened from.
+   Stored punch times are the machine's own wall clock (Saudi) and are never shifted. */
+const KSA_MS=3*3600*1000;
+const ksaD=t=>new Date((t==null?Date.now():+t)+KSA_MS);          /* instant -> Date whose UTC fields read as Riyadh wall clock */
+const ksaYmd=t=>{const d=ksaD(t);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
+const ksaHm=t=>{const d=ksaD(t);return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())};
+const ksaMin=t=>{const d=ksaD(t);return d.getUTCHours()*60+d.getUTCMinutes()};
+const ksaY=t=>ksaD(t).getUTCFullYear();
+const ksaYm=t=>ksaYmd(t).slice(0,7);
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parseYmd=s=>{const p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
 const addDays=(s,n)=>{const d=parseYmd(s);d.setDate(d.getDate()+n);return ymd(d)};
@@ -908,7 +919,7 @@ const toMin=t=>{const p=String(t||'0:0').split(':').map(Number);return p[0]*60+(
 const fmt=m=>m==null?'—':pad(Math.floor(m/60))+':'+pad(m%60);
 const hrs=m=>m?Math.floor(m/60)+':'+pad(m%60):'0:00';
 const normCode=c=>{c=String(c==null?'':c).trim();return /^\d+$/.test(c)?String(parseInt(c,10)):c};
-const TODAY=ymd(new Date());
+const TODAY=ksaYmd();
 const DOW=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const longDate=s=>{try{return parseYmd(s).toLocaleDateString(LANG==='en'?'en-GB':'ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){return s}};
 
@@ -978,7 +989,7 @@ const shiftShort=e=>(shiftOf(e)==='2'?'الثانية':'الأولى')+(payOf(e)
 const empFilter=(sh,py)=>e=>(!sh||shiftOf(e)===sh)&&(!py||(py==='none'?!payOf(e):payOf(e)===py));
 const grpSort=(a,b)=>a.shift.localeCompare(b.shift)||PAY_ORD[a.pay]-PAY_ORD[b.pay];
 const sumKeys=(arr,keys)=>arr.reduce((a,g)=>{keys.forEach(k=>{a[k]=(a[k]||0)+g[k]});return a},{});
-const fmtAt=iso=>{try{return new Date(iso).toLocaleString(LANG==='en'?'en-GB':'ar-EG',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+const fmtAt=iso=>{try{return new Date(iso).toLocaleString(LANG==='en'?'en-GB':'ar-EG',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Riyadh'})}catch(e){return ''}};
 const recId=(d,s)=>d+'_'+s;
 const money=v=>(Math.round((+v||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const rateOf=e=>(e&&+e.rate>0)?+e.rate:(+S.cfg.hrate>0?+S.cfg.hrate:0);
@@ -2208,7 +2219,7 @@ function ping(x){
 function adminAlert(){
   const bar=$('#reqBar'),adm=!!(AUTH.user&&AUTH.user.role==='admin'&&AUTH.access),pend=adm?AUTH.access.filter(x=>x.status==='pending'):[];
   bar.hidden=!pend.length;
-  bar.innerHTML=pend.map(x=>'<div class="rq"><span>🔔 طلب دخول: <b>'+esc(x.name||'زائر')+'</b> <small>'+esc(x.ua||'')+' · '+new Date(x.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'</small></span><span><button class="btn primary sm" data-acc="ok|'+esc(x.id)+'">قبول</button> <button class="btn sm" data-acc="no|'+esc(x.id)+'">رفض</button></span></div>').join('');
+  bar.innerHTML=pend.map(x=>'<div class="rq"><span>🔔 طلب دخول: <b>'+esc(x.name||'زائر')+'</b> <small>'+esc(x.ua||'')+' · '+new Date(x.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Riyadh'})+'</small></span><span><button class="btn primary sm" data-acc="ok|'+esc(x.id)+'">قبول</button> <button class="btn sm" data-acc="no|'+esc(x.id)+'">رفض</button></span></div>').join('');
   if(adm&&lastPend>=0&&pend.length>lastPend)ping(pend[pend.length-1]);
   lastPend=adm?pend.length:-1;
 }
@@ -2612,7 +2623,7 @@ S.invs=S.invs||[];
 const invWrap=h=>'<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><style>body{margin:0;background:#fff}</style></head><body>'+h+'</body></html>';
 const invFind=(type,name,f,t)=>(S.invs||[]).filter(x=>x.type===type&&x.name===(name||'—')&&x.from===f&&x.to===t).sort((a,b)=>String(b.issuedAt).localeCompare(String(a.issuedAt)));
 function nextNo(type){
-  const pre=type==='meals'?'MEAL':'CON',y=new Date().getFullYear();let mx=0;
+  const pre=type==='meals'?'MEAL':'CON',y=ksaY();let mx=0;
   (S.invs||[]).forEach(x=>{if(x.type===type&&x.year===y)mx=Math.max(mx,+x.seq||0)});
   const n=mx+1;return{no:pre+'-'+y+'-'+String(n).padStart(3,'0'),seq:n,year:y};
 }
@@ -4885,7 +4896,7 @@ var $=function(s){return document.querySelector(s)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast(m){var t=$('#toast');if(!t)return;t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},5000)}
 function dt(s){if(!s)return '—';var d=new Date(s);if(isNaN(d))return String(s).slice(0,16);var p=function(n){return String(n).padStart(2,'0')};
-  var c=new Date(d.getTime()+2*3600*1000);return p(c.getUTCDate())+'/'+p(c.getUTCMonth()+1)+'/'+c.getUTCFullYear()+' '+p(c.getUTCHours())+':'+p(c.getUTCMinutes())}
+  var c=new Date(d.getTime()+3*3600*1000);return p(c.getUTCDate())+'/'+p(c.getUTCMonth()+1)+'/'+c.getUTCFullYear()+' '+p(c.getUTCHours())+':'+p(c.getUTCMinutes())}
 function ML(m){var N=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];var a=String(m).split('-');return (N[(+a[1])-1]||a[1])+' '+a[0]}
 function isAdmin(){return IK.role&&IK.role()==='admin'}
 function call(fn,args){return IK.rpc(fn,args)}
@@ -4913,7 +4924,7 @@ function lockCard(){
       '<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><div class="field"><label for="lkMonth">الشهر</label><input type="month" id="lkMonth"></div><div class="field"><label for="lkNote">ملاحظة (اختياري)</label><input id="lkNote" style="width:220px"></div><button class="btn primary" id="lkClose">إغلاق الشهر</button></div>'+
       '<div id="lkTbl" style="margin-top:10px"></div><p class="muted" style="font-size:12.5px;margin:8px 0 0">ملاحظة: ما دام أي شهر مغلقاً، تعديل أسعار الساعات وقواعد الدوام العامة مرفوض أيضاً لأنها تؤثر على كل الأشهر.</p>';
     p.appendChild(c);
-    var d=new Date();$('#lkMonth').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    var d=new Date(Date.now()+3*3600*1000);$('#lkMonth').value=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');
     $('#lkClose').onclick=async function(){
       var m=$('#lkMonth').value;if(!m){toast('اختر الشهر');return}
       if(!confirm('إغلاق شهر '+ML(m)+'؟ بعد الإغلاق لن يمكن تعديل أي سعر أو ساعات أو بصمة فيه.'))return;

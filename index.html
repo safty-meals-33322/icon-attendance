@@ -4348,7 +4348,7 @@ function invHtml(d){
    +'<div style="height:3px;background:#d62b34;margin:12px 0 0"></div>'
    +'<table style="width:100%;border-collapse:collapse;background:#f6f9fc;border:1px solid #e2e8f0;margin:0 0 14px"><tr>'
    +(d.no?info('Invoice No.',esc(d.no))+info('Issue Date',dmy(d.issued)):'')
-   +info(d.sl||'Supplier',esc(d.name)||'—')
+   +info(d.sl||'Supplier',esc(d.name||''))
    +info('Period','From '+dmy(d.from)+' to '+dmy(d.to))
    +'</tr></table>'
    +'<table style="width:100%;border-collapse:collapse;font-size:13.5px;border:1px solid #e2e8f0">'+head+'<tbody>'+(d.daily?drows+dtot:rows)+'</tbody></table>'+dedTbl

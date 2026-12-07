@@ -418,7 +418,13 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <div id="xlPrev" class="muted" style="margin:10px 0"></div>
       <button class="btn primary" id="xlGo" disabled>استيراد الموظفين</button>
     </div>
-    <div class="row"><h2 id="eCount" style="margin-inline-end:auto"></h2></div>
+    <div class="row" style="align-items:center;gap:8px">
+      <h2 id="eCount" style="margin-inline-end:auto"></h2>
+      <div id="eTabs" style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn sm" id="eTabAct">الموظفين <span id="eTabActN"></span></button>
+        <button class="btn sm" id="eTabExcl">المستبعدين <span id="eTabExclN"></span></button>
+      </div>
+    </div>
     <div class="bulkbar">
       <div class="field"><label for="eQ">بحث</label><input type="search" id="eQ" placeholder="اسم أو كود أو قسم"></div>
       <div class="field"><label for="eFProj">تصفية بالمشروع</label><select id="eFProj"><option value="">كل المشاريع</option></select></div>
@@ -429,6 +435,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <div class="field"><label for="eBPay">تعيين نظام الحساب للمحددين</label><select id="eBPay"><option value="">بدون تغيير</option><option value="monthly">معين</option><option value="daily">يومية</option></select></div>
       <div class="field"><label for="eBRate">تعيين سعر الساعة للمحددين</label><input type="number" id="eBRate" min="0" step="0.01" inputmode="decimal" placeholder="بدون تغيير" style="width:140px"></div>
       <button class="btn primary" id="eBulkApply">تطبيق على المحدد</button>
+      <button class="btn" id="eRestoreSel" style="display:none">رجّع المحدد للموظفين</button>
       <button class="btn" id="eBadge">طباعة كروت (باج) للمحددين</button>
       <span class="muted" id="eSelInfo"></span>
     </div>
@@ -1215,10 +1222,11 @@ function dailySummaryText(){
 
 /* ---------- EMPLOYEES ---------- */
 function empList(){
+  const tab=S.empTab==='excl'?'excl':'act';
   const q=($('#eQ').value||'').trim().toLowerCase();
   const ft=($('#eFTrade')||{}).value||'';
   const fp=($('#eFProj')||{}).value||'';
-  return activeEmps().filter(e=>(!q||String(e.name).toLowerCase().includes(q)||String(e.code).includes(q)||String(e.dept||'').toLowerCase().includes(q))&&(!ft||(ft==='_none'?!(e.trade&&trObj(e.trade)):e.trade===ft))&&(!fp||(fp==='_none'?!e.proj:e.proj===fp)));
+  return activeEmps().filter(e=>(tab==='excl'?isExcl(e):!isExcl(e))&&(!q||String(e.name).toLowerCase().includes(q)||String(e.code).includes(q)||String(e.dept||'').toLowerCase().includes(q))&&(!ft||(ft==='_none'?!(e.trade&&trObj(e.trade)):e.trade===ft))&&(!fp||(fp==='_none'?!e.proj:e.proj===fp)));
 }
 const EMP_PAGE=20;
 function empPageRows(list){const n=Math.max(1,Math.ceil(list.length/EMP_PAGE));if(!S.empPage||S.empPage<0)S.empPage=0;if(S.empPage>n-1)S.empPage=n-1;return {n:n,from:S.empPage*EMP_PAGE,rows:list.slice(S.empPage*EMP_PAGE,S.empPage*EMP_PAGE+EMP_PAGE)}}
@@ -1239,11 +1247,17 @@ function updateSelInfo(){
 }
 function renderEmps(){
   const all=activeEmps(),list=empList(),pr=empPageRows(list),pageRows=pr.rows;
-  $('#eCount').textContent='الموظفون ('+(list.length===all.length?all.length:list.length+' من '+all.length)+')';
+  const nEx=all.filter(isExcl).length,nAct=all.length-nEx;
+  if($('#eTabActN'))$('#eTabActN').textContent='('+nAct+')';
+  if($('#eTabExclN'))$('#eTabExclN').textContent='('+nEx+')';
+  if($('#eTabAct'))$('#eTabAct').className='btn sm'+(S.empTab==='excl'?'':' primary');
+  if($('#eTabExcl'))$('#eTabExcl').className='btn sm'+(S.empTab==='excl'?' primary':'');
+  if($('#eRestoreSel'))$('#eRestoreSel').style.display=S.empTab==='excl'?'':'none';
+  $('#eCount').textContent=(S.empTab==='excl'?'المستبعدون':'الموظفون')+' ('+(list.length===all.length?all.length:list.length+' من '+(S.empTab==='excl'?nEx:nAct))+')';
   $('#eBody').innerHTML=pageRows.length?pageRows.map(e=>{
     const s2=shiftOf(e)==='2';
     return '<tr><td><input type="checkbox" class="chk" data-sel="'+esc(e.id)+'"'+(S.sel.has(e.id)?' checked':'')+' aria-label="تحديد"></td><td>'+esc(e.code)+'</td><td>'+esc(e.name)+(e.kind==='ext'&&(e.job||e.sup)?'<small>'+esc([e.job,e.sup].filter(Boolean).join(' · '))+'</small>':'')+(e.kind==='ext'?' <span class="pill" style="--c:var(--mission)">عمالة خارجية</span>':'')+(e.proj?' <span class="pill" style="--c:#0b2a4a">'+esc(e.proj)+'</span>':'')+(isExcl(e)?' '+exclBadge(e):'')+'</td><td>'+esc(e.dept||'')+'</td><td>'+esc(e.nat||'')+'</td><td>'+esc(e.iqama||'')+'</td><td>'+esc(e.hire||'')+'</td><td>'+(s2?'الثانية':'الأولى')+'</td><td>'+esc(payLabel(e))+'</td><td>'+(e.rate?money(e.rate):'—')+'</td><td>'+(e.kind==='ext'?'حسب البصمة':esc(e.start||(s2?S.cfg.s2start:S.cfg.start))+' – '+esc(e.end||(s2?S.cfg.s2end:S.cfg.end)))+'</td>'+
-    '<td><button class="btn sm" data-edit="'+esc(e.id)+'">تعديل</button> <button class="btn sm'+(isExcl(e)?'':' danger')+'" data-excl="'+esc(e.id)+'">'+(isExcl(e)?'إلغاء الاستبعاد':'استبعاد')+'</button> <button class="btn sm danger" data-del="'+esc(e.id)+'">'+(S.confirm===e.id?'تأكيد الحذف':'حذف')+'</button></td></tr>';
+    '<td><button class="btn sm" data-edit="'+esc(e.id)+'">تعديل</button> <button class="btn sm'+(isExcl(e)?'':' danger')+'" data-excl="'+esc(e.id)+'">'+(isExcl(e)?'رجّع للموظفين':'استبعاد')+'</button> <button class="btn sm danger" data-del="'+esc(e.id)+'">'+(S.confirm===e.id?'تأكيد الحذف':'حذف')+'</button></td></tr>';
   }).join(''):'<tr><td colspan="12" class="empty">لا يوجد موظفون. أضف موظفاً أو الصق قائمة جماعية.</td></tr>';
   updateSelInfo();
   const vs=$('#vEmp'),cur=vs.value;
@@ -1927,6 +1941,24 @@ $('#mPrint').addEventListener('click',()=>{
 });
 $('#eQ').addEventListener('input',()=>{S.empPage=0;renderEmps()});
 $('#eBody').addEventListener('change',e=>{const c=e.target.closest('[data-sel]');if(!c)return;if(c.checked)S.sel.add(c.dataset.sel);else S.sel.delete(c.dataset.sel);updateSelInfo()});
+document.addEventListener('click',e=>{
+  const a=e.target.closest('#eTabAct'),x=e.target.closest('#eTabExcl');
+  if(!a&&!x)return;
+  const t=a?'act':'excl';
+  if(S.empTab===t)return;
+  S.empTab=t;S.empPage=0;S.sel.clear();renderEmps();
+});
+$('#eRestoreSel').addEventListener('click',async()=>{
+  const ids=Array.from(S.sel);if(!ids.length){toast('حدد الموظفين أولاً');return}
+  if(!confirm('إرجاع '+ids.length+' موظف إلى قائمة الموظفين؟'))return;
+  let n=0;
+  for(const id of ids){
+    const e=S.emps.find(x=>x.id===id);
+    if(!e||!isExcl(e))continue;
+    if(await safe(()=>DB.collection('employees').doc(id).update({excl:'',exclReason:''})))n++;
+  }
+  S.sel.clear();renderEmps();toast('تم إرجاع '+n+' موظف');
+});
 $('#eAll').addEventListener('change',e=>{empPageRows(empList()).rows.forEach(x=>{if(e.target.checked)S.sel.add(x.id);else S.sel.delete(x.id)});renderEmps()});
 document.addEventListener('click',e=>{
   if(e.target.closest('#eNext')){S.empPage=(S.empPage||0)+1;renderEmps();return}

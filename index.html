@@ -99,7 +99,8 @@ pre{direction:ltr;text-align:left;overflow-x:auto;background:color-mix(in srgb,v
 #login{display:none}.locked #login{display:flex;position:fixed;inset:0;z-index:99;background:var(--bg);color:var(--ink);align-items:center;justify-content:center;padding:16px}
 #login .card{width:100%;max-width:380px}#login .field{margin-bottom:10px}#login input{width:100%}
 .viewer .dcap,.viewer [data-rc],.viewer .adjin,.viewer .adjsv,.viewer #dBody td>div:has(.adjin){display:none!important}
-.viewer [data-tab="inv"],.viewer [data-tab="invlog"],.viewer [data-tab="meal"],.viewer [data-tab="emps"],.viewer [data-tab="import"],.viewer [data-tab="setup"],.viewer #bkBtn,.viewer #rsBtn,.viewer #bkInfo{display:none!important}
+.viewer [data-tab="inv"],.viewer [data-tab="invlog"],.viewer [data-tab="meal"],.viewer [data-tab="emps"],.viewer [data-tab="import"],.viewer [data-tab="setup"],.viewer #bkBtn,.viewer #rsBtn,.viewer #bkInfo{display:none!important}.viewer.invapv [data-tab="inv"],.viewer.invapv [data-tab="invlog"]{display:revert!important}.viewer.invapv #iPdf,.viewer.invapv #iSend{display:none!important}
+
 .ticker{display:flex;align-items:stretch;background:#13324d;color:#fff;overflow:hidden;font-size:15px;border-block:1px solid #0b2236}
 .tk-lbl{cursor:pointer;background:#ffb400;color:#1d1d1d;font-weight:800;padding:8px 14px;white-space:nowrap;position:relative;z-index:1}
 .tk-lbl input{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer}
@@ -480,7 +481,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     </div>
     <div class="card" id="usersCard" style="margin-top:16px">
       <h2>المستخدمون</h2>
-      <div class="tablebox"><table><thead><tr><th>اسم المستخدم</th><th>الصلاحية</th><th></th></tr></thead><tbody id="uBody"></tbody></table></div>
+      <div class="tablebox"><table><thead><tr><th>اسم المستخدم</th><th>الصلاحية</th><th>اعتماد فواتير</th><th></th></tr></thead><tbody id="uBody"></tbody></table></div>
       <div class="row" style="margin-top:10px">
         <div class="field"><label for="uName">اسم المستخدم</label><input id="uName" autocomplete="off"></div>
         <div class="field"><label for="uPass">كلمة المرور</label><input id="uPass" type="password" autocomplete="new-password"></div>
@@ -875,7 +876,7 @@ window.IK={
  adduser:function(u,p,role,sk,sv){return rpc('att_adduser',{p_token:TOKEN,p_u:u,p_p:p,p_role:role||'viewer',p_sk:sk||null,p_sv:sv||null}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},
  deluser:function(u){return rpc('att_deluser',{p_token:TOKEN,p_u:u}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},
  logout:function(){if(TOKEN)rpc('att_logout',{p_token:TOKEN}).catch(function(){});persistTok(null);ROLE=null},
- token:function(){return TOKEN},role:function(){return ROLE},ver:function(){return lastVer},
+ token:function(){return TOKEN},role:function(){return ROLE},ver:function(){return lastVer},setVer:function(v){if(typeof v==='number')lastVer=v},
  firstRun:function(){return FIRST},stale:function(){return STALE},rpc:rpc,locks:function(){return LOCKS},pullLocks:pullLocks
 };
 window.claude={use:function(n){
@@ -2234,8 +2235,20 @@ $('#lgNameGo').addEventListener('click',async()=>{
 function renderUsers(){
   const b=$('#uBody');if(!b||!AUTH.users)return;
   const adm=AUTH.users.filter(x=>x.role==='admin').length;
-  b.innerHTML=AUTH.users.map(x=>'<tr><td>'+esc(x.u)+'</td><td>'+(x.role==='admin'?'مدير':x.role==='supervisor'?'مشرف ('+(x.scope_kind==='proj'?'مشروع':'مهنة')+': '+esc(x.scope_val||'')+')':'مستخدم')+'</td><td>'+((AUTH.user&&x.u===AUTH.user.u)||(x.role==='admin'&&adm<2)?'':'<button class="btn sm" data-udel="'+esc(x.u)+'">حذف</button>')+'</td></tr>').join('')||'<tr><td colspan="3" class="empty">لا يوجد</td></tr>';
+  try{syncInvPerm()}catch(e){}
+  b.innerHTML=AUTH.users.map(x=>'<tr><td>'+esc(x.u)+'</td><td>'+(x.role==='admin'?'مدير':x.role==='supervisor'?'مشرف ('+(x.scope_kind==='proj'?'مشروع':'مهنة')+': '+esc(x.scope_val||'')+')':'مستخدم')+'</td><td>'+(x.role==='admin'?'<span class="muted" style="font-size:12px">دائم</span>':'<label style="display:flex;align-items:center;gap:6px;font-size:12.5px"><input type="checkbox" data-pmv="'+esc(x.u)+'"'+(invApvList().indexOf(x.u)>=0?' checked':'')+(isAdminUser()?'':' disabled')+'> اعتماد فواتير</label>')+'</td><td>'+((AUTH.user&&x.u===AUTH.user.u)||(x.role==='admin'&&adm<2)?'':'<button class="btn sm" data-udel="'+esc(x.u)+'">حذف</button>')+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">لا يوجد</td></tr>';
 }
+document.addEventListener('change',async e=>{
+  const c=e.target.closest('[data-pmv]');if(!c)return;
+  if(!isAdminUser()){toast('تعديل الصلاحيات من صلاحية المدير فقط');c.checked=!c.checked;return}
+  const u=c.dataset.pmv,on=!!c.checked,cur=invApvList().slice();
+  const nx=on?(cur.indexOf(u)>=0?cur:cur.concat([u])):cur.filter(x=>x!==u);
+  if(!needDb()){c.checked=!on;return}
+  const doc={invapv:nx};
+  if(!await safe(()=>DB.doc('settings/perms').set(doc))){c.checked=!on;return}
+  S.pm=doc;renderUsers();
+  toast(on?'تم منح «اعتماد فواتير» لـ '+u:'تم سحب «اعتماد فواتير» من '+u);
+});
 $('#lgMsg').textContent='جاري تحميل المستخدمين...';
 setTimeout(()=>{if(!AUTH.users||(AUTH.users.length&&!AUTH.access))$('#lgMsg').textContent='تعذر تحميل المستخدمين. افتح الصفحة من حسابك وتأكد من الاتصال.'},12000);
 $('#lgGo').addEventListener('click',async()=>{
@@ -2428,6 +2441,7 @@ function renderInv(){
   $('#iReg').textContent=dupTxt(invFind('contractor',d.name,d.from,d.to));
   $('#iDet').innerHTML=invCmp(d)+invDet(d);try{invApvLine()}catch(e){}try{$('#iRec').innerHTML=invRecon(d)}catch(e){}
   box.innerHTML=d.lines.length?invHtml(d):'<div class="empty" style="color:#333">'+esc(invWhy(d))+'</div>';
+  try{invApplyLock()}catch(e){}
 }
 $('#iSup').addEventListener('change',()=>{$('#iName').value=$('#iSup').value;renderInv()});
 ['#iFrom','#iTo','#iVat','#iName','#iMeals'].forEach(q=>['change','input'].forEach(ev=>$(q).addEventListener(ev,renderInv)));
@@ -2624,6 +2638,8 @@ const dupTxt=l=>l.length?'⚠ صدرت فاتورة لنفس الاسم والف
 let issueArm='';
 async function issueInv(type,d,btn,label){
   if(!d.lines.length){toast(type==='meals'?'لا توجد أيام حضور لإنشاء الفاتورة':invWhy(d));return}
+  const apr0=invFind(type,d.name||'—',d.from,d.to).filter(x=>invSt(x)==='approved')[0];
+  if(apr0){toast('توجد فاتورة معتمدة لنفس الفترة ('+apr0.no+'). ألغِ اعتمادها أولاً لإصدار غيرها.');return}
   if(!needDb())return;
   const name=d.name||'—',dup=invFind(type,name,d.from,d.to),key=type+'|'+name+'|'+d.from+'|'+d.to;
   if(dup.length&&issueArm!==key){
@@ -2641,7 +2657,7 @@ async function issueInv(type,d,btn,label){
 function recToD(r){
   const d={name:r.name==='—'?'':r.name,from:r.from,to:r.to,pct:r.pct,lines:r.lines,sub:r.sub,vat:r.vat,total:r.total,no:r.no,issued:String(r.issuedAt).slice(0,10)};
   if(r.type==='meals')Object.assign(d,{noVat:!r.pct,lh:'Total Days',lr:'Day Rate',lt:'Total Meals Invoice',sl:'Restaurant Name :',fmtH:x=>String(x)});
-  d.apv=r.apv||'';if(r.ded)d.ded=Array.isArray(r.ded)?r.ded:[r.ded];if(r.meal)d.meal=r.meal;if(r.lbl)Object.assign(d,r.lbl);if(r.daily)d.daily=r.daily;if(r.noPM)d.noPM=true;
+  d.apv=r.apv||'';d.st=invSt(r);d.apvBy=r.apvBy||'';d.apvAt=r.apvAt||'';if(r.ded)d.ded=Array.isArray(r.ded)?r.ded:[r.ded];if(r.meal)d.meal=r.meal;if(r.lbl)Object.assign(d,r.lbl);if(r.daily)d.daily=r.daily;if(r.noPM)d.noPM=true;
   return d;
 }
 function invPdfRec(r){sendPdf(invWrap(invHtml(recToD(r))),'invoice-'+r.no+'.pdf',false,true)}
@@ -2651,7 +2667,7 @@ function renderInvLog(){
   const dk=x=>x.type+'|'+x.name+'|'+x.from+'|'+x.to,cnt={};all.forEach(x=>{cnt[dk(x)]=(cnt[dk(x)]||0)+1});
   const tot=list.reduce((a,x)=>a+(+x.total||0),0),kp=(l,v)=>'<div class="kpi"><small>'+l+'</small><b>'+v+'</b></div>';
   $('#lKpi').innerHTML='<div class="kpis">'+kp('عدد الفواتير',list.length)+kp('إجمالي الفواتير (ريال سعودي)',money(tot))+'</div>';
-  b.innerHTML=list.map(x=>'<tr><td><b>'+esc(x.no)+'</b>'+(cnt[dk(x)]>1?' <span title="أكثر من فاتورة لنفس الفترة">⚠</span>':'')+'</td><td>'+(x.type==='meals'?'وجبات'+(x.src==='meals'?' <small>(برنامج الوجبات)</small>':''):'مقاول')+'</td><td>'+esc(x.name)+'</td><td>'+dmy(x.from)+' ← '+dmy(x.to)+'</td><td>'+money(x.sub)+'</td><td>'+money(x.vat)+'</td><td><b>'+money(x.total)+'</b></td><td>'+dmy(String(x.issuedAt).slice(0,10))+'</td><td>'+esc(x.by||'')+'</td><td>'+(x.type==='contractor'?apvPill(x.apv)+' <button class="btn sm" data-iappv="'+esc(x.id)+'">'+(x.apv==='approved'?'إلغاء':'اعتماد')+'</button>':'—')+'</td><td><button class="btn sm" data-ipdf="'+esc(x.id)+'">PDF</button> <button class="btn sm" data-idel="'+esc(x.id)+'">حذف</button></td></tr>').join('')||'<tr><td colspan="11" class="empty">لا توجد فواتير مصدرة بعد.</td></tr>';
+  b.innerHTML=list.map(x=>'<tr><td><b>'+esc(x.no)+'</b>'+(cnt[dk(x)]>1?' <span title="أكثر من فاتورة لنفس الفترة">⚠</span>':'')+'</td><td>'+(x.type==='meals'?'وجبات'+(x.src==='meals'?' <small>(برنامج الوجبات)</small>':''):'مقاول')+'</td><td>'+esc(x.name)+'</td><td>'+dmy(x.from)+' ← '+dmy(x.to)+'</td><td>'+money(x.sub)+'</td><td>'+money(x.vat)+'</td><td><b>'+money(x.total)+'</b></td><td>'+dmy(String(x.issuedAt).slice(0,10))+'</td><td>'+esc(x.by||'')+'</td><td>'+(x.type==='contractor'?apvPill(x)+(invSt(x)==='approved'&&apvStamp(x)?'<div style="font-size:11px;color:#566478;margin-top:3px">'+apvStamp(x)+'</div>':'')+' '+(invSt(x)==='draft'?'<button class="btn sm" data-ist="reviewed|'+esc(x.id)+'">مراجعة</button>':(invSt(x)==='reviewed'?(canApvInv()?'<button class="btn sm primary" data-ist="approved|'+esc(x.id)+'">اعتماد</button>':'<span class="muted" style="font-size:11px">بانتظار الاعتماد</span>'):(isAdminUser()?'<button class="btn sm danger" data-ist="draft|'+esc(x.id)+'" data-rev="1">إلغاء الاعتماد</button>':''))):'—')+'</td><td><button class="btn sm" data-ipdf="'+esc(x.id)+'">PDF</button> <button class="btn sm" data-idel="'+esc(x.id)+'">حذف</button></td></tr>').join('')||'<tr><td colspan="11" class="empty">لا توجد فواتير مصدرة بعد.</td></tr>';
 }
 $('#lType').addEventListener('change',renderInvLog);
 let delArm='';
@@ -2662,6 +2678,8 @@ $('#lBody').addEventListener('click',async e=>{
     const id=d.dataset.idel;
     if(delArm!==id){delArm=id;d.textContent='تأكيد الحذف';setTimeout(()=>{if(delArm===id){delArm='';renderInvLog()}},5000);return}
     delArm='';if(!needDb())return;
+    const rr0=(S.invs||[]).find(x=>x.id===id);
+    if(rr0&&invSt(rr0)==='approved'){toast('الفاتورة معتمدة: ألغِ الاعتماد أولاً لحذفها');return}
     if(await safe(()=>DB.collection('invoices').doc(id).delete())){S.invs=(S.invs||[]).filter(x=>x.id!==id);renderInvLog();renderInv();renderMeal();toast('تم حذف الفاتورة')}
   }
 });
@@ -3981,31 +3999,80 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#entAdd')){const n=($('#entNew').value||'').trim();if(!n)return;const l=entList().slice();if(l.indexOf(n)>=0){toast('الجهة موجودة بالفعل');return}l.push(n);entSave(l)}
 });
 
-/* ---------- contractor invoice: send for approval (v7) ---------- */
-const apvLabel=x=>x==='approved'?'معتمدة':'معلقة';
-function apvPill(x){const ok=x==='approved';return '<span class="pill" style="--c:'+(ok?'#1f7a45':'#b36b00')+'">'+apvLabel(x)+'</span>'}
+/* ---------- contractor invoice: approval workflow (draft -> reviewed -> approved) ---------- */
+const isAdminUser=()=>{try{return !!(AUTH.user&&AUTH.user.role==='admin')}catch(e){return false}};
+const invApvList=()=>{if(S.pm&&Array.isArray(S.pm.invapv))return S.pm.invapv;try{const T=window.__ik&&window.__ik.ST;const a=T&&T.d&&T.d['settings/perms'];if(a&&Array.isArray(a.invapv))return a.invapv;const b=T&&T.c&&T.c.settings&&T.c.settings.perms;if(b&&Array.isArray(b.invapv))return b.invapv}catch(e){}return []};
+const canApvInv=()=>isAdminUser()||invApvList().indexOf((AUTH.user&&AUTH.user.u)||'')>=0;
+function syncInvPerm(){try{document.body.classList.toggle('invapv',canApvInv())}catch(e){}}
+const invSt=x=>x&&(x.st==='approved'||x.apv==='approved')?'approved':(x&&x.st==='reviewed'?'reviewed':'draft');
+const invStLbl=s=>s==='approved'?'معتمدة':(s==='reviewed'?'مراجعة':'مسودة');
+const invStColor=s=>s==='approved'?'#1f7a45':(s==='reviewed'?'#0c4470':'#8a6d00');
+const invStOf=x=>typeof x==='string'?(x==='approved'||x==='reviewed'||x==='draft'?x:invSt({apv:x})):invSt(x);
+const apvLabel=x=>invStLbl(invStOf(x));
+function apvPill(x){const s=invStOf(x);return '<span class="pill" style="--c:'+invStColor(s)+'">'+invStLbl(s)+'</span>'}
+const apvStamp=rec=>{const s=invSt(rec);if(s!=='approved')return '';const d=String(rec.apvAt||rec.stAt||'').slice(0,10);return (rec.apvBy?'اعتمدها '+esc(rec.apvBy):'')+(d?' · '+dmy(d):'')};
 function invApvLine(){
   const el=document.getElementById('iApv');if(!el)return;
   const d=invData(),rec=invFind('contractor',d.name,d.from,d.to)[0];
-  if(!rec){el.innerHTML='<span class="muted">لم تُصدر فاتورة لهذه الفترة بعد. أصدرها أولاً (إصدار وتحميل PDF) ثم أرسلها للاعتماد.</span>';return}
-  el.innerHTML='الفاتورة <b>'+esc(rec.no)+'</b> — الحالة: '+apvPill(rec.apv)+(rec.sentAt?' · أُرسلت للاعتماد '+dmy(String(rec.sentAt).slice(0,10))+(rec.sentTo?' إلى '+esc(rec.sentTo):''):'')+' <button class="btn sm" data-iappv="'+esc(rec.id)+'">'+(rec.apv==='approved'?'إلغاء الاعتماد':'اعتماد الفاتورة')+'</button>';
+  if(!rec){el.innerHTML='<span class="muted">لم تُصدر فاتورة لهذه الفترة بعد. أصدرها أولاً (إصدار وتحميل PDF) ثم أرسلها للمراجعة.</span>';return}
+  const s=invSt(rec),id=esc(rec.id);let act='';
+  if(s==='draft')act='<button class="btn sm" data-ist="reviewed|'+id+'">إرسال للمراجعة</button>';
+  else if(s==='reviewed')act=(canApvInv()?'<button class="btn sm primary" data-ist="approved|'+id+'">اعتماد وقفل الفاتورة</button> ':'<span class="muted">بانتظار الاعتماد</span> ')+'<button class="btn sm" data-ist="draft|'+id+'">إرجاع لمسودة</button>';
+  else act=isAdminUser()?'<button class="btn sm danger" data-ist="draft|'+id+'" data-rev="1">إلغاء الاعتماد</button>':'<span class="muted">الفاتورة معتمدة ومقفولة</span>';
+  el.innerHTML='الفاتورة <b>'+esc(rec.no)+'</b> — الحالة: '+apvPill(s)+' '+(s==='approved'&&apvStamp(rec)?'<span class="muted">('+apvStamp(rec)+')</span> ':'')+(rec.sentAt?'· أُرسلت للمراجعة '+dmy(String(rec.sentAt).slice(0,10))+(rec.sentTo?' إلى '+esc(rec.sentTo):'')+' ':'')+act;
 }
-async function setApv(id,val){
-  const rec=(S.invs||[]).find(x=>x.id===id);if(!rec)return;
-  if(!needDb())return;
-  const up=Object.assign({},rec,{apv:val,apvAt:new Date().toISOString(),apvBy:AUTH.user?AUTH.user.u:''});
-  if(!await safe(()=>DB.collection('invoices').doc(id).set(up)))return;
+function invApplyLock(){
+  try{syncInvPerm()}catch(e){}
+  const d=invData();let rec=null;try{rec=invFind('contractor',d.name,d.from,d.to)[0]}catch(e){}
+  const lock=!!(rec&&invSt(rec)==='approved');
+  ['iSup','iMeals','iName','iFrom','iTo','iVat','iDedAdd','iPdf','iDraft','iSend'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=lock});
+  const bx=document.getElementById('iDedBox');
+  if(bx)[].forEach.call(bx.querySelectorAll('input,select,button'),el=>{el.disabled=lock});
+  const el=document.getElementById('iApv');if(!el||!el.parentNode)return;
+  let w=document.getElementById('iLockBanner');
+  if(lock&&!w){
+    w=document.createElement('div');w.id='iLockBanner';
+    w.style.cssText='background:#eef7f1;border:1px solid #1f7a45;color:#14532d;padding:8px 12px;border-radius:10px;margin:0 0 8px;font-size:13px;font-weight:700';
+    w.textContent='الفاتورة معتمدة ومقفولة: لا يمكن تعديل بياناتها ولا إصدار فاتورة أخرى لنفس الفترة. إلغاء الاعتماد من صلاحية المدير فقط وهو مسجّل بالاسم والتاريخ.';
+    el.parentNode.insertBefore(w,el);
+  }else if(!lock&&w)w.remove();
+}
+async function invSetSt(id,st,revoke){
+  const rec=(S.invs||[]).find(x=>x.id===id);if(!rec){toast('الفاتورة غير موجودة');return}
+  const cur=invSt(rec);if(cur===st){toast('الحالة كما هي');return}
+  if(st==='approved'&&!canApvInv()){toast('حسابك لا يملك صلاحية اعتماد الفواتير');return}
+  if(cur==='approved'&&!isAdminUser()){toast('إلغاء الاعتماد من صلاحية المدير فقط');return}
+  const who=(AUTH.user&&AUTH.user.u)||'',at=new Date().toISOString(),note=revoke?'revoke':'';
+  const hist=(Array.isArray(rec.hist)?rec.hist.slice(-19):[]).concat([{st:st,by:who,at:at,note:note}]);
+  const up=Object.assign({},rec,{st:st,hist:hist,stBy:who,stAt:at,
+    apv:st==='approved'?'approved':'',
+    apvBy:st==='approved'?who:(rec.apvBy||''),
+    apvAt:st==='approved'?at:(rec.apvAt||'')});
+  const tok=(window.IK&&IK.token&&IK.token())||TOKEN||'';
+  let ok=false;
+  let miss=false;
+  if(tok){try{const r=await IK.rpc('att_inv_apv',{p_token:tok,p_id:id,p_st:st,p_note:note});
+    if(r&&r.ok){ok=true;if(r.ver&&window.IK&&IK.setVer)try{IK.setVer(r.ver)}catch(e){}
+      if(r.inv&&typeof r.inv==='object')Object.assign(up,r.inv)}
+    else if(r&&r.err==='perm'){toast('لا تملك صلاحية اعتماد الفواتير');return}
+  }catch(e){miss=true}}
+  if(!ok){
+    if(!isAdminUser()){toast(miss?'الاعتماد يحتاج تفعيلاً على الخادم أولاً. أبلغ المدير.':'تعذر حفظ الاعتماد. تأكد من الاتصال وحاول مرة أخرى.');return}
+    if(!await safe(()=>DB.collection('invoices').doc(id).set(up)))return;
+  }
   S.invs=(S.invs||[]).map(x=>x.id===id?up:x);
-  renderInvLog();renderInv();toast(val==='approved'?'تم اعتماد الفاتورة':'تم إلغاء الاعتماد');
+  renderInvLog();renderInv();renderMeal();
+  toast(st==='approved'?'تم اعتماد الفاتورة وقفلها':(st==='reviewed'?'تم إرسال الفاتورة للمراجعة':(revoke?'تم إلغاء الاعتماد (مسجّل بالاسم والتاريخ)':'تم إرجاع الفاتورة لمسودة')));
 }
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-iappv]');
-  if(b){const rec=(S.invs||[]).find(x=>x.id===b.dataset.iappv);setApv(b.dataset.iappv,rec&&rec.apv==='approved'?'':'approved')}
+  const b=e.target.closest('[data-ist]');if(!b)return;
+  const p=String(b.dataset.ist||'').split('|');if(p.length<2)return;
+  invSetSt(p[1],p[0],b.dataset.rev==='1');
 });
 function invXlsFile(rec){
   if(!window.XLSX)return null;
   const X=XLSX,wb=X.utils.book_new();
-  const rows=[['فاتورة مقاول - '+(rec.name||'—')],['رقم الفاتورة',rec.no],['الفترة','من '+dmy(rec.from)+' إلى '+dmy(rec.to)],['تاريخ الإصدار',dmy(String(rec.issuedAt).slice(0,10))],['الحالة',apvLabel(rec.apv)],[],
+  const rows=[['فاتورة مقاول - '+(rec.name||'—')],['رقم الفاتورة',rec.no],['الفترة','من '+dmy(rec.from)+' إلى '+dmy(rec.to)],['تاريخ الإصدار',dmy(String(rec.issuedAt).slice(0,10))],['الحالة',invStLbl(invSt(rec))],['اعتماد الفاتورة',invSt(rec)==='approved'?((rec.apvBy||'—')+' — '+dmy(String(rec.apvAt||'').slice(0,10))):'—'],[],
     ['المهنة','الساعات','سعر الساعة (ريال)','الإجمالي (ريال)']].concat((rec.lines||[]).map(l=>[l.job,l.h,l.rate,l.tot]));
   rows.push(['الإجمالي قبل الضريبة','','',rec.sub]);
   if(rec.meal)rows.push([rec.meal.label,'','',rec.meal.val]);
@@ -4032,7 +4099,7 @@ function mailBody(rec){
     'الإجمالي قبل الضريبة: '+money(rec.sub)+' ريال',
     'الضريبة '+rec.pct+'%: '+money(rec.vat)+' ريال',
     'الإجمالي شامل الضريبة: '+money(rec.total)+' ريال',
-    'الحالة الحالية: '+apvLabel(rec.apv),'',
+    'الحالة الحالية: '+invStLbl(invSt(rec)),'',
     'الملفات المرفقة: نسخة PDF ونسخة Excel من الفاتورة.','',
     'وبعد المراجعة يُرجى الرد بالاعتماد.','شكراً'].join('\n');
 }
@@ -4225,11 +4292,16 @@ const JOB_EN={};Object.keys(JOB_EN_RAW).forEach(k=>JOB_EN[jobNorm(k)]=JOB_EN_RAW
 function jobEn(j){return JOB_EN[jobNorm(j)]||j}
 function invHtml(d){
   const lg=$('.logo'),logo=lg?lg.src:'',pc=+d.pct;
-  let apv=d.apv||'';
-  if(!apv){try{const r=invFind('contractor',d.name,d.from,d.to)[0];if(r)apv=r.apv||''}catch(e){}}
-  const APV=apv==='approved'
-    ?'<span style="display:inline-block;background:#e7f5ec;color:#1f7a45;border:1px solid #1f7a45;border-radius:5px;padding:3px 10px;font-size:12px;font-weight:700">APPROVED</span>'
-    :(d.no?'<span style="display:inline-block;background:#fdf3e2;color:#a8660a;border:1px solid #d99a1c;border-radius:5px;padding:3px 10px;font-size:12px;font-weight:700">PENDING APPROVAL</span>':'');
+  let st=d.st||'',dBy=d.apvBy||'',dAt=String(d.apvAt||'').slice(0,10);
+  if(!st||!dBy){try{const r=invFind('contractor',d.name,d.from,d.to)[0];if(r){if(!st)st=invSt(r);if(!dBy)dBy=r.apvBy||'';if(!dAt)dAt=String(r.apvAt||'').slice(0,10)}}catch(e){}}
+  if(!st)st='draft';
+  const apvBy=dBy,apvAt=dAt;
+  const stamp=st==='approved'&&(apvBy||apvAt)
+    ?'<div style="margin-top:4px;font-size:10.5px;color:#1f7a45;font-weight:700">'+esc(apvBy)+(apvAt?' · '+apvAt:'')+'</div>':'';
+  const APV=st==='approved'
+    ?'<span style="display:inline-block;background:#e7f5ec;color:#1f7a45;border:1px solid #1f7a45;border-radius:5px;padding:3px 10px;font-size:12px;font-weight:700">APPROVED</span>'+stamp
+    :(st==='reviewed'?'<span style="display:inline-block;background:#e8f0f8;color:#0c4470;border:1px solid #0c4470;border-radius:5px;padding:3px 10px;font-size:12px;font-weight:700">UNDER REVIEW</span>'
+    :(d.no?'<span style="display:inline-block;background:#fdf3e2;color:#a8660a;border:1px solid #d99a1c;border-radius:5px;padding:3px 10px;font-size:12px;font-weight:700">PENDING APPROVAL</span>':''));
   const cell='border-bottom:1px solid #e2e8f0;padding:9px 10px;';
   const hcell='background:#0c4470;color:#fff;padding:10px;font-size:13.5px;font-weight:700;border:1px solid #0c4470;';
   const sumq=k=>(d.daily||[]).reduce((a,x)=>a+(+x[k]||0),0);
@@ -4370,6 +4442,7 @@ function startDb(){
   DB.collection('invoices').onSnapshot(s=>{S.invs=s.docs.map(d=>d.data());ok(s);renderInvLog();renderInv();renderMeal()},err);
   DB.doc('settings/plan').onSnapshot(s=>{S.plan=Object.assign({jobs:{}},s.exists?s.data():{});if(!S.plan.jobs||typeof S.plan.jobs!=='object')S.plan.jobs={};ok(s);renderExec()},err);
   DB.doc('settings/mealsout').onSnapshot(s=>{S.mo=Object.assign({days:{}},s.exists?s.data():{});if(!S.mo.days||typeof S.mo.days!=='object')S.mo.days={};ok(s);renderMealOut()},err);
+  DB.doc('settings/perms').onSnapshot(s=>{S.pm=Object.assign({invapv:[]},s.exists?s.data():{});if(!Array.isArray(S.pm.invapv))S.pm.invapv=[];ok(s);try{renderUsers()}catch(e){}try{renderInvLog()}catch(e){}try{renderInv()}catch(e){}},err);
   DB.doc('settings/main').onSnapshot(s=>{S.cfg=Object.assign({},DEF,s.exists?s.data():{});ok(s);renderAll()},err);
 }
 (async function(){

@@ -405,12 +405,16 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
           <button class="btn primary" id="eSave">حفظ</button>
           <button class="btn" id="eCancel" hidden>إلغاء التعديل</button>
         </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="eTplX" type="button">تحميل نموذج إكسل للمعينين</button>
+        </div>
+        <p class="muted" style="margin:8px 0 0;font-size:13px">النموذج بنفس أعمدة شيت المعينين (٤٥ عموداً). املأه ثم ارفعه من «رفع شيت Excel بالموظفين» أسفل الصفحة.</p>
         <p class="muted" style="margin:0;font-size:13px">اترك بداية ونهاية الدوام فارغة ليأخذ الموظف الدوام العام من الإعدادات. العمالة الخارجية تُحسب ساعاتها من أول بصمة حتى آخر بصمة، ويوم الجمعة يُضرب في المضاعف المحدد في الإعدادات.</p>
       </div>
     </div>
     <div class="card">
       <h2>رفع شيت Excel بالموظفين</h2>
-      <p class="muted" style="margin-top:0;font-size:13px">الصف الأول عناوين الأعمدة. الأعمدة المقبولة: الكود، الاسم، القسم، الجنسية، رقم الإقامة، تاريخ بدء العمل، الوردية (1 أو 2)، نظام الحساب (معين أو يومية)، سعر الساعة، والنوع (اختياري، اكتب «عمالة خارجية» لمن ينطبق). الموظف الموجود بنفس الكود تتحدث بياناته بدل ما يتكرر.</p>
+      <p class="muted" style="margin-top:0;font-size:13px">الصف الأول عناوين الأعمدة. يقبل شيت المعينين الإنجليزي (نموذج إكسل من صفحة إضافة موظف) وكذلك الشيت العربي. الأعمدة المقبولة: الكود، الاسم، القسم، الجنسية، رقم الإقامة، تاريخ بدء العمل، الوردية (1 أو 2)، نظام الحساب (معين أو يومية)، سعر الساعة، والنوع (اختياري، اكتب «عمالة خارجية» لمن ينطبق). الموظف الموجود بنفس الكود تتحدث بياناته بدل ما يتكرر.</p>
       <div class="row">
         <div class="field"><label for="xlFile">ملف Excel</label><input type="file" id="xlFile" accept=".xlsx,.xls,.csv"></div>
         <button class="btn" id="xlTpl">تحميل نموذج الأعمدة</button>
@@ -1696,12 +1700,18 @@ $('#iFile').addEventListener('change',e=>{
 $('#iGo').addEventListener('click',doImport);
 
 /* ---------- Excel employees import ---------- */
-const FLABEL={code:'الكود',name:'الاسم',dept:'القسم',nat:'الجنسية',iqama:'رقم الإقامة',hire:'تاريخ بدء العمل',shift:'الوردية',pay:'نظام الحساب',rate:'سعر الساعة',kind:'النوع',job:'المهنة',sup:'شركة التوريد'};
+const FLABEL={code:'الكود',name:'الاسم',dept:'القسم',nat:'الجنسية',iqama:'رقم الإقامة',hire:'تاريخ بدء العمل',shift:'الوردية',pay:'نظام الحساب',rate:'سعر الساعة',kind:'النوع',job:'المهنة',sup:'شركة التوريد',iqx:'انتهاء الإقامة',ctx:'انتهاء العقد',pmx:'انتهاء رخصة العمل',lv:'رصيد الإجازات',excl:'تاريخ الاستبعاد',en:'الاسم الإنجليزي',loc:'الموقع',fp:'FP',sector:'القطاع',level:'المستوى',cc:'مركز التكلفة',di:'مباشر/غير مباشر',ctype:'نوع العقد',gender:'الجنس',color:'Colar',dob:'تاريخ الميلاد',ajeer:'تجديد أجير',bank:'رقم الحساب البنكي',phone:'الجوال',passport:'رقم الجواز',passportEx:'انتهاء الجواز',arrive:'تاريخ الوصول',bemail:'إيميل العمل',email:'الإيميل',iqamaTitle:'مسمى الإقامة',excl2:'EX Date 2',notes:'ملاحظات',borderNo:'رقم الحدود',probation:'فترة التجربة',firstHire:'أول تاريخ تعيين'};
+/* الأعمدة التي يطلبها في نموذج الإكسل، بنفس ترتيب شيت المعينين */
+const HIS_HEADERS=['No','Code','Code','Visa / Iqama',' Iqama Exp','Status visa','PERMIT EX','Status PERMIT','Contract Exp','Status Contract ','Location','Status','FP','Arabic Names','English Name','Sector','Department','Position','Level','Cost Center','Direct /\nIndirect','Nationality','Contract Type','Gender','Colar','Birthday','Hiring Date','Age','EX','Ajeer Renewal','Bank account number','Phone Number','Pasport No','Passport Ex.Date','Arrive Date','Business Email','Email','Iqama Title','EX Date','EX Date 2','Notes','رقم الحدود','Probation Period','First Hiring Date','Vacation Balance'];
+/* قاموس صريح لعناوين شيت المعينين. القيمة '' تعني عمود مقروء لكن متجاهل (محسوب أو لا مكان له). */
+const HIS_MAP={'no':'','code':'code','visa / iqama':'iqama','iqama exp':'iqx','status visa':'','permit ex':'pmx','status permit':'','contract exp':'ctx','status contract':'','location':'loc','status':'','fp':'fp','arabic names':'name','english name':'en','sector':'sector','department':'dept','position':'job','level':'level','cost center':'cc','direct / indirect':'di','nationality':'nat','contract type':'ctype','gender':'gender','colar':'color','birthday':'dob','hiring date':'hire','age':'','ex':'','ajeer renewal':'ajeer','bank account number':'bank','phone number':'phone','pasport no':'passport','passport ex.date':'passportEx','arrive date':'arrive','business email':'bemail','email':'email','iqama title':'iqamaTitle','ex date':'excl','ex date 2':'excl2','notes':'notes','رقم الحدود':'borderNo','probation period':'probation','first hiring date':'firstHire','vacation balance':'lv'};
+const XCORE=['code','name','dept','job','nat','iqama','hire','iqx','ctx','pmx','lv','excl'];
 const xnorm=s=>String(s==null?'':s).toLowerCase().replace(/[ً-ٟ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
 function mapHeaders(row){
   const map={};
   row.forEach((h,i)=>{
     const n=xnorm(h);if(!n)return;
+    if(Object.prototype.hasOwnProperty.call(HIS_MAP,n)){const hf=HIS_MAP[n];if(hf&&map[hf]==null)map[hf]=i;return}
     let f=null;
     if(/توريد|مورد|supplier|contractor/.test(n))f='sup';
     else if(/مهن|وظيف|job|profession|trade/.test(n))f='job';
@@ -1734,14 +1744,27 @@ function parseWorkbook(buf){
   const ws=wb.Sheets[wb.SheetNames[0]];
   const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
   let hi=-1,map=null;
-  for(let i=0;i<Math.min(rows.length,10);i++){const m=mapHeaders(rows[i]);if(m.code!=null&&m.name!=null){hi=i;map=m;break}}
+  for(let i=0;i<Math.min(rows.length,10);i++){const m=mapHeaders(rows[i]);if(m.code!=null&&(m.name!=null||m.en!=null)){hi=i;map=m;break}}
   if(hi<0)return {error:'لم أجد عمودي «الكود» و«الاسم» في أول الصفوف. تأكد من عناوين الأعمدة.'};
   const byCode={};let skipped=0;
   for(let i=hi+1;i<rows.length;i++){
-    const r=rows[i];const code=normCode(cellStr(r[map.code])),name=cellStr(r[map.name]);
+    const r=rows[i];const g=k=>map[k]!=null?cellStr(r[map[k]]):'',dt=k=>map[k]!=null?toYmdLoose(r[map[k]]):'';
+    const nameAr=g('name'),nameEn=g('en');
+    const code=normCode(g('code')),name=nameAr||nameEn;
     if(!code&&!name)continue;
     if(!code||!name){skipped++;continue}
     const o={code:code,name:name};
+    if(nameEn)o.en=nameEn;
+    if(g('loc'))o.loc=g('loc');if(g('fp'))o.fp=g('fp');if(g('sector'))o.sector=g('sector');
+    if(g('level'))o.level=g('level');if(g('cc'))o.cc=g('cc');if(g('di'))o.di=g('di');
+    if(g('ctype'))o.ctype=g('ctype');if(g('gender'))o.gender=g('gender');if(g('color'))o.color=g('color');
+    if(g('ajeer'))o.ajeer=g('ajeer');if(g('bank'))o.bank=g('bank');if(g('phone'))o.phone=g('phone');
+    if(g('passport'))o.passport=g('passport');if(g('bemail'))o.bemail=g('bemail');if(g('email'))o.email=g('email');
+    if(g('iqamaTitle'))o.iqamaTitle=g('iqamaTitle');if(g('notes'))o.notes=g('notes');
+    if(g('borderNo'))o.borderNo=g('borderNo');if(g('probation'))o.probation=g('probation');
+    if(g('excl2'))o.excl2=g('excl2');
+    ['iqx','ctx','pmx','dob','passportEx','arrive','excl','firstHire'].forEach(k=>{const v=dt(k);if(v)o[k]=v});
+    if(g('lv')!==''){const nv=parseFloat(String(g('lv')).replace(',','.'));if(nv>=0)o.lv=nv}
     if(map.dept!=null&&cellStr(r[map.dept]))o.dept=cellStr(r[map.dept]);
     if(map.nat!=null&&cellStr(r[map.nat]))o.nat=cellStr(r[map.nat]);
     if(map.job!=null&&cellStr(r[map.job]))o.job=cellStr(r[map.job]);
@@ -1768,7 +1791,8 @@ $('#xlFile').addEventListener('change',e=>{
     if(!res.rows.length){$('#xlPrev').textContent='لا توجد صفوف صالحة (كل صف يحتاج كود واسم).';return}
     pendingEmps=res.rows;
     const upd=res.rows.filter(o=>empByCode[o.code]).length;
-    const cols=Object.keys(res.map).map(k=>FLABEL[k]).join('، ');
+    const keys=Object.keys(res.map),core=keys.filter(k=>XCORE.indexOf(k)>=0),extra=keys.filter(k=>XCORE.indexOf(k)<0&&FLABEL[k]);
+    const cols=core.map(k=>FLABEL[k]).join('، ')+(extra.length?' (+'+extra.length+' عمود يُحفظ كما هو)':'');
     $('#xlPrev').innerHTML='تمت قراءة <b>'+res.rows.length+'</b> موظف (جديد '+(res.rows.length-upd)+'، تحديث '+upd+')'+(res.skipped?'، وتجاهل '+res.skipped+' صف ناقص الكود أو الاسم':'')+'. الأعمدة المعتمدة: '+esc(cols)+'.<br>أول الأسماء: '+res.rows.slice(0,3).map(o=>esc(o.name)).join('، ');
     $('#xlGo').disabled=false;
   };
@@ -1786,6 +1810,18 @@ $('#xlGo').addEventListener('click',async()=>{
   }
   if(ok){toast('تمت إضافة '+n+' وتحديث '+u+' موظف');pendingEmps=null;$('#xlFile').value='';$('#xlPrev').textContent=''}
   else $('#xlGo').disabled=false;
+});
+$('#eTplX').addEventListener('click',async()=>{
+  try{
+    if(!window.XLSX){toast('تعذر تحميل مكتبة Excel. تأكد من الاتصال بالإنترنت وأعد تحميل الصفحة.');return}
+    const ws=XLSX.utils.aoa_to_sheet([HIS_HEADERS]);
+    ws['!cols']=HIS_HEADERS.map(h=>({wch:Math.min(26,Math.max(12,String(h).replace(/\n/g,' ').length+2))}));
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Employees');
+    const out=X.write(wb,{type:'array',bookType:'xlsx'});
+    const blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    await DL.save({filename:'employees-template.xlsx',data:blob});
+    toast('تم تحميل النموذج');
+  }catch(e){toast('تعذر إنشاء النموذج')}
 });
 $('#xlTpl').addEventListener('click',()=>{
   saveFile('employees-template.csv',toCsv([['الكود','الاسم','القسم','الجنسية','رقم الإقامة','تاريخ بدء العمل','الوردية','نظام الحساب','سعر الساعة','النوع','المهنة','شركة التوريد'],['101','مثال: اسم العامل','التشغيل','مصري','2400000000','2024-01-15','1','يومية','12.5','عمالة خارجية','نجار','شركة النور للتوريد']]));

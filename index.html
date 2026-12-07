@@ -4001,7 +4001,7 @@ document.addEventListener('click',e=>{
 
 /* ---------- contractor invoice: approval workflow (draft -> reviewed -> approved) ---------- */
 const isAdminUser=()=>{try{return !!(AUTH.user&&AUTH.user.role==='admin')}catch(e){return false}};
-const invApvList=()=>{if(S.pm&&Array.isArray(S.pm.invapv))return S.pm.invapv;try{const T=window.__ik&&window.__ik.ST;const a=T&&T.d&&T.d['settings/perms'];if(a&&Array.isArray(a.invapv))return a.invapv;const b=T&&T.c&&T.c.settings&&T.c.settings.perms;if(b&&Array.isArray(b.invapv))return b.invapv}catch(e){}return []};
+const invApvList=()=>{try{const T=window.__ik&&window.__ik.ST;const a=T&&T.d&&T.d['settings/perms'];if(a&&Array.isArray(a.invapv)&&a.invapv.length)return a.invapv;const b=T&&T.c&&T.c.settings&&T.c.settings.perms;if(b&&Array.isArray(b.invapv)&&b.invapv.length)return b.invapv}catch(e){}return (S.pm&&Array.isArray(S.pm.invapv))?S.pm.invapv:[]};
 const canApvInv=()=>isAdminUser()||invApvList().indexOf((AUTH.user&&AUTH.user.u)||'')>=0;
 function syncInvPerm(){try{document.body.classList.toggle('invapv',canApvInv())}catch(e){}}
 const invSt=x=>x&&(x.st==='approved'||x.apv==='approved')?'approved':(x&&x.st==='reviewed'?'reviewed':'draft');
@@ -4442,7 +4442,7 @@ function startDb(){
   DB.collection('invoices').onSnapshot(s=>{S.invs=s.docs.map(d=>d.data());ok(s);renderInvLog();renderInv();renderMeal()},err);
   DB.doc('settings/plan').onSnapshot(s=>{S.plan=Object.assign({jobs:{}},s.exists?s.data():{});if(!S.plan.jobs||typeof S.plan.jobs!=='object')S.plan.jobs={};ok(s);renderExec()},err);
   DB.doc('settings/mealsout').onSnapshot(s=>{S.mo=Object.assign({days:{}},s.exists?s.data():{});if(!S.mo.days||typeof S.mo.days!=='object')S.mo.days={};ok(s);renderMealOut()},err);
-  DB.doc('settings/perms').onSnapshot(s=>{S.pm=Object.assign({invapv:[]},s.exists?s.data():{});if(!Array.isArray(S.pm.invapv))S.pm.invapv=[];ok(s);try{renderUsers()}catch(e){}try{renderInvLog()}catch(e){}try{renderInv()}catch(e){}},err);
+  DB.doc('settings/perms').onSnapshot(s=>{const v=(s.exists&&s.data())?s.data():null;S.pm=(v&&Array.isArray(v.invapv))?v:null;ok(s);try{renderUsers()}catch(e){}try{renderInvLog()}catch(e){}try{renderInv()}catch(e){}},err);
   DB.doc('settings/main').onSnapshot(s=>{S.cfg=Object.assign({},DEF,s.exists?s.data():{});ok(s);renderAll()},err);
 }
 (async function(){

@@ -1228,7 +1228,7 @@ function empList(){
   const fp=($('#eFProj')||{}).value||'';
   return activeEmps().filter(e=>(tab==='excl'?isExcl(e):!isExcl(e))&&(!q||String(e.name).toLowerCase().includes(q)||String(e.code).includes(q)||String(e.dept||'').toLowerCase().includes(q))&&(!ft||(ft==='_none'?!(e.trade&&trObj(e.trade)):e.trade===ft))&&(!fp||(fp==='_none'?!e.proj:e.proj===fp)));
 }
-const EMP_PAGE=20;
+const EMP_PAGE=10;
 function empPageRows(list){const n=Math.max(1,Math.ceil(list.length/EMP_PAGE));if(!S.empPage||S.empPage<0)S.empPage=0;if(S.empPage>n-1)S.empPage=n-1;return {n:n,from:S.empPage*EMP_PAGE,rows:list.slice(S.empPage*EMP_PAGE,S.empPage*EMP_PAGE+EMP_PAGE)}}
 function updateSelInfo(){
   const pr=empPageRows(empList()),l=pr.rows;

@@ -279,6 +279,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <button role="tab" data-tab="import" aria-selected="false">البصمات</button>
     <button role="tab" data-tab="monthly" aria-selected="false">التقرير الشهري</button>
     <button role="tab" data-tab="events" aria-selected="false">إجازات ومأموريات</button>
+    <button role="tab" data-tab="org" aria-selected="false">الهيكل الوظيفى</button>
     <button role="tab" data-tab="exec" aria-selected="false">لوحة المتابعة</button>
   </div>
 
@@ -704,6 +705,15 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <h2 style="margin:22px 0 10px">كشف الساعات اليومية (31 يوم)</h2>
     <div class="tablebox"><div id="mGrid"></div></div>
     <p class="muted" style="font-size:13px">غ = غياب، إ = إجازة، م = مأمورية، س = سفر. اليومية والعمالة الخارجية: الراتب = ساعات العمل × سعر الساعة (العمالة الخارجية من أول بصمة لآخر بصمة، والجمعة بالمضاعف لليومية والعمالة الخارجية، والعمود «الساعات المحتسبة» فيه الساعات بعد المضاعف). المعيّن بدون راتب محسوب.</p>
+  </section>
+
+  <section class="panel" id="p-org" hidden>
+    <div class="card">
+      <h2>الهيكل الوظيفى</h2>
+      <p class="muted" id="orgNote" style="margin:0 0 12px;font-size:13px"></p>
+      <div class="row" id="orgKpi" style="gap:8px;flex-wrap:wrap;margin:0 0 14px"></div>
+      <div id="orgBox"></div>
+    </div>
   </section>
 
   <section class="panel" id="p-exec" hidden>
@@ -1267,6 +1277,49 @@ function renderEmps(){
   const vs=$('#vEmp'),cur=vs.value;
   vs.innerHTML=all.map(e=>'<option value="'+esc(e.code)+'">'+esc(e.name)+' ('+esc(e.code)+')</option>').join('');
   if(cur)vs.value=cur;
+  try{renderOrg()}catch(e){}
+}
+/* ---------- ORG CHART (from live worker data) ---------- */
+function orgVal(v){return String(v==null?'':v).trim()}
+function renderOrg(){
+  const box=$('#orgBox');if(!box)return;
+  const all=activeEmps(),inc=all.filter(e=>!isExcl(e)),out=all.length-inc.length;
+  const hasSec=inc.some(e=>orgVal(e.sector)),hasLvl=inc.some(e=>orgVal(e.level));
+  const tree={};
+  inc.forEach(e=>{
+    const sk=hasSec?(orgVal(e.sector)||'بدون قطاع'):'';
+    const dk=orgVal(e.dept)||'بدون قسم';
+    const pk=orgVal(e.job)||orgVal(trObj(e.trade))||'بدون مسمى';
+    const lk=orgVal(e.level);
+    const S1=tree[sk]=tree[sk]||{n:0,d:{}};S1.n++;
+    const D=S1.d[dk]=S1.d[dk]||{n:0,p:{}};D.n++;
+    const P=D.p[pk]=D.p[pk]||{n:0,l:{}};P.n++;
+    if(lk)P.l[lk]=(P.l[lk]||0)+1;
+  });
+  const nDept=new Set(),nPos=new Set(),nLvl=new Set();
+  Object.values(tree).forEach(S1=>Object.entries(S1.d).forEach(([dk,D])=>{nDept.add(dk);Object.entries(D.p).forEach(([pk,P])=>{nPos.add(pk);Object.keys(P.l).forEach(l=>nLvl.add(l))})}));
+  const kpi=(l,v)=>'<span class="pill" style="--c:var(--mission);font-size:13px;padding:6px 10px">'+esc(l)+': <b>'+v+'</b></span>';
+  $('#orgKpi').innerHTML=kpi('الموظفون',inc.length)+(hasSec?kpi('القطاعات',Object.keys(tree).length):'')+kpi('الأقسام',nDept.size)+kpi('المسميات',nPos.size)+(hasLvl?kpi('المستويات',nLvl.size):'');
+  const notes=[];
+  if(!hasSec||!hasLvl)notes.push('القطاع والمستوى مش موجودين فى بيانات الموظفين الحالية، فالهيكل مرسوم بالأقسام والمسميات. أول ما ترفع شيت المعينين (فيه Sector و Level) هيظهروا هنا أوتوماتيك.');
+  if(out)notes.push('مستبعدون غير محسوبين: '+out+'.');
+  $('#orgNote').textContent=notes.join(' ');
+  if(!inc.length){box.innerHTML='<div class="empty">لا يوجد موظفون. أضف موظفاً أو ارفع شيت المعينين.</div>';return}
+  const secs=Object.keys(tree).sort((a,b)=>tree[b].n-tree[a].n||a.localeCompare(b,'ar'));
+  box.innerHTML=secs.map(sk=>{
+    const S1=tree[sk];
+    const head=hasSec?'<div style="display:flex;align-items:center;gap:8px;background:#13324d;color:#fff;border-radius:10px;padding:8px 12px;margin:0 0 10px"><b>'+esc(sk||'بدون قطاع')+'</b><span class="pill" style="--c:#ffb400;color:#1d1d1d">'+S1.n+' موظف</span></div>':'';
+    const depts=Object.keys(S1.d).sort((a,b)=>S1.d[b].n-S1.d[a].n||a.localeCompare(b,'ar')).map(dk=>{
+      const D=S1.d[dk];
+      const pos=Object.keys(D.p).sort((a,b)=>D.p[b].n-D.p[a].n||a.localeCompare(b,'ar')).map(pk=>{
+        const P=D.p[pk];
+        const lv=Object.keys(P.l).sort().map(l=>'<span class="pill" style="--c:#0b2a4a;font-size:12px">مستوى '+esc(l)+': '+P.l[l]+'</span>').join(' ');
+        return '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 0"><span style="font-size:14px">'+esc(pk)+'</span><span class="pill" style="--c:var(--mission);font-size:12px">'+P.n+'</span>'+lv+'</div>';
+      }).join('');
+      return '<div style="border-inline-start:3px solid var(--mission);padding:4px 10px;margin:0 0 8px"><div style="display:flex;align-items:center;gap:8px;margin:0 0 2px"><b style="font-size:15px">'+esc(dk)+'</b><span class="pill" style="--c:#7a8b9a;font-size:12px">'+D.n+'</span></div>'+pos+'</div>';
+    }).join('');
+    return '<div class="card" style="padding:12px;margin:0 0 12px">'+head+depts+'</div>';
+  }).join('');
 }
 const empDocId=c=>'e'+c.replace(/[^A-Za-z0-9_-]/g,'_');
 function resetEmpForm(){S.editId=null;try{window.__expxFill(null)}catch(e){}['#eCode','#eName','#eDept','#eStart','#eEnd','#eKind','#eShift','#ePay','#eRate','#eNat','#eJob','#eTrade','#eSup','#eProj','#eRc','#eLv','#eIqx','#eCtx','#ePmx','#eScx','#eIqama','#eHire'].forEach(s=>{$(s).value=''});$('#eCode').disabled=false;$('#eFormTitle').textContent='إضافة موظف';$('#eCancel').hidden=true;try{fillExclBox(null)}catch(e){}}
@@ -1705,7 +1758,7 @@ const FLABEL={code:'الكود',name:'الاسم',dept:'القسم',nat:'الج�
 const HIS_HEADERS=['No','Code','Code','Visa / Iqama',' Iqama Exp','Status visa','PERMIT EX','Status PERMIT','Contract Exp','Status Contract ','Location','Status','FP','Arabic Names','English Name','Sector','Department','Position','Level','Cost Center','Direct /\nIndirect','Nationality','Contract Type','Gender','Colar','Birthday','Hiring Date','Age','EX','Ajeer Renewal','Bank account number','Phone Number','Pasport No','Passport Ex.Date','Arrive Date','Business Email','Email','Iqama Title','EX Date','EX Date 2','Notes','رقم الحدود','Probation Period','First Hiring Date','Vacation Balance'];
 /* قاموس صريح لعناوين شيت المعينين. القيمة '' تعني عمود مقروء لكن متجاهل (محسوب أو لا مكان له). */
 const HIS_MAP={'no':'','code':'code','visa / iqama':'iqama','iqama exp':'iqx','status visa':'','permit ex':'pmx','status permit':'','contract exp':'ctx','status contract':'','location':'loc','status':'','fp':'fp','arabic names':'name','english name':'en','sector':'sector','department':'dept','position':'job','level':'level','cost center':'cc','direct / indirect':'di','nationality':'nat','contract type':'ctype','gender':'gender','colar':'color','birthday':'dob','hiring date':'hire','age':'','ex':'','ajeer renewal':'ajeer','bank account number':'bank','phone number':'phone','pasport no':'passport','passport ex.date':'passportEx','arrive date':'arrive','business email':'bemail','email':'email','iqama title':'iqamaTitle','ex date':'excl','ex date 2':'excl2','notes':'notes','رقم الحدود':'borderNo','probation period':'probation','first hiring date':'firstHire','vacation balance':'lv'};
-const XCORE=['code','name','dept','job','nat','iqama','hire','iqx','ctx','pmx','lv','excl'];
+const XCORE=['code','name','dept','job','nat','iqama','hire','iqx','ctx','pmx','lv','excl','shift','pay','rate','kind','sup'];
 const xnorm=s=>String(s==null?'':s).toLowerCase().replace(/[ً-ٟ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
 function mapHeaders(row){
   const map={};

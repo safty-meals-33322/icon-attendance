@@ -99,7 +99,7 @@ pre{direction:ltr;text-align:left;overflow-x:auto;background:color-mix(in srgb,v
 #login{display:none}.locked #login{display:flex;position:fixed;inset:0;z-index:99;background:var(--bg);color:var(--ink);align-items:center;justify-content:center;padding:16px}
 #login .card{width:100%;max-width:380px}#login .field{margin-bottom:10px}#login input{width:100%}
 .viewer .dcap,.viewer [data-rc],.viewer .adjin,.viewer .adjsv,.viewer #dBody td>div:has(.adjin){display:none!important}
-.viewer [data-tab="inv"],.viewer [data-tab="invlog"],.viewer [data-tab="meal"],.viewer [data-tab="emps"],.viewer [data-tab="import"],.viewer [data-tab="setup"],.viewer #bkBtn,.viewer #rsBtn,.viewer #bkInfo{display:none!important}.viewer.invapv [data-tab="inv"],.viewer.invapv [data-tab="invlog"]{display:revert!important}.viewer.invapv #iPdf,.viewer.invapv #iSend{display:none!important}
+.viewer [data-tab="inv"],.viewer [data-tab="invlog"],.viewer [data-tab="meal"],.viewer [data-tab="emps"],.viewer [data-tab="import"],.viewer [data-tab="setup"],.viewer #bkBtn,.viewer #bkFull,.viewer #rsBtn,.viewer #bkInfo{display:none!important}.viewer.invapv [data-tab="inv"],.viewer.invapv [data-tab="invlog"]{display:revert!important}.viewer.invapv #iPdf,.viewer.invapv #iSend{display:none!important}
 
 .ticker{display:flex;align-items:stretch;background:#13324d;color:#fff;overflow:hidden;font-size:15px;border-block:1px solid #0b2236}
 .tk-lbl{cursor:pointer;background:#ffb400;color:#1d1d1d;font-weight:800;padding:8px 14px;white-space:nowrap;position:relative;z-index:1}
@@ -259,7 +259,8 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <h1>ICON KSA</h1>
       <p id="subtitle">تقرير يومي من بصمات الماكينة: حضر، غياب</p>
     </div>
-    <button class="btn" id="bkBtn">نسخة احتياطية</button>
+    <button class="btn" id="bkBtn">نسخة سريعة</button>
+    <button class="btn" id="bkFull">نسخة كاملة بالصور</button>
     <button class="btn" id="rsBtn">استرجاع</button><input type="file" id="rsFile" accept=".json,application/json" hidden>
     <button class="btn" id="langBtn" style="margin-inline-start:auto">English</button>
     <button class="btn" id="outBtn" hidden>خروج <span id="outName"></span></button>
@@ -791,6 +792,7 @@ function diffLog(cn,id,oldV,newV){
   }catch(e){}
 }
 function push(){
+  if(window.__holdPush)return;
   if(!TOKEN||(ROLE!=='admin'&&ROLE!=='supervisor')||pushing||STALE)return;
   pushing=true;
   rpc('att_put',{p_token:TOKEN,p_data:payload(),p_ver:lastVer}).then(function(r){
@@ -2086,7 +2088,33 @@ async function bkSave(name){
 }
 $('#bkBtn').addEventListener('click',async()=>{
   const r=await bkSave('icon-ksa-backup-'+TODAY+'.json');
-  if(r==='ok')toast(L2('تم حفظ النسخة الاحتياطية','Backup saved'));else if(r==='fail')toast(L2('تعذر التنزيل','Download failed'));
+  if(r==='ok')toast(L2('تم حفظ النسخة السريعة','Quick backup saved'));else if(r==='fail')toast(L2('تعذر التنزيل','Download failed'));
+});
+function bkMb(n){return (n/1048576).toFixed(1)+' MB'}
+$('#bkFull').addEventListener('click',async()=>{
+  if(!needDb())return;
+  const btn=$('#bkFull');btn.disabled=true;
+  try{
+    const tok=(window.IK&&IK.token&&IK.token())||TOKEN||'';
+    let r=null;try{r=await IK.rpc('att_inv_file_dump',{p_token:tok})}catch(e){}
+    if(!r||!r.ok){toast(r&&r.err==='perm'?L2('لا تملك صلاحية أخذ النسخة الكاملة','You cannot take the full backup'):L2('تعذر قراءة مرفقات الفواتير','Could not read the invoice scans'));return}
+    const files=(r.files||[]);
+    const o=bkBuild();o.files=files;
+    const txt=JSON.stringify(o);
+    const size=txt.length;
+    const nf=files.length;
+    if(size>3000000){
+      if(!confirm(L2('حجم النسخة الكاملة '+bkMb(size)+' وتضم '+nf+' مرفق فاتورة. قد يستغرق التنزيل وقتاً طويلاً على الشبكة الضعيفة. أتريد المتابعة؟',
+                     'The full backup is '+bkMb(size)+' with '+nf+' invoice scans. Continue?')))return;
+    }
+    try{
+      if(DL)await DL.save({filename:'icon-ksa-full-'+TODAY+'.json',data:txt});
+      else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='icon-ksa-full-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove()}
+      try{localStorage.setItem('lastBk',new Date().toISOString())}catch(e){}
+      bkRenderInfo();
+      toast(L2('تم حفظ النسخة الكاملة ('+bkMb(size)+'، '+nf+' مرفق)','Full backup saved ('+bkMb(size)+', '+nf+' scans)'));
+    }catch(e){toast(e&&e.code==='declined'?L2('أُلغي التنزيل','Download cancelled'):L2('تعذر التنزيل','Download failed'))}
+  }finally{btn.disabled=false}
 });
 let rsData=null;
 const bkObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
@@ -2117,11 +2145,14 @@ $('#rsFile').addEventListener('change',async e=>{
   rsData=d;
   const skipped=['advs','deds','sites','sasg'].filter(k=>Array.isArray(d[k])&&d[k].length).length;
   $('#rsMsg').textContent=L2('النسخة تحتوي على '+bkCount(d)+' سجل ('+d.emps.length+' عامل، '+Object.keys(d.punchDocs).length+' يوم بصمات'+(d.invs?('، '+d.invs.length+' فاتورة'):'')+')'+(d.exportedAt?' بتاريخ '+dmy(String(d.exportedAt).slice(0,10)):'')+'. سيتم استبدال البيانات الحالية بها، وتُحفظ أولاً نسخة أمان من البيانات الحالية. المستخدمون وأجهزة الدخول لا تتغير.'+(skipped?' بعض أنواع السجلات في الملف (سلف/خصومات/مواقع) غير مدعومة في هذه النسخة وسيتم تجاهلها.':'')+' هل تريد المتابعة؟','The backup has '+bkCount(d)+' records ('+d.emps.length+' workers, '+Object.keys(d.punchDocs).length+' punch days'+(d.invs?(', '+d.invs.length+' invoices'):'')+')'+(d.exportedAt?' dated '+dmy(String(d.exportedAt).slice(0,10)):'')+'. It will replace the current data; a safety copy of the current data is saved first. Users and login devices are not changed.'+(skipped?' Some record types in the file (advances/deductions/sites) are not supported in this version and will be ignored.':'')+' Continue?');
+  if(Array.isArray(d.files)&&d.files.length)$('#rsMsg').textContent+=' — '+L2('نسخة كاملة تحمل '+d.files.length+' مرفق فاتورة ستُسترجع مع البيانات.','full backup carrying '+d.files.length+' invoice scans, restored together with the data.');
   $('#rsOk').disabled=false;$('#rsBox').style.display='flex';
 });
 $('#rsNo').addEventListener('click',()=>{rsData=null;$('#rsBox').style.display='none'});
 $('#rsOk').addEventListener('click',async()=>{
   const d=rsData;if(!d||!needDb())return;
+  const isFull=Array.isArray(d.files)&&d.files.length>0;
+  if(isFull)window.__holdPush=true;
   const ok=$('#rsOk');ok.disabled=true;
   $('#rsMsg').textContent=L2('جاري حفظ نسخة أمان من البيانات الحالية...','Saving a safety copy of the current data...');
   const sv=await bkSave('icon-ksa-before-restore-'+TODAY+'.json');
@@ -2151,8 +2182,23 @@ $('#rsOk').addEventListener('click',async()=>{
     if(d.ar)await DB.doc('settings/alerts').set(d.ar);tick();
     if(d.plan&&bkObj(d.plan.jobs)&&(Object.keys(d.plan.jobs).length||(Array.isArray(d.plan.ents)&&d.plan.ents.length)||(bkObj(d.plan.proj)&&Object.keys(d.plan.proj).length)))await DB.doc('settings/plan').set(d.plan);tick();
     if(d.mo&&bkObj(d.mo.days)&&Object.keys(d.mo.days).length)await DB.doc('settings/mealsout').set(d.mo);tick();
+    if(isFull){
+      $('#rsMsg').textContent=L2('جاري حفظ البيانات والمرفقات معاً...','Saving data and scans together...');
+      const tok=(window.IK&&IK.token&&IK.token())||TOKEN||'';
+      let r=null;try{r=await IK.rpc('att_restore_full',{p_token:tok,p_data:payload(),p_ver:lastVer,p_files:d.files})}catch(e){}
+      window.__holdPush=false;
+      if(!r||!r.ok){
+        $('#rsMsg').textContent=(r&&r.err==='stale')
+          ?L2('لم يُحفظ الاسترجاع: البيانات تغيرت من جهاز آخر. لم يتغير شيء، أعد تحميل الصفحة وأعد المحاولة.','Restore not saved: the data changed elsewhere. Nothing changed.')
+          :L2('لم يُحفظ الاسترجاع ('+((r&&r.err)||'خطأ')+'). لم يتغير شيء على الخادم.','Restore not saved. Nothing changed on the server.');
+        setTimeout(()=>location.reload(),3000);return;
+      }
+      rsData=null;$('#rsBox').style.display='none';
+      toast(L2('تم استرجاع البيانات مع '+r.inserted+' مرفق'+(r.skipped?(' — تخطّي '+r.skipped+' مرفق موجود'):''),'Restored with '+r.inserted+' scans'+(r.skipped?(' ('+r.skipped+' skipped)'):'')));
+      setTimeout(()=>location.reload(),1200);return;
+    }
     rsData=null;$('#rsBox').style.display='none';toast(L2('تم استرجاع النسخة الاحتياطية','Backup restored'));
-  }catch(x){$('#rsMsg').textContent=L2('تعذر إكمال الاسترجاع ('+((x&&x.code)||'خطأ')+'). بعض البيانات قد تكون تغيرت، أعد المحاولة بنفس الملف. نسخة الأمان محفوظة عندك.','Could not finish restoring ('+((x&&x.code)||'error')+'). Some data may have changed; retry with the same file. Your safety copy is saved.');ok.disabled=false}
+  }catch(x){window.__holdPush=false;$('#rsMsg').textContent=L2('تعذر إكمال الاسترجاع ('+((x&&x.code)||'خطأ')+'). بعض البيانات قد تكون تغيرت، أعد المحاولة بنفس الملف. نسخة الأمان محفوظة عندك.','Could not finish restoring ('+((x&&x.code)||'error')+'). Some data may have changed; retry with the same file. Your safety copy is saved.');ok.disabled=false}
 });
 
 /* ---------- news ticker ---------- */

@@ -1818,7 +1818,7 @@ $('#eTplX').addEventListener('click',async()=>{
     const ws=XLSX.utils.aoa_to_sheet([HIS_HEADERS]);
     ws['!cols']=HIS_HEADERS.map(h=>({wch:Math.min(26,Math.max(12,String(h).replace(/\n/g,' ').length+2))}));
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Employees');
-    const out=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+    const out=XLSX.write(wb,{type:'array',bookType:'xlsx',bookSST:true});
     const blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     await DL.save({filename:'employees-template.xlsx',data:blob});
     toast('تم تحميل النموذج');

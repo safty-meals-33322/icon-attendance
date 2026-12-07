@@ -2422,7 +2422,7 @@ function invHtml(d){
   const sm=(lab,val,sz,bg)=>'<tr style="background:'+bg+'"><td colspan="'+(d.daily?7:3)+'" style="'+B+'font-weight:700;text-align:center;font-size:'+sz+'px">'+lab+'</td><td style="'+B+'font-weight:700;text-align:center;font-size:'+sz+'px">'+val+'</td></tr>';
   return '<div style="font-family:Arial,Tahoma,sans-serif;color:#000;background:#fff;padding:26px 30px;box-sizing:border-box;direction:ltr;max-width:794px;margin:0 auto" translate="no">'
    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><img src="'+logo+'" style="height:72px" alt=""><div style="text-align:center;flex:1"><div style="font-size:22px;font-weight:700;direction:rtl">شركة تطوير المباني الجاهزة الصناعية</div><div style="font-size:16px;font-weight:700;margin-top:4px">Tatweer <span style="font-size:13px">Prefabricated buildings company</span></div></div><div style="width:72px"></div></div>'
-   +(d.no?'<div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700;margin-top:14px"><span>Invoice No.: '+esc(d.no)+'</span><span>Issue Date: '+dmy(d.issued)+'</span></div>':'')+'<div style="font-size:22px;font-weight:700;margin-top:16px;line-height:1.6">'+(d.sl||'Supplier Name :')+' <span style="display:inline-block;min-width:240px;border-bottom:2px solid #000;padding:0 14px;font-size:24px;color:#000">'+(esc(d.name)||'—')+'</span></div>'
+   +(d.no?'<div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700;margin-top:14px"><span>Invoice No.: '+esc(d.no)+'</span><span>Issue Date: '+dmy(d.issued)+'</span></div>':'')+'<div style="font-size:22px;font-weight:700;margin-top:16px;line-height:1.6">'+(d.sl||'Supplier Name :')+' <span style="display:inline-block;min-width:240px;border-bottom:2px solid #000;padding:0 14px;font-size:24px;color:#000">'+esc(d.name||'')+'</span></div>'
    +'<div style="text-align:center;font-size:19px;font-weight:700;margin:8px 0 16px">Date : From '+dmy(d.from)+' To '+dmy(d.to)+'</div>'
    +tblHead+(d.daily?drows+dtot:rows)+(d.meal?sm(d.meal.label,fm(d.meal.val)+' SAR',17,'#fff'):'')
    +(d.noVat?sm(d.lt||'Total Invoice',fm(d.total)+' SAR',20,'#eee'):sm((d.lt?d.lt+' Without VAT':'Total Invoice Supplier Without VAT'),fm(d.sub)+' SAR',17,'#eee')+sm('VAT '+pc+'%',fm(d.vat)+' SAR',17,'#fff')+sm((d.lt?d.lt+' Including VAT':'Total Invoice Including VAT'),fm(d.total)+' SAR',20,'#eee'))+'</tbody></table>'
@@ -2504,10 +2504,10 @@ $('#mInv').addEventListener('click',()=>{syncInv();setTab('inv')});
 
 /* ---------- meals report ---------- */
 let mealInit=false;
-const MC0={b:5,l:10,d:5,vat:0,rest:'دكه تسعين',ex:[]};
+const MC0={b:5,l:10,d:5,vat:0,rest:'',ex:[]};
 S.mc=S.mc||Object.assign({},MC0);
-function mcToUi(){const c=S.mc,set=(q,v)=>{const el=$(q);if(el&&document.activeElement!==el)el.value=v};set('#gPb',c.b);set('#gPl',c.l);set('#gPd',c.d);set('#gVat',c.vat);set('#gRest',c.rest)}
-function mcFromUi(){S.mc=Object.assign({},S.mc,{b:+$('#gPb').value||0,l:+$('#gPl').value||0,d:+$('#gPd').value||0,vat:+$('#gVat').value||0,rest:$('#gRest').value.trim()||'—',ex:Array.isArray(S.mc.ex)?S.mc.ex:[]})}
+function mcToUi(){const c=S.mc,set=(q,v)=>{const el=$(q);if(el&&document.activeElement!==el)el.value=v};set('#gPb',c.b);set('#gPl',c.l);set('#gPd',c.d);set('#gVat',c.vat)}
+function mcFromUi(){S.mc=Object.assign({},S.mc,{b:+$('#gPb').value||0,l:+$('#gPl').value||0,d:+$('#gPd').value||0,vat:+$('#gVat').value||0,rest:($('#gRest')?$('#gRest').value:''),ex:Array.isArray(S.mc.ex)?S.mc.ex:[]})}
 let mcT=null;
 function mcSave(){clearTimeout(mcT);mcT=setTimeout(()=>{if(!isViewer()&&DB)safe(()=>DB.doc('settings/meals').set(S.mc))},700)}
 function mealCalc(emps,f,t){
@@ -2528,7 +2528,7 @@ function mealData(){
   const f=$('#gFrom').value,t=$('#gTo').value,sup=$('#gSup').value,emps=activeEmps().filter(e=>e.kind==='ext'&&(!sup||String(e.sup||'').trim()===sup));
   const mc=mealCalc(emps,f,t),cm=(a,b)=>String(a||'').localeCompare(String(b||''),'ar');
   mc.rows.sort((a,b)=>cm(a.e.sup,b.e.sup)||cm(a.e.job,b.e.job)||cm(a.e.name,b.e.name));
-  return{byDay:mc.byDay,f:f,t:t,rest:S.mc.rest||'—',rows:mc.rows,days:mc.days,cnt:mc.cnt,P:mc.P,total:mc.amt,all:emps.length,pct:+S.mc.vat||0};
+  return{byDay:mc.byDay,f:f,t:t,rest:($('#gRest')?$('#gRest').value:(S.mc.rest||'')),rows:mc.rows,days:mc.days,cnt:mc.cnt,P:mc.P,total:mc.amt,all:emps.length,pct:+S.mc.vat||0};
 }
 function mealTbl(d){
   const rows=d.rows.map((w,i)=>[i+1,w.e.name,w.e.job||'—',w.e.sup||'—',w.days,w.b,w.l,w.d,fm(w.amt)]);
@@ -2564,7 +2564,7 @@ function msrcEnsure(force){
 function msrcReady(){return !!(MSRC.data&&MSRC.key===msrcKey())}
 function mealInvSrc(){
   const f=$('#gFrom').value,t=$('#gTo').value,r2=x=>Math.round(x*100)/100,n=v=>+v||0;
-  const base={noPM:true,name:S.mc.rest||'—',from:f,to:t,pct:0,vat:0,noVat:true,src:'meals',lo:'Meal',lh:'Total Qty',lr:'Unit Price',lt:'Total Meals Invoice',sl:'Restaurant Name :',fmtH:x=>String(x)};
+  const base={noPM:true,name:($('#gRest')?$('#gRest').value:(S.mc.rest||'')),from:f,to:t,pct:0,vat:0,noVat:true,src:'meals',lo:'Meal',lh:'Total Qty',lr:'Unit Price',lt:'Total Meals Invoice',sl:'Restaurant Name :',fmtH:x=>String(x)};
   if(!msrcReady())return Object.assign(base,{daily:[],lines:[],sub:0,total:0});
   const D=MSRC.data,pr=D.prices||{},P={b:n(pr.breakfast),l:n(pr.lunch),d:n(pr.dinner)},cnt={b:0,l:0,d:0},daily=[];
   Object.keys(D.days||{}).sort().forEach(k=>{if(k<f||k>t)return;const x=D.days[k]||{},b=n(x.breakfast),l=n(x.lunch),d=n(x.dinner);cnt.b+=b;cnt.l+=l;cnt.d+=d;
@@ -2594,7 +2594,7 @@ function renderMeal(){
   if(!d.rows.length){box.innerHTML='<div class="empty">'+(d.all?'لا توجد وجبات للعمالة الخارجية في الفترة '+dmy(d.f)+' ← '+dmy(d.t)+'. غيّر التواريخ أو الأسعار أو الاستثناءات، أو استورد البصمات.':'لا توجد عمالة بنوع «عمالة خارجية».')+'</div>';return}
   const kp=(l,v)=>'<div class="kpi"><small>'+l+'</small><b>'+v+'</b></div>';
   box.innerHTML='<div class="kpis">'+kp('عدد العمال',d.rows.length)+kp('إجمالي أيام الحضور',d.days)+kp('عدد الوجبات',d.cnt.b+d.cnt.l+d.cnt.d)+kp('المبلغ المستحق للمطعم',fm(d.total)+' ريال سعودي')+'</div>'
-   +'<p style="margin:0 0 10px">يُحوَّل مبلغ <b>'+fm(d.total)+' ريال سعودي</b> إلى مطعم <b>'+esc(d.rest)+'</b> عن الفترة '+dmy(d.f)+' ← '+dmy(d.t)+'.</p>'
+   +'<p style="margin:0 0 10px">يُحوَّل مبلغ <b>'+fm(d.total)+' ريال سعودي</b>'+(d.rest?' إلى مطعم <b>'+esc(d.rest)+'</b>':'')+' عن الفترة '+dmy(d.f)+' ← '+dmy(d.t)+'.</p>'
    +'<details open style="margin:12px 0"><summary style="cursor:pointer;font-weight:700;margin-bottom:8px">الفاتورة المختصرة</summary><div class="tablebox" style="background:#fff">'+invHtml(curMealInv(d))+'</div></details>'
    +'<details open style="margin:12px 0"><summary style="cursor:pointer;font-weight:700;margin-bottom:8px">إجمالي الوجبات اليومي</summary><div class="tablebox">'+mealDayTbl(d)+'</div></details>'
    +'<details><summary style="cursor:pointer;font-weight:700;margin-bottom:8px">تفصيل كل عامل</summary><div class="tablebox">'+mealTbl(d)+'</div></details>';
@@ -2606,9 +2606,9 @@ function mealInvPdf(wa){
 function mealPdf(wa){
   const d=mealData();if(!d.rows.length){toast('لا توجد وجبات لإنشاء التقرير');return}
   const body='<p style="font-size:14px"><b>عدد العمال: '+d.rows.length+' &nbsp;|&nbsp; أيام الحضور: '+d.days+' &nbsp;|&nbsp; فطار '+d.cnt.b+' × '+fm(d.P.b)+' · غداء '+d.cnt.l+' × '+fm(d.P.l)+' · عشاء '+d.cnt.d+' × '+fm(d.P.d)+' &nbsp;|&nbsp; المبلغ المستحق للمطعم: '+fm(d.total)+' ريال سعودي</b></p>'
-   +'<p style="font-size:14px">يُحوَّل مبلغ '+fm(d.total)+' ريال سعودي إلى مطعم «'+esc(d.rest)+'» عن الفترة '+dmy(d.f)+' ← '+dmy(d.t)+'.</p><h2>إجمالي الوجبات اليومي</h2>'+mealDayTbl(d)
+   +'<p style="font-size:14px">يُحوَّل مبلغ '+fm(d.total)+' ريال سعودي'+(d.rest?' إلى مطعم «'+esc(d.rest)+'»':'')+' عن الفترة '+dmy(d.f)+' ← '+dmy(d.t)+'.</p><h2>إجمالي الوجبات اليومي</h2>'+mealDayTbl(d)
    +'<p style="margin-top:46px;font-size:14px">اعتماد المدير: ................................ &nbsp;&nbsp;&nbsp;&nbsp; استلام المطعم: ................................</p>';
-  sendPdf(printHtml('تقرير الوجبات','الفترة '+dmy(d.f)+' ← '+dmy(d.t)+' · '+d.rest,body),'meals-'+d.t+'.pdf',wa);
+  sendPdf(printHtml('تقرير الوجبات','الفترة '+dmy(d.f)+' ← '+dmy(d.t)+(d.rest?' · '+d.rest:''),body),'meals-'+d.t+'.pdf',wa);
 }
 ['#gPb','#gPl','#gPd','#gRest','#gVat'].forEach(q=>$(q).addEventListener('input',()=>{mcFromUi();mcSave();renderMeal();renderInv()}));
 ['#gSup','#gFrom','#gTo'].forEach(q=>['change','input'].forEach(ev=>$(q).addEventListener(ev,renderMeal)));
@@ -2628,7 +2628,7 @@ $('#gSync').addEventListener('click',()=>{const m=$('#mMonth').value;if(!m)retur
 /* ---------- invoice register ---------- */
 S.invs=S.invs||[];
 const invWrap=h=>'<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><style>body{margin:0;background:#fff}</style></head><body>'+h+'</body></html>';
-const invFind=(type,name,f,t)=>(S.invs||[]).filter(x=>x.type===type&&x.name===(name||'—')&&x.from===f&&x.to===t).sort((a,b)=>String(b.issuedAt).localeCompare(String(a.issuedAt)));
+const invFind=(type,name,f,t)=>(S.invs||[]).filter(x=>x.type===type&&(x.name||'')===(name||'')&&x.from===f&&x.to===t).sort((a,b)=>String(b.issuedAt).localeCompare(String(a.issuedAt)));
 function nextNo(type){
   const pre=type==='meals'?'MEAL':'CON',y=new Date().getFullYear();let mx=0;
   (S.invs||[]).forEach(x=>{if(x.type===type&&x.year===y)mx=Math.max(mx,+x.seq||0)});
@@ -2638,10 +2638,10 @@ const dupTxt=l=>l.length?'⚠ صدرت فاتورة لنفس الاسم والف
 let issueArm='';
 async function issueInv(type,d,btn,label){
   if(!d.lines.length){toast(type==='meals'?'لا توجد أيام حضور لإنشاء الفاتورة':invWhy(d));return}
-  const apr0=invFind(type,d.name||'—',d.from,d.to).filter(x=>invSt(x)==='approved')[0];
+  const apr0=invFind(type,d.name||'',d.from,d.to).filter(x=>invSt(x)==='approved')[0];
   if(apr0){toast('توجد فاتورة معتمدة لنفس الفترة ('+apr0.no+'). ألغِ اعتمادها أولاً لإصدار غيرها.');return}
   if(!needDb())return;
-  const name=d.name||'—',dup=invFind(type,name,d.from,d.to),key=type+'|'+name+'|'+d.from+'|'+d.to;
+  const name=d.name||'',dup=invFind(type,name,d.from,d.to),key=type+'|'+name+'|'+d.from+'|'+d.to;
   if(dup.length&&issueArm!==key){
     issueArm=key;btn.textContent='تأكيد: إصدار فاتورة جديدة';toast('يوجد فاتورة مصدرة لنفس الفترة. اضغط مرة أخرى للتأكيد');
     setTimeout(()=>{if(issueArm===key){issueArm='';btn.textContent=label}},9000);return;

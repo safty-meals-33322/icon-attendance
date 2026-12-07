@@ -680,7 +680,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
   </section>
 
   <section class="panel" id="p-exec" hidden>
-    <div class="ex-top"><div><h2 id="exTitle"></h2><p id="exSub"></p></div><div class="dnav"><button class="btn" id="exPdf"></button><button class="btn" id="exXls"></button><button class="btn" id="exWa">إرسال على واتساب</button><button class="btn" id="exMail">إرسال بالإيميل</button></div></div>
+    <div class="ex-top"><div><h2 id="exTitle"></h2><p id="exSub"></p></div><div class="dnav"><button class="btn" id="exPdf"></button><button class="btn" id="exXls"></button><button class="btn" id="exWa">إرسال واتساب</button><button class="btn" id="exMail">إرسال ايميل</button></div></div>
     <div class="card ex-filt" id="exFilt"></div>
     <div id="exPeriod"></div>
     <div class="ex-kpis" id="exKpi"></div>
@@ -3400,8 +3400,28 @@ function exShare(mode){
   const X={mode:mode,text:exShareText(C),subject:'تقرير الحضور وتكلفة العمالة - من '+EX.from+' إلى '+EX.to};
   exSendPdf(X);
 }
-$('#exWa').addEventListener('click',()=>exShare('wa'));
-$('#exMail').addEventListener('click',()=>exShare('mail'));
+function exQuickText(C){
+  const A=C.A,mo=ML(String(EX.from).slice(0,7));
+  return ['تقرير الحضور وتكلفة العمالة - ICON KSA',
+    'الشهر: '+mo,
+    'الفترة: من '+dmy(EX.from)+' إلى '+dmy(EX.to),
+    'عدد العمال: '+A.n,
+    'ساعات العمل: '+hrs(A.h),
+    'إجمالي التكلفة: '+money(A.a)+' ريال'].join('\n');
+}
+function exQuick(mode){
+  const C=exCtx();if(!activeEmps().length){toast('لا توجد بيانات');return}
+  const txt=exQuickText(C),subj='تقرير الحضور وتكلفة العمالة - '+ML(String(EX.from).slice(0,7));
+  window.__exQuick={mode:mode,text:txt,subject:subj,len:txt.length};
+  if(mode==='wa'){
+    const w=window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+    if(!w){copyText(txt);toast('تعذر فتح واتساب، تم نسخ الملخص')}
+  }else{
+    window.location.href='mailto:?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(txt);
+  }
+}
+$('#exWa').addEventListener('click',()=>exQuick('wa'));
+$('#exMail').addEventListener('click',()=>exQuick('mail'));
 function exPeriodBar(C){
   const __n=exNotes(C).map(x=>'<div class="muted" style="margin-top:6px;font-size:12.5px">'+esc(x)+'</div>').join('');
   return '<div class="ex-period"><div><b>'+L2('الفترة المختارة','Selected period')+':</b> '+EX.from+' → '+EX.to+' <span class="muted">('+C.all.length+' '+L2('يوم','days')+')</span></div><div><b>'+L2('الأيام المنقضية الفعلية','Completed days')+':</b> '+C.done.length+' <span class="muted">('+C.wd+' '+L2('يوم عمل','working days')+')</span></div><div><b>'+L2('أيام قادمة غير محتسبة','Future days (not counted)')+':</b> '+(C.all.length-C.done.length)+'</div><div><b>'+L2('مقارنة مع','Compared with')+':</b> '+C.pf+' → '+C.pt+(EX.cmp==='same'?' <span class="muted">('+L2('نفس عدد الأيام','same days')+')</span>':'')+'</div></div>'+__n;

@@ -3400,8 +3400,9 @@ function exShare(mode){
   const X={mode:mode,text:exShareText(C),subject:'تقرير الحضور وتكلفة العمالة - من '+EX.from+' إلى '+EX.to};
   exSendPdf(X);
 }
+function exMo(){const N=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];const a=(''+EX.from).split('-');return (N[(+a[1])-1]||a[1])+' '+a[0]}
 function exQuickText(C){
-  const A=C.A,mo=ML(String(EX.from).slice(0,7));
+  const A=C.A,mo=exMo();
   return ['تقرير الحضور وتكلفة العمالة - ICON KSA',
     'الشهر: '+mo,
     'الفترة: من '+dmy(EX.from)+' إلى '+dmy(EX.to),
@@ -3411,7 +3412,7 @@ function exQuickText(C){
 }
 function exQuick(mode){
   const C=exCtx();if(!activeEmps().length){toast('لا توجد بيانات');return}
-  const txt=exQuickText(C),subj='تقرير الحضور وتكلفة العمالة - '+ML(String(EX.from).slice(0,7));
+  const txt=exQuickText(C),subj='تقرير الحضور وتكلفة العمالة - '+exMo();
   window.__exQuick={mode:mode,text:txt,subject:subj,len:txt.length};
   if(mode==='wa'){
     const w=window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');

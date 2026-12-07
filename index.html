@@ -1950,6 +1950,7 @@ document.addEventListener('click',e=>{
 });
 $('#eRestoreSel').addEventListener('click',async()=>{
   const ids=Array.from(S.sel);if(!ids.length){toast('حدد الموظفين أولاً');return}
+  if(!needDb())return;
   if(!confirm('إرجاع '+ids.length+' موظف إلى قائمة الموظفين؟'))return;
   let n=0;
   for(const id of ids){

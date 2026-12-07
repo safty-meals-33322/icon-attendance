@@ -2196,6 +2196,7 @@ function renderLogin(){
   $('#lgConf').hidden=!first;var scw=$('#setupCodeWrap');if(scw)scw.hidden=!first;
   $('#lgTitle').textContent=first?'إنشاء حساب المدير':'تسجيل الدخول';
   $('#lgGo').textContent=first?'إنشاء الحساب':'دخول';
+  if($('#lgMsg').textContent==='جاري تحميل المستخدمين...'&&(!us||!us.length))$('#lgMsg').textContent='';
   if(us&&us.length){
     if(!AUTH.user){let n=null;try{n=sessionStorage.getItem('sess')}catch(e){}const u=us.find(x=>x.u===n);if(u)AUTH.user=u}
     else{const u=us.find(x=>x.u===AUTH.user.u);AUTH.user=u||null}
@@ -2667,8 +2668,124 @@ function renderInvLog(){
   const dk=x=>x.type+'|'+x.name+'|'+x.from+'|'+x.to,cnt={};all.forEach(x=>{cnt[dk(x)]=(cnt[dk(x)]||0)+1});
   const tot=list.reduce((a,x)=>a+(+x.total||0),0),kp=(l,v)=>'<div class="kpi"><small>'+l+'</small><b>'+v+'</b></div>';
   $('#lKpi').innerHTML='<div class="kpis">'+kp('عدد الفواتير',list.length)+kp('إجمالي الفواتير (ريال سعودي)',money(tot))+'</div>';
-  b.innerHTML=list.map(x=>'<tr><td><b>'+esc(x.no)+'</b>'+(cnt[dk(x)]>1?' <span title="أكثر من فاتورة لنفس الفترة">⚠</span>':'')+'</td><td>'+(x.type==='meals'?'وجبات'+(x.src==='meals'?' <small>(برنامج الوجبات)</small>':''):'مقاول')+'</td><td>'+esc(x.name)+'</td><td>'+dmy(x.from)+' ← '+dmy(x.to)+'</td><td>'+money(x.sub)+'</td><td>'+money(x.vat)+'</td><td><b>'+money(x.total)+'</b></td><td>'+dmy(String(x.issuedAt).slice(0,10))+'</td><td>'+esc(x.by||'')+'</td><td>'+(x.type==='contractor'?apvPill(x)+(invSt(x)==='approved'&&apvStamp(x)?'<div style="font-size:11px;color:#566478;margin-top:3px">'+apvStamp(x)+'</div>':'')+' '+(invSt(x)==='draft'?'<button class="btn sm" data-ist="reviewed|'+esc(x.id)+'">مراجعة</button>':(invSt(x)==='reviewed'?(canApvInv()?'<button class="btn sm primary" data-ist="approved|'+esc(x.id)+'">اعتماد</button>':'<span class="muted" style="font-size:11px">بانتظار الاعتماد</span>'):(isAdminUser()?'<button class="btn sm danger" data-ist="draft|'+esc(x.id)+'" data-rev="1">إلغاء الاعتماد</button>':''))):'—')+'</td><td><button class="btn sm" data-ipdf="'+esc(x.id)+'">PDF</button> <button class="btn sm" data-idel="'+esc(x.id)+'">حذف</button></td></tr>').join('')||'<tr><td colspan="11" class="empty">لا توجد فواتير مصدرة بعد.</td></tr>';
+  b.innerHTML=list.map(x=>'<tr><td><b>'+esc(x.no)+'</b>'+(cnt[dk(x)]>1?' <span title="أكثر من فاتورة لنفس الفترة">⚠</span>':'')+'</td><td>'+(x.type==='meals'?'وجبات'+(x.src==='meals'?' <small>(برنامج الوجبات)</small>':''):'مقاول')+'</td><td>'+esc(x.name)+'</td><td>'+dmy(x.from)+' ← '+dmy(x.to)+'</td><td>'+money(x.sub)+'</td><td>'+money(x.vat)+'</td><td><b>'+money(x.total)+'</b></td><td>'+dmy(String(x.issuedAt).slice(0,10))+'</td><td>'+esc(x.by||'')+'</td><td>'+(x.type==='contractor'?apvPill(x)+(invSt(x)==='approved'&&apvStamp(x)?'<div style="font-size:11px;color:#566478;margin-top:3px">'+apvStamp(x)+'</div>':'')+' '+(invSt(x)==='draft'?'<button class="btn sm" data-ist="reviewed|'+esc(x.id)+'">مراجعة</button>':(invSt(x)==='reviewed'?(canApvInv()?'<button class="btn sm primary" data-ist="approved|'+esc(x.id)+'">اعتماد</button>':'<span class="muted" style="font-size:11px">بانتظار الاعتماد</span>'):(isAdminUser()?'<button class="btn sm danger" data-ist="draft|'+esc(x.id)+'" data-rev="1">إلغاء الاعتماد</button>':''))):'—')+'</td><td><button class="btn sm" data-ipdf="'+esc(x.id)+'">PDF</button> <button class="btn sm" data-idel="'+esc(x.id)+'">حذف</button>'+(canApvInv()?' <button class="btn sm" data-ifiles="'+esc(x.id)+'">📎 مرفقات</button>':'')+'</td></tr>').join('')||'<tr><td colspan="11" class="empty">لا توجد فواتير مصدرة بعد.</td></tr>';
 }
+
+/* ---------- invoice attachments (scans) : separate table, token-checked on the server ---------- */
+const ifTok=()=>(window.IK&&IK.token&&IK.token())||TOKEN||'';
+function ifPanel(){
+  let p=document.getElementById('ifPanel');if(p)return p;
+  const b=document.getElementById('lBody');if(!b)return null;
+  const t=b.closest('table');if(!t)return null;
+  p=document.createElement('div');p.id='ifPanel';p.style.cssText='margin-top:10px';
+  t.insertAdjacentElement('afterend',p);return p;
+}
+let ifCur='';
+async function ifLoad(id){
+  const p=ifPanel();if(!p)return;ifCur=id;
+  const rec=(S.invs||[]).find(x=>x.id===id)||{};
+  const approved=invSt(rec)==='approved';
+  p.innerHTML='<div class="card" style="padding:12px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
+    +'<b>مرفقات الفاتورة '+esc(rec.no||'')+'</b><span class="muted" id="ifCnt"></span><span style="flex:1"></span>'
+    +(approved?'<span class="muted">الفاتورة معتمدة: لا يمكن حذف مرفق</span>'
+              :'<label class="btn sm" style="cursor:pointer">إضافة مسح/صورة<input id="ifInp" type="file" accept="image/*,application/pdf" multiple style="display:none"></label>')
+    +'<button class="btn sm" id="ifAll">تحميل كل المرفقات</button></div>'
+    +'<div id="ifList" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px"></div></div>';
+  const inp=document.getElementById('ifInp');if(inp)inp.addEventListener('change',()=>ifUpload(id,inp.files));
+  const al=document.getElementById('ifAll');if(al)al.addEventListener('click',()=>ifDownloadAll(id));
+  await ifListLoad(id,approved);
+}
+async function ifListLoad(id,approved){
+  const box=document.getElementById('ifList');if(!box)return;
+  let r=null;try{r=await IK.rpc('att_inv_file_list',{p_token:ifTok(),p_inv_id:id})}catch(e){}
+  if(!r||!r.ok){box.innerHTML='<span class="muted">'+(r&&r.err==='perm'?'لا تملك صلاحية عرض المرفقات':'تعذر تحميل المرفقات')+'</span>';return}
+  const fs=r.files||[];
+  const c=document.getElementById('ifCnt');if(c)c.textContent=fs.length?'('+fs.length+' من 8)':'';
+  box.innerHTML=fs.length?fs.map(f=>'<span class="pill" style="--c:#0c4470;display:inline-flex;gap:6px;align-items:center">'+esc(f.name)
+    +' <small>'+Math.round((+f.size||0)/1024)+'KB</small>'
+    +' <button class="btn sm" data-ifget="'+f.id+'" style="padding:0 6px">فتح</button>'
+    +(approved?'':'<button class="btn sm danger" data-ifdel="'+f.id+'" style="padding:0 6px">✕</button>')+'</span>').join('')
+    :'<span class="muted">لا توجد مرفقات بعد.</span>';
+}
+function ifBlobUrl(b64,mime){
+  const bin=atob(b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([u],{type:mime||'image/jpeg'}));
+}
+async function ifOpen(fid){
+  let r=null;try{r=await IK.rpc('att_inv_file_get',{p_token:ifTok(),p_id:+fid})}catch(e){}
+  if(!r||!r.ok){toast(r&&r.err==='perm'?'لا تملك صلاحية فتح المرفق':'تعذر فتح المرفق');return}
+  const w=window.open(ifBlobUrl(r.data,r.mime),'_blank');
+  if(!w)toast('تعذر فتح المرفق في نافذة جديدة');
+}
+async function ifDel(fid){
+  if(!confirm('حذف هذا المرفق؟'))return;
+  let r=null;try{r=await IK.rpc('att_inv_file_del',{p_token:ifTok(),p_id:+fid})}catch(e){}
+  if(!r||!r.ok){toast(r&&r.err==='approved'?'الفاتورة معتمدة: لا يمكن حذف المرفق':(r&&r.err==='perm'?'لا تملك صلاحية':'تعذر حذف المرفق'));return}
+  toast('تم حذف المرفق');if(ifCur)ifLoad(ifCur);
+}
+function ifCompress(file){
+  return new Promise(res=>{
+    if(!/^image\//.test(file.type||'')){res({ok:(+file.size||0)<=900000,raw:true});return}
+    const fr=new FileReader();
+    fr.onload=()=>{const img=new Image();
+      img.onload=()=>{const max=1600;let w=img.width,h=img.height;
+        if(w>max||h>max){const k=Math.min(max/w,max/h);w=Math.round(w*k);h=Math.round(h*k)}
+        const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        let q=0.72,url=cv.toDataURL('image/jpeg',q);
+        while(url.length>820000&&q>0.35){q-=0.1;url=cv.toDataURL('image/jpeg',q)}
+        res({ok:url.length<=900000,data:url.split(',')[1],mime:'image/jpeg',
+             name:String(file.name||'scan').replace(/\.[^.]+$/,'')+'.jpg',size:Math.round(url.length*0.75)});
+      };
+      img.onerror=()=>res({ok:false});
+      img.src=fr.result;
+    };
+    fr.onerror=()=>res({ok:false});
+    fr.readAsDataURL(file);
+  });
+}
+async function ifUpload(id,files){
+  const arr=[...files].slice(0,8);if(!arr.length)return;
+  let done=0,err='';
+  for(const f of arr){
+    const c=await ifCompress(f);
+    if(!c.ok){err='big';continue}
+    let payload=c.data,mime=c.mime,name=c.name,size=c.size;
+    if(c.raw){
+      payload=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]||'');fr.onerror=()=>r('');fr.readAsDataURL(f)});
+      mime=f.type||'application/pdf';name=f.name||'scan.pdf';size=+f.size||0;
+    }
+    if(!payload){err='read';continue}
+    let r=null;try{r=await IK.rpc('att_inv_file_put',{p_token:ifTok(),p_inv_id:id,p_name:name,p_mime:mime,p_size:size,p_data:payload})}catch(e){}
+    if(r&&r.ok)done++;else err=(r&&r.err)||'net';
+  }
+  if(done)toast('تم رفع '+done+' مرفق');
+  if(err==='limit')toast('الحد 8 مرفقات لكل فاتورة');
+  else if(err==='big')toast('حجم الملف كبير: الحد نحو 600 كيلوبايت بعد الضغط');
+  else if(err==='perm')toast('لا تملك صلاحية إضافة مرفقات');
+  else if(err==='approved')toast('الفاتورة معتمدة');
+  else if(err&&!done)toast('تعذر رفع المرفق');
+  if(ifCur)ifLoad(ifCur);
+}
+async function ifDownloadAll(id){
+  let l=null;try{l=await IK.rpc('att_inv_file_list',{p_token:ifTok(),p_inv_id:id})}catch(e){}
+  if(!l||!l.ok||!(l.files||[]).length){toast('لا توجد مرفقات');return}
+  let n=0;
+  for(const f of l.files){
+    let r=null;try{r=await IK.rpc('att_inv_file_get',{p_token:ifTok(),p_id:f.id})}catch(e){}
+    if(!r||!r.ok)continue;
+    const a=document.createElement('a');a.href=ifBlobUrl(r.data,r.mime);a.download=f.name||('scan-'+f.id);
+    document.body.appendChild(a);a.click();a.remove();n++;
+    await new Promise(z=>setTimeout(z,450));
+  }
+  toast('تم تنزيل '+n+' ملف');
+}
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-ifiles]');if(f){ifLoad(f.dataset.ifiles);return}
+  const g=e.target.closest('[data-ifget]');if(g){ifOpen(g.dataset.ifget);return}
+  const d=e.target.closest('[data-ifdel]');if(d){ifDel(d.dataset.ifdel);return}
+});
+
 $('#lType').addEventListener('change',renderInvLog);
 let delArm='';
 $('#lBody').addEventListener('click',async e=>{

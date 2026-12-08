@@ -345,25 +345,14 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
   <!-- CONTROL CENTER: control panel + management dashboard + workers + settings -->
   <section class="panel" id="p-center" hidden>
     <nav class="cc-nav" id="ccNav" aria-label="مركز التحكم">
-      <button class="btn sm" data-cc="slip" id="slipNavBtn">كشف راتب</button>
       <button class="btn sm primary" data-cc="summary">الملخص</button>
       <button class="btn sm" data-cc="charts">الرسوم والتحليلات</button>
       <button class="btn sm" data-cc="trades">المهن</button>
       <button class="btn sm" data-cc="alerts">التنبيهات <span class="al-badge" id="alBadge" hidden>0</span></button>
       <button class="btn sm cc-admin" data-cc="workers">الموظفين</button>
       <button class="btn sm cc-admin" data-cc="settings">الإعدادات</button>
+      <button class="btn sm" data-cc="slip" id="slipNavBtn">كشف راتب</button>
     </nav>
-    <details class="cc-sec" id="cc-slip"><summary><span>كشف راتب · اختيار العامل والشهر</span></summary>
-<div class="cc-body">
-    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
-      <div class="field" style="flex:1 1 280px"><label for="hsEmp">العامل</label><select id="hsEmp"></select></div>
-      <div class="field"><label for="hsMonth">الشهر</label><input type="month" id="hsMonth"></div>
-      <button class="btn primary" id="hsPrint">طباعة الكشف</button>
-    </div>
-    <p class="muted" id="hsNote" style="font-size:13px;margin:8px 0 0"></p>
-    <div id="hsBox" style="margin-top:12px"></div>
-  </div>
-    </details>
     <details class="cc-sec" id="cc-summary"><summary><span>الملخص · لوحة التحكم</span></summary>
 <div class="cc-body" id="p-ctl">
     <div class="ctl-head"><h2>لوحة التحكم</h2><span class="ctl-date" id="ctlDate"></span></div>
@@ -556,6 +545,18 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
         <div class="cc-body" id="trMgr"></div>
         <div class="cc-body" id="pjMgr"></div>
     <div class="cc-body" id="alRules"></div>
+    </details>
+    <details class="cc-sec" id="cc-slip"><summary><span>كشف راتب · اختيار العامل والشهر</span></summary>
+<div class="cc-body">
+    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
+      <div class="field" style="flex:1 1 240px"><label for="hsQ">بحث: الاسم أو الكود أو رقم الإقامة</label><input id="hsQ" autocomplete="off"></div>
+      <div class="field" style="flex:1 1 280px"><label for="hsEmp">العامل</label><select id="hsEmp"></select><span class="muted" id="hsCount" style="display:block;font-size:12px;margin-top:4px"></span></div>
+      <div class="field"><label for="hsMonth">الشهر</label><input type="month" id="hsMonth"></div>
+      <button class="btn primary" id="hsPrint">طباعة الكشف</button>
+    </div>
+    <p class="muted" id="hsNote" style="font-size:13px;margin:8px 0 0"></p>
+    <div id="hsBox" style="margin-top:12px"></div>
+  </div>
     </details>
   </section>
 
@@ -1597,7 +1598,7 @@ function renderKill(){
   $('#kInfo').textContent=(mode!=='all'&&!$('#kFrom').value)?'اختر التاريخ.':(k.ids.length?'سيتم مسح '+k.n+' بصمة في '+k.ids.length+' يوم.':'لا توجد بصمات في هذا النطاق.');
   $('#kGo').disabled=!k.ids.length;
 }
-function renderAll(){renderDaily();renderEmps();renderExt();renderInv();renderMeal();renderInvLog();renderTicker();renderLinks();renderMgmt();renderCtl();renderTrades();renderProjects();renderAlerts();bkRenderInfo();renderEvents();renderMonthly();renderSetup();renderKill();if(typeof renderExec==="function")renderExec()}
+function renderAll(){renderDaily();renderEmps();renderExt();renderInv();renderMeal();renderInvLog();renderTicker();renderLinks();renderMgmt();renderCtl();renderTrades();renderProjects();renderAlerts();bkRenderInfo();renderEvents();renderMonthly();renderSetup();renderKill();if(window.__hsRefresh)window.__hsRefresh();if(typeof renderExec==="function")renderExec()}
 
 /* ---------- tabs ---------- */
 function setTab(t){
@@ -3204,7 +3205,7 @@ function renderCtl(){
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b&&b.dataset.tab==='center')renderCtl()});
 
 /* ---------- control center (merged tab) ---------- */
-const CC={slip:'cc-slip',summary:'cc-summary',charts:'cc-charts',alerts:'cc-alerts',workers:'cc-workers',settings:'cc-settings'},CCD={slip:1,summary:1,charts:1,alerts:1,workers:0,settings:0};
+const CC={summary:'cc-summary',charts:'cc-charts',alerts:'cc-alerts',workers:'cc-workers',settings:'cc-settings',slip:'cc-slip'},CCD={slip:1,summary:1,charts:1,alerts:1,workers:0,settings:0};
 const ccSt=()=>{try{return JSON.parse(localStorage.getItem('ccOpen')||'{}')}catch(e){return{}}};
 function ccMark(k){$$('#ccNav [data-cc]').forEach(b=>b.classList.toggle('primary',b.dataset.cc===k))}
 function ccOpen(k){
@@ -3220,7 +3221,7 @@ function ccOpen(k){
   const st=ccSt();
   Object.keys(CC).forEach(k=>{
     const el=document.getElementById(CC[k]);el.dataset.k=k;el.open=(k in st)?!!st[k]:!!CCD[k];
-    el.addEventListener('toggle',()=>{const o=ccSt();o[k]=el.open;try{localStorage.setItem('ccOpen',JSON.stringify(o))}catch(e){}if(el.open){renderCtl();renderMgmt();renderTrades();renderAlerts()}});
+    el.addEventListener('toggle',()=>{const o=ccSt();o[k]=el.open;try{localStorage.setItem('ccOpen',JSON.stringify(o))}catch(e){}if(el.open){renderCtl();renderMgmt();renderTrades();renderAlerts();if(k==='slip'&&window.__hsRefresh)window.__hsRefresh()}});
   });
   if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)ccMark(en.target.dataset.k)})},{rootMargin:'-15% 0px -75% 0px'});Object.keys(CC).forEach(k=>io.observe(document.getElementById(CC[k])))}
 })();
@@ -5159,13 +5160,31 @@ function slipFill(){
   if(!sm.value)sm.value=slipMonthDefault();
 }
 /* كشف راتب في الصفحة الرئيسية: نفس الورقة ونفس الأرقام، اختيار العامل والشهر من الرئيسية */
+function hsList(q){
+  var all=activeEmps();q=String(q||'').trim().toLowerCase();
+  if(!q)return all;
+  return all.filter(function(e){
+    return [e.name,e.code,e.iqama,e.job].some(function(v){return v!=null&&String(v).toLowerCase().indexOf(q)>=0});
+  });
+}
+function hsOptsHtml(list){
+  return list.map(function(e){
+    var lab=hideId()?('#'+esc(e.name)):(esc(e.code)+' · '+esc(e.name));
+    if(!hideId()&&e.iqama)lab+=' · '+esc(e.iqama);
+    if(e.job)lab+=' · '+esc(e.job);
+    return '<option value="'+esc(e.code)+'">'+lab+'</option>';
+  }).join('');
+}
 function hsFill(){
   if(hideId())return; /* كشف الراتب غير متاح لحساب المشاهدة أصلاً: لا نبنيه ولا نملأ قوائمه */
-  var se=document.getElementById('hsEmp'),sm=document.getElementById('hsMonth');
+  var se=document.getElementById('hsEmp'),sm=document.getElementById('hsMonth'),qi=document.getElementById('hsQ');
   if(!se||!sm)return;
-  var cur=se.value;
-  se.innerHTML=empOptsHtml();
+  var q=qi?qi.value:'',cur=se.value,list=hsList(q);
+  se.innerHTML=hsOptsHtml(list);
   if(cur&&se.querySelector('option[value="'+cur+'"]'))se.value=cur;
+  else if(list.length)se.value=String(list[0].code);
+  var c=document.getElementById('hsCount');
+  if(c)c.textContent=q.trim()?(list.length?(list.length===1?'عامل واحد مطابق':list.length+' عامل مطابق'):'لا يوجد عامل مطابق'):(list.length?list.length+' عامل':'لا يوجد عمال');
   if(!sm.value){var s2=document.getElementById('slipMonth');sm.value=(s2&&s2.value)||slipMonthDefault()}
 }
 function hsRender(){
@@ -5278,6 +5297,10 @@ document.addEventListener('change',function(ev){
   if(id==='slipEmp'||id==='slipMonth')renderSlip();
   if(id==='hsEmp'||id==='hsMonth')hsRender();
 });
+document.addEventListener('input',function(ev){
+  var id=ev.target&&ev.target.id;
+  if(id==='hsQ'){hsFill();hsRender()}
+});
 document.addEventListener('click',function(ev){
   var b=ev.target.closest&&ev.target.closest('#slipPrint');
   if(b){ev.preventDefault();slipPrint();return}
@@ -5288,6 +5311,7 @@ document.getElementById('tabs').addEventListener('click',function(ev){
   var b=ev.target.closest&&ev.target.closest('button[data-tab]');
   if(b&&b.dataset.tab==='slip')renderSlip();
 });
+window.__hsRefresh=function(){hsFill();hsRender()};
 slipFill();hsFill();hsRender();
 })();
 

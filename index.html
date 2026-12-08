@@ -2740,7 +2740,7 @@ function renderTicker(){
     const fits=2*single<=vw1;
     if(fits===!!tr.__dup){
       tr.__dup=!fits;
-      tr.innerHTML='<div>'+one+'</div>'+(fits?'':'<div>'+one+'</div>');
+      const cur=tr.__one||one;tr.innerHTML='<div>'+cur+'</div>'+(fits?'':'<div>'+cur+'</div>');
     }
     if(fits){tr.style.animation='none';tr.style.transform='none';view.style.display='flex';view.style.alignItems='center';view.style.justifyContent='center';return}
     view.style.display='';view.style.alignItems='';view.style.justifyContent='';

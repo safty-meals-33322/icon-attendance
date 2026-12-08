@@ -131,6 +131,8 @@ pre{direction:ltr;text-align:left;overflow-x:auto;background:color-mix(in srgb,v
 .ctl-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(135deg,#0b1f3a,#14305c);color:#fff;padding:14px 18px;border-radius:14px;margin-bottom:12px;border-bottom:3px solid #c9a227}
 .ctl-head h2{color:#fff;margin:0;font-size:19px}
 .ctl-date{background:#c9a227;color:#0b1f3a;font-weight:800;padding:4px 14px;border-radius:99px;font-size:13px;white-space:nowrap}
+.ctl-sub{display:flex;gap:8px;align-items:baseline;margin:16px 2px 8px;font-weight:700;font-size:15px;color:#0b1f3a}
+.ctl-sub .muted{font-weight:400;font-size:12.5px}
 .ctl-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .ctl-card{background:linear-gradient(160deg,#10294b,#0b1f3a);border:1px solid rgba(201,162,39,.4);border-radius:14px;padding:16px 16px 14px;color:#fff;position:relative;overflow:hidden;box-shadow:0 4px 14px rgba(11,31,58,.28)}
 .ctl-card:before{content:"";position:absolute;top:0;inset-inline-start:0;width:46px;height:3px;background:#d4af37;border-radius:0 0 3px 3px}
@@ -366,7 +368,10 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <details class="cc-sec" id="cc-summary"><summary><span>الملخص · لوحة التحكم</span></summary>
 <div class="cc-body" id="p-ctl">
     <div class="ctl-head"><h2>لوحة التحكم</h2><span class="ctl-date" id="ctlDate"></span></div>
+    <div class="ctl-sub">العمالة الخارجية <span class="muted">أرقام العمالة الخارجية فقط</span></div>
     <div class="ctl-grid" id="ctlGrid"></div>
+    <div class="ctl-sub">المعينون (موظفون) <span class="muted">أرقام المعينين فقط</span></div>
+    <div class="ctl-grid" id="ctlGrid2"></div>
     <p class="muted" id="ctlNote" style="font-size:13px;margin:10px 2px 0"></p>
   </div>
     <div class="cc-body" id="trSummary"></div>
@@ -3403,8 +3408,34 @@ function ctlCost(rows,date){
   });
   return a;
 }
+function renderCtlOwn(){
+  const box=$('#ctlGrid2');if(!box)return;
+  const ref=ctlRef(),all=activeEmps().filter(e=>e.kind!=='ext');
+  if(!all.length){box.innerHTML='<div class="empty" style="grid-column:1/-1">لا يوجد معينون مسجلون بعد.</div>';return}
+  const pop=all.filter(e=>!exclOn(e,ref)),rows=pop.map(e=>dayStatus(e,ref)),tot=pop.length;
+  if(!tot){box.innerHTML='<div class="empty" style="grid-column:1/-1">لا يوجد معينون نشطون في هذا اليوم.</div>';return}
+  const pres=rows.filter(r=>r.key==='present').length,abs=rows.filter(r=>r.key==='absent').length;
+  const mins=rows.reduce((a,r)=>a+(r.key==='present'?(r.worked||0):0),0),cost=ctlCost(rows,ref);
+  const pc=tot?Math.round(pres/tot*100):0,ap=tot?Math.round(abs/tot*100):0;
+  let n=0,sr=0,sp=0;
+  for(let i=0;i<7;i++){const d=addDays(ref,-i),rr=pop.map(e=>dayStatus(e,d)),p=rr.filter(r=>r.key==='present').length,a=rr.filter(r=>r.key==='absent').length;if(p+a>0){n++;sr+=p/(p+a)*100;sp+=p}}
+  const avgRate=n?Math.round(sr/n):0,avgCnt=n?Math.round(sp/n):0;
+  const ic=d=>'<span class="ctl-ic"><svg viewBox="0 0 24 24">'+d+'</svg></span>';
+  const card=(i,l,v,sub)=>'<div class="ctl-card">'+ic(i)+'<div class="ctl-l">'+l+'</div><div class="ctl-v">'+v+'</div><div class="ctl-s">'+sub+'</div></div>';
+  const moneyIc='<ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5"/>';
+  const costable=rows.filter(r=>payOf(r.emp)==='daily').length;
+  box.innerHTML=
+    card('<path d="M5 12l5 5L20 7"/>','الحاضرون من الإجمالي',pres+' <small>/ '+tot+'</small>','نسبة الحضور '+pc+'%')
+   +card('<path d="M6 6l12 12M18 6L6 18"/>','الغائبون',abs,ap+'% من الإجمالي')
+   +card('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>','ساعات العمل',hrs(mins),'ساعة:دقيقة · الساعات الفعلية')
+   +(costable
+      ? card(moneyIc,'تكلفة اليوم',money(cost)+' <small>ريال سعودي</small>','محسوبة على سعر الساعة ونظام الحساب المسجل')
+      : card(moneyIc,'تكلفة اليوم','<span style="font-size:17px">غير محتسبة</span>','المعينون مسجلون بدون نظام حساب ولا سعر ساعة، فالتكلفة مش بتتحسب'))
+   +card('<path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/>','متوسط الحضور لآخر 7 أيام',avgRate+'<small>%</small>','متوسط '+avgCnt+' عامل في اليوم · '+n+(n===1?' يوم':' أيام')+' عمل');
+}
 function renderCtl(){
   const pn=$('#p-ctl');if(!pn||S.tab!=='center')return;
+  try{renderCtlOwn()}catch(e){}
   const ex=S.emps.some(e=>e.kind==='ext'),pop=activeEmps().filter(e=>!ex||e.kind==='ext');
   if(!pop.length){$('#ctlGrid').innerHTML='<div class="empty" style="grid-column:1/-1">لا توجد بيانات. أضف العمال واستورد البصمات.</div>';$('#ctlDate').textContent='';$('#ctlNote').textContent='';return}
   const ref=ctlRef(),pop2=pop.filter(e=>!exclOn(e,ref)),rows=pop2.map(e=>dayStatus(e,ref)),tot=pop2.length;
@@ -3424,7 +3455,7 @@ function renderCtl(){
    +card('<ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5"/>','تكلفة اليوم',money(cost)+' <small>ريال سعودي</small>',parseYmd(ref).getDay()===5?'يوم جمعة: الساعات بالمضاعف':'حسب الساعات المحتسبة وسعر الساعة')
    +card('<path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/>','متوسط الحضور لآخر 7 أيام',avgRate+'<small>%</small>','متوسط '+avgCnt+' عامل في اليوم · '+n+(n===1?' يوم':' أيام')+' عمل');
   $('#ctlDate').textContent=ref===TODAY?'اليوم · '+dmy(ref):'آخر يوم بصمات · '+dmy(ref);
-  $('#ctlNote').textContent=(ex?'العمالة الخارجية فقط. ':'')+(ref===TODAY?'':'لا توجد بصمات لليوم الحالي، فالأرقام لآخر يوم فيه بيانات.');
+  $('#ctlNote').textContent=(ref===TODAY?'':'لا توجد بصمات لليوم الحالي، فالأرقام لآخر يوم فيه بيانات.');
 }
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b&&b.dataset.tab==='center')renderCtl()});
 

@@ -759,19 +759,31 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 
   <section class="panel" id="p-slip" hidden>
 <div class="cc-body">
-    <div class="dnav" id="hsKind" style="margin:0 0 10px">
-      <button class="btn sm primary" type="button" data-hk="all">الكل</button>
-      <button class="btn sm" type="button" data-hk="emp">المعينون</button>
-      <button class="btn sm" type="button" data-hk="ext">عمالة خارجية</button>
-    </div>
-    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
-      <div class="field" style="flex:1 1 240px"><label for="hsQ">بحث: الاسم أو الكود أو رقم الإقامة</label><input id="hsQ" autocomplete="off"></div>
-      <div class="field" style="flex:1 1 280px"><label for="hsEmp">العامل</label><select id="hsEmp"></select><span class="muted" id="hsCount" style="display:block;font-size:12px;margin-top:4px"></span></div>
+    <style>
+    #p-slip .slipbar{display:grid;grid-template-columns:minmax(240px,1.7fr) minmax(140px,.7fr) minmax(240px,1.5fr) minmax(230px,1fr);gap:12px;align-items:end;margin:0 0 12px}
+    #p-slip .slipbar .field{margin:0;min-width:0}
+    #p-slip .slipbar label,#p-slip .slipbar .flab{display:block;font-size:12.5px;font-weight:600;color:#3b4a5a;line-height:18px;margin:0 0 5px}
+    #p-slip .slipbar input,#p-slip .slipbar select{width:100%;height:42px;min-height:42px;box-sizing:border-box;margin:0}
+    #p-slip .slipbar .dnav{display:flex;gap:6px;margin:0;min-inline-size:0}
+    #p-slip .slipbar .dnav .btn{flex:1 1 0;height:42px;min-height:42px;padding:0 6px;justify-content:center;white-space:nowrap}
+    #p-slip .slipbtns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 2px}
+    #p-slip .slipbtns .btn{height:40px;min-height:40px;padding:0 18px}
+    #p-slip #hsCount{font-weight:400;font-size:11.5px;color:#7a8896}
+    #p-slip #hsNote{font-size:13px;margin:6px 0 0;color:#5a6b7c}
+    @media (max-width:1050px){#p-slip .slipbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+    @media (max-width:620px){#p-slip .slipbar{grid-template-columns:minmax(0,1fr)}}
+    </style>
+    <div class="slipbar">
+      <div class="field"><label for="hsQ">بحث: الاسم أو الكود أو رقم الإقامة</label><input id="hsQ" autocomplete="off"></div>
       <div class="field"><label for="hsMonth">الشهر</label><input type="month" id="hsMonth"></div>
+      <div class="field"><label for="hsEmp">العامل <span class="muted" id="hsCount"></span></label><select id="hsEmp"></select></div>
+      <div class="field"><span class="flab">النوع</span><div class="dnav" id="hsKind"><button class="btn sm primary" type="button" data-hk="all">الكل</button><button class="btn sm" type="button" data-hk="emp">المعينون</button><button class="btn sm" type="button" data-hk="ext">عمالة خارجية</button></div></div>
+    </div>
+    <div class="slipbtns">
       <button class="btn primary" id="hsPrint">طباعة الكشف</button>
       <button class="btn" id="hsPrintAll">طباعة كل الكشوف</button>
     </div>
-    <p class="muted" id="hsNote" style="font-size:13px;margin:8px 0 0"></p>
+    <p class="muted" id="hsNote"></p>
     <div id="hsBox" style="margin-top:12px"></div>
   </div>
     <div class="card" hidden>

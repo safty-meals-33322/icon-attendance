@@ -4773,9 +4773,14 @@ async function pestSave(k,m,field,v,silent){
   if(Object.keys(row).length)all[k]=row;else delete all[k];
   S.plan=Object.assign({jobs:{}},S.plan,{est:all});
   const okk=await safe(()=>DB.doc('settings/plan').set(S.plan));
-  if(okk&&!silent)toast(L2('تم حفظ التقدير','Estimate saved'));
+  let confirmed=null;
+  if(okk){
+    /* the local cache only refreshes from the server on a full state pull, so pull it and read the value back */
+    try{await loadState();confirmed=(String(((pestAll()[k])||{})[key])===String(row[key]==null?'':row[key]))}catch(e){confirmed=null}
+  }
+  if(okk&&!silent)toast(confirmed===false?L2('الرقم لم يثبت على السيرفر، جرّب تاني','The number did not stick on the server, try again'):L2('تم حفظ التقدير','Estimate saved'));
   if(!silent)renderPest();
-  return okk;
+  return okk&&confirmed!==false;
 }
 async function pestFlush(silent){
   const keys=Object.keys(pestDraft);if(!keys.length)return true;

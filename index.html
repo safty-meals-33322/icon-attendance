@@ -110,7 +110,7 @@ pre{direction:ltr;text-align:left;overflow-x:auto;background:color-mix(in srgb,v
 #login .card{width:100%;max-width:380px}#login .field{margin-bottom:10px}#login input{width:100%}
 .viewer .dcap,.viewer [data-rc],.viewer .adjin,.viewer .adjsv,.viewer #dBody td>div:has(.adjin){display:none!important}
 @media (max-width:560px){#bkCard .btn{flex:1 1 100%;text-align:center}}
-.viewer:not(.sup) [data-tab="ext"],.viewer:not(.sup) [data-tab="slip"]{display:none!important}
+.viewer:not(.sup) [data-tab="ext"],.viewer:not(.sup) [data-tab="slip"],.viewer:not(.sup) #cc-slip,.viewer:not(.sup) #slipNavBtn{display:none!important}
 .viewer:not(.sup) #p-events>.card:first-child,.viewer:not(.sup) #lvBox{display:none!important}
 .viewer [data-tab="inv"],.viewer [data-tab="invlog"],.viewer [data-tab="meal"],.viewer [data-tab="emps"],.viewer [data-tab="import"],.viewer [data-tab="setup"],.viewer #bkBtn,.viewer #bkFull,.viewer #rsBtn,.viewer #bkInfo{display:none!important}.viewer.invapv [data-tab="inv"],.viewer.invapv [data-tab="invlog"]{display:revert!important}.viewer.invapv #iPdf,.viewer.invapv #iSend{display:none!important}
 
@@ -346,6 +346,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
   <!-- CONTROL CENTER: control panel + management dashboard + workers + settings -->
   <section class="panel" id="p-center" hidden>
     <nav class="cc-nav" id="ccNav" aria-label="مركز التحكم">
+      <button class="btn sm" data-cc="slip" id="slipNavBtn">كشف راتب</button>
       <button class="btn sm primary" data-cc="summary">الملخص</button>
       <button class="btn sm" data-cc="charts">الرسوم والتحليلات</button>
       <button class="btn sm" data-cc="trades">المهن</button>
@@ -353,6 +354,17 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <button class="btn sm cc-admin" data-cc="workers">الموظفين</button>
       <button class="btn sm cc-admin" data-cc="settings">الإعدادات</button>
     </nav>
+    <details class="cc-sec" id="cc-slip"><summary><span>كشف راتب · اختيار العامل والشهر</span></summary>
+<div class="cc-body">
+    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
+      <div class="field" style="flex:1 1 280px"><label for="hsEmp">العامل</label><select id="hsEmp"></select></div>
+      <div class="field"><label for="hsMonth">الشهر</label><input type="month" id="hsMonth"></div>
+      <button class="btn primary" id="hsPrint">طباعة الكشف</button>
+    </div>
+    <p class="muted" id="hsNote" style="font-size:13px;margin:8px 0 0"></p>
+    <div id="hsBox" style="margin-top:12px"></div>
+  </div>
+    </details>
     <details class="cc-sec" id="cc-summary"><summary><span>الملخص · لوحة التحكم</span></summary>
 <div class="cc-body" id="p-ctl">
     <div class="ctl-head"><h2>لوحة التحكم</h2><span class="ctl-date" id="ctlDate"></span></div>
@@ -3193,7 +3205,7 @@ function renderCtl(){
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b&&b.dataset.tab==='center')renderCtl()});
 
 /* ---------- control center (merged tab) ---------- */
-const CC={summary:'cc-summary',charts:'cc-charts',alerts:'cc-alerts',workers:'cc-workers',settings:'cc-settings'},CCD={summary:1,charts:1,alerts:1,workers:0,settings:0};
+const CC={slip:'cc-slip',summary:'cc-summary',charts:'cc-charts',alerts:'cc-alerts',workers:'cc-workers',settings:'cc-settings'},CCD={slip:1,summary:1,charts:1,alerts:1,workers:0,settings:0};
 const ccSt=()=>{try{return JSON.parse(localStorage.getItem('ccOpen')||'{}')}catch(e){return{}}};
 function ccMark(k){$$('#ccNav [data-cc]').forEach(b=>b.classList.toggle('primary',b.dataset.cc===k))}
 function ccOpen(k){
@@ -3202,6 +3214,7 @@ function ccOpen(k){
   if(!el||!det||(det.classList.contains('cc-admin')&&isViewer()))return;
   det.open=true;if(S.tab!=='center')setTab('center');
   renderCtl();renderMgmt();renderTrades();renderAlerts();ccMark(k);
+  if(k==='slip'){hsFill();hsRender();}
   setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),60);
 }
 (function(){
@@ -5136,16 +5149,36 @@ function slipStat(code,m){
   return null;
 }
 function slipMonthTxt(m){return (SLIP_MON[(+m.slice(5,7)||1)-1]||'')+' '+m.slice(0,4)}
+function empOptsHtml(){return activeEmps().map(function(e,i){return '<option value="'+esc(e.code)+'">'+(hideId()?('#'+(i+1)+(e.job?' · '+esc(e.job):'')):(esc(e.code)+' · '+esc(e.name)+(e.job?' · '+esc(e.job):'')))+'</option>'}).join('')}
+function slipMonthDefault(){var ks=Object.keys(S.punchDocs||{}).sort();return (S.punchDocs&&S.punchDocs[TODAY])?TODAY.slice(0,7):(ks.length?ks[ks.length-1].slice(0,7):TODAY.slice(0,7))}
 function slipFill(){
   var se=document.getElementById('slipEmp'),sm=document.getElementById('slipMonth');
   if(!se||!sm)return;
   var cur=se.value;
-  se.innerHTML=activeEmps().map(function(e,i){return '<option value="'+esc(e.code)+'">'+(hideId()?('#'+(i+1)+(e.job?' · '+esc(e.job):'')):(esc(e.code)+' · '+esc(e.name)+(e.job?' · '+esc(e.job):'')))+'</option>'}).join('');
+  se.innerHTML=empOptsHtml();
   if(cur&&se.querySelector('option[value="'+cur+'"]'))se.value=cur;
-  if(!sm.value){
-    var ks=Object.keys(S.punchDocs||{}).sort();
-    sm.value=(S.punchDocs&&S.punchDocs[TODAY])?TODAY.slice(0,7):(ks.length?ks[ks.length-1].slice(0,7):TODAY.slice(0,7));
-  }
+  if(!sm.value)sm.value=slipMonthDefault();
+}
+/* كشف راتب في الصفحة الرئيسية: نفس الورقة ونفس الأرقام، اختيار العامل والشهر من الرئيسية */
+function hsFill(){
+  if(hideId())return; /* كشف الراتب غير متاح لحساب المشاهدة أصلاً: لا نبنيه ولا نملأ قوائمه */
+  var se=document.getElementById('hsEmp'),sm=document.getElementById('hsMonth');
+  if(!se||!sm)return;
+  var cur=se.value;
+  se.innerHTML=empOptsHtml();
+  if(cur&&se.querySelector('option[value="'+cur+'"]'))se.value=cur;
+  if(!sm.value){var s2=document.getElementById('slipMonth');sm.value=(s2&&s2.value)||slipMonthDefault()}
+}
+function hsRender(){
+  if(hideId())return;
+  var box=document.getElementById('hsBox'),note=document.getElementById('hsNote');
+  if(!box)return;
+  var code=(document.getElementById('hsEmp')||{}).value,m=(document.getElementById('hsMonth')||{}).value;
+  if(!code||!m){box.innerHTML='<div class="empty">اختر العامل والشهر.</div>';if(note)note.textContent='';return}
+  var d=slipData(code,m);
+  if(!d){box.innerHTML='<div class="empty">لا توجد بيانات لهذا العامل في هذا الشهر.</div>';if(note)note.textContent='';return}
+  if(note)note.textContent='الساعات المحتسبة '+hrs(d.cntH)+' · الصافي '+(d.hasRate?money2(d.net)+' ريال':'غير محسوب (سعر الساعة ناقص)');
+  box.innerHTML='<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><div style="background:#f6f8fb;border:1px solid #d7dee8;border-radius:10px;padding:10px;min-width:640px">'+slipSheet(d)+'</div></div>';
 }
 function slipData(code,m){
   var t=slipStat(code,m);
@@ -5220,10 +5253,7 @@ function renderSlip(){
   note.textContent='الساعات المحتسبة '+hrs(d.cntH)+' · الصافي '+(d.hasRate?money2(d.net)+' ريال':'غير محسوب (سعر الساعة ناقص)');
   box.innerHTML='<div style="background:#f6f8fb;border:1px solid #d7dee8;border-radius:10px;padding:10px">'+slipSheet(d)+'</div>';
 }
-function slipPrint(){
-  var code=document.getElementById('slipEmp').value,m=document.getElementById('slipMonth').value;
-  var d=slipData(code,m);
-  if(!d){toast('لا توجد بيانات لهذا العامل في هذا الشهر');return}
+function printSlipDoc(d){
   var host=document.getElementById('slipSheetHost');
   if(!host)return;
   host.innerHTML=slipSheet(d);
@@ -5232,21 +5262,34 @@ function slipPrint(){
   document.documentElement.classList.add('slip-print');
   setTimeout(function(){window.print()},80);
 }
+function slipPrint(){
+  var code=document.getElementById('slipEmp').value,m=document.getElementById('slipMonth').value;
+  var d=slipData(code,m);
+  if(!d){toast('لا توجد بيانات لهذا العامل في هذا الشهر');return}
+  printSlipDoc(d);
+}
+function hsPrint(){
+  var code=(document.getElementById('hsEmp')||{}).value,m=(document.getElementById('hsMonth')||{}).value;
+  var d=slipData(code,m);
+  if(!d){toast('لا توجد بيانات لهذا العامل في هذا الشهر');return}
+  printSlipDoc(d);
+}
 document.addEventListener('change',function(ev){
   var id=ev.target&&ev.target.id;
   if(id==='slipEmp'||id==='slipMonth')renderSlip();
+  if(id==='hsEmp'||id==='hsMonth')hsRender();
 });
 document.addEventListener('click',function(ev){
   var b=ev.target.closest&&ev.target.closest('#slipPrint');
-  if(!b)return;
-  ev.preventDefault();
-  slipPrint();
+  if(b){ev.preventDefault();slipPrint();return}
+  var h=ev.target.closest&&ev.target.closest('#hsPrint');
+  if(h){ev.preventDefault();hsPrint()}
 });
 document.getElementById('tabs').addEventListener('click',function(ev){
   var b=ev.target.closest&&ev.target.closest('button[data-tab]');
   if(b&&b.dataset.tab==='slip')renderSlip();
 });
-slipFill();
+slipFill();hsFill();hsRender();
 })();
 
 /* FEAT3 */

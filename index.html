@@ -599,6 +599,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div class="card dbar">
       <div class="dfilt mf">
         <div class="field"><label for="iSup">شركة التوريد</label><select id="iSup"></select></div>
+        <div class="field"><label for="iProj">المشروع (لربط الفاتورة بتكلفة المشروع)</label><select id="iProj"></select></div>
         <div class="field"><label for="iMeals">بند الوجبات</label><select id="iMeals"><option value="">بدون</option><option value="add">إضافة للفاتورة</option><option value="ded">خصم من الفاتورة</option></select></div>
         <div class="field" style="grid-column:1/-1"><label>الخصومات (اختياري): عدد العمال × الأيام × 8 ساعات × سعر ساعة المهنة</label><div id="iDedBox"></div><button class="btn sm" id="iDedAdd" type="button">+ إضافة خصم</button></div>
         <div class="field"><label for="iName">اسم المقاول (يظهر في الفاتورة)</label><input id="iName" placeholder="اكتب الاسم هنا"></div>
@@ -2213,7 +2214,7 @@ function gridTbl(st,x,rg,m,cp){
 }
 const kpiP=st=>'<p style="font-size:14px"><b>إجمالي الساعات: '+hrs(st.reduce((a,t)=>a+t.tot,0))+' &nbsp;|&nbsp; إجمالي الرواتب المنصرفة: '+money(st.reduce((a,t)=>a+t.amt,0))+' ريال</b></p>';
 function monthOut(m,sub,st,body){
-  const full=kpiP(st)+jobsTbl(st,true)+body+'<h2>كشف الساعات اليومية (31 يوم)</h2>'+gridTbl(st,false,mRng(),m,true);
+  const full=kpiP(st)+jobsTbl(st,true)+body+pestPrint(m)+'<h2>كشف الساعات اليومية (31 يوم)</h2>'+gridTbl(st,false,mRng(),m,true);
   const doc=printHtml('تقرير الحضور الشهري',sub,full);
   if(outMode==='html')saveHtml('attendance-'+m+'.html',doc);else sendPdf(doc,'attendance-'+m+'.pdf',outMode==='wa');
 }
@@ -2701,6 +2702,7 @@ function invHtml(d){
    +(d.noVat?sm(d.lt||'Total Invoice',fm(d.total)+' SAR',20,'#eee'):sm((d.lt?d.lt+' Without VAT':'Total Invoice Supplier Without VAT'),fm(d.sub)+' SAR',17,'#eee')+sm('VAT '+pc+'%',fm(d.vat)+' SAR',17,'#fff')+sm((d.lt?d.lt+' Including VAT':'Total Invoice Including VAT'),fm(d.total)+' SAR',20,'#eee'))+'</tbody></table>'
    +'<div style="display:flex;justify-content:space-between;font-size:18px;font-weight:700;margin-top:70px"><span>Supplier Approval</span><span>HR &amp; Admin</span>'+(d.noPM?'':'<span>Project Manager</span>')+'</div></div>';
 }
+let iProjAuto=true;
 function renderInv(){
   const sel=$('#iSup');if(!sel)return;
   if(!invInit){const ks=Object.keys(S.punchDocs||{}).sort();if(ks.length){const L=ks[ks.length-1];$('#iFrom').value=L.slice(0,8)+'01';$('#iTo').value=L;invInit=true}}
@@ -2710,6 +2712,7 @@ function renderInv(){
   if(sups.indexOf(cur)>=0)sel.value=cur;
   const box=$('#iPrev');
   const d=invData();try{dedDraw()}catch(e){}
+  try{const ps=$('#iProj');if(ps){pjFill('#iProj',L2('بدون مشروع','No project'));if(iProjAuto&&!ps.value&&d.ws.length){const ks=Array.from(new Set(d.ws.map(x=>pjOf(x.e))));if(ks.length===1)ps.value=ks[0]}}}catch(e){}
   $('#iFix').hidden=!(d.dbg.nx>0)||isViewer();
   $('#iReg').textContent=dupTxt(invFind('contractor',d.name,d.from,d.to));
   $('#iDet').innerHTML=invCmp(d)+invDet(d);try{invApvLine()}catch(e){}try{$('#iRec').innerHTML=invRecon(d)}catch(e){}
@@ -2920,11 +2923,11 @@ async function issueInv(type,d,btn,label){
     setTimeout(()=>{if(issueArm===key){issueArm='';btn.textContent=label}},9000);return;
   }
   issueArm='';btn.textContent=label;
-  const n=nextNo(type),rec={id:n.no,no:n.no,seq:n.seq,year:n.year,type:type,name:name,from:d.from,to:d.to,pct:d.pct,sub:d.sub,vat:d.vat,total:d.total,lines:d.lines.map(l=>({job:l.job,h:l.h,rate:l.rate,tot:l.tot})),issuedAt:new Date().toISOString(),by:AUTH.user?AUTH.user.u:''};
+  const n=nextNo(type),rec={id:n.no,no:n.no,seq:n.seq,year:n.year,type:type,name:name,proj:(type==='contractor'&&$('#iProj')?$('#iProj').value:''),from:d.from,to:d.to,pct:d.pct,sub:d.sub,vat:d.vat,total:d.total,lines:d.lines.map(l=>({job:l.job,h:l.h,rate:l.rate,tot:l.tot})),issuedAt:new Date().toISOString(),by:AUTH.user?AUTH.user.u:''};
   if(d.meal)rec.meal=d.meal;if(d.ded&&d.ded.length)rec.ded=d.ded;if(d.lo)rec.lbl={lo:d.lo,lh:d.lh,lr:d.lr};if(d.daily)rec.daily=d.daily;if(d.noPM)rec.noPM=true;if(d.src)rec.src=d.src;
   if(!await safe(()=>DB.collection('invoices').doc(rec.id).set(rec)))return;
   S.invs=(S.invs||[]).filter(x=>x.id!==rec.id).concat([rec]);
-  renderInvLog();renderInv();renderMeal();
+  renderInvLog();renderInv();renderMeal();try{renderPest()}catch(e){}
   invPdfRec(rec);
 }
 function recToD(r){
@@ -2934,13 +2937,19 @@ function recToD(r){
   return d;
 }
 function invPdfRec(r){sendPdf(invWrap(invHtml(recToD(r))),'invoice-'+r.no+'.pdf',false,true)}
+function invPjCell(x){
+  if(x.type!=='contractor')return '';
+  const cur=String(x.proj||'').trim();
+  if(isAdminUser())return '<div style="font-size:11px;margin-top:3px"><select data-iproj="'+esc(x.id)+'" data-nt style="font-size:11px;max-width:150px">'+pjOpts(cur,L2('بدون مشروع','No project'))+'</select></div>';
+  return '<div class="muted" style="font-size:11px;margin-top:3px">'+esc(cur||L2('بدون مشروع','No project'))+'</div>';
+}
 function renderInvLog(){
   const b=$('#lBody');if(!b)return;
   const t=$('#lType').value,all=S.invs||[],list=all.filter(x=>!t||x.type===t).sort((a,c)=>String(c.issuedAt).localeCompare(String(a.issuedAt)));
   const dk=x=>x.type+'|'+x.name+'|'+x.from+'|'+x.to,cnt={};all.forEach(x=>{cnt[dk(x)]=(cnt[dk(x)]||0)+1});
   const tot=list.reduce((a,x)=>a+(+x.total||0),0),kp=(l,v)=>'<div class="kpi"><small>'+l+'</small><b>'+v+'</b></div>';
   $('#lKpi').innerHTML='<div class="kpis">'+kp('عدد الفواتير',list.length)+kp('إجمالي الفواتير (ريال سعودي)',money(tot))+'</div>';
-  b.innerHTML=list.map(x=>'<tr><td><b>'+esc(x.no)+'</b>'+(cnt[dk(x)]>1?' <span title="أكثر من فاتورة لنفس الفترة">⚠</span>':'')+'</td><td>'+(x.type==='meals'?'وجبات'+(x.src==='meals'?' <small>(برنامج الوجبات)</small>':''):'مقاول')+'</td><td>'+esc(x.name)+'</td><td>'+dmy(x.from)+' ← '+dmy(x.to)+'</td><td>'+money(x.sub)+'</td><td>'+money(x.vat)+'</td><td><b>'+money(x.total)+'</b></td><td>'+dmy(String(x.issuedAt).slice(0,10))+'</td><td>'+esc(x.by||'')+'</td><td>'+(x.type==='contractor'?apvPill(x)+(invSt(x)==='approved'&&apvStamp(x)?'<div style="font-size:11px;color:#566478;margin-top:3px">'+apvStamp(x)+'</div>':'')+' '+(invSt(x)==='draft'?'<button class="btn sm" data-ist="reviewed|'+esc(x.id)+'">مراجعة</button>':(invSt(x)==='reviewed'?(canApvInv()?'<button class="btn sm primary" data-ist="approved|'+esc(x.id)+'">اعتماد</button>':'<span class="muted" style="font-size:11px">بانتظار الاعتماد</span>'):(isAdminUser()?'<button class="btn sm danger" data-ist="draft|'+esc(x.id)+'" data-rev="1">إلغاء الاعتماد</button>':''))):'—')+'</td><td><button class="btn sm" data-ipdf="'+esc(x.id)+'">PDF</button> <button class="btn sm" data-idel="'+esc(x.id)+'">حذف</button>'+(canApvInv()?' <button class="btn sm" data-ifiles="'+esc(x.id)+'">📎 مرفقات</button>':'')+'</td></tr>').join('')||'<tr><td colspan="11" class="empty">لا توجد فواتير مصدرة بعد.</td></tr>';
+  b.innerHTML=list.map(x=>'<tr><td><b>'+esc(x.no)+'</b>'+(cnt[dk(x)]>1?' <span title="أكثر من فاتورة لنفس الفترة">⚠</span>':'')+'</td><td>'+(x.type==='meals'?'وجبات'+(x.src==='meals'?' <small>(برنامج الوجبات)</small>':''):'مقاول')+'</td><td>'+esc(x.name)+invPjCell(x)+'</td><td>'+dmy(x.from)+' ← '+dmy(x.to)+'</td><td>'+money(x.sub)+'</td><td>'+money(x.vat)+'</td><td><b>'+money(x.total)+'</b></td><td>'+dmy(String(x.issuedAt).slice(0,10))+'</td><td>'+esc(x.by||'')+'</td><td>'+(x.type==='contractor'?apvPill(x)+(invSt(x)==='approved'&&apvStamp(x)?'<div style="font-size:11px;color:#566478;margin-top:3px">'+apvStamp(x)+'</div>':'')+' '+(invSt(x)==='draft'?'<button class="btn sm" data-ist="reviewed|'+esc(x.id)+'">مراجعة</button>':(invSt(x)==='reviewed'?(canApvInv()?'<button class="btn sm primary" data-ist="approved|'+esc(x.id)+'">اعتماد</button>':'<span class="muted" style="font-size:11px">بانتظار الاعتماد</span>'):(isAdminUser()?'<button class="btn sm danger" data-ist="draft|'+esc(x.id)+'" data-rev="1">إلغاء الاعتماد</button>':''))):'—')+'</td><td><button class="btn sm" data-ipdf="'+esc(x.id)+'">PDF</button> <button class="btn sm" data-idel="'+esc(x.id)+'">حذف</button>'+(canApvInv()?' <button class="btn sm" data-ifiles="'+esc(x.id)+'">📎 مرفقات</button>':'')+'</td></tr>').join('')||'<tr><td colspan="11" class="empty">لا توجد فواتير مصدرة بعد.</td></tr>';
 }
 
 /* ---------- invoice attachments (scans) : separate table, token-checked on the server ---------- */
@@ -4628,73 +4637,194 @@ function renderPva(){
 }
 document.addEventListener('change',e=>{const i=e.target.closest('[data-pva]');if(i)pvaSave(i.dataset.pva,i.value.trim())});
 
-/* ---------- v8: estimated vs actual project cost per month (admin only) ---------- */
+/* ---------- v8: estimated vs actual project cost (actual = issued invoices) ---------- */
+const PEST_TK='_total';
 function pestAll(){return (S.plan&&S.plan.est)||{}}
-function pestData(m){
-  var st=monthStats(m,null,[1,31]),g={},est=pestAll();
-  function row(k){return g[k]=g[k]||{k:k,n:0,h:0,act:0,noRate:0,sal:0}}
-  st.forEach(function(t){
-    var o=row(pjOf(t.emp));
-    o.n++;o.h+=t.tot;
-    if(t.pays){if(t.rate>0)o.act+=t.amt;else o.noRate++}else o.sal++;
+function pestRec(k){const a=pestAll();return (a&&a[k])||{}}
+function pestInvList(){
+  const out=[];
+  (S.invs||[]).forEach(x=>{
+    if(!x||x.type!=='contractor')return;
+    const pj=String(x.proj||'').trim();if(!pj)return;
+    out.push({proj:pj,no:x.no||x.id||'',from:String(x.from||''),to:String(x.to||''),sub:+x.sub||0,total:+x.total||0,st:invSt(x)});
   });
-  try{pjActive().forEach(function(p){row(p.name)})}catch(e){}
-  Object.keys(est).forEach(function(k){if(est[k]&&est[k][m]!=null)row(k)});
-  var rows=Object.keys(g).map(function(k){var o=g[k],v=est[k]?est[k][m]:null;o.est=(v==null||v==='')?null:+v;return o})
-    .sort(function(a,b){var la=(a.n>0||a.est!=null)?0:1,lb=(b.n>0||b.est!=null)?0:1;return (la-lb)||(b.act-a.act)||String(a.k).localeCompare(String(b.k))});
-  var tot=rows.reduce(function(a,r){a.act+=r.act;a.n+=r.n;a.h+=r.h;a.noRate+=r.noRate;a.sal+=r.sal;if(r.est!=null){a.est+=r.est;a.has++}return a},{act:0,est:0,has:0,n:0,h:0,noRate:0,sal:0});
-  return {m:m,rows:rows,tot:tot};
+  return out;
 }
-async function pestSave(k,m,v){
+function pestEstOf(k,m){
+  const r=pestRec(k),t=r[PEST_TK];
+  if(t!=null&&t!==''&&!isNaN(+t))return{used:+t,basis:'total',months:0};
+  let sum=0,n=0;
+  Object.keys(r).forEach(key=>{
+    if(!/^\d{4}-\d{2}$/.test(key))return;
+    if(m&&key>m)return;
+    const v=r[key];
+    if(v!=null&&v!==''&&!isNaN(+v)){sum+=+v;n++}
+  });
+  return n?{used:sum,basis:'months',months:n}:{used:null,basis:null,months:0};
+}
+function pestData(m){
+  const g={},est=pestAll();
+  const row=k=>g[k]=g[k]||{k:k,n:0,h:0,invN:0,inv:0,from:'',to:'',noRate:0,sal:0};
+  monthStats(m,null,[1,31]).forEach(t=>{const o=row(pjOf(t.emp));o.n++;o.h+=t.tot;if(t.pays){if(!(t.rate>0))o.noRate++}else o.sal++});
+  try{pjActive().forEach(p=>row(p.name))}catch(e){}
+  Object.keys(est).forEach(k=>{if(est[k])row(k)});
+  const invs=pestInvList();
+  invs.forEach(x=>{
+    const o=row(x.proj);o.inv+=x.sub;o.invN++;
+    if(x.from&&(!o.from||x.from<o.from))o.from=x.from;
+    if(x.to&&(!o.to||x.to>o.to))o.to=x.to;
+  });
+  const rows=Object.keys(g).map(k=>{
+    const o=g[k],e=pestEstOf(k,m),r=pestRec(k);
+    o.estAll=(r[PEST_TK]==null||r[PEST_TK]==='')?null:+r[PEST_TK];
+    o.estMon=(r[m]==null||r[m]==='')?null:+r[m];
+    o.estUsed=e.used;o.basis=e.basis;o.estMonths=e.months;
+    return o;
+  }).sort((a,b)=>{
+    const la=(a.invN>0||a.estAll!=null||a.estMon!=null)?0:1,lb=(b.invN>0||b.estAll!=null||b.estMon!=null)?0:1;
+    return (la-lb)||(b.inv-a.inv)||String(a.k).localeCompare(String(b.k));
+  });
+  const tot=rows.reduce((a,r)=>{a.inv+=r.inv;a.invN+=r.invN;a.n+=r.n;a.h+=r.h;if(r.invN>0)a.withInv++;if(r.estUsed!=null){a.est+=r.estUsed;a.withEst++}return a},{inv:0,invN:0,est:0,withInv:0,withEst:0,n:0,h:0});
+  const noProj=(S.invs||[]).filter(x=>x&&x.type==='contractor'&&!String(x.proj||'').trim()).length;
+  return {m:m,rows:rows,tot:tot,noProj:noProj};
+}
+async function pestSave(k,m,field,v){
   if(!needDb())return;
-  var all=Object.assign({},pestAll()),row=Object.assign({},all[k]||{});
-  if(v===''||isNaN(+v))delete row[m];else row[m]=Math.max(0,+v);
+  const all=Object.assign({},pestAll()),row=Object.assign({},all[k]||{});
+  const key=field==='total'?PEST_TK:m;
+  if(v===''||isNaN(+v))delete row[key];else row[key]=Math.max(0,+v);
   if(Object.keys(row).length)all[k]=row;else delete all[k];
   S.plan=Object.assign({jobs:{}},S.plan,{est:all});
-  await safe(function(){return DB.doc('settings/plan').set(S.plan)});
+  await safe(()=>DB.doc('settings/plan').set(S.plan));
   renderPest();
 }
+/* ---------- chart + print block for the estimated vs actual card ---------- */
+const PEST_CSS='<style>'
+ +'.pestLeg{display:flex;gap:14px;align-items:center;font-size:11.5px;color:#5b6b80;margin:2px 0 8px;flex-wrap:wrap}'
+ +'.pestSw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:5px}'
+ +'.pestC{display:grid;grid-template-columns:150px 1fr;gap:2px 12px;align-items:center;padding:7px 0;border-bottom:1px dashed #e3e9f1}'
+ +'.pestC .nm{font-size:12.5px;font-weight:700;overflow-wrap:anywhere}'
+ +'.pestR{display:flex;align-items:center;gap:8px;margin:3px 0}'
+ +'.pestR .lb{font-size:11px;color:#5b6b80;width:52px;flex:none}'
+ +'.pestR .tr{flex:1;height:12px;background:#eef2f7;border-radius:3px;overflow:hidden;min-width:40px}'
+ +'.pestR .br{height:12px;border-radius:3px}'
+ +'.pestR .vl{font-size:11px;color:#33475e;flex:none;direction:ltr;text-align:left;min-width:86px}'
+ +'@media(max-width:560px){.pestC{grid-template-columns:1fr;gap:2px}.pestR .lb{width:44px}.pestR .vl{min-width:74px;font-size:10.5px}}'
+ +'@media print{.pestC,.pestR .br,.pestSw{-webkit-print-color-adjust:exact;print-color-adjust:exact}}'
+ +'</style>';
+function pestEnt(v){
+  return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})
+    .replace(/[^\x00-\x7F]/g,function(c){return '&#'+c.charCodeAt(0)+';'});
+}
+function pestChartHtml(d,EN){
+  const rows=d.rows.filter(function(r){return r.estUsed!=null||r.invN>0});
+  if(!rows.length)return '';
+  let mx=1;rows.forEach(function(r){mx=Math.max(mx,r.estUsed||0,r.inv||0)});
+  const pct=function(v){return Math.max(2,Math.min(100,Math.round((v||0)/mx*100)))};
+  const L=EN?{est:'Est.',act:'Actual',none:'—',noInv:'no invoice',leg1:'Estimated',leg2:'Actual',under:'at or under estimate',over:'over estimate'}
+            :{est:'تقدير',act:'فعلي',none:'—',noInv:'لا توجد فاتورة',leg1:'المقدَّر',leg2:'الفعلي',under:'مطابق أو أقل من التقدير',over:'أعلى من التقدير'};
+  const bar=function(v,color){
+    const has=v!=null&&v>0;
+    return '<div class="tr">'+(has?'<div class="br" style="width:'+pct(v)+'%;background:'+color+'"></div>':'')+'</div><span class="vl">'+(has?money(v):L.none)+'</span>';
+  };
+  const body=rows.map(function(r){
+    const over=r.invN>0&&r.estUsed!=null&&r.inv>r.estUsed;
+    return '<div class="pestC"><div class="nm" data-nt>'+pestEnt(r.k)+'</div><div>'
+      +'<div class="pestR"><span class="lb">'+L.est+'</span>'+bar(r.estUsed,'#8ab4f8')+'</div>'
+      +'<div class="pestR"><span class="lb">'+L.act+'</span>'+(r.invN?bar(r.inv,over?'#c2332b':'#1f7a45'):'<div class="tr"></div><span class="vl" style="color:#9aa7b6">'+L.noInv+'</span>')+'</div>'
+      +'</div></div>';
+  }).join('');
+  return PEST_CSS+'<div class="pestLeg">'
+    +'<span><span class="pestSw" style="background:#8ab4f8"></span>'+L.leg1+'</span>'
+    +'<span><span class="pestSw" style="background:#1f7a45"></span>'+L.leg2+' ('+L.under+')</span>'
+    +'<span><span class="pestSw" style="background:#c2332b"></span>'+L.leg2+' ('+L.over+')</span></div>'
+    +body;
+}
+function pestPrint(m){
+  try{if(isViewer())return ''}catch(e){}
+  const d=pestData(m),EN=(typeof LANG!=='undefined'&&LANG==='en');
+  if(!d.rows.length)return '';
+  const hd=EN?['Project','Estimated','Actual (invoices)','Difference']:['المشروع','المقدَّر','الفعلي (فواتير)','الفرق'];
+  const cell='border:1px solid #c9d3df;padding:4px 7px;font-size:12px';
+  const head='<tr>'+hd.map(function(h){return '<th style="'+cell+';background:#eef2f7;text-align:center">'+h+'</th>'}).join('')+'</tr>';
+  const body=d.rows.map(function(r){
+    const diff=(r.estUsed!=null&&r.invN>0)?((r.inv-r.estUsed)>0?'+':'')+money(r.inv-r.estUsed):'—';
+    return '<tr><td style="'+cell+'">'+pestEnt(r.k)+'</td>'
+      +'<td style="'+cell+';text-align:center">'+(r.estUsed!=null?money(r.estUsed):'—')+'</td>'
+      +'<td style="'+cell+';text-align:center">'+(r.invN?money(r.inv):'—')+'</td>'
+      +'<td style="'+cell+';text-align:center">'+diff+'</td></tr>';
+  }).join('');
+  const allDone=(d.tot.withEst===d.rows.length&&d.tot.withInv===d.rows.length);
+  const foot='<tr style="font-weight:700;background:#eef2f7"><td style="'+cell+'">'+(EN?'Total':'الإجمالي')+'</td>'
+    +'<td style="'+cell+';text-align:center">'+money(d.tot.est)+'</td>'
+    +'<td style="'+cell+';text-align:center">'+money(d.tot.inv)+'</td>'
+    +'<td style="'+cell+';text-align:center">'+(allDone?(((d.tot.inv-d.tot.est)>0?'+':'')+money(d.tot.inv-d.tot.est)):'—')+'</td></tr>';
+  const note=EN?'Actual = every issued contractor invoice linked to the project, cumulative, before VAT.':'الفعلي = كل فاتورة مقاول صادرة ومربوطة بالمشروع، تراكمي، قبل الضريبة.';
+  return '<h2>'+(EN?'Estimated vs actual cost by project':'التكلفة المقدَّرة مقابل الفعلية حسب المشروع')+'</h2>'
+    +'<p style="font-size:12px;margin:0 0 6px">'+note+'</p>'
+    +pestChartHtml(d,EN)
+    +'<div style="margin-top:8px"><table style="border-collapse:collapse;width:100%"><thead>'+head+'</thead><tbody>'+body+foot+'</tbody></table></div>';
+}
 function renderPest(){
-  var box=document.getElementById('pestBox');if(!box)return;
+  const box=document.getElementById('pestBox');if(!box)return;
   if(box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
-  var m=$('#mMonth').value;if(!m)return;
-  var d=pestData(m),EN=LANG==='en';
-  var mTxt=parseYmd(m+'-01').toLocaleDateString(EN?'en-GB':'ar-EG',{month:'long',year:'numeric'});
-  var sar=function(v){return money(v)+(EN?' SAR':' ريال')};
-  var status=function(r){
-    if(r.est==null)return '<span class="muted">'+(EN?'No estimate yet':'لم يُدخل تقدير')+'</span>';
-    var diff=r.act-r.est;
+  const m=$('#mMonth').value;if(!m)return;
+  const d=pestData(m),EN=LANG==='en';
+  const mTxt=parseYmd(m+'-01').toLocaleDateString(EN?'en-GB':'ar-EG',{month:'long',year:'numeric'});
+  const sar=v=>money(v)+(EN?' SAR':' ريال');
+  const cap=EN
+    ?'Actual = every issued contractor invoice linked to the project, cumulative (all periods, no month filter), before VAT. The estimate is compared with that total. Invoices issued before this feature carry no project link and are not counted.'
+    :'الفعلي = كل فاتورة مقاول صادرة ومربوطة بالمشروع، تراكمي (كل الفترات، بدون فلتر شهر)، قبل الضريبة. التقدير يُقارن بهذا الإجمالي. الفواتير التي صدرت قبل ربط المشروع غير محسوبة.';
+  const status=r=>{
+    if(r.invN===0)return '<span class="muted">'+(EN?'No invoice linked':'لا توجد فاتورة مربوطة')+'</span>';
+    if(r.estUsed==null)return '<span class="muted">'+(EN?'No estimate yet':'لم يُدخل تقدير')+'</span>';
+    const diff=r.inv-r.estUsed;
     if(Math.abs(diff)<0.005)return '<span style="color:#1f7a45;font-weight:700">'+(EN?'On estimate':'مطابق')+'</span>';
     return diff>0
       ?'<span style="color:#c2332b;font-weight:700">'+(EN?'Over by ':'تجاوز ')+sar(diff)+'</span>'
       :'<span style="color:#1f7a45;font-weight:700">'+(EN?'Saving ':'وفر ')+sar(-diff)+'</span>';
   };
-  var cap=EN
-    ?'Estimated: one number you enter per project for '+mTxt+'. Actual: computed by the app from its own data (counted hours × hourly rate) for the whole month, ignoring the filters above. Salaried staff carry no hourly cost in the app, so they add nothing to the actual.'
-    :'المقدَّر: رقم واحد تكتبه أنت لكل مشروع في شهر '+mTxt+'. الفعلي: محسوب من بيانات البرنامج (الساعات المحتسبة × سعر الساعة) لكل الشهر بدون فلاتر. المعينون ليس لهم تكلفة ساعة في البرنامج، فلا يضيفون شيئاً للفعلي.';
-  var html='<div style="font-weight:700;margin-bottom:4px">'+(EN?'Estimated vs actual cost by project':'التكلفة المقدَّرة مقابل الفعلية حسب المشروع')+'</div>'
-    +'<p class="muted" style="font-size:12.5px;margin:0 0 8px">'+esc(cap)+'</p>';
+  let html='<div style="font-weight:700;margin-bottom:4px">'+(EN?'Estimated vs actual cost by project':'التكلفة المقدَّرة مقابل الفعلية حسب المشروع')+'</div>'
+    +'<p class="muted" style="font-size:12.5px;margin:0 0 8px">'+esc(cap)+'</p>'
+    +'<p class="muted" style="font-size:12.5px;margin:0 0 8px">'+(EN?'The two estimate boxes work either way: a total for the project, or a value per month (used only up to '+mTxt+' when no total is entered).':'خانتا التقدير تعملان بأي شكل: تقدير كلي للمشروع، أو قيمة لكل شهر (تُجمع حتى '+mTxt+' فقط إذا لم يوجد تقدير كلي).')+'</p>';
+  if(d.noProj)html+='<p class="muted" style="font-size:12.5px;margin:0 0 8px;color:#c2332b">'+(EN?d.noProj+' contractor invoice(s) in the register have no project yet - link them from the invoice register so they count.':'عدد فواتير المقاول غير المربوطة بمشروع: '+d.noProj+' — اربطها من سجل الفواتير حتى تُحسب.')+'</p>';
   if(!d.rows.length){box.innerHTML=html+'<div class="muted">'+(EN?'No data for this month.':'لا توجد بيانات لهذا الشهر.')+'</div>';return}
-  var body=d.rows.map(function(r){
-    var sub=r.n+(EN?' worker(s)':' عامل')+' · '+hrs(r.h)+(EN?' h':' ساعة')
-      +(r.noRate?' · '+r.noRate+(EN?' without a rate':' بدون سعر ساعة'):'')
-      +(r.sal?' · '+r.sal+(EN?' salaried (no hourly cost)':' معين (بدون تكلفة ساعة)'):'');
-    var diff=r.est==null?'<span class="muted">—</span>':((r.act-r.est)>0?'+':'')+money(r.act-r.est);
-    return '<tr><td>'+esc(r.k)+'<small class="muted" style="display:block;font-weight:400">'+sub+'</small></td>'
-      +'<td style="text-align:center"><input type="number" min="0" step="0.01" inputmode="decimal" style="width:120px;direction:ltr;text-align:center" data-pest="'+esc(r.k)+'" value="'+(r.est!=null?r.est:'')+'" placeholder="'+(EN?'Enter':'أدخل')+'"></td>'
-      +'<td dir="ltr" style="text-align:center">'+money(r.act)+'</td><td dir="ltr" style="text-align:center">'+diff+'</td><td>'+status(r)+'</td></tr>';
+  html+='<div style="margin:2px 0 10px">'+pestChartHtml(d,EN)+'</div>';
+  const body=d.rows.map(r=>{
+    const line1=EN?(r.n+' worker(s) · '+hrs(r.h)+' h this month'):(r.n+' عامل · '+hrs(r.h)+' ساعة هذا الشهر');
+    const line2=r.invN?(EN?'invoices: '+r.invN+' · '+dmy(r.from)+' → '+dmy(r.to):'عدد الفواتير: '+r.invN+' · من '+dmy(r.from)+' إلى '+dmy(r.to)):(EN?'no invoice linked':'لا توجد فاتورة');
+    const act=r.invN?money(r.inv):'<span class="muted">'+(EN?'No invoice':'لا توجد فاتورة')+'</span>';
+    const diff=(r.invN===0||r.estUsed==null)?'<span class="muted">—</span>':((r.inv-r.estUsed)>0?'+':'')+money(r.inv-r.estUsed);
+    const basis=r.basis==='months'?'<small class="muted" style="display:block;font-weight:400">'+(EN?'on the sum of '+r.estMonths+' month(s)':'على مجموع '+r.estMonths+' شهر')+'</small>':'';
+    return '<tr><td><span data-nt dir="auto">'+esc(r.k)+'</span><small class="muted" style="display:block;font-weight:400">'+line1+'</small><small class="muted" style="display:block;font-weight:400">'+line2+'</small></td>'
+      +'<td style="text-align:center"><input type="number" min="0" step="0.01" inputmode="decimal" style="width:96px;direction:ltr;text-align:center" data-pest="'+esc(r.k)+'" data-pestf="total" value="'+(r.estAll!=null?r.estAll:'')+'" placeholder="'+(EN?'Total':'كلي')+'"></td>'
+      +'<td style="text-align:center"><input type="number" min="0" step="0.01" inputmode="decimal" style="width:96px;direction:ltr;text-align:center" data-pest="'+esc(r.k)+'" data-pestf="month" value="'+(r.estMon!=null?r.estMon:'')+'" placeholder="'+(EN?'Month':'الشهر')+'"></td>'
+      +'<td dir="ltr" style="text-align:center">'+act+'</td><td dir="ltr" style="text-align:center">'+diff+'</td><td style="white-space:normal">'+status(r)+basis+'</td></tr>';
   }).join('');
-  var full=d.tot.has===d.rows.length&&d.rows.length>0;
-  var tdiff=full?((d.tot.act-d.tot.est)>0?'+':'')+money(d.tot.act-d.tot.est):'<span class="muted">—</span>';
-  var tnote=d.tot.has<d.rows.length?' <small class="muted">('+d.tot.has+'/'+d.rows.length+')</small>':'';
-  var total='<tr style="font-weight:700;background:#eef4fa"><td>'+(EN?'Total':'الإجمالي')+'</td><td dir="ltr" style="text-align:center">'+money(d.tot.est)+tnote+'</td><td dir="ltr" style="text-align:center">'+money(d.tot.act)+'</td><td dir="ltr" style="text-align:center">'+tdiff+'</td><td>'
-    +(full?status({est:d.tot.est,act:d.tot.act}):'<span class="muted">'+(EN?'Enter an estimate for every project to see the total difference':'أدخل تقديراً لكل مشروع لرؤية فرق الإجمالي')+'</span>')+'</td></tr>';
-  var table='<div class="tablebox"><table><thead><tr>'
-    +'<th>'+(EN?'Project':'المشروع')+'</th><th>'+(EN?'Estimated (SAR)':'المقدَّر (ريال)')+'</th><th>'+(EN?'Actual (SAR)':'الفعلي (ريال)')+'</th><th>'+(EN?'Difference (actual − estimated)':'الفرق (فعلي − مقدَّر)')+'</th><th>'+(EN?'Status':'الحالة')+'</th>'
+  const okAll=d.rows.length>0&&d.rows.every(r=>r.invN>0&&r.estUsed!=null);
+  const tdiff=okAll?((d.tot.inv-d.tot.est)>0?'+':'')+money(d.tot.inv-d.tot.est):'<span class="muted">—</span>';
+  const miss=[];
+  if(d.tot.withInv<d.rows.length)miss.push((EN?'without invoice: ':'بدون فاتورة: ')+(d.rows.length-d.tot.withInv));
+  if(d.tot.withEst<d.rows.length)miss.push((EN?'without estimate: ':'بدون تقدير: ')+(d.rows.length-d.tot.withEst));
+  const total='<tr style="font-weight:700;background:#eef4fa"><td>'+(EN?'Total':'الإجمالي')+'</td><td dir="ltr" style="text-align:center">'+money(d.tot.est)+'</td><td></td><td dir="ltr" style="text-align:center">'+money(d.tot.inv)+'</td><td dir="ltr" style="text-align:center">'+tdiff+'</td><td>'
+    +(okAll?status({invN:d.tot.invN,inv:d.tot.inv,estUsed:d.tot.est}):'<span class="muted">'+(EN?'Complete every project to see the total difference':'أكمل كل مشروع لرؤية فرق الإجمالي')+(miss.length?'<small style="display:block;font-weight:400">'+miss.join(' · ')+'</small>':'')+'</span>')+'</td></tr>';
+  const th=t=>'<th style="white-space:normal">'+t+'</th>';
+  const table='<div class="tablebox"><table><thead><tr>'
+    +th(EN?'Project':'المشروع')+th(EN?'Total est. (SAR)':'المقدَّر الكلي (ريال)')+th(EN?'Month est. (SAR)':'مقدَّر الشهر (ريال)')+th(EN?'Actual (invoices)':'الفعلي (فواتير)')+th(EN?'Difference (SAR)':'الفرق (ريال)')+th(EN?'Status':'الحالة')
     +'</tr></thead><tbody>'+body+total+'</tbody></table></div>';
   box.innerHTML=html+table;
 }
-document.addEventListener('change',function(e){var i=e.target.closest&&e.target.closest('[data-pest]');if(i)pestSave(i.dataset.pest,$('#mMonth').value,i.value.trim())});
+document.addEventListener('change',function(e){
+  const i=e.target.closest&&e.target.closest('[data-pest]');if(!i)return;
+  pestSave(i.dataset.pest,$('#mMonth').value,i.dataset.pestf||'month',i.value.trim());
+});
+document.addEventListener('change',async function(e){
+  const sl=e.target.closest&&e.target.closest('[data-iproj]');if(!sl)return;
+  const id=sl.dataset.iproj,rec=(S.invs||[]).find(x=>x.id===id);if(!rec)return;
+  if(!needDb())return;
+  const up=Object.assign({},rec,{proj:sl.value||''});
+  if(await safe(()=>DB.collection('invoices').doc(id).set(up))){S.invs=(S.invs||[]).map(x=>x.id===id?up:x);renderInvLog();try{renderPest()}catch(e){}toast('تم ربط الفاتورة بالمشروع')}
+});
 
 
 /* ---------- v7: invoice vs punches reconciliation ---------- */

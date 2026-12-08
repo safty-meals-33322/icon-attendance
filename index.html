@@ -538,7 +538,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
         <li>فى البرنامج القديم: شغّل «تحميل حركات الماكينات» — وينفع تخليه تلقائى بوقت تحدده (مثلاً 11 بالليل).</li>
         <li>السكريبت بيقرأ <bdi dir="ltr">D:\ZKTeco\att2000.mdb</bdi> ويرفع بصمات النهاردة وأمبارح لوحده، ومش بيكرر بصمة موجودة.</li>
         <li>دوس «اسحب دلوقتي» فى أى وقت — الكمبيوتر لازم يكون مفتوح ومتصل بالنت.</li>
-        <li>التشغيل اليومى: ضيف السكريبت فى Task Scheduler الساعة 11 بالليل، وشغّله مرة بـ <bdi dir="ltr">--loop</bdi> عشان زرار «اسحب دلوقتي» يشتغل.</li>
+        <li>التشغيل اليومى: ضيف السكريبت فى Task Scheduler الساعة 11 بالليل بـ <bdi dir="ltr">--force</bdi>، وشغّله مرة بـ <bdi dir="ltr">--loop</bdi> عشان زرار «اسحب دلوقتي» يشتغل. الـ <bdi dir="ltr">--force</bdi> بيمنع رفض التحميل الليلى لو كنت سحبت بصمات الصبح.</li>
       </ol>
       <p class="muted" style="font-size:12.5px;margin:10px 0 4px">السكريبت كامل تحت — استخدم زرار «نسخ السكريبت» بدل التحديد بالماوس. ومحتاج ملف <bdi dir="ltr">zk_config.json</bdi> جنبه فيه التوكن.</p>
       <pre id="pyBox"></pre>
@@ -825,6 +825,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 #   python zk_push.py --dry      يعرض اللى هيت رفع من غير ما يرفع
 #   python zk_push.py --check    يتأكد من القاعدة والتوكن
 #   python zk_push.py --loop     يفضل شغال ويبص على طلب «اسحب دلوقتي» كل دقيقة
+#   python zk_push.py --force    يتخطى حد الأمان لو اليوم فيه بصمات متسجلة (مثلاً بعد سحب الصبح)
 import json, os, sys, time, datetime, urllib.request, traceback
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -903,7 +904,7 @@ def read_punches(mdb, since):
         out.setdefault(d, set()).add(code + '@' + hm + ('@' + dirn if dirn else ''))
     return {k: sorted(v) for k, v in out.items()}, unknown
 
-def push_all(c, dry=False):
+def push_all(c, dry=False, force=False):
     mdb = c.get('mdb', r'D:\ZKTeco\att2000.mdb')
     if not os.path.exists(mdb):
         log('مش لاقى القاعدة: ' + mdb)
@@ -918,7 +919,7 @@ def push_all(c, dry=False):
             total += len(items)
             continue
         try:
-            r = rpc('att_punch_push', {'p_token': c['token'], 'p_date': d, 'p_items': items}, c)
+            r = rpc('att_punch_push', {'p_token': c['token'], 'p_date': d, 'p_items': items, 'p_force': bool(force)}, c)
         except Exception as e:
             log(d + ': فشل الاتصال - ' + str(e))
             continue
@@ -962,13 +963,13 @@ def main():
                 st = state(c)
                 if st and st.get('req_at'):
                     log('طلب سحب من البرنامج')
-                    n = push_all(c)
+                    n = push_all(c, False, '--force' in sys.argv)
                     done(c, 'added ' + str(n), max(n, 0))
             except Exception:
                 log(traceback.format_exc())
             time.sleep(60)
         return
-    n = push_all(c, '--dry' in sys.argv)
+    n = push_all(c, '--dry' in sys.argv, '--force' in sys.argv)
     if '--dry' not in sys.argv and n >= 0:
         done(c, 'manual added ' + str(n), n)
 

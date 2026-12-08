@@ -1750,6 +1750,7 @@ function setTab(t){
   try{if(t==='alerts')renderAlerts()}catch(e){}
   try{if(t==='emps')renderEmps()}catch(e){}
   try{if(t==='exec')exRefresh()}catch(e){}
+  try{if(t==='center')renderCtl()}catch(e){}
 }
 $('#tabs').addEventListener('click',e=>{
   const g=e.target.closest('button[data-grp]');

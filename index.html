@@ -251,6 +251,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 .ex-pin{width:90px}
 .ex-tip{position:fixed;z-index:10000;background:#0b2a4a;color:#fff;border:1px solid #f5b800;border-radius:8px;padding:6px 10px;font-size:12.5px;max-width:320px;pointer-events:none;line-height:1.5}
 @media (max-width:900px){.ex-grid{grid-template-columns:minmax(0,1fr)}.ex-k b{font-size:22px}.ex-hr{grid-template-columns:minmax(90px,38%) 1fr auto}}
+#pyBox{max-height:380px;overflow:auto;margin:0 0 8px;direction:ltr;text-align:left;unicode-bidi:plaintext}
 </style>
 
 <div class="wrap" dir="rtl" lang="ar">
@@ -489,16 +490,19 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     </div>
     <div class="card">
       <h2>ربط ماكينة ZKTeco</h2>
-      <div class="note">صفحة الأونلاين لا تقدر تتصل بالماكينة داخل شبكة الشركة مباشرة. الحل: سكريبت صغير على جهاز في الشركة يسحب البصمات من الماكينة ويحفظها في ملف، وترفعه في تبويب الاستيراد.</div>
+      <div class="note">الصفحة الأونلاين مش بتوصل للماكينة داخل شبكة الشركة. الحل: سكريبت صغير على جهاز فى نفس الشبكة يسحب البصمات من الماكينتين ويحفظها فى ملفين، وترفعهم فى تبويب «البصمات».<br>ماكينة الدخول <bdi dir="ltr">192.168.1.190</bdi> · ماكينة الانصراف <bdi dir="ltr">192.168.1.40</bdi> — البورت <bdi dir="ltr">4370</bdi> (الافتراضى).<br>السكريبت قراءة فقط: بيسحب البصمات والأسماء، ومش بيمسح ولا بيعدّل ولا بيسحب بصمات الأصابع.</div>
       <ol class="steps">
-        <li>على جهاز متصل بنفس شبكة الماكينة ثبّت Python، ثم نفّذ <bdi dir="ltr">pip install pyzk</bdi></li>
-        <li>انسخ السكريبت التالي واحفظه باسم <bdi dir="ltr">zk_pull.py</bdi>، وغيّر عنوان IP للماكينة</li>
-        <li>شغّله: <bdi dir="ltr">python zk_pull.py</bdi>. هيطلع ملف <bdi dir="ltr">punches_التاريخ.csv</bdi></li>
-        <li>ارفع الملف في تبويب «البصمات». التقرير اليومي يتحدث فوراً</li>
-        <li>للتشغيل اليومي: أضف السكريبت في Task Scheduler على ويندوز ليعمل كل يوم بعد نهاية الدوام</li>
+        <li>على الكمبيوتر اللى على نفس شبكة الماكينتين: نزّل Python من python.org وعلّم على «Add python.exe to PATH» وقت التثبيت، وبعدها اكتب فى Command Prompt: <bdi dir="ltr">pip install pyzk</bdi></li>
+        <li>انسخ السكريبت اللى تحت واحفظه باسم <bdi dir="ltr">zk_pull.py</bdi> — الـ IPs بتاعتك متسجلة فيه بالفعل</li>
+        <li>جرّب الاتصال الأول: <bdi dir="ltr">python zk_pull.py --check</bdi> — لو طلع اسم الماكينة والإصدار يبقى الاتصال تمام</li>
+        <li>اسحب البصمات: <bdi dir="ltr">python zk_pull.py</bdi> — هيطلع ملفين <bdi dir="ltr">punches_IN_التاريخ.csv</bdi> و <bdi dir="ltr">punches_OUT_التاريخ.csv</bdi></li>
+        <li>فى تبويب «البصمات»: ارفع ملف IN واضغط استيراد، وبعده ملف OUT واستيراد. التقرير اليومى بيتحدث فوراً</li>
+        <li>للتشغيل اليومى: ضيف السكريبت فى Task Scheduler على ويندوز بعد نهاية الدوام</li>
       </ol>
+      <p class="muted" style="font-size:12.5px;margin:10px 0 4px">السكريبت كامل تحت — استخدم زرار «نسخ السكريبت» بدل التحديد بالماوس.</p>
       <pre id="pyBox"></pre>
       <button class="btn" id="pyCopy">نسخ السكريبت</button>
+      <p class="muted" style="font-size:13px;margin:8px 0 0">بيشتغل مع ماكينات ZKTeco بعائلة K / F / iClock (firmware 6.x). لو الماكينة رفضت الاتصال، ابعتلى سطر Firmware / Platform / DeviceName اللى بيظهر مع <bdi dir="ltr">--check</bdi>.</p>
       <p class="muted" style="font-size:13px;margin-bottom:0">الرفع التلقائي الكامل بدون خطوة الملف يحتاج خادماً صغيراً يستقبل البصمات من الماكينة، وهو خطوة لاحقة منفصلة.</p>
     </div>
     <div class="card" id="usersCard" style="margin-top:16px">
@@ -740,29 +744,111 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 <textarea id="copyFallback" hidden style="position:fixed;inset-inline:16px;bottom:16px;height:140px;z-index:15;direction:rtl;text-align:right" aria-label="انسخ النص من هنا"></textarea>
 
 <script type="text/plain" id="pyscript"># pip install pyzk
+# سحب بصمات ماكينتى ZKTeco — قراءة فقط، مش بيمسح ولا بيعدّل ولا بيسحب بصمات أصابع
+# اختبار الاتصال:   python zk_pull.py --check
+# سحب البصمات:      python zk_pull.py
 from zk import ZK
-import csv, datetime
+import csv, datetime, sys, os
 
-IP = "192.168.1.201"   # عنوان IP للماكينة
-PORT = 4370
-DAYS_BACK = 3          # يسحب آخر 3 أيام فقط (الاستيراد لا يكرر البصمات)
-
-zk = ZK(IP, port=PORT, timeout=10)
-conn = zk.connect()
 try:
-    rows = [(a.user_id, a.timestamp) for a in conn.get_attendance()]
-finally:
-    conn.disconnect()
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 
-since = datetime.datetime.now() - datetime.timedelta(days=DAYS_BACK)
-rows = [r for r in rows if r[1] >= since]
+# الـ IPs متسجلة جاهزة — عدّلها لو اتغيرت
+DEVICES = [
+    {"ip": "192.168.1.190", "label": "IN",  "kind": "حضور"},    # ماكينة الدخول
+    {"ip": "192.168.1.40",  "label": "OUT", "kind": "انصراف"},  # ماكينة الانصراف
+]
+PORT = 4370
+DAYS_BACK = 7
+# لو ماكينة واحدة بتسجل دخول وخروج مع بعض، خليها True وهيقرا نوع الحركة من الماكينة نفسها
+USE_DEVICE_STATUS = False
 
-name = "punches_%s.csv" % datetime.date.today()
-with open(name, "w", newline="") as f:
-    w = csv.writer(f)
-    for uid, ts in rows:
-        w.writerow([uid, ts.strftime("%Y-%m-%d %H:%M:%S")])
-print(len(rows), "punches saved to", name)
+HEADER = ["التاريخ والوقت", "رقم البصمة", "الاسم", "نوع الحركة", "الرقم", "الإدارة"]
+STATUS_KIND = {0: "حضور", 1: "انصراف", 2: "انصراف", 3: "حضور", 4: "حضور", 5: "انصراف"}
+
+
+def clean(v):
+    return str(v if v is not None else "").replace(",", " ").replace('"', " ").replace("\n", " ").strip()
+
+
+def connect(ip):
+    last = None
+    for extra in ({}, {"force_udp": True}):
+        try:
+            return ZK(ip, port=PORT, timeout=10, ommit_ping=True, **extra).connect()
+        except Exception as e:
+            last = e
+    raise last
+
+
+def pull(dev, check_only):
+    conn = None
+    try:
+        conn = connect(dev["ip"])
+        info = []
+        for fn in ("get_device_name", "get_platform", "get_firmware_version"):
+            try:
+                info.append(str(getattr(conn, fn)()))
+            except Exception:
+                info.append("?")
+        print("[%s] %s -> %s" % (dev["label"], dev["ip"], " | ".join(info)))
+        if check_only:
+            return None
+
+        users = {}
+        try:
+            for u in (conn.get_users() or []):
+                users[str(u.user_id).strip()] = clean(u.name)
+        except Exception as e:
+            print("  (أسماء المستخدمين مش متاحة: %s)" % e)
+
+        since = datetime.datetime.now() - datetime.timedelta(days=DAYS_BACK)
+        rows = []
+        for a in (conn.get_attendance() or []):
+            if a is None or a.timestamp is None or a.timestamp < since:
+                continue
+            uid = str(a.user_id).strip()
+            kind = dev["kind"]
+            if USE_DEVICE_STATUS:
+                kind = STATUS_KIND.get(getattr(a, "punch", getattr(a, "status", None)), kind)
+            rows.append([a.timestamp.strftime("%d/%m/%Y %H:%M"), uid, users.get(uid, ""), kind, "", ""])
+        rows.sort(key=lambda r: datetime.datetime.strptime(r[0], "%d/%m/%Y %H:%M"))
+
+        name = "punches_%s_%s.csv" % (dev["label"], datetime.date.today().isoformat())
+        with open(name, "w", newline="", encoding="utf-8-sig") as f:
+            w = csv.writer(f)
+            w.writerow(HEADER)
+            w.writerows(rows)
+        print("  %d بصمة -> %s" % (len(rows), os.path.abspath(name)))
+        return name
+    finally:
+        if conn is not None:
+            try:
+                conn.disconnect()
+            except Exception:
+                pass
+
+
+def main():
+    check_only = "--check" in sys.argv
+    print("وضع الاختبار — مش هيسحب حاجة" if check_only else "سحب آخر %d أيام" % DAYS_BACK)
+    ok = 0
+    for dev in DEVICES:
+        try:
+            pull(dev, check_only)
+            ok += 1
+        except Exception as e:
+            print("[%s] %s -> فشل: %s" % (dev["label"], dev["ip"], e))
+    if ok == 0:
+        print("مفيش ماكينة اتصلت. راجع الشبكة والبورت 4370 وابعتلى رسالة الخطأ اللى فوق.")
+        sys.exit(1)
+    if not check_only:
+        print("ارفع الملفين فى تبويب «البصمات»: ملف IN الأول، وبعده ملف OUT.")
+
+
+main()
 </script>
 
 <script>

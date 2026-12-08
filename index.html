@@ -1,4 +1,14 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body class="locked">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>/* كشف الراتب على الموبايل */
+@media (max-width:680px){
+  #slipBox>div{overflow-x:auto!important;padding:6px!important}
+  #slipBox table{width:100%!important}
+  #slipBox th,#slipBox td{white-space:normal!important}
+  #slipBox th,#slipBox td{font-size:10.5px!important;padding:3px 4px!important;word-break:break-word;line-height:1.35}
+  #slipBox div[style*="font-size:20px"]{font-size:15px!important}
+  #slipBox div[style*="font-size:11.5px"]{font-size:9.5px!important}
+  #slipBox img{height:38px!important}
+}
+</style></head><body class="locked">
 <title>ICON KSA</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
@@ -251,6 +261,13 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 .ex-pin{width:90px}
 .ex-tip{position:fixed;z-index:10000;background:#0b2a4a;color:#fff;border:1px solid #f5b800;border-radius:8px;padding:6px 10px;font-size:12.5px;max-width:320px;pointer-events:none;line-height:1.5}
 @media (max-width:900px){.ex-grid{grid-template-columns:minmax(0,1fr)}.ex-k b{font-size:22px}.ex-hr{grid-template-columns:minmax(90px,38%) 1fr auto}}
+#slipSheetHost{display:none}
+#slipBox table th,#slipBox table td{white-space:normal}
+@media print{
+  @page{size:A4;margin:12mm}
+  html.slip-print .wrap,html.slip-print #login,html.slip-print #toast,html.slip-print #copyFallback{display:none!important}
+  html.slip-print #slipSheetHost{display:block!important}
+}
 #pyBox{max-height:380px;overflow:auto;margin:0 0 8px;direction:ltr;text-align:left;unicode-bidi:plaintext}
 </style>
 
@@ -279,6 +296,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <button role="tab" data-tab="invlog" aria-selected="false">سجل الفواتير</button>
     <button role="tab" data-tab="import" aria-selected="false">البصمات</button>
     <button role="tab" data-tab="monthly" aria-selected="false">التقرير الشهري</button>
+    <button role="tab" data-tab="slip" aria-selected="false">كشف راتب</button>
     <button role="tab" data-tab="events" aria-selected="false">إجازات ومأموريات</button>
     <button role="tab" data-tab="exec" aria-selected="false">لوحة المتابعة</button>
   </div>
@@ -705,6 +723,21 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <p class="muted" style="font-size:13px">غ = غياب، إ = إجازة، م = مأمورية، س = سفر. اليومية والعمالة الخارجية: الراتب = ساعات العمل × سعر الساعة (العمالة الخارجية من أول بصمة لآخر بصمة، والجمعة بالمضاعف لليومية والعمالة الخارجية، والعمود «الساعات المحتسبة» فيه الساعات بعد المضاعف). المعيّن بدون راتب محسوب.</p>
   </section>
 
+  <section class="panel" id="p-slip" hidden>
+    <div class="card">
+      <h2>كشف راتب</h2>
+      <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <div class="field" style="flex:1 1 280px"><label for="slipEmp">العامل</label><select id="slipEmp"></select></div>
+        <div class="field"><label for="slipMonth">الشهر</label><input type="month" id="slipMonth"></div>
+        <button class="btn primary" id="slipPrint">طباعة الكشف</button>
+      </div>
+      <p class="muted" id="slipNote" style="font-size:13px;margin:8px 0 0"></p>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div id="slipBox"></div>
+    </div>
+  </section>
+
   <section class="panel" id="p-exec" hidden>
     <div class="ex-top"><div><h2 id="exTitle"></h2><p id="exSub"></p></div><div class="dnav"><button class="btn" id="exPdf"></button><button class="btn" id="exXls"></button><button class="btn" id="exWa">إرسال واتساب</button><button class="btn" id="exMail">إرسال ايميل</button></div></div>
     <div class="card ex-filt" id="exFilt"></div>
@@ -740,6 +773,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
   </div>
   <p class="muted" id="lgMsg" style="margin:10px 0 0;font-size:13px"></p>
 </div></div>
+<div id="slipSheetHost"></div>
 <div id="toast" class="toast" hidden></div>
 <textarea id="copyFallback" hidden style="position:fixed;inset-inline:16px;bottom:16px;height:140px;z-index:15;direction:rtl;text-align:right" aria-label="انسخ النص من هنا"></textarea>
 
@@ -1469,7 +1503,7 @@ function mKindOk(e){const k=(document.getElementById('mKind')||{}).value||'staff
 const mFilt=()=>{const f=empFilter($('#mShift').value,$('#mPay').value),g=mGk(),v=S.mJobF,pv=(($('#mProj')||{}).value||'');return e=>f(e)&&mKindOk(e)&&mSupOk(e)&&(!pv||pjOf(e)===pv)&&(!v||(e[g]||'غير محدد')===v)};
 const mRng=()=>{const f=Math.min(31,Math.max(1,+$('#mFrom').value||1)),t=Math.min(31,Math.max(1,+$('#mTo').value||31));return f<=t?[f,t]:[t,f]};
 const rngTxt=()=>{const r=mRng();return(r[0]>1||r[1]<31)?' · من يوم '+r[0]+' إلى '+r[1]:''};
-function monthStats(m,filt,rng){
+function monthStats(m,filt,rng,keepAll){
     const days=monthDays(m).filter(d=>!rng||(+d.slice(8)>=rng[0]&&+d.slice(8)<=rng[1]));
   return activeEmps().filter(filt||(()=>true)).map(e=>{
     const t={emp:e,ext:e.kind==='ext',dm:[],pm:0,miss:0,hrs:0,wh:0,worked:0,present:0,absent:0,mission:0,leave:0,sick:0,travel:0,lateN:0,lateM:0,ot:0,detail:[]};
@@ -1484,7 +1518,7 @@ function monthStats(m,filt,rng){
     });
     t.tot=t.ext?t.hrs:t.worked;t.rate=rateOf(e);t.pays=t.ext||payOf(e)==='daily';t.amt=t.pays?t.pm/60*t.rate:0;
     return t;
-  });
+  }).filter(t=>keepAll||!(isExcl(t.emp)&&t.amt===0&&t.tot===0&&t.present===0));/* المستبعد بلا راتب ولا ساعات من أول الشهر لا يظهر في التقرير الشهري، إلا كشف الراتب فيجده */
 }
 function monthlySummaryText(){
   const m=$('#mMonth').value,st=monthStats(m,mFilt(),mRng()),gs=monthTotals(st);
@@ -5090,6 +5124,125 @@ document.addEventListener('click',async function(ev){
   ev.preventDefault();
   await loadAdj();openStmt(b.getAttribute('data-stmt'));
 });
+/* ---------- payslip (كشف راتب) ---------- */
+var SLIP_MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function slipStat(code,m){
+  var st=monthStats(m,null,null,true);
+  for(var i=0;i<st.length;i++){if(String(st[i].emp.code)===String(code))return st[i]}
+  return null;
+}
+function slipMonthTxt(m){return (SLIP_MON[(+m.slice(5,7)||1)-1]||'')+' '+m.slice(0,4)}
+function slipFill(){
+  var se=document.getElementById('slipEmp'),sm=document.getElementById('slipMonth');
+  if(!se||!sm)return;
+  var cur=se.value;
+  se.innerHTML=activeEmps().map(function(e){return '<option value="'+esc(e.code)+'">'+esc(e.code)+' · '+esc(e.name)+(e.job?' · '+esc(e.job):'')+'</option>'}).join('');
+  if(cur&&se.querySelector('option[value="'+cur+'"]'))se.value=cur;
+  if(!sm.value){
+    var ks=Object.keys(S.punchDocs||{}).sort();
+    sm.value=(S.punchDocs&&S.punchDocs[TODAY])?TODAY.slice(0,7):(ks.length?ks[ks.length-1].slice(0,7):TODAY.slice(0,7));
+  }
+}
+function slipData(code,m){
+  var t=slipStat(code,m);
+  if(!t)return null;
+  var e=t.emp,ext=!!t.ext||payOf(e)==='daily',rate=rateOf(e),hasRate=rate>0;
+  var gross=ext?t.amt:0,aj=adjSum(t,m,gross),net=gross+aj.bonus-aj.adv-aj.ded;
+  var actH=ext?t.hrs:t.worked,otM=ext?0:t.ot,cntH=t.pm;
+  var miss=[];
+  if(!hasRate)miss.push('سعر الساعة غير مسجل للعامل، فالمستحق والصافي مش محسوبين.');
+  if(ext)miss.push('الإضافي غير محتسب للعمالة الخارجية: الساعات من أول بصمة لآخر بصمة.');
+  if(!aj.rows.length&&!aj.bonus)miss.push('لا مكافآت ولا سلف ولا خصومات مسجلة لهذا الشهر.');
+  if(isExcl(e))miss.push('العامل مستبعد من '+dmy(e.excl)+'، فالأيام بعد الاستبعاد غير محسوبة.');
+  return {t:t,e:e,m:m,ext:ext,rate:rate,hasRate:hasRate,gross:gross,aj:aj,net:net,actH:actH,otM:otM,cntH:cntH,miss:miss};
+}
+function slipSheet(d){
+  var e=d.e,lg=document.querySelector('.logo'),logo=lg?lg.src:'';
+  var td='padding:6px 8px;border:1px solid #cbd5e1;font-size:13px';
+  var th='padding:6px 8px;border:1px solid #cbd5e1;font-size:13px;background:#e8eef5;color:#0c4470;font-weight:700;width:22%';
+  var num=function(v,u){return d.hasRate||v===0?money2(v)+(u||''):'—'};
+  var kv=function(a,b,c,f){return '<tr><th style="'+th+'">'+a+'</th><td style="'+td+'">'+b+'</td><th style="'+th+'">'+c+'</th><td style="'+td+'">'+f+'</td></tr>'};
+  var one=function(a,b){return '<tr><th style="'+th+'">'+a+'</th><td style="'+td+'" colspan="3">'+b+'</td></tr>'};
+  var moneyRow=function(a,b,strong){
+    return '<tr><th style="'+th+'">'+a+'</th><td style="'+td+(strong?';font-weight:700;font-size:15px;background:#fff3c4':'')+'">'+b+'</td></tr>';
+  };
+  var info='<table style="width:100%;border-collapse:collapse">'+
+    kv('الكود',esc(e.code),'الاسم',esc(e.name))+
+    kv('المهنة',esc(e.job||'—'),'المشروع',esc(pjOf(e)||'—'))+
+    kv('شركة التوريد',esc(e.sup||'—'),'الوردية',shiftOf(e)==='2'?'الثانية':'الأولى')+
+    kv('نظام الحساب',esc(payLabel(e)),'الجنسية',esc(e.nat||'—'))+
+    '</table>';
+  var days='<table style="width:100%;border-collapse:collapse;text-align:center">'+
+    '<tr><th style="'+th+';width:auto">أيام الحضور</th><th style="'+th+';width:auto">أيام الغياب</th><th style="'+th+';width:auto">إجازات</th><th style="'+th+';width:auto">مرضي</th><th style="'+th+';width:auto">مأموريات</th><th style="'+th+';width:auto">سفر</th></tr>'+
+    '<tr><td style="'+td+';font-weight:700;font-size:15px">'+d.t.present+'</td><td style="'+td+';font-size:15px">'+d.t.absent+'</td><td style="'+td+';font-size:15px">'+(d.t.leave||0)+'</td><td style="'+td+';font-size:15px">'+(d.t.sick||0)+'</td><td style="'+td+';font-size:15px">'+(d.t.mission||0)+'</td><td style="'+td+';font-size:15px">'+(d.t.travel||0)+'</td></tr>'+
+    '</table>';
+  var hours='<table style="width:100%;border-collapse:collapse;text-align:center">'+
+    '<tr><th style="'+th+';width:auto">الساعات الفعلية</th><th style="'+th+';width:auto">الساعات المحتسبة</th><th style="'+th+';width:auto">ساعات الإضافي</th></tr>'+
+    '<tr><td style="'+td+';font-weight:700;font-size:15px">'+hrs(d.actH)+'</td><td style="'+td+';font-weight:700;font-size:15px">'+hrs(d.cntH)+'</td><td style="'+td+';font-size:15px">'+(d.otM?hrs(d.otM):'—')+'</td></tr>'+
+    '</table>';
+  var pay='<table style="width:100%;border-collapse:collapse">'+
+    moneyRow('سعر الساعة',d.hasRate?money2(d.rate)+' ريال':'—')+
+    moneyRow('إجمالي المستحق',d.hasRate?money2(d.gross)+' ريال':'—')+
+    moneyRow('المكافأة'+(d.aj.bonus?' ('+d.aj.pct+'%)':''),d.aj.bonus?'+ '+money2(d.aj.bonus)+' ريال':'0.00 ريال')+
+    moneyRow('السلف',d.aj.adv?'− '+money2(d.aj.adv)+' ريال':'0.00 ريال')+
+    moneyRow('الخصومات',d.aj.ded?'− '+money2(d.aj.ded)+' ريال':'0.00 ريال')+
+    moneyRow('الصافي المستحق',d.hasRate?money2(d.net)+' ريال':'—',true)+
+    '</table>';
+  var sig='<table style="width:100%;border-collapse:collapse;margin-top:22px"><tr>'+
+    ['توقيع العامل','الموارد البشرية','مدير المشروع'].map(function(x){return '<td style="width:33%;padding:26px 8px 4px;border-bottom:1px solid #0f1c2b;text-align:center;font-size:12px;color:#566478">'+x+'</td>'}).join('')+
+    '</tr></table>';
+  var notes=d.miss.length?'<div style="margin-top:14px;font-size:11.5px;color:#566478;line-height:1.7">'+d.miss.map(function(x){return '• '+esc(x)}).join('<br>')+'</div>':'';
+  return '<div style="font-family:Tahoma,Arial,sans-serif;color:#0f1c2b;direction:rtl;background:#fff;max-width:780px;margin:0 auto;padding:6px 2px">'+
+    '<div style="display:flex;align-items:center;gap:14px;border-bottom:4px solid #d62b34;padding-bottom:10px;margin-bottom:12px">'+
+      (logo?'<img src="'+logo+'" alt="ICON KSA" style="height:54px">':'')+
+      '<div style="flex:1"><div style="font-size:20px;font-weight:700;color:#0c4470">كشف راتب</div>'+
+      '<div style="font-size:13px;color:#566478;margin-top:2px">'+esc(slipMonthTxt(d.m))+'</div></div>'+
+      '<div style="text-align:left;font-size:11.5px;color:#566478;line-height:1.6">ICON KSA<br>صدر '+dmy(TODAY)+'</div>'+
+    '</div>'+
+    info+
+    '<div style="height:10px"></div>'+days+
+    '<div style="height:10px"></div>'+hours+
+    '<div style="height:10px"></div>'+pay+notes+sig+
+    '</div>';
+}
+function renderSlip(){
+  slipFill();
+  var box=document.getElementById('slipBox'),note=document.getElementById('slipNote');
+  if(!box||!note)return;
+  var code=document.getElementById('slipEmp').value,m=document.getElementById('slipMonth').value;
+  if(!code||!m){box.innerHTML='<div class="empty">اختر العامل والشهر.</div>';note.textContent='';return}
+  var d=slipData(code,m);
+  if(!d){box.innerHTML='<div class="empty">لا توجد بيانات لهذا العامل في هذا الشهر.</div>';note.textContent='';return}
+  note.textContent='الساعات المحتسبة '+hrs(d.cntH)+' · الصافي '+(d.hasRate?money2(d.net)+' ريال':'غير محسوب (سعر الساعة ناقص)');
+  box.innerHTML='<div style="background:#f6f8fb;border:1px solid #d7dee8;border-radius:10px;padding:10px">'+slipSheet(d)+'</div>';
+}
+function slipPrint(){
+  var code=document.getElementById('slipEmp').value,m=document.getElementById('slipMonth').value;
+  var d=slipData(code,m);
+  if(!d){toast('لا توجد بيانات لهذا العامل في هذا الشهر');return}
+  var host=document.getElementById('slipSheetHost');
+  if(!host)return;
+  host.innerHTML=slipSheet(d);
+  var done=function(){document.documentElement.classList.remove('slip-print');host.innerHTML='';window.removeEventListener('afterprint',done)};
+  window.addEventListener('afterprint',done);
+  document.documentElement.classList.add('slip-print');
+  setTimeout(function(){window.print()},80);
+}
+document.addEventListener('change',function(ev){
+  var id=ev.target&&ev.target.id;
+  if(id==='slipEmp'||id==='slipMonth')renderSlip();
+});
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest&&ev.target.closest('#slipPrint');
+  if(!b)return;
+  ev.preventDefault();
+  slipPrint();
+});
+document.getElementById('tabs').addEventListener('click',function(ev){
+  var b=ev.target.closest&&ev.target.closest('button[data-tab]');
+  if(b&&b.dataset.tab==='slip')renderSlip();
+});
+slipFill();
 })();
 
 /* FEAT3 */

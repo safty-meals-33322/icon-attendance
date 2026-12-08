@@ -565,6 +565,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <div class="field" style="flex:1 1 280px"><label for="hsEmp">العامل</label><select id="hsEmp"></select><span class="muted" id="hsCount" style="display:block;font-size:12px;margin-top:4px"></span></div>
       <div class="field"><label for="hsMonth">الشهر</label><input type="month" id="hsMonth"></div>
       <button class="btn primary" id="hsPrint">طباعة الكشف</button>
+      <button class="btn" id="hsPrintAll">طباعة كل الكشوف</button>
     </div>
     <p class="muted" id="hsNote" style="font-size:13px;margin:8px 0 0"></p>
     <div id="hsBox" style="margin-top:12px"></div>
@@ -3227,7 +3228,7 @@ function ccOpen(k){
   if(!el||!det||(det.classList.contains('cc-admin')&&isViewer()))return;
   det.open=true;if(S.tab!=='center')setTab('center');
   renderCtl();renderMgmt();renderTrades();renderAlerts();ccMark(k);
-  if(k==='slip'){hsFill();hsRender();}
+  if(k==='slip'&&window.__hsRefresh)window.__hsRefresh();
   if(k==='settings'&&window.loadLL)loadLL();
   setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),60);
 }
@@ -5306,6 +5307,33 @@ function hsPrint(){
   if(!d){toast('لا توجد بيانات لهذا العامل في هذا الشهر');return}
   printSlipDoc(d);
 }
+/* طباعة كشوف كل العمال لشهر واحد: كل كشف في صفحة */
+function hsPrintAll(){
+  if(hideId())return;
+  var m=(document.getElementById('hsMonth')||{}).value;
+  if(!m){toast('اختر الشهر أولاً');return}
+  var parts=[],skip=0;
+  activeEmps().forEach(function(e){
+    var d=slipData(String(e.code),m);
+    if(!d){skip++;return}
+    parts.push(slipSheet(d));
+  });
+  if(!parts.length){toast('لا توجد بيانات في هذا الشهر');return}
+  var host=document.getElementById('slipSheetHost');
+  if(!host)return;
+  /* كشفين في صفحة A4: كل كشف مصغّر 0.65 وكل اتنين في صفحة */
+  var one=parts.map(function(h){return '<div class="pa-one" style="zoom:0.65;page-break-inside:avoid;break-inside:avoid">'+h+'</div>'});
+  var pages=[];
+  for(var i=0;i<one.length;i+=2){
+    pages.push('<div class="pa-pair" style="display:flex;flex-direction:column;align-items:center;'+(i+2<one.length?'page-break-after:always;break-after:page':'')+'">'+one[i]+(one[i+1]||'')+'</div>');
+  }
+  host.innerHTML=pages.join('');
+  var done=function(){document.documentElement.classList.remove('slip-print');host.innerHTML='';window.removeEventListener('afterprint',done)};
+  window.addEventListener('afterprint',done);
+  document.documentElement.classList.add('slip-print');
+  toast('تجهيز '+parts.length+' كشف في '+pages.length+' صفحة'+(skip?(' · '+skip+' بدون بيانات'):''));
+  setTimeout(function(){window.print()},150);
+}
 document.addEventListener('change',function(ev){
   var id=ev.target&&ev.target.id;
   if(id==='slipEmp'||id==='slipMonth')renderSlip();
@@ -5318,6 +5346,8 @@ document.addEventListener('input',function(ev){
 document.addEventListener('click',function(ev){
   var b=ev.target.closest&&ev.target.closest('#slipPrint');
   if(b){ev.preventDefault();slipPrint();return}
+  var a=ev.target.closest&&ev.target.closest('#hsPrintAll');
+  if(a){ev.preventDefault();hsPrintAll();return}
   var h=ev.target.closest&&ev.target.closest('#hsPrint');
   if(h){ev.preventDefault();hsPrint()}
 });

@@ -1719,7 +1719,7 @@ function renderKill(){
 function renderAll(){renderDaily();renderEmps();renderExt();renderInv();renderMeal();renderInvLog();renderTicker();renderLinks();renderMgmt();renderCtl();renderTrades();renderProjects();renderAlerts();bkRenderInfo();renderEvents();renderMonthly();renderSetup();renderKill();if(window.__hsRefresh)window.__hsRefresh();if(typeof renderExec==="function")renderExec()}
 
 /* ---------- tabs (grouped) ---------- */
-const TABS=[['center','الرئيسية'],['emps','الموظفين'],['slip','كشف الراتب'],['daily','تقرير اليوم'],['monthly','التقرير الشهري'],['ext','عمالة خارجية'],['inv','فاتورة المقاول'],['meal','الوجبات'],['invlog','سجل الفواتير'],['setup','الإعدادات'],['import','البصمات'],['alerts','التنبيهات'],['events','إجازات ومأموريات'],['exec','لوحة المتابعة']];
+const TABS=[['center','الرئيسية'],['emps','الموظفين'],['slip','كشف الراتب'],['daily','التقرير اليومي'],['monthly','التقرير الشهري'],['ext','عمالة خارجية'],['inv','فاتورة المقاول'],['meal','الوجبات'],['invlog','سجل الفواتير'],['setup','الإعدادات'],['import','البصمات'],['alerts','التنبيهات'],['events','إجازات ومأموريات'],['exec','لوحة المتابعة']];
 const GROUPS=[['home',['center']],['emps',['emps','slip']],['exec',['exec']],['events',['events']],['ext',['ext']],['inv',['inv','meal','invlog']],['reports',['daily','monthly']],['setup',['setup','import','alerts']]];
 const tabLabel=t=>{const f=TABS.filter(x=>x[0]===t)[0];return f?f[1]:t};
 function tabVisible(t){const p=document.querySelector('#tabProbe [data-tab="'+t+'"]');return !!p&&getComputedStyle(p).display!=='none'}

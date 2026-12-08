@@ -2113,11 +2113,12 @@ function mapHeaders(row){
     else if(((/تاريخ|date/.test(n))&&(/بد|تعيين|مباشر|التحاق|عمل|hire|join|start/.test(n)))||/hire|join/.test(n))f='hire';
     else if(/جنس|national/.test(n))f='nat';
     else if(/قسم|dept|department|ادار/.test(n))f='dept';
+    else if(/^(\u0627\u0644)?\u0642\u0637\u0627\u0639$|^sector$/.test(n))f='sector';
     else if(/سعر.*ساعه|ساعه.*سعر|اجر.*ساعه|hourly|rate/.test(n))f='rate';
     else if(/ورديه|shift/.test(n))f='shift';
     else if(/معين|يوميه|نظام|salary|payroll/.test(n))f='pay';
     else if(/نوع العقد|نوع التعاقد|contract ?type|contract_type/.test(n))f='ctype';
-    else if(/^ال?نوع|^الفئه|^type|^kind/.test(n))f='kind';
+    else if(/^(\u0627\u0644)?\u0646\u0648\u0639$|^(\u0627\u0644)?\u0641\u0626\u0647$|^(\u0627\u0644)?\u0641\u0626\u0629$|^type$|^kind$/.test(n))f='kind';
     else if(/كود|رقم الموظف|رقم البصمه|رقم الوظيفي|code|^id$|^no$/.test(n))f='code';
     else if(/اسم|name/.test(n))f='name';
     if(f&&map[f]==null)map[f]=i;

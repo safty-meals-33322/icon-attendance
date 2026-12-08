@@ -3312,9 +3312,12 @@ const pjObj=id=>pjList().find(x=>x.id===id);
 const pjActive=()=>pjList().filter(x=>x.active!==false);
 const pjVal=e=>String((e&&e.proj)||'').trim();
 const pjOf=e=>pjVal(e)||PJ0[0].name;
+const pjTransfers=()=>{try{return Array.isArray(S.pj&&S.pj.transfers)?S.pj.transfers.filter(x=>x&&x.emp&&x.date):[]}catch(e){return []}};
+const pjTfs=e=>pjTransfers().filter(x=>String(x.emp)===String(e&&e.code)).sort((a,b)=>a.date<b.date?-1:1);
+const pjCur=e=>{const l=pjTfs(e);return l.length?(String(l[l.length-1].to||'').trim()||pjOf(e)):pjOf(e)};
 const pjUsed=n=>S.emps.filter(e=>pjOf(e)===n).length;
 let pjT=null,PJE=null,PJA='';
-const pjSave=()=>{clearTimeout(pjT);pjT=setTimeout(()=>{if(!isViewer()&&DB)safe(()=>DB.doc('settings/projects').set({list:pjList()}))},350)};
+const pjSave=()=>{clearTimeout(pjT);pjT=setTimeout(()=>{if(!isViewer()&&DB)safe(()=>DB.doc('settings/projects').set({list:pjList(),transfers:pjTransfers()}))},350)};
 function pjOpts(cur,first,extra){
   const act=pjActive();let h='<option value="">'+first+'</option>';
   act.forEach(p=>{h+='<option value="'+esc(p.name)+'">'+esc(p.name)+'</option>'});
@@ -3341,7 +3344,23 @@ function renderProjects(){
   }).join('');
   box.innerHTML='<h2 style="margin:0 0 6px">'+L2('المشاريع','Projects')+'</h2><p class="muted" style="margin:0 0 10px;font-size:13px">'+L2('أضف المشاريع (المواقع)، وبعدها اختار مشروع كل عامل من قسم الموظفين أو من «تعيين المشروع للمحددين». تعطيل مشروع بيخفيه من الاختيارات الجديدة بس.','Add projects (sites), then set each worker\u2019s project. Disabling only hides it from new picks.')+'</p>'
     +'<div class="tr-add"><div class="field"><label for="pjNewN">'+L2('اسم المشروع','Project name')+'</label><input id="pjNewN"></div><button class="btn primary" data-pja="add|">'+L2('إضافة','Add')+'</button></div>'
-    +(rows||'<div class="empty">'+L2('لا توجد مشاريع بعد.','No projects yet.')+'</div>');
+    +(rows||'<div class="empty">'+L2('لا توجد مشاريع بعد.','No projects yet.')+'</div>')
+    +'<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"><h3 style="margin:0 0 6px;font-size:15px">'+L2('نقل عامل بين المشاريع','Move a worker between projects')+'</h3>'
+    +'<p class="muted" style="margin:0 0 8px;font-size:12.5px">'+L2('اختار العامل وتاريخ النقل والمشروع الجديد. العامل يقدر ينقل أكتر من مرة، وكل نقل بيتسجل بالتاريخ.','Pick the worker, the move date and the new project. A worker can move more than once and every move is kept with its date.')+'</p>'
+    +'<div class="tr-add"><div class="field"><label for="pjTrEmp">'+L2('العامل','Worker')+'</label><select id="pjTrEmp"></select></div>'
+    +'<div class="field"><label for="pjTrDate">'+L2('تاريخ النقل','Move date')+'</label><input type="date" id="pjTrDate"></div>'
+    +'<div class="field"><label for="pjTrTo">'+L2('المشروع الجديد','New project')+'</label><select id="pjTrTo"></select></div>'
+    +'<button class="btn primary" data-pja="tradd|">'+L2('تسجيل النقل','Record the move')+'</button></div>'
+    +pjTrRows()+'</div>';
+  try{const se=$('#pjTrEmp');if(se){const cur=se.value;se.innerHTML=activeEmps().slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar')).map(e=>'<option value="'+esc(e.code)+'">'+esc(e.name)+' — '+L2('حاليًا: ','now: ')+esc(pjCur(e))+'</option>').join('');if(cur)se.value=cur}
+    pjFill('#pjTrTo',L2('اختار المشروع','Choose a project'));
+    const dd=$('#pjTrDate');if(dd&&!dd.value)dd.value=S.date||''}catch(e){}
+}
+function pjTrRows(){
+  const l=pjTransfers().slice().sort((a,b)=>a.date<b.date?1:-1);
+  if(!l.length)return '<div class="empty" style="margin-top:8px">'+L2('لا توجد عمليات نقل مسجلة.','No moves recorded yet.')+'</div>';
+  return l.map(x=>{const e=S.emps.find(y=>String(y.code)===String(x.emp))||{};
+    return '<div class="tr-row"><span class="tr-nm"><b>'+esc(e.name||x.emp)+'</b></span><span class="muted" style="font-size:12.5px">'+L2('من','from')+' '+dmy(x.date)+'</span><span class="pill" style="--c:var(--accent)">'+esc(x.to||'')+'</span><button class="btn sm danger" data-pja="trdel|'+esc(x.id)+'">'+L2('حذف','Delete')+'</button></div>'}).join('');
 }
 $('#pjMgr').addEventListener('click',async e=>{
   const b=e.target.closest('[data-pja]');if(!b||isViewer())return;
@@ -3363,6 +3382,18 @@ $('#pjMgr').addEventListener('click',async e=>{
     renderProjects();renderDaily();renderMonthly();renderExec();renderEmps();return;
   }
   if(op==='toggle'){const p=pjObj(id);if(!p)return;p.active=(p.active===false);pjSave();renderProjects();return}
+  if(op==='tradd'){
+    const emp=$('#pjTrEmp').value,dt=$('#pjTrDate').value,pj=$('#pjTrTo').value;
+    if(!emp||!dt||!pj){toast(L2('اختار العامل والتاريخ والمشروع','Pick the worker, the date and the project'));return}
+    const e=S.emps.find(y=>String(y.code)===String(emp));
+    if(e&&pj===pjCur(e)){toast(L2('العامل بالفعل على المشروع ده','The worker is already on this project'));return}
+    S.pj={list:pjList(),transfers:pjTransfers().concat([{id:'x'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),emp:String(emp),date:dt,to:pj}])};
+    pjSave();renderProjects();renderDaily();renderMonthly();renderExec();toast(L2('تم تسجيل النقل','Move recorded'));return;
+  }
+  if(op==='trdel'){
+    S.pj={list:pjList(),transfers:pjTransfers().filter(x=>String(x.id)!==String(id))};
+    pjSave();renderProjects();renderDaily();renderMonthly();renderExec();toast(L2('تم حذف النقل','Move deleted'));return;
+  }
   if(op==='del'){
     if(PJA!==id){PJA=id;renderProjects();setTimeout(()=>{if(PJA===id){PJA='';renderProjects()}},6000);return}
     PJA='';S.pj={list:pjList().filter(p=>p.id!==id)};pjSave();renderProjects();renderDaily();renderMonthly();renderExec();return;

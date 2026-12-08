@@ -426,6 +426,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
               <div class="field ewide"><label for="eCode">كود البصمة (رقم الموظف على الماكينة)</label><input id="eCode" inputmode="numeric"></div>
               <div class="field"><label for="eName">الاسم</label><input id="eName"></div>
               <div class="field"><label for="eDept">القسم</label><input id="eDept"></div>
+              <div class="field"><label for="eBr">الفرع</label><select id="eBr"><option value="tabuk">تبوك</option><option value="riyadh">الرياض</option></select></div>
               <div class="field"><label for="eNat">الجنسية</label><input id="eNat"></div>
               <div class="field"><label for="eJob">المهنة</label><input id="eJob"></div>
               <div class="field"><label for="eTrade">المهنة</label><select id="eTrade"></select></div>
@@ -578,6 +579,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
         <div class="field" style="margin-bottom:12px"><label>أيام العطلة الأسبوعية</label>
           <div id="sWeek" style="display:flex;flex-wrap:wrap;gap:12px"></div></div>
         <p class="muted" style="margin:0 0 10px;font-size:13px">الوردية الثانية لا تعبر منتصف الليل: كل بصمة تُنسب لتاريخ يومها.</p>
+        <div class="row" style="margin-top:10px"><div class="field" style="flex:1 1 100%"><label>البصمة مفعلة لكل فرع</label><div style="display:flex;gap:18px;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink)"><input type="checkbox" id="sBrTabuk"> تبوك</label><label style="display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink)"><input type="checkbox" id="sBrRiyadh"> الرياض</label></div><div class="muted" style="font-size:12px;margin-top:4px">الفرع اللي البصمة فيه مقفولة مش بيتحسب غياب: بيظهر في العدد بس.</div></div></div>
         <button class="btn primary" id="sSave">حفظ الإعدادات</button>
       </div>
     </div>
@@ -1402,7 +1404,10 @@ function adjBox(r){
   const v=r.adj!=null?(Math.floor(r.adj/60)+':'+pad(r.adj%60)):'';
   return '<div style="margin-top:6px;display:flex;gap:4px;align-items:center;flex-wrap:wrap"><input class="adjin" type="text" inputmode="decimal" style="width:78px;padding:3px 6px" placeholder="ساعات" aria-label="تعديل ساعات العمل" value="'+v+'" data-c="'+esc(r.emp.code)+'" data-d="'+r.date+'"><button class="btn sm adjsv" type="button">تعديل الساعات</button>'+(r.adj!=null?'<span class="muted" style="font-size:12px">معدّلة يدوياً</span>':'')+'</div>';
 }
+function brOf(e){return e&&e.br==='riyadh'?'riyadh':'tabuk'}
+function brPunchOn(b){const bp=(S.cfg&&S.cfg.brpunch)||{};return b==='riyadh'?!!bp.riyadh:bp.tabuk!==false}
 function dayStatus0(e,date){
+  if(!brPunchOn(brOf(e)))return {emp:e,date,key:'noatt',in:null,out:null,late:0,early:0,ot:0,noOut:false,noIn:false,note:'',ext:e.kind==='ext',hours:0,mult:1,wh:0,worked:0,exclDate:''};
   if(exclOn(e,date))return {emp:e,date,key:'excluded',in:null,out:null,late:0,early:0,ot:0,noOut:false,noIn:false,note:'',ext:e.kind==='ext',hours:0,mult:1,wh:0,worked:0,exclDate:e.excl};
   const cfg=S.cfg, sh2=shiftOf(e)==='2';
   const start=toMin(e.start||(sh2?cfg.s2start:cfg.start)), end=toMin(e.end||(sh2?cfg.s2end:cfg.end));
@@ -1572,7 +1577,7 @@ function renderEmps(){
   if(cur)vs.value=cur;
 }
 const empDocId=c=>'e'+c.replace(/[^A-Za-z0-9_-]/g,'_');
-function resetEmpForm(){S.editId=null;try{window.__expxFill(null)}catch(e){}['#eCode','#eName','#eDept','#eStart','#eEnd','#eKind','#eShift','#ePay','#eRate','#eNat','#eJob','#eTrade','#eSup','#eProj','#eRc','#eLv','#eIqx','#eCtx','#ePmx','#eScx','#eIqama','#eHire','#eMail'].forEach(s=>{$(s).value=''});$('#eCode').disabled=false;$('#eFormTitle').textContent='إضافة موظف';$('#eCancel').hidden=true;try{fillExclBox(null)}catch(e){}}
+function resetEmpForm(){S.editId=null;try{window.__expxFill(null)}catch(e){}['#eCode','#eName','#eDept','#eStart','#eEnd','#eKind','#eShift','#ePay','#eRate','#eNat','#eJob','#eTrade','#eSup','#eProj','#eRc','#eLv','#eIqx','#eCtx','#ePmx','#eScx','#eIqama','#eHire','#eMail','#eBr'].forEach(s=>{$(s).value=''});$('#eCode').disabled=false;$('#eFormTitle').textContent='إضافة موظف';$('#eCancel').hidden=true;try{fillExclBox(null)}catch(e){}}
 
 /* ---------- EVENTS ---------- */
 const EVE={mission:'Mission',leave:'Leave',sick:'Sick leave',travel:'Travel',holiday:'Public holiday'};
@@ -1743,7 +1748,7 @@ function renderMonthly0(){
 /* ---------- SETUP ---------- */
 function renderSetup(){
   if(!$('#p-setup').contains(document.activeElement)){
-    $('#sStart').value=S.cfg.start;$('#sEnd').value=S.cfg.end;$('#sGrace').value=S.cfg.grace;$('#sOt').value=S.cfg.ot;$('#sFri').value=S.cfg.fmult;$('#sS2Start').value=S.cfg.s2start;$('#sS2End').value=S.cfg.s2end;$('#sRate').value=S.cfg.hrate||'';$('#sMgr').value=S.cfg.mgr||'';$('#sCc').value=S.cfg.cco||'';
+    $('#sStart').value=S.cfg.start;$('#sEnd').value=S.cfg.end;$('#sGrace').value=S.cfg.grace;$('#sOt').value=S.cfg.ot;$('#sFri').value=S.cfg.fmult;$('#sS2Start').value=S.cfg.s2start;$('#sS2End').value=S.cfg.s2end;$('#sRate').value=S.cfg.hrate||'';{const __bp=S.cfg.brpunch||{tabuk:true,riyadh:false};if($('#sBrTabuk'))$('#sBrTabuk').checked=__bp.tabuk!==false;if($('#sBrRiyadh'))$('#sBrRiyadh').checked=!!__bp.riyadh}$('#sMgr').value=S.cfg.mgr||'';$('#sCc').value=S.cfg.cco||'';
     $('#sWeek').innerHTML=DOW.map((n,i)=>'<label style="display:flex;gap:4px;align-items:center;font-size:14px;color:var(--ink)"><input type="checkbox" data-wd="'+i+'"'+(S.cfg.weekend.indexOf(i)>=0?' checked':'')+'>'+n+'</label>').join('');
   }
 }
@@ -1856,6 +1861,7 @@ $('#eSave').addEventListener('click',async()=>{
   if(!code||!name){toast('الكود والاسم مطلوبان');return}
   if(!S.editId&&empByCode[code]){toast('هذا الكود مسجل للموظف '+empByCode[code].name);return}
   const doc={code,name,dept:$('#eDept').value.trim(),active:true};
+  if($('#eBr'))doc.br=$('#eBr').value||'tabuk';
   if($('#eStart').value)doc.start=$('#eStart').value;
   if($('#eEnd').value)doc.end=$('#eEnd').value;
   if($('#eKind').value)doc.kind=$('#eKind').value;
@@ -1905,7 +1911,7 @@ $('#eBody').addEventListener('click',async e=>{
   if(ed){
     const x=S.emps.find(v=>v.id===ed.dataset.edit);if(!x)return;
     S.editId=x.id;if($('#eProjDate')){$('#eProjDate').value=pjToday();PJED=$('#eProjDate').value}if($('#eProjDateHint'))$('#eProjDateHint').textContent=L2('لو غيّرت المشروع، النقل بيتسجل بالتاريخ ده','If you change the project, the move is recorded on this date');$('#eCode').value=x.code;$('#eCode').disabled=true;$('#eName').value=x.name;$('#eDept').value=x.dept||'';
-    $('#eStart').value=x.start||'';$('#eEnd').value=x.end||'';$('#eKind').value=x.kind||'';$('#eNat').value=x.nat||'';$('#eJob').value=x.job||'';trFill('#eTrade',L2('— بدون —','— none —'),x.trade||'');$('#eSup').value=x.sup||'';$('#eProj').value=x.proj||'';rcEnsure(x.rc);$('#eRc').value=x.rc||'';$('#eLv').value=x.lvb!=null?x.lvb:'';$('#eIqx').value=x.iqx||'';$('#eCtx').value=x.ctx||'';$('#ePmx').value=x.pmx||'';$('#eScx').value=x.scx||'';try{window.__expxFill(x)}catch(e){}$('#eIqama').value=x.iqama||'';$('#eHire').value=x.hire||'';$('#eMail').value=x.email||'';$('#eShift').value=x.shift||'';$('#ePay').value=x.pay||'';$('#eRate').value=x.rate!=null?x.rate:'';$('#eFormTitle').textContent='تعديل موظف';$('#eCancel').hidden=false;
+    $('#eStart').value=x.start||'';$('#eEnd').value=x.end||'';$('#eKind').value=x.kind||'';$('#eNat').value=x.nat||'';$('#eJob').value=x.job||'';trFill('#eTrade',L2('— بدون —','— none —'),x.trade||'');$('#eSup').value=x.sup||'';$('#eProj').value=x.proj||'';rcEnsure(x.rc);$('#eRc').value=x.rc||'';$('#eLv').value=x.lvb!=null?x.lvb:'';$('#eIqx').value=x.iqx||'';$('#eCtx').value=x.ctx||'';$('#ePmx').value=x.pmx||'';$('#eScx').value=x.scx||'';try{window.__expxFill(x)}catch(e){}$('#eIqama').value=x.iqama||'';$('#eHire').value=x.hire||'';$('#eMail').value=x.email||'';$('#eBr').value=x.br||'tabuk';$('#eShift').value=x.shift||'';$('#ePay').value=x.pay||'';$('#eRate').value=x.rate!=null?x.rate:'';$('#eFormTitle').textContent='تعديل موظف';$('#eCancel').hidden=false;
     try{fillExclBox(x)}catch(e){}
     $('#eName').focus();
   }else if(del){
@@ -2072,7 +2078,7 @@ $('#iFile').addEventListener('change',e=>{
 $('#iGo').addEventListener('click',doImport);
 
 /* ---------- Excel employees import ---------- */
-const FLABEL={code:'الكود',name:'الاسم',dept:'القسم',nat:'الجنسية',iqama:'رقم الإقامة',hire:'تاريخ بدء العمل',shift:'الوردية',pay:'نظام الحساب',rate:'سعر الساعة',kind:'النوع',job:'المهنة',sup:'شركة التوريد',iqx:'انتهاء الإقامة',ctx:'انتهاء العقد',pmx:'انتهاء رخصة العمل',lv:'رصيد الإجازات',excl:'تاريخ الاستبعاد',en:'الاسم الإنجليزي',loc:'الموقع',fp:'FP',sector:'القطاع',level:'المستوى',cc:'مركز التكلفة',di:'مباشر/غير مباشر',ctype:'نوع العقد',gender:'الجنس',color:'Colar',dob:'تاريخ الميلاد',ajeer:'تجديد أجير',bank:'رقم الحساب البنكي',phone:'الجوال',passport:'رقم الجواز',passportEx:'انتهاء الجواز',arrive:'تاريخ الوصول',bemail:'إيميل العمل',email:'الإيميل',iqamaTitle:'مسمى الإقامة',excl2:'EX Date 2',notes:'ملاحظات',borderNo:'رقم الحدود',probation:'فترة التجربة',firstHire:'أول تاريخ تعيين'};
+const FLABEL={code:'الكود',br:'الفرع',name:'الاسم',dept:'القسم',nat:'الجنسية',iqama:'رقم الإقامة',hire:'تاريخ بدء العمل',shift:'الوردية',pay:'نظام الحساب',rate:'سعر الساعة',kind:'النوع',job:'المهنة',sup:'شركة التوريد',iqx:'انتهاء الإقامة',ctx:'انتهاء العقد',pmx:'انتهاء رخصة العمل',lv:'رصيد الإجازات',excl:'تاريخ الاستبعاد',en:'الاسم الإنجليزي',loc:'الموقع',fp:'FP',sector:'القطاع',level:'المستوى',cc:'مركز التكلفة',di:'مباشر/غير مباشر',ctype:'نوع العقد',gender:'الجنس',color:'Colar',dob:'تاريخ الميلاد',ajeer:'تجديد أجير',bank:'رقم الحساب البنكي',phone:'الجوال',passport:'رقم الجواز',passportEx:'انتهاء الجواز',arrive:'تاريخ الوصول',bemail:'إيميل العمل',email:'الإيميل',iqamaTitle:'مسمى الإقامة',excl2:'EX Date 2',notes:'ملاحظات',borderNo:'رقم الحدود',probation:'فترة التجربة',firstHire:'أول تاريخ تعيين'};
 /* الأعمدة التي يطلبها في نموذج الإكسل، بنفس ترتيب شيت المعينين */
 const HIS_HEADERS=['No','Code','Code','Visa / Iqama',' Iqama Exp','Status visa','PERMIT EX','Status PERMIT','Contract Exp','Status Contract ','Location','Status','FP','Arabic Names','English Name','Sector','Department','Position','Level','Cost Center','Direct /\nIndirect','Nationality','Contract Type','Gender','Colar','Birthday','Hiring Date','Age','EX','Ajeer Renewal','Bank account number','Phone Number','Pasport No','Passport Ex.Date','Arrive Date','Business Email','Email','Iqama Title','EX Date','EX Date 2','Notes','رقم الحدود','Probation Period','First Hiring Date','Vacation Balance'];
 /* قاموس صريح لعناوين شيت المعينين. القيمة '' تعني عمود مقروء لكن متجاهل (محسوب أو لا مكان له). */
@@ -2086,6 +2092,7 @@ function mapHeaders(row){
     if(Object.prototype.hasOwnProperty.call(HIS_MAP,n)){const hf=HIS_MAP[n];if(hf&&map[hf]==null)map[hf]=i;return}
     if(/^بريد العمل$|^ايميل العمل$|^business ?e-?mail$/.test(n)){if(map.bemail==null)map.bemail=i;return}
     if(/ايميل|بريد|e-?mail/.test(n)){if(map.email==null)map.email=i;return}
+    if(/^الفرع$|^فرع$|^branch$|^br$/.test(n)){if(map.br==null)map.br=i;return}
     let f=null;
     if(/توريد|مورد|supplier|contractor/.test(n))f='sup';
     else if(/مهن|وظيف|job|profession|trade/.test(n))f='job';
@@ -2134,6 +2141,7 @@ function parseWorkbook(buf){
     if(g('ctype'))o.ctype=g('ctype');if(g('gender'))o.gender=g('gender');if(g('color'))o.color=g('color');
     if(g('ajeer'))o.ajeer=g('ajeer');if(g('bank'))o.bank=g('bank');if(g('phone'))o.phone=g('phone');
     if(g('passport'))o.passport=g('passport');if(g('bemail'))o.bemail=g('bemail');if(g('email'))o.email=g('email');
+    if(g('br'))o.br=/ريا|riy/i.test(g('br'))?'riyadh':'tabuk';
     if(g('iqamaTitle'))o.iqamaTitle=g('iqamaTitle');if(g('notes'))o.notes=g('notes');
     if(g('borderNo'))o.borderNo=g('borderNo');if(g('probation'))o.probation=g('probation');
     if(g('excl2'))o.excl2=g('excl2');
@@ -2250,7 +2258,7 @@ setTimeout(zkRefresh,1500);
 $('#sSave').addEventListener('click',async()=>{
   if(!needDb())return;
   const wk=$$('#sWeek input:checked').map(i=>+i.dataset.wd);
-  const cfg={start:$('#sStart').value||DEF.start,end:$('#sEnd').value||DEF.end,grace:Math.max(0,+$('#sGrace').value||0),ot:Math.max(0,+$('#sOt').value||0),fmult:Math.max(1,+$('#sFri').value||2),s2start:$('#sS2Start').value||DEF.s2start,s2end:$('#sS2End').value||DEF.s2end,hrate:Math.max(0,+$('#sRate').value||0),weekend:wk,mgr:($('#sMgr').value||'').trim(),cco:($('#sCc').value||'').trim()};
+  const cfg={brpunch:{tabuk:!!(($('#sBrTabuk')||{}).checked),riyadh:!!(($('#sBrRiyadh')||{}).checked)},start:$('#sStart').value||DEF.start,end:$('#sEnd').value||DEF.end,grace:Math.max(0,+$('#sGrace').value||0),ot:Math.max(0,+$('#sOt').value||0),fmult:Math.max(1,+$('#sFri').value||2),s2start:$('#sS2Start').value||DEF.s2start,s2end:$('#sS2End').value||DEF.s2end,hrate:Math.max(0,+$('#sRate').value||0),weekend:wk,mgr:($('#sMgr').value||'').trim(),cco:($('#sCc').value||'').trim()};
   if(await safe(()=>DB.doc('settings/main').set(cfg)))toast('تم حفظ الإعدادات');
 });
 function lastWorkday(){let d=TODAY;for(let i=0;i<7;i++){if(S.cfg.weekend.indexOf(parseYmd(d).getDay())<0)return d;d=addDays(d,-1)}return TODAY}

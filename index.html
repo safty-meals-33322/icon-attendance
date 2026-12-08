@@ -234,6 +234,11 @@ pre{direction:ltr;text-align:left;overflow-x:auto;background:color-mix(in srgb,v
 .mact{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:end}
 #p-monthly h2{font-size:17px}
 @media (max-width:700px){.mf{grid-template-columns:repeat(2,1fr)}.mact .dnav{margin-inline-start:0!important}}
+#tabs button[hidden]{display:none!important}
+#subTabs{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding:8px 2px 2px;margin-top:4px;border-top:1px dashed var(--line)}
+#subTabs[hidden]{display:none!important}
+#subTabs button{padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:9px;cursor:pointer;white-space:nowrap}
+#subTabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 @media (max-width:700px){.dfilt{grid-template-columns:repeat(2,1fr);flex-basis:100%}.dact{margin-inline-start:0}.brand .logo{height:44px}.brand p{display:none}.brand h1{font-size:18px}.tabs button[role="tab"]{padding:5px 10px;font-size:12.5px}}
 
 /* executive dashboard + readability polish (added) */
@@ -299,17 +304,17 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
   <div id="rsBox" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px"><div class="card" style="max-width:440px;width:100%;margin:0;max-height:90vh;overflow:auto"><h3 style="margin-top:0">استرجاع نسخة احتياطية</h3><div id="rsMsg" style="margin-bottom:14px;line-height:1.7;overflow-wrap:anywhere"></div><div class="row" style="gap:8px"><button class="btn primary" id="rsOk">استرجاع واستبدال البيانات</button><button class="btn" id="rsNo">إلغاء</button></div></div></div>
 
   <div class="tabs" role="tablist" id="tabs">
-    <button role="tab" data-tab="center" aria-selected="false">الرئيسية</button>
-    <button role="tab" data-tab="daily" aria-selected="true">تقرير اليوم</button>
-    <button role="tab" data-tab="ext" aria-selected="false">عمالة خارجية</button>
-    <button role="tab" data-tab="inv" aria-selected="false">فاتورة المقاول</button>
-    <button role="tab" data-tab="meal" aria-selected="false">الوجبات</button>
-    <button role="tab" data-tab="invlog" aria-selected="false">سجل الفواتير</button>
-    <button role="tab" data-tab="import" aria-selected="false">البصمات</button>
-    <button role="tab" data-tab="monthly" aria-selected="false">التقرير الشهري</button>
-    <button role="tab" data-tab="events" aria-selected="false">إجازات ومأموريات</button>
-    <button role="tab" data-tab="exec" aria-selected="false">لوحة المتابعة</button>
+    <button role="tab" data-grp="home" aria-selected="false">الرئيسية</button>
+    <button role="tab" data-grp="emps" aria-selected="false">الموظفين</button>
+    <button role="tab" data-grp="reports" aria-selected="true">التقارير</button>
+    <button role="tab" data-grp="ext" aria-selected="false">عمالة خارجية</button>
+    <button role="tab" data-grp="inv" aria-selected="false">الفواتير</button>
+    <button role="tab" data-grp="setup" aria-selected="false">الإعدادات</button>
+    <button role="tab" data-grp="events" aria-selected="false">إجازات ومأموريات</button>
+    <button role="tab" data-grp="exec" aria-selected="false">لوحة المتابعة</button>
+    <div id="subTabs" role="tablist" hidden></div>
   </div>
+  <div id="tabProbe" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"><span data-tab="center"></span><span data-tab="emps"></span><span data-tab="slip"></span><span data-tab="daily"></span><span data-tab="monthly"></span><span data-tab="ext"></span><span data-tab="inv"></span><span data-tab="meal"></span><span data-tab="invlog"></span><span data-tab="setup"></span><span data-tab="import"></span><span data-tab="alerts"></span><span data-tab="events"></span><span data-tab="exec"></span></div>
 
   <!-- DAILY -->
   <section class="panel" id="p-daily">
@@ -357,10 +362,6 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <button class="btn sm primary" data-cc="summary">الملخص</button>
       <button class="btn sm" data-cc="charts">الرسوم والتحليلات</button>
       <button class="btn sm" data-cc="trades">المهن</button>
-      <button class="btn sm" data-cc="alerts">التنبيهات <span class="al-badge" id="alBadge" hidden>0</span></button>
-      <button class="btn sm cc-admin" data-cc="workers">الموظفين</button>
-      <button class="btn sm cc-admin" data-cc="settings">الإعدادات</button>
-      <button class="btn sm" data-cc="slip" id="slipNavBtn">كشف راتب</button>
     </nav>
     <details class="cc-sec" id="cc-summary"><summary><span>الملخص · لوحة التحكم</span></summary>
 <div class="cc-body" id="p-ctl">
@@ -391,22 +392,10 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
   </div>
     <div class="cc-body" id="trCharts"></div>
     </details>
-    <details class="cc-sec" id="cc-alerts"><summary><span>التنبيهات</span></summary>
-      <div class="cc-body">
-        <div class="al-filters">
-          <div class="field"><label for="alFrom">من تاريخ</label><input type="date" id="alFrom"></div>
-          <div class="field"><label for="alTo">إلى تاريخ</label><input type="date" id="alTo"></div>
-          <div class="field"><label for="alTrade">المهنة</label><select id="alTrade"></select></div>
-          <div class="field"><label for="alType">النوع</label><select id="alType"></select></div>
-          <div class="field"><label for="alSt">الحالة</label><select id="alSt"></select></div>
-        </div>
-        <div id="alInfo" class="muted" style="font-size:13px;margin:0 0 8px"></div>
-        <div style="margin:0 0 8px"><button class="btn sm" id="alAll" type="button">تم حل كل المعروض</button></div>
-        <div id="alList"></div>
-      </div>
-    </details>
-    <details class="cc-sec cc-admin" id="cc-workers"><summary><span>الموظفين</span></summary>
-<div class="cc-body" id="p-emps">
+
+  <!-- EMPLOYEES (own tab) -->
+  <section class="panel" id="p-emps" hidden>
+    <div class="cc-body">
     <div class="grid2">
       <div class="card">
         <h2 id="eFormTitle">إضافة موظف</h2>
@@ -476,10 +465,28 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div class="tablebox"><table><thead><tr><th><input type="checkbox" class="chk" id="eAll" aria-label="تحديد الكل"></th><th>الكود</th><th>الاسم</th><th>القسم</th><th>الجنسية</th><th>رقم الإقامة</th><th>بدء العمل</th><th>الوردية</th><th>النظام</th><th>سعر الساعة</th><th>الدوام</th><th></th></tr></thead><tbody id="eBody"></tbody></table></div>
     <div id="ePager" class="row" style="display:none;align-items:center;gap:8px;margin:10px 0 0"></div>
     <div id="pjTrHost"></div>
-  </div>
-    </details>
-    <details class="cc-sec cc-admin" id="cc-settings"><summary><span>الإعدادات</span></summary>
-<div class="cc-body" id="p-setup">
+    </div>
+  </section>
+
+  <!-- ALERTS (own tab) -->
+  <section class="panel" id="p-alerts" hidden>
+      <div class="cc-body">
+        <div class="al-filters">
+          <div class="field"><label for="alFrom">من تاريخ</label><input type="date" id="alFrom"></div>
+          <div class="field"><label for="alTo">إلى تاريخ</label><input type="date" id="alTo"></div>
+          <div class="field"><label for="alTrade">المهنة</label><select id="alTrade"></select></div>
+          <div class="field"><label for="alType">النوع</label><select id="alType"></select></div>
+          <div class="field"><label for="alSt">الحالة</label><select id="alSt"></select></div>
+        </div>
+        <div id="alInfo" class="muted" style="font-size:13px;margin:0 0 8px"></div>
+        <div style="margin:0 0 8px"><button class="btn sm" id="alAll" type="button">تم حل كل المعروض</button></div>
+        <div id="alList"></div>
+      </div>
+  </section>
+
+  <!-- SETTINGS (own tab) -->
+  <section class="panel" id="p-setup" hidden>
+    <div class="cc-body">
     <div class="card" id="bkCard">
       <h2>النسخ الاحتياطى والاسترجاع</h2>
       <p class="muted" style="margin:0 0 10px;font-size:13px">النسخة السريعة تحفظ بيانات البرنامج فقط. النسخة الكاملة تضيف صور ومسح فواتير المقاولين، فيكون الملف أكبر.</p>
@@ -557,24 +564,11 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <div class="tablebox"><table><thead><tr><th>الاسم</th><th>الجهاز</th><th>الحالة</th><th></th></tr></thead><tbody id="accBody"></tbody></table></div>
       <p class="muted" style="font-size:13px;margin-bottom:0">أي جهاز يفتح الرابط للمرة الأولى يظهر هنا كطلب. لن يظهر له تسجيل الدخول إلا بعد قبولك. الإشعار يصل لك فقط والصفحة مفتوحة عندك.</p>
     </div>
-  </div>
         <div class="cc-body" id="trMgr"></div>
         <div class="cc-body" id="pjMgr"></div>
     <div class="cc-body" id="alRules"></div>
-    </details>
-    <details class="cc-sec" id="cc-slip"><summary><span>كشف راتب · اختيار العامل والشهر</span></summary>
-<div class="cc-body">
-    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
-      <div class="field" style="flex:1 1 240px"><label for="hsQ">بحث: الاسم أو الكود أو رقم الإقامة</label><input id="hsQ" autocomplete="off"></div>
-      <div class="field" style="flex:1 1 280px"><label for="hsEmp">العامل</label><select id="hsEmp"></select><span class="muted" id="hsCount" style="display:block;font-size:12px;margin-top:4px"></span></div>
-      <div class="field"><label for="hsMonth">الشهر</label><input type="month" id="hsMonth"></div>
-      <button class="btn primary" id="hsPrint">طباعة الكشف</button>
-      <button class="btn" id="hsPrintAll">طباعة كل الكشوف</button>
     </div>
-    <p class="muted" id="hsNote" style="font-size:13px;margin:8px 0 0"></p>
-    <div id="hsBox" style="margin-top:12px"></div>
-  </div>
-    </details>
+  </section>
   </section>
 
 
@@ -757,7 +751,18 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
   </section>
 
   <section class="panel" id="p-slip" hidden>
-    <div class="card">
+<div class="cc-body">
+    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
+      <div class="field" style="flex:1 1 240px"><label for="hsQ">بحث: الاسم أو الكود أو رقم الإقامة</label><input id="hsQ" autocomplete="off"></div>
+      <div class="field" style="flex:1 1 280px"><label for="hsEmp">العامل</label><select id="hsEmp"></select><span class="muted" id="hsCount" style="display:block;font-size:12px;margin-top:4px"></span></div>
+      <div class="field"><label for="hsMonth">الشهر</label><input type="month" id="hsMonth"></div>
+      <button class="btn primary" id="hsPrint">طباعة الكشف</button>
+      <button class="btn" id="hsPrintAll">طباعة كل الكشوف</button>
+    </div>
+    <p class="muted" id="hsNote" style="font-size:13px;margin:8px 0 0"></p>
+    <div id="hsBox" style="margin-top:12px"></div>
+  </div>
+    <div class="card" hidden>
       <h2>كشف راتب</h2>
       <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
         <div class="field" style="flex:1 1 280px"><label for="slipEmp">العامل</label><select id="slipEmp"></select></div>
@@ -1711,13 +1716,42 @@ function renderKill(){
 }
 function renderAll(){renderDaily();renderEmps();renderExt();renderInv();renderMeal();renderInvLog();renderTicker();renderLinks();renderMgmt();renderCtl();renderTrades();renderProjects();renderAlerts();bkRenderInfo();renderEvents();renderMonthly();renderSetup();renderKill();if(window.__hsRefresh)window.__hsRefresh();if(typeof renderExec==="function")renderExec()}
 
-/* ---------- tabs ---------- */
+/* ---------- tabs (grouped) ---------- */
+const TABS=[['center','الرئيسية'],['emps','الموظفين'],['slip','كشف الراتب'],['daily','تقرير اليوم'],['monthly','التقرير الشهري'],['ext','عمالة خارجية'],['inv','فاتورة المقاول'],['meal','الوجبات'],['invlog','سجل الفواتير'],['setup','الإعدادات'],['import','البصمات'],['alerts','التنبيهات'],['events','إجازات ومأموريات'],['exec','لوحة المتابعة']];
+const GROUPS=[['home',['center']],['emps',['emps','slip']],['reports',['daily','monthly']],['ext',['ext']],['inv',['inv','meal','invlog']],['setup',['setup','import','alerts']],['events',['events']],['exec',['exec']]];
+const tabLabel=t=>{const f=TABS.filter(x=>x[0]===t)[0];return f?f[1]:t};
+function tabVisible(t){const p=document.querySelector('#tabProbe [data-tab="'+t+'"]');return !!p&&getComputedStyle(p).display!=='none'}
+function grpOf(t){for(let i=0;i<GROUPS.length;i++)if(GROUPS[i][1].indexOf(t)>=0)return GROUPS[i];return null}
+function refreshTabs(){
+  GROUPS.forEach(g=>{const b=document.querySelector('#tabs button[data-grp="'+g[0]+'"]');if(b)b.hidden=!g[1].some(tabVisible)});
+  const cur=grpOf(S.tab)||GROUPS[0];
+  const vis=cur[1].filter(tabVisible);
+  if(vis.length&&vis.indexOf(S.tab)<0){setTab(vis[0]);return}
+  const box=$('#subTabs');
+  if(!box)return;
+  if(vis.length<2){box.hidden=true;box.innerHTML=''}
+  else{box.hidden=false;box.innerHTML=vis.map(t=>'<button role="tab" data-tab="'+t+'" aria-selected="'+String(t===S.tab)+'">'+esc(tabLabel(t))+'</button>').join('')}
+  const cg=grpOf(S.tab);
+  document.querySelectorAll('#tabs button[data-grp]').forEach(b=>b.setAttribute('aria-selected',String(!!cg&&b.dataset.grp===cg[0])));
+}
 function setTab(t){
   S.tab=t;
-  $$('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
+  $$('#tabs button[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
   $$('.panel').forEach(p=>{p.hidden=p.id!=='p-'+t});
+  try{refreshTabs()}catch(e){}
 }
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)setTab(b.dataset.tab)});
+$('#tabs').addEventListener('click',e=>{
+  const g=e.target.closest('button[data-grp]');
+  if(g){
+    const grp=GROUPS.filter(x=>x[0]===g.dataset.grp)[0];if(!grp)return;
+    const vis=grp[1].filter(tabVisible);if(!vis.length)return;
+    if(vis.indexOf(S.tab)<0)setTab(vis[0]);else setTab(S.tab);
+    try{location.hash=S.tab}catch(x){}
+    return;
+  }
+  const b=e.target.closest('button[data-tab]');
+  if(b){setTab(b.dataset.tab);try{location.hash=b.dataset.tab}catch(x){}}
+});
 
 /* ---------- daily events ---------- */
 $('#dDate').addEventListener('change',e=>{if(e.target.value){S.date=e.target.value;S.dateAuto=(e.target.value===TODAY);renderDaily()}});
@@ -2099,7 +2133,7 @@ $('#kGo').addEventListener('click',async()=>{
 /* ---------- external workers events ---------- */
 $('#wDate').addEventListener('change',e=>{if(e.target.value){S.wDate=e.target.value;renderExt()}});
 $('#wMonth').addEventListener('change',renderExt);
-$('#wAddWorker').addEventListener('click',()=>{ccOpen('workers');resetEmpForm();$('#eKind').value='ext';$('#eCode').focus()});
+$('#wAddWorker').addEventListener('click',()=>{if(!isAdmin())return;setTab('emps');resetEmpForm();$('#eKind').value='ext';$('#eCode').focus()});
 
 /* ---------- monthly events ---------- */
 $('#mMonth').addEventListener('change',renderMonthly);
@@ -2603,7 +2637,7 @@ const uid=u=>hx(new TextEncoder().encode(u));
 let DEV;try{DEV=localStorage.getItem('did')}catch(e){}
 if(!DEV){DEV=hx(crypto.getRandomValues(new Uint8Array(8)));try{localStorage.setItem('did',DEV)}catch(e){}}
 const devInfo=()=>(navigator.platform||'')+' · '+((navigator.userAgent.match(/(Edg|Chrome|Firefox|Safari)\/\d+/)||[''])[0]);
-function applyAuth(){const on=!!AUTH.user;if(on)setTimeout(hashTab,0);document.body.classList.toggle('locked',!on);document.body.classList.toggle('viewer',on&&AUTH.user.role!=='admin'&&AUTH.user.role!=='full');document.body.classList.toggle('full',on&&AUTH.user.role==='full');document.body.classList.toggle('sup',on&&AUTH.user.role==='supervisor');$('#outBtn').hidden=!on;$('#outName').textContent=on?'('+AUTH.user.u+')':''}
+function applyAuth(){const on=!!AUTH.user;if(on)setTimeout(hashTab,0);document.body.classList.toggle('locked',!on);document.body.classList.toggle('viewer',on&&AUTH.user.role!=='admin'&&AUTH.user.role!=='full');document.body.classList.toggle('full',on&&AUTH.user.role==='full');document.body.classList.toggle('sup',on&&AUTH.user.role==='supervisor');$('#outBtn').hidden=!on;$('#outName').textContent=on?'('+AUTH.user.u+')':'';try{refreshTabs()}catch(e){}}
 function renderLogin(){
   const us=AUTH.users,first=!!us&&(window.IK&&window.IK.firstRun?window.IK.firstRun():!us.length),dev=AUTH.access&&AUTH.access.find(x=>x.id===DEV);
   const rej=!!(dev&&dev.status==='rejected')&&!first;
@@ -3389,7 +3423,7 @@ function renderCtl(){
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b&&b.dataset.tab==='center')renderCtl()});
 
 /* ---------- control center (merged tab) ---------- */
-const CC={summary:'cc-summary',charts:'cc-charts',alerts:'cc-alerts',workers:'cc-workers',settings:'cc-settings',slip:'cc-slip'},CCD={slip:1,summary:1,charts:1,alerts:1,workers:0,settings:0};
+const CC={summary:'cc-summary',charts:'cc-charts'},CCD={summary:1,charts:1};
 const ccSt=()=>{try{return JSON.parse(localStorage.getItem('ccOpen')||'{}')}catch(e){return{}}};
 function ccMark(k){$$('#ccNav [data-cc]').forEach(b=>b.classList.toggle('primary',b.dataset.cc===k))}
 function ccOpen(k){
@@ -3812,17 +3846,16 @@ const APP_URL='https://claude.ai/artifact/Nqm9vt6dcddYANAMe9J17s';
 function renderLinks(){
   const b=$('#lkBody');if(!b)return;
   const SEC={summary:'الملخص',charts:'الرسوم والتحليلات',trades:'المهن',alerts:'التنبيهات',workers:'الموظفين',settings:'الإعدادات'},rows=[['البرنامج (الصفحة الرئيسية)',APP_URL]];
-  $$('#tabs button[data-tab]').forEach(x=>{const n=(x.childNodes[0]?x.childNodes[0].textContent:x.textContent).trim();rows.push([n,APP_URL+'#'+x.dataset.tab]);if(x.dataset.tab==='center')Object.keys(SEC).forEach(k=>rows.push(['↳ '+n+' ← '+SEC[k],APP_URL+'#center-'+k]))});
+  TABS.forEach(x=>{const n=x[1];rows.push([n,APP_URL+'#'+x[0]]);if(x[0]==='center')Object.keys(SEC).forEach(k=>rows.push(['↳ '+n+' ← '+SEC[k],APP_URL+'#center-'+k]))});
   b.innerHTML=rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td style="direction:ltr;font-size:12px;word-break:break-all">'+esc(r[1])+'</td><td><button class="btn sm" data-lk="'+esc(r[1])+'">نسخ</button> <a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(r[0]+'\n'+r[1])+'">واتساب</a></td></tr>').join('');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lk]');if(b)copyText(b.dataset.lk)});
-const OLDH={ctl:'summary',mgmt:'charts',emps:'workers',setup:'settings'};
+const OLDH={ctl:'summary',mgmt:'charts'};
 function hashTab(){
   const h=location.hash.slice(1);if(!h)return;
   let sec=null,tab=h;
   if(h.indexOf('center-')===0){sec=h.slice(7);tab='center'}else if(OLDH[h]){sec=OLDH[h];tab='center'}
-  const b=document.querySelector('#tabs button[data-tab="'+tab+'"]');
-  if(!b||b.offsetParent===null)return;
+  if(!TABS.some(x=>x[0]===tab)||!tabVisible(tab))return;
   if(S.tab!==tab){setTab(tab);renderMgmt();renderCtl();renderTrades();renderAlerts();if(tab==='exec')exRefresh()}
   if(sec&&(CC[sec]||sec==='trades'))ccOpen(sec);
 }

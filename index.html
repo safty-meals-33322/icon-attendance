@@ -406,29 +406,76 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div class="grid2">
       <div class="card">
         <h2 id="eFormTitle">إضافة موظف</h2>
-        <div class="row">
-          <div class="field"><label for="eCode">كود البصمة (رقم الموظف على الماكينة)</label><input id="eCode" inputmode="numeric"></div>
-          <div class="field"><label for="eName">الاسم</label><input id="eName"></div>
-          <div class="field"><label for="eDept">القسم</label><input id="eDept"></div>
-          <div class="field"><label for="eStart">بداية الدوام</label><input type="time" id="eStart"></div>
-          <div class="field"><label for="eEnd">نهاية الدوام</label><input type="time" id="eEnd"></div>
-          <div class="field"><label for="eKind">النوع</label><select id="eKind"><option value="">موظف</option><option value="ext">عمالة خارجية</option></select></div>
-          <div class="field"><label for="eShift">الوردية</label><select id="eShift"><option value="">الأولى (افتراضي)</option><option value="2">الثانية</option></select></div>
-          <div class="field"><label for="ePay">نظام الحساب</label><select id="ePay"><option value="">غير محدد</option><option value="monthly">معين</option><option value="daily">يومية</option></select></div>
-          <div class="field"><label for="eRate">سعر الساعة</label><input type="number" id="eRate" min="0" step="0.01" inputmode="decimal"></div>
-          <div class="field"><label for="eNat">الجنسية</label><input id="eNat"></div><div class="field"><label for="eJob">المهنة</label><input id="eJob"></div><div class="field"><label for="eSup">شركة توريد العمالة</label><input id="eSup"></div><div class="field"><label for="eProj">المشروع</label><select id="eProj"><option value="">بدون مشروع</option></select></div><div class="field"><label for="eProjDate">تاريخ النقل — يوم/شهر/سنة</label><input type="date" id="eProjDate" style="min-height:40px"><div class="muted" id="eProjDateHint" style="font-size:11.5px"></div></div><div class="field"><label for="eRc">جهة التعيين</label><select id="eRc"><option value="">بدون (عمالة خارجية)</option></select></div><div class="field"><label for="eLv">رصيد الإجازات (يوم)</label><input id="eLv" type="number" step="0.5" inputmode="decimal"></div><div class="field"><label for="eIqx">انتهاء الإقامة (للموظف)</label><input id="eIqx" type="date"></div><div class="field"><label for="eCtx">انتهاء العقد (للموظف)</label><input id="eCtx" type="date"></div><div class="field"><label for="ePmx">انتهاء رخصة العمل (للموظف)</label><input id="ePmx" type="date"></div><div class="field"><label for="eScx">انتهاء كارنيه هيئة المهندسين السعودية (للموظف)</label><input id="eScx" type="date"></div><div id="eExpX" style="display:contents"></div><div class="field"><label for="eTrade">المهنة</label><select id="eTrade"></select></div>
-          <div class="field"><label for="eIqama">رقم الإقامة</label><input id="eIqama" inputmode="numeric"></div>
-          <div class="field"><label for="eHire">تاريخ بدء العمل</label><input type="date" id="eHire"></div>
-          <div class="field"><label for="eMail">الإيميل (اختياري)</label><input id="eMail" type="email" dir="ltr" placeholder="name@company.com" autocomplete="off"></div>
+        <style>
+        #p-emps .eform .esec{margin:0 0 14px}
+        #p-emps .eform .esec+.esec{border-top:1px solid #e2e8f0;padding-top:14px}
+        #p-emps .eform .esh{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;color:#0c4470;margin:0 0 10px}
+        #p-emps .eform .esh:before{content:"";width:4px;height:15px;border-radius:2px;background:#0c4470;display:inline-block;flex:0 0 auto}
+        #p-emps .eform .egrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px 14px;align-items:start}
+        #p-emps .eform .field{margin:0;min-width:0}
+        #p-emps .eform .field>label{display:block;font-size:11.5px;line-height:15px;font-weight:600;color:#43536a;margin:0 0 5px;white-space:nowrap;overflow:visible}
+        #p-emps .eform .field>input,#p-emps .eform .field>select{height:40px;min-height:40px;box-sizing:border-box;width:100%}
+        #p-emps .eform .ewide{grid-column:span 2}
+        @media (max-width:640px){#p-emps .eform .egrid{grid-template-columns:1fr}#p-emps .eform .ewide{grid-column:auto}}
+        </style>
+        <div class="eform">
+          <div class="esec">
+            <div class="esh">البيانات الأساسية</div>
+            <div class="egrid">
+              <div class="field ewide"><label for="eCode">كود البصمة (رقم الموظف على الماكينة)</label><input id="eCode" inputmode="numeric"></div>
+              <div class="field"><label for="eName">الاسم</label><input id="eName"></div>
+              <div class="field"><label for="eDept">القسم</label><input id="eDept"></div>
+              <div class="field"><label for="eNat">الجنسية</label><input id="eNat"></div>
+              <div class="field"><label for="eJob">المهنة</label><input id="eJob"></div>
+              <div class="field"><label for="eTrade">المهنة</label><select id="eTrade"></select></div>
+            </div>
+          </div>
+          <div class="esec">
+            <div class="esh">الدوام</div>
+            <div class="egrid">
+              <div class="field"><label for="eStart">بداية الدوام</label><input type="time" id="eStart"></div>
+              <div class="field"><label for="eEnd">نهاية الدوام</label><input type="time" id="eEnd"></div>
+              <div class="field"><label for="eShift">الوردية</label><select id="eShift"><option value="">الأولى (افتراضي)</option><option value="2">الثانية</option></select></div>
+              <div class="field"><label for="eKind">النوع</label><select id="eKind"><option value="">موظف</option><option value="ext">عمالة خارجية</option></select></div>
+            </div>
+          </div>
+          <div class="esec">
+            <div class="esh">التعيين والأجر</div>
+            <div class="egrid">
+              <div class="field"><label for="eRc">جهة التعيين</label><select id="eRc"><option value="">بدون (عمالة خارجية)</option></select></div>
+              <div class="field"><label for="ePay">نظام الحساب</label><select id="ePay"><option value="">غير محدد</option><option value="monthly">معين</option><option value="daily">يومية</option></select></div>
+              <div class="field"><label for="eRate">سعر الساعة</label><input type="number" id="eRate" min="0" step="0.01" inputmode="decimal"></div>
+              <div class="field"><label for="eProj">المشروع</label><select id="eProj"><option value="">بدون مشروع</option></select></div>
+              <div class="field"><label for="eSup">شركة توريد العمالة</label><input id="eSup"></div>
+            </div>
+          </div>
+          <div class="esec">
+            <div class="esh">المستندات والتواريخ</div>
+            <div class="egrid">
+              <div class="field"><label for="eProjDate">تاريخ النقل — يوم/شهر/سنة</label><input type="date" id="eProjDate" style="min-height:40px"><div class="muted" id="eProjDateHint" style="font-size:11.5px"></div></div>
+              <div class="field"><label for="eHire">تاريخ بدء العمل</label><input type="date" id="eHire"></div>
+              <div class="field"><label for="eIqx">انتهاء الإقامة (للموظف)</label><input id="eIqx" type="date"></div>
+              <div class="field"><label for="eIqama">رقم الإقامة</label><input id="eIqama" inputmode="numeric"></div>
+              <div class="field"><label for="eCtx">انتهاء العقد (للموظف)</label><input id="eCtx" type="date"></div>
+              <div class="field"><label for="ePmx">انتهاء رخصة العمل (للموظف)</label><input id="ePmx" type="date"></div>
+              <div class="field ewide"><label for="eScx">انتهاء كارنيه هيئة المهندسين السعودية (للموظف)</label><input id="eScx" type="date"></div>
+              <div class="field"><label for="eLv">رصيد الإجازات (يوم)</label><input id="eLv" type="number" step="0.5" inputmode="decimal"></div>
+              <div id="eExpX" style="display:contents"></div>
+            </div>
+          </div>
+          <div class="esec">
+            <div class="esh">التواصل والاستبعاد</div>
+            <div class="egrid">
+              <div class="field"><label for="eMail">الإيميل (اختياري)</label><input id="eMail" type="email" dir="ltr" placeholder="name@company.com" autocomplete="off"></div>
+              <div class="field"><label for="eExclDate">تاريخ الاستبعاد</label><input type="date" id="eExclDate"></div>
+              <div class="field"><label for="eExclReason">سبب الاستبعاد (اختياري)</label><input id="eExclReason" placeholder="مثال: انتهاء العقد أو استقالة"></div>
+              <div class="field" id="eExclRow" style="justify-content:flex-end"><label aria-hidden="true">&nbsp;</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="eExclSave" type="button">استبعاد العامل</button><button class="btn" id="eExclUndo" type="button" hidden>إلغاء الاستبعاد</button></div></div>
+              <div id="eExpAdd" style="display:contents"></div>
+            </div>
+            <p class="muted" id="eExclState" style="margin:8px 0 0;font-size:13px"></p>
+          </div>
         </div>
-        <div class="row" id="eExclRow" style="align-items:flex-end">
-          <div class="field"><label for="eExclDate">تاريخ الاستبعاد</label><input type="date" id="eExclDate"></div>
-          <div class="field"><label for="eExclReason">سبب الاستبعاد (اختياري)</label><input id="eExclReason" placeholder="مثال: انتهاء العقد أو استقالة"></div>
-          <button class="btn" id="eExclSave" type="button">استبعاد العامل</button>
-          <button class="btn" id="eExclUndo" type="button" hidden>إلغاء الاستبعاد</button>
-        </div>
-        <p class="muted" id="eExclState" style="margin:0 0 10px;font-size:13px"></p>
-        <div class="row">
+        <div class="row" style="margin-top:12px">
           <button class="btn primary" id="eSave">حفظ</button>
           <button class="btn" id="eCancel" hidden>إلغاء التعديل</button>
         </div>
@@ -6229,8 +6276,7 @@ function xs(){return (S.expx||[])}
 function renderExpX(){
   var box=document.getElementById('eExpX');if(!box)return;
   var keep={};[].forEach.call(box.querySelectorAll('input[data-expx]'),function(i){keep[i.dataset.expx]=i.value});
-  box.innerHTML=xs().map(function(x){return '<div class="field"><label for="eXp_'+esc(x.id)+'">'+esc(x.ar)+'</label><div style="display:flex;gap:4px"><input type="date" id="eXp_'+esc(x.id)+'" data-expx="'+esc(x.id)+'" style="flex:1">'+(admin()?'<button type="button" class="btn sm" data-expxdel="'+esc(x.id)+'" title="حذف الحقل" aria-label="حذف الحقل">×</button>':'')+'</div></div>'}).join('')
-   +(admin()?'<div class="field" style="grid-column:1/-1"><label for="eXpNew">حقل تاريخ انتهاء جديد (ينبّه قبل 60 يوم من تاريخه، للموظفين الدائمين)</label><div style="display:flex;gap:6px"><input id="eXpNew" placeholder="مثال: شهادة السلامة" style="flex:1"><button type="button" class="btn sm" id="eXpAdd">إضافة الحقل</button></div></div>':'');
+  box.innerHTML=xs().map(function(x){return '<div class="field"><label for="eXp_'+esc(x.id)+'">'+esc(x.ar)+'</label><div style="display:flex;gap:4px"><input type="date" id="eXp_'+esc(x.id)+'" data-expx="'+esc(x.id)+'" style="flex:1">'+(admin()?'<button type="button" class="btn sm" data-expxdel="'+esc(x.id)+'" title="حذف الحقل" aria-label="حذف الحقل">×</button>':'')+'</div></div>'}).join('');var ab=document.getElementById('eExpAdd');if(ab)ab.innerHTML=(admin()?'<div class="field" style="grid-column:1/-1"><label for="eXpNew">حقل تاريخ انتهاء جديد (ينبّه قبل 60 يوم من تاريخه، للموظفين الدائمين)</label><div style="display:flex;gap:6px"><input id="eXpNew" placeholder="مثال: شهادة السلامة" style="flex:1"><button type="button" class="btn sm" id="eXpAdd">إضافة الحقل</button></div></div>':'');
   [].forEach.call(box.querySelectorAll('input[data-expx]'),function(i){if(keep[i.dataset.expx]!=null)i.value=keep[i.dataset.expx]});
 }
 window.__expxFill=function(x){xs().forEach(function(f){var i=document.getElementById('eXp_'+f.id);if(i)i.value=(x&&x['exp_'+f.id])||''})};

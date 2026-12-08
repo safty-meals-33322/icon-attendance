@@ -2723,12 +2723,10 @@ function renderTicker(){
   const exOn=function(s){return exr.filter(function(x){return shiftOf(x.e)===s&&x.r.key==='present'}).length};
   const exWin=function(f,days){return activeEmps().filter(function(e){return brMatch(e)}).map(function(e){var d=e[f];if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return null;return {e:e,left:daysBetween(TODAY,d)}}).filter(function(x){return x&&x.left<=days}).sort(function(a,b){return a.left-b.left})};
   const exTxt=function(f,days){var l=exWin(f,days);if(!l.length)return L2('لا يوجد','none');return l.map(function(x){var nm=hideId()?'—':esc(x.e.name);var dt=x.left<0?L2('انتهت ','expired ')+(-x.left)+'ي':(x.left===0?L2('اليوم','today'):x.left+'ي');return nm+' <em style="font-style:normal;opacity:.8">'+dt+'</em>'}).join(' · ')};
-  const it=['<span data-nt="1">'+L2('الحضور','Present')+' <b>'+pres+'</b>/'+exp0.length+'</span>',
-    '<span data-nt="1">'+L2('الغياب','Absent')+' <b>'+abs+'</b>/'+exp0.length+'</span>',
-    '<span data-nt="1">'+L2('العمالة الخارجية','External labor')+' — '+L2('وردية أولى','1st shift')+' <b>'+exOn('1')+'</b> · '+L2('وردية تانية','2nd shift')+' <b>'+exOn('2')+'</b></span>',
-    '<span data-nt="1">'+L2('الإقامات','Iqamas')+' <b>'+exWin('iqx',30).length+'</b>: '+exTxt('iqx',30)+'</span>',
-    '<span data-nt="1">'+L2('الرخص','Work permits')+' <b>'+exWin('pmx',30).length+'</b>: '+exTxt('pmx',30)+'</span>',
-    '<span data-nt="1">'+L2('العقود','Contracts')+' <b>'+exWin('ctx',70).length+'</b>: '+exTxt('ctx',70)+'</span>'];
+  const it=[];
+  const vw=tr.parentNode;
+  if(!it.length){if(vw&&vw.classList&&vw.classList.contains('tk-view'))vw.style.display='none';if(tr.__html!==''){tr.__html='';tr.innerHTML=''};return}
+  if(vw&&vw.classList&&vw.classList.contains('tk-view'))vw.style.display='';
   const one=it.join('<i>◆</i>')+'<i>◆</i>';
   const html='<div>'+one+'</div><div>'+one+'</div>';
   const tkFit=()=>{const w=tr.scrollWidth/2;if(!(w>0))return;const d=Math.max(20,Math.round(w/110)),cur=parseFloat(tr.style.animationDuration)||0;if(!cur||Math.abs(d-cur)/cur>.08)tr.style.animationDuration=d+'s'};

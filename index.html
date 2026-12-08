@@ -195,7 +195,7 @@ pre{direction:ltr;text-align:left;overflow-x:auto;background:color-mix(in srgb,v
 .tk-view{flex:1;overflow:hidden;direction:rtl}
 .tk-track{display:inline-flex;white-space:nowrap;padding:8px 0;animation:tk 60s linear infinite}
 .tk-track:hover{animation-play-state:paused}
-.tk-track span{padding:0 22px}.tk-track b{color:#ffb400}.tk-track i{font-style:normal;opacity:.6}
+.tk-track span{padding:0 13px}.tk-track b{color:#ffb400}.tk-track i{font-style:normal;opacity:.6}
 @keyframes tk{0%,6%{transform:translateX(0)}100%{transform:translateX(50%)}}
 @media (prefers-reduced-motion:reduce){.tk-track{animation:none}}
 /* 3D buttons */
@@ -426,7 +426,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
             <div class="egrid">
               <div class="field ewide"><label for="eCode">كود البصمة (رقم الموظف على الماكينة)</label><input id="eCode" inputmode="numeric"></div>
               <div class="field"><label for="eName">الاسم</label><input id="eName"></div>
-              <div class="field"><label for="eDept">القسم</label><input id="eDept"></div>
+              <div class="field"><label for="eDept">القسم</label><input id="eDept"></div><div class="field"><label for="eSector">القطاع</label><input id="eSector"></div><div class="field"><label for="ePos">الوظيفة</label><input id="ePos"></div><div class="field"><label for="eCType">نوع العقد</label><input id="eCType"></div>
               <div class="field"><label for="eBr">الفرع</label><select id="eBr"><option value="tabuk">تبوك</option><option value="riyadh">الرياض</option></select></div>
               <div class="field"><label for="eNat">الجنسية</label><input id="eNat"></div>
               <div class="field"><label for="eJob">المهنة</label><input id="eJob"></div>
@@ -520,7 +520,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <button class="btn" id="eBadge">طباعة كروت (باج) للمحددين</button>
       <span class="muted" id="eSelInfo"></span>
     </div>
-    <div class="tablebox"><table><thead><tr><th><input type="checkbox" class="chk" id="eAll" aria-label="تحديد الكل"></th><th>الكود</th><th>الاسم</th><th>القسم</th><th>الجنسية</th><th>رقم الإقامة</th><th>بدء العمل</th><th>الوردية</th><th>النظام</th><th>سعر الساعة</th><th>الدوام</th><th>الإيميل</th><th></th></tr></thead><tbody id="eBody"></tbody></table></div>
+    <div class="tablebox"><table><thead><tr><th><input type="checkbox" class="chk" id="eAll" aria-label="تحديد الكل"></th><th>الكود</th><th>الاسم</th><th>القسم</th><th>القطاع</th><th>الوظيفة</th><th>نوع العقد</th><th>الجنسية</th><th>رقم الإقامة</th><th>بدء العمل</th><th>الوردية</th><th>النظام</th><th>سعر الساعة</th><th>الدوام</th><th>الإيميل</th><th></th></tr></thead><tbody id="eBody"></tbody></table></div>
     <div id="ePager" class="row" style="display:none;align-items:center;gap:8px;margin:10px 0 0"></div>
     <div id="pjTrHost"></div>
     </div>
@@ -1575,9 +1575,9 @@ function renderEmps(){
   $('#eCount').textContent=(S.empTab==='excl'?'المستبعدون':'الموظفون')+' ('+(list.length===all.length?all.length:list.length+' من '+(S.empTab==='excl'?nEx:nAct))+')';
   $('#eBody').innerHTML=pageRows.length?pageRows.map(e=>{
     const s2=shiftOf(e)==='2';
-    return '<tr><td><input type="checkbox" class="chk" data-sel="'+esc(e.id)+'"'+(S.sel.has(e.id)?' checked':'')+' aria-label="تحديد"></td><td>'+esc(e.code)+'</td><td>'+esc(e.name)+(e.kind==='ext'&&(e.job||e.sup)?'<small>'+esc([e.job,e.sup].filter(Boolean).join(' · '))+'</small>':'')+(e.kind==='ext'?' <span class="pill" style="--c:var(--mission)">عمالة خارجية</span>':'')+(e.proj?' <span class="pill" style="--c:#0b2a4a">'+esc(e.proj)+'</span>':'')+(isExcl(e)?' '+exclBadge(e):'')+'</td><td>'+esc(e.dept||'')+'</td><td>'+esc(e.nat||'')+'</td><td>'+esc(e.iqama||'')+'</td><td>'+esc(e.hire||'')+'</td><td>'+(s2?'الثانية':'الأولى')+'</td><td>'+esc(payLabel(e))+'</td><td>'+(e.rate?money(e.rate):'—')+'</td><td>'+(e.kind==='ext'?'حسب البصمة':esc(e.start||(s2?S.cfg.s2start:S.cfg.start))+' – '+esc(e.end||(s2?S.cfg.s2end:S.cfg.end)))+'</td>'+'<td dir="ltr" style="font-size:12px">'+(e.email?esc(e.email):'<span class="muted">—</span>')+'</td>'+
+    return '<tr><td><input type="checkbox" class="chk" data-sel="'+esc(e.id)+'"'+(S.sel.has(e.id)?' checked':'')+' aria-label="تحديد"></td><td>'+esc(e.code)+'</td><td>'+esc(e.name)+(e.kind==='ext'&&(e.job||e.sup)?'<small>'+esc([e.job,e.sup].filter(Boolean).join(' · '))+'</small>':'')+(e.kind==='ext'?' <span class="pill" style="--c:var(--mission)">عمالة خارجية</span>':'')+(e.proj?' <span class="pill" style="--c:#0b2a4a">'+esc(e.proj)+'</span>':'')+(isExcl(e)?' '+exclBadge(e):'')+'</td><td>'+esc(e.dept||'')+'</td><td>'+esc(e.sector||'')+'</td><td>'+esc(e.pos||'')+'</td><td>'+esc(e.ctype||'')+'</td><td>'+esc(e.nat||'')+'</td><td>'+esc(e.iqama||'')+'</td><td>'+esc(e.hire||'')+'</td><td>'+(s2?'الثانية':'الأولى')+'</td><td>'+esc(payLabel(e))+'</td><td>'+(e.rate?money(e.rate):'—')+'</td><td>'+(e.kind==='ext'?'حسب البصمة':esc(e.start||(s2?S.cfg.s2start:S.cfg.start))+' – '+esc(e.end||(s2?S.cfg.s2end:S.cfg.end)))+'</td>'+'<td dir="ltr" style="font-size:12px">'+(e.email?esc(e.email):'<span class="muted">—</span>')+'</td>'+
     '<td><button class="btn sm" data-edit="'+esc(e.id)+'">تعديل</button> <button class="btn sm'+(isExcl(e)?'':' danger')+'" data-excl="'+esc(e.id)+'">'+(isExcl(e)?'رجّع للموظفين':'استبعاد')+'</button> <button class="btn sm danger" data-del="'+esc(e.id)+'">'+(S.confirm===e.id?'تأكيد الحذف':'حذف')+'</button></td></tr>';
-  }).join(''):'<tr><td colspan="13" class="empty">لا يوجد موظفون. أضف موظفاً أو الصق قائمة جماعية.</td></tr>';
+  }).join(''):'<tr><td colspan="16" class="empty">لا يوجد موظفون. أضف موظفاً أو الصق قائمة جماعية.</td></tr>';
   updateSelInfo();
   try{const bd=$('#eBProjDate');if(bd&&!bd.value)bd.value=PJBD||pjToday()}catch(e){}
   try{pjTrFill()}catch(e){}
@@ -1586,7 +1586,7 @@ function renderEmps(){
   if(cur)vs.value=cur;
 }
 const empDocId=c=>'e'+c.replace(/[^A-Za-z0-9_-]/g,'_');
-function resetEmpForm(){S.editId=null;try{window.__expxFill(null)}catch(e){}['#eCode','#eName','#eDept','#eStart','#eEnd','#eKind','#eShift','#ePay','#eRate','#eNat','#eJob','#eTrade','#eSup','#eProj','#eRc','#eLv','#eIqx','#eCtx','#ePmx','#eScx','#eIqama','#eHire','#eMail','#eBr'].forEach(s=>{$(s).value=''});$('#eCode').disabled=false;$('#eFormTitle').textContent='إضافة موظف';$('#eCancel').hidden=true;try{fillExclBox(null)}catch(e){}}
+function resetEmpForm(){S.editId=null;try{window.__expxFill(null)}catch(e){}['#eCode','#eName','#eDept','#eStart','#eEnd','#eKind','#eShift','#ePay','#eRate','#eNat','#eJob','#eTrade','#eSup','#eProj','#eRc','#eLv','#eIqx','#eCtx','#ePmx','#eScx','#eIqama','#eHire','#eMail','#eBr','#eSector','#ePos','#eCType'].forEach(s=>{$(s).value=''});$('#eCode').disabled=false;$('#eFormTitle').textContent='إضافة موظف';$('#eCancel').hidden=true;try{fillExclBox(null)}catch(e){}}
 
 /* ---------- EVENTS ---------- */
 const EVE={mission:'Mission',leave:'Leave',sick:'Sick leave',travel:'Travel',holiday:'Public holiday'};
@@ -1870,6 +1870,9 @@ $('#eSave').addEventListener('click',async()=>{
   if(!code||!name){toast('الكود والاسم مطلوبان');return}
   if(!S.editId&&empByCode[code]){toast('هذا الكود مسجل للموظف '+empByCode[code].name);return}
   const doc={code,name,dept:$('#eDept').value.trim(),active:true};
+  if($('#eSector'))doc.sector=$('#eSector').value.trim();
+  if($('#ePos'))doc.pos=$('#ePos').value.trim();
+  if($('#eCType'))doc.ctype=$('#eCType').value.trim();
   if($('#eBr'))doc.br=$('#eBr').value||'tabuk';
   if($('#eStart').value)doc.start=$('#eStart').value;
   if($('#eEnd').value)doc.end=$('#eEnd').value;
@@ -1920,7 +1923,7 @@ $('#eBody').addEventListener('click',async e=>{
   if(ed){
     const x=S.emps.find(v=>v.id===ed.dataset.edit);if(!x)return;
     S.editId=x.id;if($('#eProjDate')){$('#eProjDate').value=pjToday();PJED=$('#eProjDate').value}if($('#eProjDateHint'))$('#eProjDateHint').textContent=L2('لو غيّرت المشروع، النقل بيتسجل بالتاريخ ده','If you change the project, the move is recorded on this date');$('#eCode').value=x.code;$('#eCode').disabled=true;$('#eName').value=x.name;$('#eDept').value=x.dept||'';
-    $('#eStart').value=x.start||'';$('#eEnd').value=x.end||'';$('#eKind').value=x.kind||'';$('#eNat').value=x.nat||'';$('#eJob').value=x.job||'';trFill('#eTrade',L2('— بدون —','— none —'),x.trade||'');$('#eSup').value=x.sup||'';$('#eProj').value=x.proj||'';rcEnsure(x.rc);$('#eRc').value=x.rc||'';$('#eLv').value=x.lvb!=null?x.lvb:'';$('#eIqx').value=x.iqx||'';$('#eCtx').value=x.ctx||'';$('#ePmx').value=x.pmx||'';$('#eScx').value=x.scx||'';try{window.__expxFill(x)}catch(e){}$('#eIqama').value=x.iqama||'';$('#eHire').value=x.hire||'';$('#eMail').value=x.email||'';$('#eBr').value=x.br||'tabuk';$('#eShift').value=x.shift||'';$('#ePay').value=x.pay||'';$('#eRate').value=x.rate!=null?x.rate:'';$('#eFormTitle').textContent='تعديل موظف';$('#eCancel').hidden=false;
+    $('#eStart').value=x.start||'';$('#eEnd').value=x.end||'';$('#eKind').value=x.kind||'';$('#eNat').value=x.nat||'';$('#eJob').value=x.job||'';trFill('#eTrade',L2('— بدون —','— none —'),x.trade||'');$('#eSup').value=x.sup||'';$('#eProj').value=x.proj||'';rcEnsure(x.rc);$('#eRc').value=x.rc||'';$('#eLv').value=x.lvb!=null?x.lvb:'';$('#eIqx').value=x.iqx||'';$('#eCtx').value=x.ctx||'';$('#ePmx').value=x.pmx||'';$('#eScx').value=x.scx||'';try{window.__expxFill(x)}catch(e){}$('#eIqama').value=x.iqama||'';$('#eHire').value=x.hire||'';$('#eMail').value=x.email||'';$('#eSector').value=x.sector||'';$('#ePos').value=x.pos||'';$('#eCType').value=x.ctype||'';$('#eBr').value=x.br||'tabuk';$('#eShift').value=x.shift||'';$('#ePay').value=x.pay||'';$('#eRate').value=x.rate!=null?x.rate:'';$('#eFormTitle').textContent='تعديل موظف';$('#eCancel').hidden=false;
     try{fillExclBox(x)}catch(e){}
     $('#eName').focus();
   }else if(del){
@@ -2091,7 +2094,7 @@ const FLABEL={code:'الكود',br:'الفرع',name:'الاسم',dept:'القس
 /* الأعمدة التي يطلبها في نموذج الإكسل، بنفس ترتيب شيت المعينين */
 const HIS_HEADERS=['No','Code','Code','Visa / Iqama',' Iqama Exp','Status visa','PERMIT EX','Status PERMIT','Contract Exp','Status Contract ','Location','Status','FP','Arabic Names','English Name','Sector','Department','Position','Level','Cost Center','Direct /\nIndirect','Nationality','Contract Type','Gender','Colar','Birthday','Hiring Date','Age','EX','Ajeer Renewal','Bank account number','Phone Number','Pasport No','Passport Ex.Date','Arrive Date','Business Email','Email','Iqama Title','EX Date','EX Date 2','Notes','رقم الحدود','Probation Period','First Hiring Date','Vacation Balance'];
 /* قاموس صريح لعناوين شيت المعينين. القيمة '' تعني عمود مقروء لكن متجاهل (محسوب أو لا مكان له). */
-const HIS_MAP={'no':'','code':'code','visa / iqama':'iqama','iqama exp':'iqx','status visa':'','permit ex':'pmx','status permit':'','contract exp':'ctx','status contract':'','location':'loc','status':'','fp':'fp','arabic names':'name','english name':'en','sector':'sector','department':'dept','position':'job','level':'level','cost center':'cc','direct / indirect':'di','nationality':'nat','contract type':'ctype','gender':'gender','colar':'color','birthday':'dob','hiring date':'hire','age':'','ex':'','ajeer renewal':'ajeer','bank account number':'bank','phone number':'phone','pasport no':'passport','passport ex.date':'passportEx','arrive date':'arrive','business email':'bemail','email':'email','iqama title':'iqamaTitle','ex date':'excl','ex date 2':'excl2','notes':'notes','رقم الحدود':'borderNo','probation period':'probation','first hiring date':'firstHire','vacation balance':'lv'};
+const HIS_MAP={'no':'','code':'code','visa / iqama':'iqama','iqama exp':'iqx','status visa':'','permit ex':'pmx','status permit':'','contract exp':'ctx','status contract':'','location':'loc','status':'','fp':'fp','arabic names':'name','english name':'en','sector':'sector','department':'dept','position':'pos','level':'level','cost center':'cc','direct / indirect':'di','nationality':'nat','contract type':'ctype','gender':'gender','colar':'color','birthday':'dob','hiring date':'hire','age':'','ex':'','ajeer renewal':'ajeer','bank account number':'bank','phone number':'phone','pasport no':'passport','passport ex.date':'passportEx','arrive date':'arrive','business email':'bemail','email':'email','iqama title':'iqamaTitle','ex date':'excl','ex date 2':'excl2','notes':'notes','رقم الحدود':'borderNo','probation period':'probation','first hiring date':'firstHire','vacation balance':'lv'};
 const XCORE=['code','name','dept','job','nat','iqama','hire','iqx','ctx','pmx','lv','excl'];
 const xnorm=s=>String(s==null?'':s).toLowerCase().replace(/[ً-ٟ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
 function mapHeaders(row){
@@ -2104,7 +2107,8 @@ function mapHeaders(row){
     if(/^الفرع$|^فرع$|^branch$|^br$/.test(n)){if(map.br==null)map.br=i;return}
     let f=null;
     if(/توريد|مورد|supplier|contractor/.test(n))f='sup';
-    else if(/مهن|وظيف|job|profession|trade/.test(n))f='job';
+    else if(/وظيف|position|المسم/.test(n))f='pos';
+    else if(/مهن|job|profession|trade/.test(n))f='job';
     else if(/اقام|هويه|iqama|residen/.test(n))f='iqama';
     else if(((/تاريخ|date/.test(n))&&(/بد|تعيين|مباشر|التحاق|عمل|hire|join|start/.test(n)))||/hire|join/.test(n))f='hire';
     else if(/جنس|national/.test(n))f='nat';
@@ -2112,6 +2116,7 @@ function mapHeaders(row){
     else if(/سعر.*ساعه|ساعه.*سعر|اجر.*ساعه|hourly|rate/.test(n))f='rate';
     else if(/ورديه|shift/.test(n))f='shift';
     else if(/معين|يوميه|نظام|salary|payroll/.test(n))f='pay';
+    else if(/نوع العقد|نوع التعاقد|contract ?type|contract_type/.test(n))f='ctype';
     else if(/^ال?نوع|^الفئه|^type|^kind/.test(n))f='kind';
     else if(/كود|رقم الموظف|رقم البصمه|رقم الوظيفي|code|^id$|^no$/.test(n))f='code';
     else if(/اسم|name/.test(n))f='name';
@@ -2145,7 +2150,7 @@ function parseWorkbook(buf){
     if(!code||!name){skipped++;continue}
     const o={code:code,name:name};
     if(nameEn)o.en=nameEn;
-    if(g('loc'))o.loc=g('loc');if(g('fp'))o.fp=g('fp');if(g('sector'))o.sector=g('sector');
+    if(g('loc'))o.loc=g('loc');if(g('fp'))o.fp=g('fp');if(g('sector'))o.sector=g('sector');if(g('pos'))o.pos=g('pos');
     if(g('level'))o.level=g('level');if(g('cc'))o.cc=g('cc');if(g('di'))o.di=g('di');
     if(g('ctype'))o.ctype=g('ctype');if(g('gender'))o.gender=g('gender');if(g('color'))o.color=g('color');
     if(g('ajeer'))o.ajeer=g('ajeer');if(g('bank'))o.bank=g('bank');if(g('phone'))o.phone=g('phone');
@@ -2716,7 +2721,7 @@ function renderTicker(){
   const exr=rows.filter(function(x){return x.e.kind==='ext'});
   const exOn=function(s){return exr.filter(function(x){return shiftOf(x.e)===s&&x.r.key==='present'}).length};
   const exWin=function(f,days){return activeEmps().filter(function(e){return brMatch(e)}).map(function(e){var d=e[f];if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return null;return {e:e,left:daysBetween(TODAY,d)}}).filter(function(x){return x&&x.left<=days}).sort(function(a,b){return a.left-b.left})};
-  const exTxt=function(f,days){var l=exWin(f,days);if(!l.length)return L2('لا يوجد','none');return l.map(function(x){var nm=hideId()?'—':esc(x.e.name);var dt=x.left<0?L2('انتهت منذ ','expired ')+(-x.left)+L2(' يوم','d'):(x.left===0?L2('اليوم','today'):L2('بعد ','in ')+x.left+L2(' يوم','d'));return nm+' <em style="font-style:normal;opacity:.8">'+dt+'</em>'}).join(' · ')};
+  const exTxt=function(f,days){var l=exWin(f,days);if(!l.length)return L2('لا يوجد','none');return l.map(function(x){var nm=hideId()?'—':esc(x.e.name);var dt=x.left<0?L2('انتهت ','expired ')+(-x.left)+'ي':(x.left===0?L2('اليوم','today'):x.left+'ي');return nm+' <em style="font-style:normal;opacity:.8">'+dt+'</em>'}).join(' · ')};
   const it=['<span data-nt="1">'+L2('الحضور','Present')+' <b>'+pres+'</b>/'+exp0.length+'</span>',
     '<span data-nt="1">'+L2('الغياب','Absent')+' <b>'+abs+'</b>/'+exp0.length+'</span>',
     '<span data-nt="1">'+L2('العمالة الخارجية','External labor')+' — '+L2('وردية أولى','1st shift')+' <b>'+exOn('1')+'</b> · '+L2('وردية تانية','2nd shift')+' <b>'+exOn('2')+'</b></span>',
@@ -2725,7 +2730,7 @@ function renderTicker(){
     '<span data-nt="1">'+L2('العقود','Contracts')+' <b>'+exWin('ctx',70).length+'</b>: '+exTxt('ctx',70)+'</span>'];
   const one=it.join('<i>◆</i>')+'<i>◆</i>';
   const html='<div>'+one+'</div><div>'+one+'</div>';
-  const tkFit=()=>{const w=tr.scrollWidth/2;if(!(w>0))return;const d=Math.max(13,Math.round(w/141)),cur=parseFloat(tr.style.animationDuration)||0;if(!cur||Math.abs(d-cur)/cur>.08)tr.style.animationDuration=d+'s'};
+  const tkFit=()=>{const w=tr.scrollWidth/2;if(!(w>0))return;const d=Math.max(13,Math.min(Math.round(w/141),38)),cur=parseFloat(tr.style.animationDuration)||0;if(!cur||Math.abs(d-cur)/cur>.08)tr.style.animationDuration=d+'s'};
   if(tr.__html!==html){tr.__html=html;tr.innerHTML=html;requestAnimationFrame(tkFit)}
   if(!tr.__ro&&window.ResizeObserver){tr.__ro=new ResizeObserver(tkFit);tr.__ro.observe(tr)}
 }
@@ -6060,6 +6065,8 @@ function slipSheet(d){
     kv(SL('المهنة','Profession'),esc(e.job||'—'),SL('المشروع','Project'),esc(pjOf(e)||'—'))+
     kv(SL('شركة التوريد','Supplier'),esc(e.sup||'—'),SL('الوردية','Shift'),shiftOf(e)==='2'?SL('الثانية','Second'):SL('الأولى','First'))+
     kv(SL('نظام الحساب','Pay system'),esc(payTxt),SL('الجنسية','Nationality'),esc(e.nat||'—'))+
+    kv(SL('القطاع','Sector'),esc(e.sector||'—'),SL('الوظيفة','Position'),esc(e.pos||'—'))+
+    kv(SL('نوع العقد','Contract type'),esc(e.ctype||'—'),SL('القسم','Department'),esc(e.dept||'—'))+
     '</table>';
   var head=function(a){return '<th style="'+th+';width:auto">'+a+'</th>'};
   var cell=function(v,strong){return '<td style="'+td+(strong?';font-weight:700;font-size:15px':';font-size:15px')+'">'+v+'</td>'};

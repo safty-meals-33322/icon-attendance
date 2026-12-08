@@ -599,7 +599,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div class="card dbar">
       <div class="dfilt mf">
         <div class="field"><label for="iSup">شركة التوريد</label><select id="iSup"></select></div>
-        <div class="field"><label for="iProj">المشروع (لربط الفاتورة بتكلفة المشروع)</label><select id="iProj"></select></div>
+        <div class="field"><label for="iProj">المشروع (لربط الفاتورة بتكلفة المشروع)</label><select id="iProj"></select><div id="iProjNote" style="font-size:12.5px;margin-top:4px;font-weight:700"></div></div>
         <div class="field"><label for="iMeals">بند الوجبات</label><select id="iMeals"><option value="">بدون</option><option value="add">إضافة للفاتورة</option><option value="ded">خصم من الفاتورة</option></select></div>
         <div class="field" style="grid-column:1/-1"><label>الخصومات (اختياري): عدد العمال × الأيام × 8 ساعات × سعر ساعة المهنة</label><div id="iDedBox"></div><button class="btn sm" id="iDedAdd" type="button">+ إضافة خصم</button></div>
         <div class="field"><label for="iName">اسم المقاول (يظهر في الفاتورة)</label><input id="iName" placeholder="اكتب الاسم هنا"></div>
@@ -2703,6 +2703,7 @@ function invHtml(d){
    +'<div style="display:flex;justify-content:space-between;font-size:18px;font-weight:700;margin-top:70px"><span>Supplier Approval</span><span>HR &amp; Admin</span>'+(d.noPM?'':'<span>Project Manager</span>')+'</div></div>';
 }
 let iProjAuto=true;
+document.addEventListener('change',function(e){var s=e.target&&e.target.closest&&e.target.closest('#iProj');if(!s)return;iProjAuto=false;try{renderInv()}catch(err){}});
 function renderInv(){
   const sel=$('#iSup');if(!sel)return;
   if(!invInit){const ks=Object.keys(S.punchDocs||{}).sort();if(ks.length){const L=ks[ks.length-1];$('#iFrom').value=L.slice(0,8)+'01';$('#iTo').value=L;invInit=true}}
@@ -2713,6 +2714,9 @@ function renderInv(){
   const box=$('#iPrev');
   const d=invData();try{dedDraw()}catch(e){}
   try{const ps=$('#iProj');if(ps){pjFill('#iProj',L2('بدون مشروع','No project'));if(iProjAuto&&!ps.value&&d.ws.length){const ks=Array.from(new Set(d.ws.map(x=>pjOf(x.e))));if(ks.length===1)ps.value=ks[0]}}}catch(e){}
+  try{const nt=$('#iProjNote'),ps=$('#iProj');if(nt&&ps){const v=String(ps.value||'').trim();
+    nt.innerHTML=v?'<span style="color:#1f7a45">✓ '+esc(L2('الفاتورة هتتحسب على مشروع: ','This invoice will be charged to project: '))+esc(v)+'</span>'
+      :'<span style="color:#c2332b">⚠ '+esc(L2('لازم تحدد المشروع قبل الإصدار','Choose the project before issuing'))+'</span>'}}catch(e){}
   $('#iFix').hidden=!(d.dbg.nx>0)||isViewer();
   $('#iReg').textContent=dupTxt(invFind('contractor',d.name,d.from,d.to));
   $('#iDet').innerHTML=invCmp(d)+invDet(d);try{invApvLine()}catch(e){}try{$('#iRec').innerHTML=invRecon(d)}catch(e){}
@@ -2914,6 +2918,10 @@ const dupTxt=l=>l.length?'⚠ صدرت فاتورة لنفس الاسم والف
 let issueArm='';
 async function issueInv(type,d,btn,label){
   if(!d.lines.length){toast(type==='meals'?'لا توجد أيام حضور لإنشاء الفاتورة':invWhy(d));return}
+  if(type==='contractor'){
+    const pv=$('#iProj')?String($('#iProj').value||'').trim():'';
+    if(!pv){toast(L2('حدد المشروع اللى الفاتورة هتتحسب عليه قبل الإصدار','Choose the project this invoice is charged to before issuing'));try{$('#iProj').focus()}catch(e){};return}
+  }
   const apr0=invFind(type,d.name||'',d.from,d.to).filter(x=>invSt(x)==='approved')[0];
   if(apr0){toast('توجد فاتورة معتمدة لنفس الفترة ('+apr0.no+'). ألغِ اعتمادها أولاً لإصدار غيرها.');return}
   if(!needDb())return;

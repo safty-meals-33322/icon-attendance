@@ -1313,7 +1313,19 @@ function dailyRows(skip){
     .sort((a,b)=>String(a.code).localeCompare(String(b.code),undefined,{numeric:true}))
     .map(e=>dayStatus(e,S.date));
 }
-function renderDaily(){const __r=renderDaily0();try{window.__laborDaily&&window.__laborDaily()}catch(e){console.error(e)}return __r}
+function renderDaily(){const __r=renderDaily0();try{window.__laborDaily&&window.__laborDaily()}catch(e){console.error(e)}try{dTrNote()}catch(e){}return __r}
+function dTrNote(){
+  const body=document.getElementById('dBody');if(!body)return;
+  const box=body.closest('.tablebox')||body.parentNode;
+  let nt=document.getElementById('dTrNote');
+  if(!nt){nt=document.createElement('div');nt.id='dTrNote';nt.className='muted';nt.style.cssText='font-size:12.5px;margin:6px 4px 0';box.parentNode.insertBefore(nt,box.nextSibling)}
+  let hide=false;try{hide=isViewer()&&!(typeof isSup==='function'&&isSup())}catch(e){}
+  const m=String(S.date||'').slice(0,7);
+  const l=hide?[]:pjTransfers().filter(x=>String(x.date).slice(0,7)===m);
+  if(!l.length){nt.innerHTML='';return}
+  nt.innerHTML=l.map(x=>{const e=S.emps.find(y=>String(y.code)===String(x.emp))||{};
+    return '↔ '+esc(e.name||x.emp)+' — '+L2('من','from')+' '+dmy(x.date)+' '+L2('على','to')+' <b>'+esc(x.to||'')+'</b>'}).join('<br>');
+}
 function renderDaily0(){
   $('#dDate').value=S.date;
   $('#dTitle').textContent=longDate(S.date);
@@ -1542,7 +1554,7 @@ const mRng=()=>{const f=Math.min(31,Math.max(1,+$('#mFrom').value||1)),t=Math.mi
 const rngTxt=()=>{const r=mRng();return(r[0]>1||r[1]<31)?' · من يوم '+r[0]+' إلى '+r[1]:''};
 function monthStats(m,filt,rng,keepAll){
     const days=monthDays(m).filter(d=>!rng||(+d.slice(8)>=rng[0]&&+d.slice(8)<=rng[1]));
-  return activeEmps().filter(filt||(()=>true)).map(e=>{
+  const mkRow=(e,days,pj)=>{
     const t={emp:e,ext:e.kind==='ext',dm:[],pm:0,miss:0,hrs:0,wh:0,worked:0,present:0,absent:0,mission:0,leave:0,sick:0,travel:0,lateN:0,lateM:0,ot:0,detail:[]};
     days.forEach(d=>{
       const r=dayStatus(e,d);
@@ -1554,8 +1566,23 @@ function monthStats(m,filt,rng,keepAll){
       t.detail.push(r);
     });
     t.tot=t.ext?t.hrs:t.worked;t.rate=rateOf(e);t.pays=t.ext||payOf(e)==='daily';t.amt=t.pays?t.pm/60*t.rate:0;
+    t.pj=pj;
     return t;
-  }).filter(t=>keepAll||!(isExcl(t.emp)&&t.amt===0&&t.tot===0&&t.present===0));/* المستبعد بلا راتب ولا ساعات من أول الشهر لا يظهر في التقرير الشهري، إلا كشف الراتب فيجده */
+  };
+  const out=[];
+  activeEmps().filter(filt||(()=>true)).forEach(e=>{
+    const tfs=pjTfs(e);
+    const proj0=pjOf(e);
+    if(!tfs.length){out.push(mkRow(e,days,proj0));return}
+    let cur=proj0,from=null;const segs=[];
+    tfs.forEach(x=>{segs.push([cur,from,x.date]);cur=String(x.to||'').trim()||proj0;from=x.date});
+    segs.push([cur,from,null]);
+    segs.forEach(sg=>{
+      const sub=days.filter(d=>(!sg[1]||d>=sg[1])&&(!sg[2]||d<sg[2]));
+      if(sub.length)out.push(mkRow(e,sub,sg[0]));
+    });
+  });
+  return out.filter(t=>keepAll||!(isExcl(t.emp)&&t.amt===0&&t.tot===0&&t.present===0));/* المستبعد بلا راتب ولا ساعات من أول الشهر لا يظهر في التقرير الشهري، إلا كشف الراتب فيجده */
 }
 function monthlySummaryText(){
   const m=$('#mMonth').value,st=monthStats(m,mFilt(),mRng()),gs=monthTotals(st);
@@ -2639,13 +2666,13 @@ const fm=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFra
 const fh=h=>(Math.round(h*10)/10===h)?h.toFixed(1):h.toFixed(2);
 const dmy=d=>d?d.split('-').reverse().join('/'):'';
 function invData(){
-  const sup=$('#iSup').value,name=$('#iName').value.trim()||sup,f=$('#iFrom').value,t=$('#iTo').value,pc=parseFloat($('#iVat').value),pct=isNaN(pc)?15:pc,g={},w={},dbg={n:0,p:0,s:0,t:0,nx:0,ia:0};
+  const sup=$('#iSup').value,name=$('#iName').value.trim()||sup,f=$('#iFrom').value,t=$('#iTo').value,pc=parseFloat($('#iVat').value),pct=isNaN(pc)?15:pc,g={},w={},pmix={},dbg={n:0,p:0,s:0,t:0,nx:0,ia:0};
   const tg=S.emps.filter(e=>e.sup&&(!sup||String(e.sup).trim()===sup));dbg.t=tg.length;dbg.nx=tg.filter(e=>e.kind!=='ext').length;dbg.ia=tg.filter(e=>e.kind==='ext'&&e.active===false).length;
   if(f&&t&&f<=t){
     const emps=activeEmps().filter(e=>e.kind==='ext'&&(!sup||String(e.sup||'').trim()===sup)),d=parseYmd(f),end=parseYmd(t);let n=0;dbg.n=emps.length;
     while(d<=end&&n<93){
       const ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-      emps.forEach(e=>{const r=dayStatus(e,ds);if(r.key==='present'){dbg.p++;if(!(r.wh>0))dbg.s++}if(r.ext&&r.wh>0){const wk=e.id||e.code,ww=w[wk]=w[wk]||{e:e,m:0,d:0};ww.m+=r.wh;ww.d++;const job=e.job||'غير محدد',rt=rateOf(e),k=job+'|'+rt,o=g[k]=g[k]||{job:job,rate:rt,m:0};o.m+=r.wh}});
+      emps.forEach(e=>{const r=dayStatus(e,ds);if(r.key==='present'){dbg.p++;if(!(r.wh>0))dbg.s++}if(r.ext&&r.wh>0){const wk=e.id||e.code,ww=w[wk]=w[wk]||{e:e,m:0,d:0};ww.m+=r.wh;ww.d++;const pj=pjAt(e,ds);const pm=pmix[pj]=pmix[pj]||{pj:pj,m:0,d:0};pm.m+=r.wh;pm.d++;const job=e.job||'غير محدد',rt=rateOf(e),k=job+'|'+rt,o=g[k]=g[k]||{job:job,rate:rt,m:0};o.m+=r.wh}});
       d.setDate(d.getDate()+1);n++;
     }
   }
@@ -2654,7 +2681,7 @@ function invData(){
   if(mm&&f&&t&&f<=t){const em=activeEmps().filter(e=>e.kind==='ext'&&(!sup||String(e.sup||'').trim()===sup)),mc=mealCalc(em,f,t),sg=mm==='ded'?-1:1;if(mc.amt>0)meal={label:(sg<0?'Meals Deduction':'Meals Charge')+' (Breakfast/Lunch/Dinner)',val:sg*mc.amt}}
   const ded=dedCalc(lines);const dedT=ded.reduce((a,x)=>a+x.val,0);
   const sub=Math.round((lines.reduce((a,l)=>a+l.tot,0)+(meal?meal.val:0)-dedT)*100)/100,vat=Math.round(sub*pct)/100;
-  return{ws:Object.keys(w).map(k=>w[k]),dbg:dbg,sup:sup,name:name,from:f,to:t,pct:pct,lines:lines,meal:meal,ded:ded,sub:sub,vat:vat,total:Math.round((sub+vat)*100)/100};
+  return{pmix:pmix,ws:Object.keys(w).map(k=>w[k]),dbg:dbg,sup:sup,name:name,from:f,to:t,pct:pct,lines:lines,meal:meal,ded:ded,sub:sub,vat:vat,total:Math.round((sub+vat)*100)/100};
 }
 function invWhy(d){
   if(!d.from||!d.to||d.from>d.to)return 'حدد تاريخ البداية والنهاية (من ≤ إلى).';
@@ -2715,10 +2742,12 @@ function renderInv(){
   if(sups.indexOf(cur)>=0)sel.value=cur;
   const box=$('#iPrev');
   const d=invData();try{dedDraw()}catch(e){}
-  try{const ps=$('#iProj');if(ps){pjFill('#iProj',L2('بدون مشروع','No project'));if(iProjAuto&&!ps.value&&d.ws.length){const ks=Array.from(new Set(d.ws.map(x=>pjOf(x.e))));if(ks.length===1)ps.value=ks[0]}}}catch(e){}
+  try{const ps=$('#iProj');if(ps){pjFill('#iProj',L2('بدون مشروع','No project'));const mk=Object.keys(d.pmix||{});if(iProjAuto&&!ps.value&&mk.length===1)ps.value=mk[0]}}catch(e){}
   try{const nt=$('#iProjNote'),ps=$('#iProj');if(nt&&ps){const v=String(ps.value||'').trim();
     nt.innerHTML=v?'<span style="color:#1f7a45">✓ '+esc(L2('الفاتورة هتتحسب على مشروع: ','This invoice will be charged to project: '))+esc(v)+'</span>'
-      :'<span style="color:#c2332b">⚠ '+esc(L2('لازم تحدد المشروع قبل الإصدار','Choose the project before issuing'))+'</span>'}}catch(e){}
+      :'<span style="color:#c2332b">⚠ '+esc(L2('لازم تحدد المشروع قبل الإصدار','Choose the project before issuing'))+'</span>'}
+    const mk=Object.keys(d.pmix||{});
+    if(mk.length>1&&ps&&nt){nt.innerHTML+='<div style="margin-top:4px;color:#8a5a00;font-weight:700">'+esc(L2('الفترة دي مقسومة على أكتر من مشروع: ','This period is split across more than one project: '))+mk.map(k=>esc(k)+' — '+esc(hrs(d.pmix[k].m))).join(' · ')+'</div>'}}catch(e){}
   $('#iFix').hidden=!(d.dbg.nx>0)||isViewer();
   $('#iReg').textContent=dupTxt(invFind('contractor',d.name,d.from,d.to));
   $('#iDet').innerHTML=invCmp(d)+invDet(d);try{invApvLine()}catch(e){}try{$('#iRec').innerHTML=invRecon(d)}catch(e){}
@@ -3315,6 +3344,8 @@ const pjOf=e=>pjVal(e)||PJ0[0].name;
 const pjTransfers=()=>{try{return Array.isArray(S.pj&&S.pj.transfers)?S.pj.transfers.filter(x=>x&&x.emp&&x.date):[]}catch(e){return []}};
 const pjTfs=e=>pjTransfers().filter(x=>String(x.emp)===String(e&&e.code)).sort((a,b)=>a.date<b.date?-1:1);
 const pjCur=e=>{const l=pjTfs(e);return l.length?(String(l[l.length-1].to||'').trim()||pjOf(e)):pjOf(e)};
+const pjAt=(e,ds)=>{let p=pjOf(e);pjTfs(e).forEach(x=>{if(String(ds)>=String(x.date))p=String(x.to||'').trim()||p});return p};
+const pjOfT=t=>(t&&t.pj)||pjOf(t&&t.emp);
 const pjUsed=n=>S.emps.filter(e=>pjOf(e)===n).length;
 let pjT=null,PJE=null,PJA='';
 const pjSave=()=>{clearTimeout(pjT);pjT=setTimeout(()=>{if(!isViewer()&&DB)safe(()=>DB.doc('settings/projects').set({list:pjList(),transfers:pjTransfers()}))},350)};
@@ -4310,7 +4341,7 @@ function mXlsxBuild(m,st,rg){
   const Dd=[];for(let i=rg[0];i<=rg[1];i++)Dd.push(i);
   const h3=['م','العامل','المهنة','المشروع','اسم المقاول (شركة التوريد)','النظام'].concat(Dd,['إجمالي الساعات','الساعات المحتسبة','سعر الساعة','الراتب']);
   const k3=['n','t','t','t','t','c'].concat(Dd.map(()=>'T'),['T','T','M','M']);
-  const r3=st.map((t,i)=>[i+1,(hideId()?'—':t.emp.name),t.emp.job||'—',pjOf(t.emp),t.emp.sup||'—',payLabel(t.emp)+(t.ext?' · خارجية':'')].concat(Dd.map(d=>{const x=t.dm[d-1];return x&&x.m>0?T(x.m):(x&&x.k==='absent'?'غ':(x&&(x.k==='leave'||x.k==='sick')?'إ':(x&&x.k==='mission'?'م':(x&&x.k==='travel'?'س':''))))}),[T(t.tot),t.pays?T(t.pm):'—',t.rate?M(t.rate):'—',t.pays?M(t.amt):'—']));
+  const r3=st.map((t,i)=>[i+1,(hideId()?'—':t.emp.name),t.emp.job||'—',pjOfT(t),t.emp.sup||'—',payLabel(t.emp)+(t.ext?' · خارجية':'')].concat(Dd.map(d=>{const x=t.dm[d-1];return x&&x.m>0?T(x.m):(x&&x.k==='absent'?'غ':(x&&(x.k==='leave'||x.k==='sick')?'إ':(x&&x.k==='mission'?'م':(x&&x.k==='travel'?'س':''))))}),[T(t.tot),t.pays?T(t.pm):'—',t.rate?M(t.rate):'—',t.pays?M(t.amt):'—']));
   const g3=['','الإجمالي','','','',''].concat(Dd.map(d=>{const v=sm(t=>(t.dm[d-1]&&t.dm[d-1].m)||0);return v?T(v):''}),[T(sm(t=>t.tot)),T(sm(t=>t.pays?t.pm:0)),'',M(sm(t=>t.amt))]);
   const ds=new XB.Sheet('كشف الساعات اليومية',{freeze:{r:4,c:2},titleRows:'$4:$4',tab:'2E75B6'});sheets.push(ds);
   ds.widths=[5,28,16,18,22,14].concat(Dd.map(()=>6.5),[12,14,10,12]);
@@ -4371,7 +4402,7 @@ async function mXlsxLegacy(){
     [['الإجمالي',hcN(st),sm(t=>t.present),sm(t=>t.absent),T(sm(t=>t.worked)),T(sm(t=>t.pays?t.pm:0)),M(sm(t=>t.amt))]]),[30,12,12,12,14,16,14]);
   const D=[];for(let i=rg[0];i<=rg[1];i++)D.push(i);
   const h3=['م','العامل','المهنة','المشروع','اسم المقاول (شركة التوريد)','النظام'].concat(D,['إجمالي الساعات','الساعات المحتسبة','سعر الساعة','الراتب']);
-  const r3=st.map((t,i)=>[i+1,(hideId()?'—':t.emp.name),t.emp.job||'—',pjOf(t.emp),t.emp.sup||'—',payLabel(t.emp)+(t.ext?' · خارجية':'')].concat(D.map(d=>{const x=t.dm[d-1];return x&&x.m>0?T(x.m):(x&&x.k==='absent'?'غ':(x&&(x.k==='leave'||x.k==='sick')?'إ':(x&&x.k==='mission'?'م':(x&&x.k==='travel'?'س':''))))}),[T(t.tot),t.pays?T(t.pm):'—',t.rate?M(t.rate):'—',t.pays?M(t.amt):'—']));
+  const r3=st.map((t,i)=>[i+1,(hideId()?'—':t.emp.name),t.emp.job||'—',pjOfT(t),t.emp.sup||'—',payLabel(t.emp)+(t.ext?' · خارجية':'')].concat(D.map(d=>{const x=t.dm[d-1];return x&&x.m>0?T(x.m):(x&&x.k==='absent'?'غ':(x&&(x.k==='leave'||x.k==='sick')?'إ':(x&&x.k==='mission'?'م':(x&&x.k==='travel'?'س':''))))}),[T(t.tot),t.pays?T(t.pm):'—',t.rate?M(t.rate):'—',t.pays?M(t.amt):'—']));
   const g3=['','الإجمالي','','','',''].concat(D.map(d=>{const v=sm(t=>(t.dm[d-1]&&t.dm[d-1].m)||0);return v?T(v):''}),[T(sm(t=>t.tot)),T(sm(t=>t.pays?t.pm:0)),'',M(sm(t=>t.amt))]);
   add('كشف الساعات اليومية',head.concat([h3],r3,[g3],[[],['غ = غياب، إ = إجازة، م = مأمورية، س = سفر. اليومية والعمالة الخارجية: الراتب = الساعات المحتسبة × سعر الساعة (الجمعة ×'+(S.cfg.fmult||2)+'). الأيام القادمة لا تُحسب.']]),[5,28,16,22,14].concat(D.map(()=>6),[12,14,10,12]),[r3.length,h3.length]);
   wb.Workbook={Views:[{RTL:true}]};
@@ -4706,7 +4737,7 @@ function pestEstOf(k,m){
 function pestData(m){
   const g={},est=pestAll();
   const row=k=>g[k]=g[k]||{k:k,n:0,h:0,invN:0,inv:0,from:'',to:'',noRate:0,sal:0};
-  monthStats(m,null,[1,31]).forEach(t=>{const o=row(pjOf(t.emp));o.n++;o.h+=t.tot;if(t.pays){if(!(t.rate>0))o.noRate++}else o.sal++});
+  monthStats(m,null,[1,31]).forEach(t=>{const o=row(pjOfT(t));o.n++;o.h+=t.tot;if(t.pays){if(!(t.rate>0))o.noRate++}else o.sal++});
   try{pjActive().forEach(p=>row(p.name))}catch(e){}
   Object.keys(est).forEach(k=>{if(est[k])row(k)});
   const invs=pestInvList();

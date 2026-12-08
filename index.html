@@ -2426,18 +2426,20 @@ $('#rsOk').addEventListener('click',async()=>{
 /* ---------- news ticker ---------- */
 function renderTicker(){
   const tr=$('#tkTrack');if(!tr)return;
-  let day=S.tkDate||TODAY;if(!S.tkExpl&&!(S.punchDocs&&S.punchDocs[day])){const __k=Object.keys(S.punchDocs||{}).filter(k=>k<=TODAY).sort();if(__k.length){day=__k[__k.length-1];S.tkDate=day}}$('#ticker').classList.toggle('fri',parseYmd(day).getDay()===5);$('#tkDate').value=day;$('#tkDate').max=TODAY;const wd=parseYmd(day).toLocaleDateString(LANG==='en'?'en-GB':'ar-EG',{weekday:'long'});$('#tkLbl').textContent=(day===TODAY?'اليوم · ':'')+wd+' '+dmy(day);
+  let day=S.tkDate||TODAY;if(!S.tkExpl&&!(S.punchDocs&&S.punchDocs[day])){const __k=Object.keys(S.punchDocs||{}).filter(k=>k<=TODAY).sort();if(__k.length){day=__k[__k.length-1];S.tkDate=day}}$('#ticker').classList.toggle('fri',parseYmd(day).getDay()===5);$('#tkDate').value=day;$('#tkDate').max=TODAY;const wd=parseYmd(day).toLocaleDateString(LANG==='en'?'en-GB':'ar-EG',{weekday:'long'});$('#tkLbl').textContent=(day===TODAY?L2('اليوم · ','Today · '):'')+wd+' '+dmy(day);
   const rows=activeEmps().filter(e=>!exclOn(e,day)).map(e=>({e:e,r:dayStatus(e,day)})),pres=rows.filter(x=>x.r.key==='present');
   const stf=rows.filter(x=>x.e.kind!=='ext'),lab=rows.filter(x=>x.e.kind==='ext');
   const dt=parseYmd(day).toLocaleDateString(LANG==='en'?'en-GB':'ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  const it=['<span class="tk-date">📅 <b>'+dt+'</b></span>','<span>إجمالي الحاضرين: <b>'+pres.length+'</b>/'+rows.length+'</span>'];
-  ['1','2'].forEach(k=>{const m=rows.filter(x=>shiftOf(x.e)===k);if(m.length)it.push('<span>'+SHIFT_L[k]+': <b>'+m.filter(x=>x.r.key==='present').length+'</b>/'+m.length+' حاضر</span>')});
-  if(stf.length)it.push('<span>الموظفون الدائمون: <b>'+stf.filter(x=>x.r.key==='present').length+'</b>/'+stf.length+'</span>');
-  const g={};rows.forEach(x=>{const k=x.e.job||'غير محدد',o=g[k]=g[k]||{n:0,t:0};o.t++;if(x.r.key==='present')o.n++});
-  Object.keys(g).sort((a,b)=>g[b].n-g[a].n).forEach(k=>{if(g[k].t)it.push('<span>'+esc(k)+': <b>'+g[k].n+'</b>/'+g[k].t+'</span>')});
-  if(lab.length)it.push('<span>عمالة اليومية: <b>'+lab.filter(x=>x.r.key==='present').length+'</b>/'+lab.length+'</span>');
-  {const labX={iqexp:'الإقامة',ctexp:'العقد',pmexp:'رخصة العمل',scexp:'كارنيه المهندسين'};
-   const xi=expRows().sort((a,b)=>a.left-b.left).map(x=>'<span class="tk-exp'+(x.left<0?' bad':'')+'">⚠ '+esc(hideId()?'—':x.e.name)+' · '+esc(x.label||labX[x.type]||x.type)+' · '+(x.left<0?'انتهت منذ '+(-x.left)+' يوم':(x.left===0?'تنتهي اليوم':'بعد '+x.left+' يوم'))+'</span>');
+  const SH_EN={'1':'Shift 1','2':'Shift 2'};
+  const jobLbl=k=>{if(LANG!=='en')return k;try{return jobEn(k)}catch(e){return k}};
+  const it=['<span class="tk-date" data-nt="1">📅 <b>'+dt+'</b></span>','<span data-nt="1">'+L2('إجمالي الحاضرين: ','Total present: ')+'<b>'+pres.length+'</b>/'+rows.length+'</span>'];
+  ['1','2'].forEach(k=>{const m=rows.filter(x=>shiftOf(x.e)===k);if(m.length)it.push('<span data-nt="1">'+L2(SHIFT_L[k],SH_EN[k])+': <b>'+m.filter(x=>x.r.key==='present').length+'</b>/'+m.length+L2(' حاضر',' present')+'</span>')});
+  if(stf.length)it.push('<span data-nt="1">'+L2('الموظفون الدائمون: ','Salaried staff: ')+'<b>'+stf.filter(x=>x.r.key==='present').length+'</b>/'+stf.length+'</span>');
+  const g={};rows.forEach(x=>{const k=x.e.job||L2('غير محدد','Unspecified'),o=g[k]=g[k]||{n:0,t:0};o.t++;if(x.r.key==='present')o.n++});
+  Object.keys(g).sort((a,b)=>g[b].n-g[a].n).forEach(k=>{if(g[k].t)it.push('<span data-nt="1">'+esc(jobLbl(k))+': <b>'+g[k].n+'</b>/'+g[k].t+'</span>')});
+  if(lab.length)it.push('<span data-nt="1">'+L2('عمالة اليومية: ','Daily labor: ')+'<b>'+lab.filter(x=>x.r.key==='present').length+'</b>/'+lab.length+'</span>');
+  {const labX={iqexp:L2('الإقامة','Residency'),ctexp:L2('العقد','Contract'),pmexp:L2('رخصة العمل','Work permit'),scexp:L2('كارنيه المهندسين','Engineers card')};
+   const xi=expRows().sort((a,b)=>a.left-b.left).map(x=>'<span class="tk-exp'+(x.left<0?' bad':'')+'" data-nt="1">⚠ '+esc(hideId()?'—':x.e.name)+' · '+esc(x.label||labX[x.type]||x.type)+' · '+(x.left<0?L2('انتهت منذ ','expired ')+(-x.left)+L2(' يوم',' day(s) ago'):(x.left===0?L2('تنتهي اليوم','expires today'):L2('بعد ','in ')+x.left+L2(' يوم',' day(s)')))+'</span>');
    if(xi.length)it.splice(1,0,...xi)}
   const one=it.join('<i>◆</i>')+'<i>◆</i>';
   const html='<div>'+one+'</div><div>'+one+'</div>';
@@ -3560,7 +3562,7 @@ const ENX={
 const KEYS=Object.keys(EN).sort((a,b)=>b.length-a.length),ARX=/[\u0600-\u06FF]/;
 const trs=t=>{if(LANG!=='en'||!ARX.test(t))return t;const x=ENX[String(t).trim()];if(x!=null)return x;let o=t;for(const k of KEYS)if(o.indexOf(k)>=0)o=o.split(k).join(EN[k]);return o};
 const OR=new WeakMap(),AT=new WeakMap();
-function tx(n){const p=n.parentNode;if(p&&(p.id==='langBtn'||/^(SCRIPT|STYLE|TEXTAREA|PRE)$/.test(p.nodeName)))return;if(p&&p.closest&&p.closest('[data-nt]'))return;let r=OR.get(n);const v=n.nodeValue;if(!r||r.t!==v){if(!ARX.test(v)){OR.delete(n);return}r={o:v,t:v};OR.set(n,r)}const t=LANG==='en'?trs(r.o):r.o;r.t=t;if(t!==v)n.nodeValue=t}
+function tx(n){const p=n.parentNode;if(p&&(p.id==='langBtn'||/^(SCRIPT|STYLE|TEXTAREA|PRE)$/.test(p.nodeName)))return;if(p&&p.closest&&(p.closest('[data-nt]')||p.closest('[translate="no"]')))return;let r=OR.get(n);const v=n.nodeValue;if(!r||r.t!==v){if(!ARX.test(v)){OR.delete(n);return}r={o:v,t:v};OR.set(n,r)}const t=LANG==='en'?trs(r.o):r.o;r.t=t;if(t!==v)n.nodeValue=t}
 function ta(el){['placeholder','aria-label','title'].forEach(a=>{if(!el.hasAttribute(a))return;const r=AT.get(el)||{},v=el.getAttribute(a);let x=r[a];if(!x||x.t!==v){if(!ARX.test(v))return;x={o:v,t:v}}const t=LANG==='en'?trs(x.o):x.o;x.t=t;r[a]=x;AT.set(el,r);if(t!==v)el.setAttribute(a,t)})}
 function walk(root){if(root.nodeType===3){tx(root);return}if(root.nodeType!==1)return;ta(root);root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(ta);const w=document.createTreeWalker(root,4);let n;while((n=w.nextNode()))tx(n)}
 new MutationObserver(ms=>{if(LANG!=='en')return;ms.forEach(m=>{if(m.type==='characterData')tx(m.target);else m.addedNodes.forEach(walk)})}).observe(document.body,{childList:true,subtree:true,characterData:true});

@@ -8,6 +8,12 @@
   #slipBox div[style*="font-size:11.5px"]{font-size:9.5px!important}
   #slipBox img{height:38px!important}
 }
+</style><style>/* سجل الدخول على الموبايل */
+@media (max-width:680px){
+  #loginLogCard table{min-width:0!important;font-size:11.5px}
+  #loginLogCard th,#loginLogCard td{padding:5px 3px!important}
+  #llBody td:nth-child(6),#loginLogCard thead th:nth-child(6){display:none}
+}
 </style></head><body class="locked">
 <title>ICON KSA</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -536,6 +542,12 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       </div>
       <p class="muted" style="font-size:13px;margin-bottom:0">المدير يرى كل التبويبات ويعدّل كل شيء. «مستخدم» يتصفح التقارير فقط: لا يعدّل ساعات ولا يؤكد استلام البيانات ولا يرى الموظفين والاستيراد والإعدادات. شاشة الدخول تمنع الاستخدام العرضي فقط وليست حماية قوية للبيانات.</p>
     </div>
+    <div class="card" id="loginLogCard" style="margin-top:16px">
+      <h2>سجل الدخول</h2>
+      <p class="muted" style="margin:0 0 10px;font-size:13px">كل مرة يدخل حد على البرنامج بتتسجل هنا: الاسم والصلاحية والتاريخ والوقت بتوقيت القاهرة، الأحدث أولاً.</p>
+      <div class="tablebox"><table><thead><tr><th>م</th><th>المستخدم</th><th>الصلاحية</th><th>التاريخ</th><th>الوقت</th><th>الجهاز</th></tr></thead><tbody id="llBody"><tr><td colspan="6" class="empty">جاري التحميل…</td></tr></tbody></table></div>
+      <div id="llInfo" class="muted" style="font-size:12.5px;margin-top:8px"></div>
+    </div>
     <div class="card" id="accCard" style="margin-top:16px">
       <h2>طلبات الدخول والأجهزة</h2>
       <div class="tablebox"><table><thead><tr><th>الاسم</th><th>الجهاز</th><th>الحالة</th><th></th></tr></thead><tbody id="accBody"></tbody></table></div>
@@ -909,6 +921,7 @@ function rpc(fn,args){
    .then(function(r){return r.text().then(function(t){if(!r.ok)throw new Error(fn+' '+r.status+' '+t.slice(0,120));try{return JSON.parse(t)}catch(e){return null}})});
 }
 function dev(){try{return localStorage.getItem('did')||''}catch(e){return ''}}
+function devLabel(){try{var u=navigator.userAgent||'';var m=/iPhone|iPad|Android|Mobile/i.test(u)?'موبايل':'كمبيوتر';var b=/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':/Firefox\//.test(u)?'Firefox':'متصفح';return m+' · '+b}catch(e){return ''}}
 function notify(k){(subs[k]||[]).slice().forEach(function(f){try{f(k.charAt(0)==='c'?snapCol(k.slice(2)):snapDoc(k.slice(2)))}catch(e){}})}
 function notifyAll(){Object.keys(subs).forEach(notify)}
 function persistTok(t){TOKEN=t;try{if(t)localStorage.setItem('iktok',t);else localStorage.removeItem('iktok')}catch(e){}}
@@ -1027,7 +1040,7 @@ window.IK={
  setup:function(u,p,code){return rpc('att_setup',{p_u:u,p_p:p,p_code:code}).then(function(r){
    if(r&&r.token){persistTok(r.token);ROLE='admin';return afterAuth().then(function(){return {ok:true}}) }
    return {ok:false,err:(r&&r.err)||'err'}}).catch(function(e){return {ok:false,err:'net'}})},
- login:function(u,p){return rpc('att_login',{p_u:u,p_p:p}).then(function(r){
+ login:function(u,p){return rpc('att_login2',{p_u:u,p_p:p,p_dev:devLabel()}).then(function(r){
    if(r&&r.token){persistTok(r.token);ROLE=r.role;return afterAuth().then(function(){return {ok:true,role:r.role}}) }
    return {ok:false,err:(r&&r.err)||'bad'}}).catch(function(e){return {ok:false,err:'net'}})},
  adduser:function(u,p,role,sk,sv){return rpc('att_adduser',{p_token:TOKEN,p_u:u,p_p:p,p_role:role||'viewer',p_sk:sk||null,p_sv:sv||null}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},
@@ -3215,13 +3228,14 @@ function ccOpen(k){
   det.open=true;if(S.tab!=='center')setTab('center');
   renderCtl();renderMgmt();renderTrades();renderAlerts();ccMark(k);
   if(k==='slip'){hsFill();hsRender();}
+  if(k==='settings'&&window.loadLL)loadLL();
   setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),60);
 }
 (function(){
   const st=ccSt();
   Object.keys(CC).forEach(k=>{
     const el=document.getElementById(CC[k]);el.dataset.k=k;el.open=(k in st)?!!st[k]:!!CCD[k];
-    el.addEventListener('toggle',()=>{const o=ccSt();o[k]=el.open;try{localStorage.setItem('ccOpen',JSON.stringify(o))}catch(e){}if(el.open){renderCtl();renderMgmt();renderTrades();renderAlerts();if(k==='slip'&&window.__hsRefresh)window.__hsRefresh()}});
+    el.addEventListener('toggle',()=>{const o=ccSt();o[k]=el.open;try{localStorage.setItem('ccOpen',JSON.stringify(o))}catch(e){}if(el.open){renderCtl();renderMgmt();renderTrades();renderAlerts();if(k==='slip'&&window.__hsRefresh)window.__hsRefresh();if(k==='settings'&&window.loadLL)loadLL()}});
   });
   if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)ccMark(en.target.dataset.k)})},{rootMargin:'-15% 0px -75% 0px'});Object.keys(CC).forEach(k=>io.observe(document.getElementById(CC[k])))}
 })();
@@ -5680,7 +5694,37 @@ async function loadBk(){if(!isAdmin()||!IK.token())return;var r=await call('att_
 function draw(){bar();badge();lockCard();bkCard()}
 window.addEventListener('ik-locks',draw);
 setInterval(function(){badge();if(IK.token()&&IK.role()){lockCard();bkCard()}},1500);
-(function boot(n){if(IK.token()&&IK.role()){IK.pullLocks().then(function(){draw();loadBk()});return}if(n<120)setTimeout(function(){boot(n+1)},1000)})(0);
+/* ---------- سجل الدخول (جدول att_login_log) ---------- */
+var LLROWS=[],LLN=0,LLBUSY=false;
+var LL_ROLE={admin:'مدير',supervisor:'مشرف',viewer:'مشاهدة فقط'};
+function llFmt(at){
+  try{var d=new Date(at);
+    return {d:d.toLocaleDateString('ar-EG',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric'}),
+            s:d.toLocaleDateString('ar-EG',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit'}),
+            t:d.toLocaleTimeString('ar-EG',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hour12:true}),
+            k:d.toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'})};
+  }catch(e){return {d:'—',s:'—',t:'—',k:''}}
+}
+function drawLL(){
+  var b=document.getElementById('llBody');if(!b)return;
+  var narrow=window.innerWidth<=680;
+  b.innerHTML=LLROWS.length?LLROWS.map(function(x,i){var f=llFmt(x.at);
+    return '<tr><td>'+(i+1)+'</td><td>'+esc(x.u||'—')+'</td><td>'+esc(LL_ROLE[x.r]||x.r||'—')+'</td><td>'+esc(narrow?f.s:f.d)+'</td><td dir="ltr" style="text-align:center">'+esc(f.t)+'</td><td>'+esc(x.dev||'—')+'</td></tr>';
+  }).join(''):'<tr><td colspan="6" class="empty">لا توجد عمليات دخول مسجلة بعد.</td></tr>';
+  var info=document.getElementById('llInfo');
+  if(info){
+    if(!LLROWS.length){info.textContent='';return}
+    var tk=llFmt(new Date().toISOString()).k;
+    info.textContent='آخر '+LLROWS.length+' عملية من '+LLN+' · النهاردة '+LLROWS.filter(function(x){return llFmt(x.at).k===tk}).length+' · التوقيت بتوقيت القاهرة';
+  }
+}
+function loadLL(){
+  if(!window.IK||!IK.token()||IK.role()!=='admin')return Promise.resolve();
+  if(LLBUSY)return Promise.resolve();LLBUSY=true;
+  return IK.rpc('att_login_log_list',{p_token:IK.token()}).then(function(r){if(r&&r.ok){LLROWS=r.rows||[];LLN=r.n||0;drawLL()}}).catch(function(){}).then(function(){LLBUSY=false});
+}
+window.loadLL=loadLL;
+(function boot(n){if(IK.token()&&IK.role()){IK.pullLocks().then(function(){draw();loadBk();if(isAdmin())loadLL()});return}if(n<120)setTimeout(function(){boot(n+1)},1000)})(0);
 setInterval(function(){if(IK.token())IK.pullLocks().then(bar)},60000);
 setInterval(loadBk,300000);
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='mMonth')badge()});

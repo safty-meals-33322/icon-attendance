@@ -2745,7 +2745,7 @@ function renderTicker(){
     if(fits){tr.style.animation='none';tr.style.transform='none';view.style.display='flex';view.style.alignItems='center';view.style.justifyContent='center';return}
     view.style.display='';view.style.alignItems='';view.style.justifyContent='';
     tr.style.animation='';tr.style.transform='';
-    const d=Math.max(3,Math.round(single/120*10)/10),cur=parseFloat(tr.style.animationDuration)||0;
+    const d=Math.max(3,Math.round(single/100*10)/10),cur=parseFloat(tr.style.animationDuration)||0;
     if(!cur||Math.abs(d-cur)/cur>.02)tr.style.animationDuration=d+'s';
   };
   if(tr.__one!==one){tr.__one=one;tr.__dup=false;tr.innerHTML='<div>'+one+'</div>';requestAnimationFrame(tkFit)}else tkFit();

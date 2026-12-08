@@ -297,6 +297,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <p id="subtitle">تقرير يومي من بصمات الماكينة: حضر، غياب</p>
     </div>
     <button class="btn" id="langBtn" style="margin-inline-start:auto">English</button>
+    <select id="brFlt" aria-label="الفرع" style="max-width:150px;min-height:38px"><option value="all">كل الفروع</option><option value="tabuk">تبوك</option><option value="riyadh">الرياض</option></select>
     <button class="btn" id="outBtn" hidden>خروج <span id="outName"></span></button>
   </header>
   <div class="ticker" id="ticker" aria-live="off"><label class="tk-lbl" title="اختر اليوم"><span id="tkLbl">اليوم</span><input type="date" id="tkDate"></label><button class="tk-ar" id="tkPrev" aria-label="اليوم السابق">›</button><button class="tk-ar" id="tkNext" aria-label="اليوم التالي">‹</button><div class="tk-view"><div class="tk-track" id="tkTrack"></div></div></div>
@@ -1405,6 +1406,8 @@ function adjBox(r){
   return '<div style="margin-top:6px;display:flex;gap:4px;align-items:center;flex-wrap:wrap"><input class="adjin" type="text" inputmode="decimal" style="width:78px;padding:3px 6px" placeholder="ساعات" aria-label="تعديل ساعات العمل" value="'+v+'" data-c="'+esc(r.emp.code)+'" data-d="'+r.date+'"><button class="btn sm adjsv" type="button">تعديل الساعات</button>'+(r.adj!=null?'<span class="muted" style="font-size:12px">معدّلة يدوياً</span>':'')+'</div>';
 }
 function brOf(e){return e&&e.br==='riyadh'?'riyadh':'tabuk'}
+function brMatch(e){const s=S.br||'all';return s==='all'||brOf(e)===s}
+function brName(b){return b==='riyadh'?L2('الرياض','Riyadh'):L2('تبوك','Tabuk')}
 function brPunchOn(b){const bp=(S.cfg&&S.cfg.brpunch)||{};return b==='riyadh'?!!bp.riyadh:bp.tabuk!==false}
 function dayStatus0(e,date){
   if(!brPunchOn(brOf(e)))return {emp:e,date,key:'noatt',in:null,out:null,late:0,early:0,ot:0,noOut:false,noIn:false,note:'',ext:e.kind==='ext',hours:0,mult:1,wh:0,worked:0,exclDate:''};
@@ -1453,7 +1456,7 @@ function dayStatus0(e,date){
 /* ---------- DAILY ---------- */
 function dailyRows(skip){
   const q=($('#dQ').value||'').trim().toLowerCase(), dept=$('#dDept').value, ef=empFilter($('#dShift').value,$('#dPay').value), pjD=(($('#dProj')||{}).value||'');
-  return activeEmps().filter(e=>ef(e)&&(!pjD||pjOf(e)===pjD)&&(!dept||e.job===dept)&&(dMode()==='all'||(dMode()==='ext')===(e.kind==='ext'))&&(skip||!S.jobF||jobOf(e)===S.jobF)&&(!q||String(e.name).toLowerCase().includes(q)||e.code.includes(q)))
+  return activeEmps().filter(e=>brMatch(e)&&ef(e)&&(!pjD||pjOf(e)===pjD)&&(!dept||e.job===dept)&&(dMode()==='all'||(dMode()==='ext')===(e.kind==='ext'))&&(skip||!S.jobF||jobOf(e)===S.jobF)&&(!q||String(e.name).toLowerCase().includes(q)||e.code.includes(q)))
     .sort((a,b)=>String(a.code).localeCompare(String(b.code),undefined,{numeric:true}))
     .map(e=>dayStatus(e,S.date));
 }
@@ -1536,7 +1539,7 @@ function empList(){
   const q=($('#eQ').value||'').trim().toLowerCase();
   const ft=($('#eFTrade')||{}).value||'';
   const fp=($('#eFProj')||{}).value||'';
-  return activeEmps().filter(e=>(tab==='excl'?isExcl(e):!isExcl(e))&&(!q||String(e.name).toLowerCase().includes(q)||String(e.code).includes(q)||String(e.dept||'').toLowerCase().includes(q)||String(e.iqama||'').toLowerCase().includes(q))&&(!ft||(ft==='_none'?!(e.trade&&trObj(e.trade)):e.trade===ft))&&(!fp||(fp==='_none'?!e.proj:e.proj===fp)));
+  return activeEmps().filter(e=>brMatch(e)&&(tab==='excl'?isExcl(e):!isExcl(e))&&(!q||String(e.name).toLowerCase().includes(q)||String(e.code).includes(q)||String(e.dept||'').toLowerCase().includes(q)||String(e.iqama||'').toLowerCase().includes(q))&&(!ft||(ft==='_none'?!(e.trade&&trObj(e.trade)):e.trade===ft))&&(!fp||(fp==='_none'?!e.proj:e.proj===fp)));
 }
 const EMP_PAGE=10;
 function empPageRows(list){const n=Math.max(1,Math.ceil(list.length/EMP_PAGE));if(!S.empPage||S.empPage<0)S.empPage=0;if(S.empPage>n-1)S.empPage=n-1;return {n:n,from:S.empPage*EMP_PAGE,rows:list.slice(S.empPage*EMP_PAGE,S.empPage*EMP_PAGE+EMP_PAGE)}}
@@ -1716,7 +1719,7 @@ function monthStats(m,filt,rng,keepAll){
     return t;
   };
   const out=[];
-  activeEmps().filter(filt||(()=>true)).forEach(e=>{
+  activeEmps().filter(e=>brMatch(e)&&(filt?filt(e):true)).forEach(e=>{
     const tfs=pjTfs(e);
     const proj0=pjOf(e);
     if(!tfs.length){out.push(mkRow(e,days,proj0));return}
@@ -2698,12 +2701,16 @@ $('#rsOk').addEventListener('click',async()=>{
 /* ---------- news ticker ---------- */
 function renderTicker(){
   const tr=$('#tkTrack');if(!tr)return;
+  if($('#brFlt'))$('#brFlt').value=S.br||'all';
   let day=S.tkDate||TODAY;if(!S.tkExpl&&!(S.punchDocs&&S.punchDocs[day])){const __k=Object.keys(S.punchDocs||{}).filter(k=>k<=TODAY).sort();if(__k.length){day=__k[__k.length-1];S.tkDate=day}}$('#ticker').classList.toggle('fri',parseYmd(day).getDay()===5);$('#tkDate').value=day;$('#tkDate').max=TODAY;const wd=parseYmd(day).toLocaleDateString(LANG==='en'?'en-GB':'ar-EG',{weekday:'long'});$('#tkLbl').textContent=(day===TODAY?L2('اليوم · ','Today · '):'')+wd+' '+dmy(day);
-  const rows=activeEmps().filter(e=>!exclOn(e,day)).map(e=>({e:e,r:dayStatus(e,day)}));
+  const rows=activeEmps().filter(e=>brMatch(e)&&!exclOn(e,day)).map(e=>({e:e,r:dayStatus(e,day)}));
   const stf=rows.filter(x=>x.e.kind!=='ext');
-  const stfPres=stf.filter(x=>x.r.key==='present').length;
-  const ex=expRows(),cnt=function(t){return ex.filter(function(x){return x.type===t}).length};
-  const it=['<span data-nt="1">'+L2('الحضور','Attendance')+' <b>'+stfPres+'</b>/'+stf.length+'</span>',
+  const en=stf.filter(x=>brPunchOn(brOf(x.e)));
+  const stfPres=en.filter(x=>x.r.key==='present').length;
+  const brs=[];en.forEach(x=>{const b=brOf(x.e);if(brs.indexOf(b)<0)brs.push(b)});
+  const brTag=brs.length===1?(' ('+brName(brs[0])+')'):'';
+  const ex=expRows().filter(x=>brMatch(x.e)),cnt=function(t){return ex.filter(function(x){return x.type===t}).length};
+  const it=['<span data-nt="1">'+L2('الحضور','Attendance')+brTag+' <b>'+stfPres+'</b>/'+en.length+'</span>',
     '<span data-nt="1">'+L2('الإقامات','Iqamas')+' <b>'+cnt('iqexp')+'</b></span>',
     '<span data-nt="1">'+L2('الرخص','Licences')+' <b>'+(cnt('pmexp')+cnt('scexp'))+'</b></span>',
     '<span data-nt="1">'+L2('العقود','Contracts')+' <b>'+cnt('ctexp')+'</b></span>'];
@@ -3484,7 +3491,7 @@ function ctlCost(rows,date){
 }
 function renderCtlOwn(){
   const box=$('#ctlGrid2');if(!box)return;
-  const ref=ctlRef(),all=activeEmps().filter(e=>e.kind!=='ext');
+  const ref=ctlRef(),all=activeEmps().filter(e=>e.kind!=='ext'&&brMatch(e));
   if(!all.length){box.innerHTML='<div class="empty" style="grid-column:1/-1">لا يوجد معينون مسجلون بعد.</div>';return}
   const pop=all.filter(e=>!exclOn(e,ref)),rows=pop.map(e=>dayStatus(e,ref)),tot=pop.length;
   if(!tot){box.innerHTML='<div class="empty" style="grid-column:1/-1">لا يوجد معينون نشطون في هذا اليوم.</div>';return}
@@ -3510,7 +3517,7 @@ function renderCtlOwn(){
 function renderCtl(){
   const pn=$('#p-ctl');if(!pn||S.tab!=='center')return;
   try{renderCtlOwn()}catch(e){}
-  const ex=S.emps.some(e=>e.kind==='ext'),pop=activeEmps().filter(e=>!ex||e.kind==='ext');
+  const ex=S.emps.some(e=>e.kind==='ext'),pop=activeEmps().filter(e=>(!ex||e.kind==='ext')&&brMatch(e));
   if(!pop.length){$('#ctlGrid').innerHTML='<div class="empty" style="grid-column:1/-1">لا توجد بيانات. أضف العمال واستورد البصمات.</div>';$('#ctlDate').textContent='';$('#ctlNote').textContent='';return}
   const ref=ctlRef(),pop2=pop.filter(e=>!exclOn(e,ref)),rows=pop2.map(e=>dayStatus(e,ref)),tot=pop2.length;
   const pres=rows.filter(r=>r.key==='present').length,abs=rows.filter(r=>r.key==='absent').length;
@@ -3976,6 +3983,7 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-ta
 $('#tkDate').addEventListener('change',e=>{S.tkExpl=true;S.tkDate=e.target.value||TODAY;renderTicker()});
 $('#tkPrev').addEventListener('click',()=>{S.tkExpl=true;S.tkDate=addDays(S.tkDate||TODAY,-1);renderTicker()});
 $('#tkNext').addEventListener('click',()=>{S.tkExpl=true;const n=addDays(S.tkDate||TODAY,1);S.tkDate=n>TODAY?TODAY:n;renderTicker()});
+$('#brFlt').addEventListener('change',e=>{S.br=e.target.value||'all';try{renderAll()}catch(err){}});
 
 /* ---------- language ---------- */
 const BUILD_ID='14d28819';

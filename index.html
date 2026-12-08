@@ -306,12 +306,12 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
   <div class="tabs" role="tablist" id="tabs">
     <button role="tab" data-grp="home" aria-selected="false">الرئيسية</button>
     <button role="tab" data-grp="emps" aria-selected="false">الموظفين</button>
-    <button role="tab" data-grp="reports" aria-selected="true">التقارير</button>
+    <button role="tab" data-grp="exec" aria-selected="false">لوحة المتابعة</button>
+    <button role="tab" data-grp="events" aria-selected="false">إجازات ومأموريات</button>
     <button role="tab" data-grp="ext" aria-selected="false">عمالة خارجية</button>
     <button role="tab" data-grp="inv" aria-selected="false">الفواتير</button>
+    <button role="tab" data-grp="reports" aria-selected="true">التقارير</button>
     <button role="tab" data-grp="setup" aria-selected="false">الإعدادات</button>
-    <button role="tab" data-grp="events" aria-selected="false">إجازات ومأموريات</button>
-    <button role="tab" data-grp="exec" aria-selected="false">لوحة المتابعة</button>
     <div id="subTabs" role="tablist" hidden></div>
   </div>
   <div id="tabProbe" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"><span data-tab="center"></span><span data-tab="emps"></span><span data-tab="slip"></span><span data-tab="daily"></span><span data-tab="monthly"></span><span data-tab="ext"></span><span data-tab="inv"></span><span data-tab="meal"></span><span data-tab="invlog"></span><span data-tab="setup"></span><span data-tab="import"></span><span data-tab="alerts"></span><span data-tab="events"></span><span data-tab="exec"></span></div>
@@ -1720,7 +1720,7 @@ function renderAll(){renderDaily();renderEmps();renderExt();renderInv();renderMe
 
 /* ---------- tabs (grouped) ---------- */
 const TABS=[['center','الرئيسية'],['emps','الموظفين'],['slip','كشف الراتب'],['daily','تقرير اليوم'],['monthly','التقرير الشهري'],['ext','عمالة خارجية'],['inv','فاتورة المقاول'],['meal','الوجبات'],['invlog','سجل الفواتير'],['setup','الإعدادات'],['import','البصمات'],['alerts','التنبيهات'],['events','إجازات ومأموريات'],['exec','لوحة المتابعة']];
-const GROUPS=[['home',['center']],['emps',['emps','slip']],['reports',['daily','monthly']],['ext',['ext']],['inv',['inv','meal','invlog']],['setup',['setup','import','alerts']],['events',['events']],['exec',['exec']]];
+const GROUPS=[['home',['center']],['emps',['emps','slip']],['exec',['exec']],['events',['events']],['ext',['ext']],['inv',['inv','meal','invlog']],['reports',['daily','monthly']],['setup',['setup','import','alerts']]];
 const tabLabel=t=>{const f=TABS.filter(x=>x[0]===t)[0];return f?f[1]:t};
 function tabVisible(t){const p=document.querySelector('#tabProbe [data-tab="'+t+'"]');return !!p&&getComputedStyle(p).display!=='none'}
 function grpOf(t){for(let i=0;i<GROUPS.length;i++)if(GROUPS[i][1].indexOf(t)>=0)return GROUPS[i];return null}

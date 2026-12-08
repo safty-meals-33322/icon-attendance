@@ -393,6 +393,8 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div class="cc-body" id="trCharts"></div>
     </details>
 
+  </section>
+
   <!-- EMPLOYEES (own tab) -->
   <section class="panel" id="p-emps" hidden>
     <div class="cc-body">
@@ -568,7 +570,6 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
         <div class="cc-body" id="pjMgr"></div>
     <div class="cc-body" id="alRules"></div>
     </div>
-  </section>
   </section>
 
 
@@ -1739,6 +1740,9 @@ function setTab(t){
   $$('#tabs button[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
   $$('.panel').forEach(p=>{p.hidden=p.id!=='p-'+t});
   try{refreshTabs()}catch(e){}
+  try{if(t==='setup'){renderSetup();if(window.loadLL&&isAdmin())loadLL()}}catch(e){}
+  try{if(t==='alerts')renderAlerts()}catch(e){}
+  try{if(t==='emps')renderEmps()}catch(e){}
 }
 $('#tabs').addEventListener('click',e=>{
   const g=e.target.closest('button[data-grp]');
@@ -3810,7 +3814,7 @@ $('#alRules').addEventListener('change',e=>{
 function renderAlerts(){
   const list=alCompute(),open=list.filter(a=>!a.res).length,bd=$('#alBadge');
   if(bd){bd.textContent=open>99?'99+':String(open);bd.hidden=!open}
-  if(S.tab!=='center'||!$('#alList'))return;
+  if(!$('#alList'))return;
   renderArRules();
   const fill=(q,html)=>{const el=$(q);if(!el||document.activeElement===el)return;const c=el.value;el.innerHTML=html;if(c&&[].some.call(el.options,o=>o.value===c))el.value=c};
   fill('#alTrade','<option value="">'+L2('كل المهن','All trades')+'</option>'+trList().map(t=>'<option value="'+esc(t.id)+'">'+esc(trName(t.id))+'</option>').join('')+'<option value="_none">'+L2('بدون مهنة','No trade')+'</option>');

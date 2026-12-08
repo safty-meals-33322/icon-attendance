@@ -2724,7 +2724,11 @@ function renderTicker(){
   const exWin=function(f,days){return activeEmps().filter(function(e){return brMatch(e)}).map(function(e){var d=e[f];if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return null;return {e:e,left:daysBetween(TODAY,d)}}).filter(function(x){return x&&x.left<=days}).sort(function(a,b){return a.left-b.left})};
   const exTxt=function(f,days){var l=exWin(f,days);if(!l.length)return L2('لا يوجد','none');return l.map(function(x){var nm=hideId()?'—':esc(x.e.name);var dt=x.left<0?L2('انتهت ','expired ')+(-x.left)+'ي':(x.left===0?L2('اليوم','today'):x.left+'ي');return nm+' <em style="font-style:normal;opacity:.8">'+dt+'</em>'}).join(' · ')};
   const exE=exr.filter(function(x){return x.r.key!=='future'&&x.r.key!=='excluded'&&x.r.key!=='noatt'});
-  const it=['<span data-nt="1">'+L2('حضور العمالة اليومية','Daily labor present')+' <b>'+exE.filter(function(x){return x.r.key==='present'}).length+'</b>/'+exE.length+'</span>'];
+  const it=[
+   '<span data-nt="1">'+L2('حضور العمالة الخارجية — مصنع تبوك','External labor present — Tabuk plant')+' <b>'+exE.filter(function(x){return x.r.key==='present'}).length+'</b>/'+exE.length+'</span>',
+   '<span data-nt="2">'+L2('إجمالى الحضور','Total present')+' <b>'+pres+'</b>/'+exp0.length+'</span>',
+   '<span data-nt="3">'+L2('إجمالى الغياب','Total absent')+' <b>'+abs+'</b></span>'
+  ];
   const vw=tr.parentNode;
   if(!it.length){if(vw&&vw.classList&&vw.classList.contains('tk-view'))vw.style.display='none';if(tr.__html!==''){tr.__html='';tr.innerHTML=''};return}
   if(vw&&vw.classList&&vw.classList.contains('tk-view'))vw.style.display='';

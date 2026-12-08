@@ -2731,7 +2731,7 @@ function renderTicker(){
     '<span data-nt="1">'+L2('العقود','Contracts')+' <b>'+exWin('ctx',70).length+'</b>: '+exTxt('ctx',70)+'</span>'];
   const one=it.join('<i>◆</i>')+'<i>◆</i>';
   const html='<div>'+one+'</div><div>'+one+'</div>';
-  const tkFit=()=>{const w=tr.scrollWidth/2;if(!(w>0))return;const d=Math.max(13,Math.min(Math.round(w/141),38)),cur=parseFloat(tr.style.animationDuration)||0;if(!cur||Math.abs(d-cur)/cur>.08)tr.style.animationDuration=d+'s'};
+  const tkFit=()=>{const w=tr.scrollWidth/2;if(!(w>0))return;const d=Math.max(20,Math.round(w/110)),cur=parseFloat(tr.style.animationDuration)||0;if(!cur||Math.abs(d-cur)/cur>.08)tr.style.animationDuration=d+'s'};
   if(tr.__html!==html){tr.__html=html;tr.innerHTML=html;requestAnimationFrame(tkFit)}
   if(!tr.__ro&&window.ResizeObserver){tr.__ro=new ResizeObserver(tkFit);tr.__ro.observe(tr)}
 }

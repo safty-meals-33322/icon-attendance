@@ -4462,7 +4462,7 @@ const exMonthsTrend=()=>{
 };
 const EXK=[
  {k:'emp',l:['إجمالي الموظفين','Total Employees'],g:o=>o.n,f:v=>exNum(v),c:EXN,bad:0,u:''},
- {k:'hrs',l:['إجمالي ساعات العمل','Total Working Hours'],g:o=>o.h,f:v=>exDec(v,1),c:'#0d9488',bad:0,u:['ساعة','h']},
+ {k:'hrs',l:['إجمالي ساعات العمل','Total Working Hours'],g:o=>o.h,f:v=>exNum(Math.floor(v/60)),c:'#0d9488',bad:0,u:['ساعة','h']},
  {k:'avgh',l:['متوسط الساعات لكل موظف','Avg Hours per Employee'],g:o=>o.n?o.h/o.n:0,f:v=>exDec(v,1),c:'#2f6fb0',bad:0,u:['ساعة','h']},
  {k:'cost',l:['إجمالي تكلفة العمالة','Total Labor Cost'],g:o=>o.a,f:v=>money(v),c:EXY,bad:0,u:'cur'},
  {k:'avgc',l:['متوسط التكلفة لكل موظف','Avg Cost per Employee'],g:o=>o.n?o.a/o.n:0,f:v=>money(v),c:'#a8700f',bad:0,u:'cur'},
@@ -4473,7 +4473,7 @@ const exKU=k=>k.u==='cur'?exSar():(k.u?L2(k.u[0],k.u[1]):'');
 function exDelta(c,p,bad,f){
   if(p==null)return '';const d=c-p;if(Math.abs(d)<1e-9)return '<span class="ex-dl nt">'+L2('بدون تغيير','No change')+'</span>';
   const pc=p?d/p*100:null,cls=bad?(d>0?'dn':'up'):'nt';
-  return '<span class="ex-dl '+cls+'">'+(d>0?'▲ +':'▼ -')+f(Math.abs(d))+(pc==null?'':' ('+(d>0?'+':'-')+exPct(Math.abs(pc))+')')+'</span>';
+  return '<span class="ex-dl '+cls+'" dir="ltr" style="unicode-bidi:isolate;display:inline-block">'+(d>0?'▲ +':'▼ -')+f(Math.abs(d))+(pc==null?'':' ('+(d>0?'+':'-')+exPct(Math.abs(pc))+')')+'</span>';
 }
 const exLegend=s=>'<div class="ex-leg">'+s.map(x=>'<span><i style="background:'+x.c+'"></i>'+esc(x.n)+'</span>').join('')+'</div>';
 function exHBars(rows,series,o){
@@ -6865,12 +6865,12 @@ window.__morning=function(){
     if(typeof exCtx!=='function'){return}
     var C=exCtx(),A=C.A;
     var rate=A.rate==null?null:A.rate;
-    $('#presStamp').textContent=monthAr(EX.from.slice(0,7))+'  \u00b7  \u062d\u062a\u0649 '+dmy(TODAY)+'  \u00b7  '+nf(A.n)+' \u0645\u0648\u0638\u0641';
+    $('#presStamp').textContent=monthAr(EX.from.slice(0,7))+'  \u00b7  \u062d\u062a\u0649 '+dmy(TODAY)+'  \u00b7  '+nf(A.n)+' موظف'+((C.st||[]).length>A.n?'  ·  +'+nf((C.st||[]).length-A.n)+' مستبعد':'');
     $('#presTiles').innerHTML=
       '<div class="pres-t c1"><span>\u0627\u0644\u062d\u0636\u0648\u0631</span><b>'+(rate==null?'\u2014':nf(rate,1)+'%')+'</b><i>'+nf(A.pr)+' \u064a\u0648\u0645 \u062d\u0636\u0648\u0631</i></div>'+
       '<div class="pres-t c2"><span>\u0627\u0644\u063a\u064a\u0627\u0628</span><b>'+nf(A.ab)+'</b><i>\u064a\u0648\u0645 \u063a\u064a\u0627\u0628</i></div>'+
-      '<div class="pres-t c3"><span>\u0633\u0627\u0639\u0627\u062a \u0627\u0644\u0639\u0645\u0644</span><b>'+hrsS(A.h)+'</b><i>\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0633\u0627\u0639\u0627\u062a</i></div>'+
-      '<div class="pres-t c4"><span>\u0627\u0644\u0625\u0636\u0627\u0641\u064a</span><b>'+hrsS(A.ot)+'</b><i>\u0633\u0627\u0639\u0629 \u0625\u0636\u0627\u0641\u064a</i></div>'+
+      '<div class="pres-t c3"><span>\u0633\u0627\u0639\u0627\u062a \u0627\u0644\u0639\u0645\u0644</span><b>'+hrsS(A.h)+'</b><i>المعينون + العمالة الخارجية</i></div>'+
+      '<div class="pres-t c4"><span>\u0627\u0644\u0625\u0636\u0627\u0641\u064a</span><b>'+hrsS(A.ot)+'</b><i>المعينون فقط · العمالة الخارجية بدون إضافي</i></div>'+
       '<div class="pres-t c5"><span>\u0627\u0644\u062a\u0643\u0644\u0641\u0629</span><b>'+moneyS(A.a)+'</b><i>\u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u0639\u0645\u0627\u0644\u0629</i></div>';
     var jb=C.byJob.map(function(o){return {k:(typeof exLbl==='function'?exLbl(o.k):o.k),v:o.h}}).sort(function(a,b){return b.v-a.v});
     var pb=C.byProj.filter(function(o){var pk=String(o.k==null?'':o.k).trim();return pk&&pk!=='undefined'&&!/^[^\p{L}\p{N}]+$/u.test(pk)&&!/^_/.test(pk)}).map(function(o){return {k:o.k,v:o.h,c:o.a}}).sort(function(a,b){return b.v-a.v});

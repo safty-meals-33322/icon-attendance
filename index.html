@@ -1631,8 +1631,10 @@ function renderOrg(){
   const nt=$('#orgNote');
   if(nt)nt.textContent="المجموع "+tot+" معين \u00b7 "+sArr.length+" قطاع \u00b7 "+dTot+" إدارة \u00b7 "+posSet.size+" وظيفة. الأرقام من بيانات الموظفين كما هي";
 }
+try{natFill('');ctypeFill('')}catch(e){}
 function renderEmps(){
   try{if($('#orgBox')&&!$('#orgBox').hidden)renderOrg()}catch(e){}
+  try{const _n=$('#eNat'),_c=$('#eCType');if(_n&&!S.editId&&!_n.value)natFill('');if(_c&&!S.editId&&!_c.value)ctypeFill('')}catch(e){}
   const all=activeEmps(),list=empList(),pr=empPageRows(list),pageRows=pr.rows;
   const nEx=all.filter(isExcl).length,nAct=all.length-nEx;
   if($('#eTabActN'))$('#eTabActN').textContent='('+nAct+')';

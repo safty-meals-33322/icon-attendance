@@ -2829,6 +2829,17 @@ function renderTicker(){
    '<span data-nt="1">'+L2('المعينين — مصنع تبوك','Appointed staff — Tabuk plant')+': '+L2('حضور','present')+' <b>'+ownExp.filter(function(x){return x.r.key==='present'}).length+'</b> · '+L2('غياب','absent')+' <b>'+ownExp.filter(function(x){return x.r.key==='absent'}).length+'</b></span>',
    '<span data-nt="1">'+L2('العمالة الخارجية — مصنع تبوك','External labor — Tabuk plant')+': '+L2('حضور','present')+' <b>'+exE.filter(function(x){return x.r.key==='present'}).length+'</b> · '+L2('غياب','absent')+' <b>'+exE.filter(function(x){return x.r.key==='absent'}).length+'</b></span>',
   ].concat(iqOut,pmOut,ctOut);
+
+  try{
+    var _co={};
+    activeEmps().forEach(function(e){if(e.kind==='ext')return;var _c=ctypeTxt(e.ctype)||L2('بدون شركة','No company');var _n=String(e.nat||'').trim()||L2('بدون جنسية','No nationality');_co[_c]=_co[_c]||{};_co[_c][_n]=(_co[_c][_n]||0)+1});
+    var _NL={'Saudi':'سعودي','Egyptian':'مصري','Bangladesh':'بنغالي','India':'هندي','Sudanese':'سوداني','Yemeni':'يمني','Syrian':'سوري','Jordanian':'أردني','Pakistani':'باكستاني','Nepali':'نيبالي','Filipino':'فلبيني','Ethiopian':'إثيوبي'};
+    var _ORD=['مصري','سعودي','بنغالي'];
+    Object.keys(_co).map(function(k){var tt=0;Object.keys(_co[k]).forEach(function(n){tt+=_co[k][n]});return {k:k,t:tt,o:_co[k]}}).sort(function(a,b){return b.t-a.t}).forEach(function(g){
+      var parts=Object.keys(g.o).map(function(n){return {n:n,c:g.o[n]}}).sort(function(a,b){var ia=_ORD.indexOf(_NL[a.n]||a.n),ib=_ORD.indexOf(_NL[b.n]||b.n);if(ia<0&&ib<0)return b.c-a.c;if(ia<0)return 1;if(ib<0)return -1;return ia-ib});
+      it.push('<span data-nt="1">'+esc(L2('المعينين','Appointed'))+' — '+esc(g.k)+': <b>'+g.t+'</b> · '+parts.map(function(p){return esc(L2(_NL[p.n]||p.n,p.n))+' <b>'+p.c+'</b>'}).join(' · ')+'</span>');
+    });
+  }catch(e){}
   const vw=tr.parentNode;
   if(!it.length){if(vw&&vw.classList&&vw.classList.contains('tk-view'))vw.style.display='none';if(tr.__html!==''){tr.__html='';tr.innerHTML=''};return}
   if(vw&&vw.classList&&vw.classList.contains('tk-view'))vw.style.display='';
@@ -6653,7 +6664,7 @@ function bkCard(){
   }
   drawBk();
 }
-var KL={daily:'تلقائية',manual:'يدوية','pre-restore':'أمان قبل استرجاع'};
+var KL={daily:'تلقائية',manual:'يدوية','pre-restore':'أمان قبل استرجاع',latest:'آخر حالة'};
 function drawBk(){var t=$('#bsTbl');if(!t)return;
   t.innerHTML=BK.length?'<div class="tablebox"><table><thead><tr><th>اليوم</th><th>النوع</th><th>حالة البيانات</th><th>موظفون</th><th>أيام بصمات</th><th>فواتير</th><th></th></tr></thead><tbody>'+
    BK.map(function(x){return '<tr><td>'+esc(x.day)+'</td><td>'+esc(KL[x.kind]||x.kind)+'</td><td>'+dt(x.state_at||x.taken_at)+'</td><td>'+x.emps+'</td><td>'+x.punch_days+'</td><td>'+x.invoices+'</td><td><button class="btn danger" data-bsrest="'+x.id+'">رجوع لنسخة يوم '+esc(x.day)+'</button></td></tr>'}).join('')+'</tbody></table></div>':'<p class="muted">لا توجد نسخ بعد.</p>'}

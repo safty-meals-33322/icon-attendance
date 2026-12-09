@@ -5546,7 +5546,11 @@ function pestData(m){
   });
   const tot=rows.reduce((a,r)=>{a.inv+=r.inv;a.invN+=r.invN;a.n+=r.n;a.h+=r.h;if(r.invN>0)a.withInv++;if(r.estUsed!=null){a.est+=r.estUsed;a.withEst++}return a},{inv:0,invN:0,est:0,withInv:0,withEst:0,n:0,h:0});
   const noProj=(S.invs||[]).filter(x=>x&&x.type==='contractor'&&!String(x.proj||'').trim()).length;
-  return {m:m,rows:rows,tot:tot,noProj:noProj};
+  let rec={reg:0,shown:0,dropped:0,extra:0};
+  try{const all=monthStats(m,null,[1,31],true),shownN=monthStats(m,null,[1,31]).length;
+    const reg=activeEmps().length;
+    rec={reg:reg,shown:shownN,dropped:Math.max(0,all.length-shownN),extra:Math.max(0,all.length-reg)}}catch(e){}
+  return {m:m,rows:rows,tot:tot,noProj:noProj,rec:rec};
 }
 let pestBusy=false,pestArm=null;
 const pestDk=(k,f)=>k+'|'+(f||'month');
@@ -5719,7 +5723,8 @@ function pestPrint(m){
   return '<h2>'+(EN?'Estimated vs actual cost by project':'التكلفة المقدَّرة مقابل الفعلية حسب المشروع')+'</h2>'
     +'<p style="font-size:12px;margin:0 0 6px">'+note+'</p>'
     +pestChartHtml(d,EN)
-    +'<div style="margin-top:8px"><table style="border-collapse:collapse;width:100%"><thead>'+head+'</thead><tbody>'+body+foot+'</tbody></table></div>';
+    +'<div style="margin-top:8px"><table style="border-collapse:collapse;width:100%"><thead>'+head+'</thead><tbody>'+body+foot+'</tbody></table></div>'
+    +((d.rec&&d.rec.reg)?'<p class="muted" style="font-size:11.5px;margin:8px 0 0">'+L2('المعروض '+d.rec.shown+' صف · المسجلون '+d.rec.reg+' − صفوف محذوفة (مستبعد بلا نشاط) '+d.rec.dropped+' + صفوف إضافية (نقل مشروع) '+d.rec.extra+' = '+d.rec.shown+'. الصفوف مش أشخاص: الموظف المنقول بيتحسب في كل مشروع اشتغل فيه.','Showing '+d.rec.shown+' rows · registered '+d.rec.reg+' - dropped (excluded, no activity) '+d.rec.dropped+' + extra rows (project transfer) '+d.rec.extra+' = '+d.rec.shown+'. Rows are not people: a transferred worker counts in each project he worked.')+'</p>':'');
 }
 function renderPest(){
   const box=document.getElementById('pestBox');if(!box)return;
@@ -5772,7 +5777,10 @@ function renderPest(){
   const table='<div class="tablebox"><table><thead><tr>'
     +th(EN?'Project':'المشروع')+th(EN?'Total est. (SAR)':'المقدَّر الكلي (ريال)')+th(EN?'Month est. (SAR)':'مقدَّر الشهر (ريال)')+th(EN?'Actual (invoices)':'الفعلي (فواتير)')+th(EN?'Difference (SAR)':'الفرق (ريال)')+th(EN?'Status':'الحالة')
     +'</tr></thead><tbody>'+body+total+'</tbody></table></div>';
-  box.innerHTML=html+table;
+  const recLine=(d.rec&&d.rec.reg)?'<p class="muted" style="font-size:11.5px;margin:8px 0 0">'+(EN
+    ?('Rows shown '+d.rec.shown+' = registered '+d.rec.reg+' - dropped (excluded, no activity) '+d.rec.dropped+' + extra rows (project transfer) '+d.rec.extra+'. Rows are not people: a transferred worker counts once in each project he worked.')
+    :('المعروض '+d.rec.shown+' صف = المسجلون '+d.rec.reg+' − صفوف محذوفة (مستبعد بلا نشاط) '+d.rec.dropped+' + صفوف إضافية (نقل مشروع) '+d.rec.extra+'. الصفوف مش أشخاص: الموظف المنقول بيتحسب مرة في كل مشروع اشتغل فيه.'))+'</p>':'';
+  box.innerHTML=html+table+recLine;
 }
 document.addEventListener('change',function(e){
   const i=e.target.closest&&e.target.closest('[data-pest]');if(!i)return;

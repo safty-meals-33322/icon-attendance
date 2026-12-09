@@ -2979,8 +2979,8 @@ function renderTicker(){
     });
     _pjL.forEach(function(pj){
       var n=_cnt[pj.name]||0;
-      var w=LANG==='en'?(n===1?'worker':'workers'):(n===1?'عامل واحد':(n===2?'عاملان':(n>2&&n<=10?n+' عمال':n+' عامل')));
-      it.push('<span data-nt="1">'+esc(pj.name)+': <b>'+n+'</b> '+w+'</span>');
+      var ph=LANG==='en'?(n+' worker'+(n===1?'':'s')):(n===0?'0 عامل':(n===1?'عامل واحد':(n===2?'عاملان':(n<=10?n+' عمال':n+' عامل'))));
+      it.push('<span data-nt="1">'+esc(pj.name)+': <b>'+ph+'</b></span>');
     });
   }catch(e){}
   Array.prototype.push.apply(it,iqOut);Array.prototype.push.apply(it,pmOut);Array.prototype.push.apply(it,ctOut);Array.prototype.push.apply(it,pbOut);

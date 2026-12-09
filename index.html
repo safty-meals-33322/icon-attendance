@@ -641,6 +641,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
         <span class="muted" id="zkDlMsg" style="font-size:12.5px"></span>
       </div>
 <ol class="steps">
+        <li><b>مرة واحدة بس:</b> دوبل كليك على <bdi dir="ltr">icon_install.bat</bdi> على كمبيوتر المصنع — بيخلى السحب يشتغل لوحده كل مرة الكمبيوتر يفتح، وبيمنع الكمبيوتر إنه ينام. لو الملف مش موجود، استخدم <bdi dir="ltr">icon_run.bat</bdi> وشغّله بإيدك بعد كل تشغيل للكمبيوتر.</li>
         <li>فى البرنامج القديم: شغّل «تحميل حركات الماكينات» — وينفع تخليه تلقائى بوقت تحدده (مثلاً 11 بالليل).</li>
         <li>السكريبت بيقرأ <bdi dir="ltr">D:\ZKTeco\att2000.mdb</bdi> ويرفع بصمات النهاردة وأمبارح لوحده، ومش بيكرر بصمة موجودة.</li>
         <li>دوس «اسحب الآن» فى أى وقت — الكمبيوتر لازم يكون مفتوح ومتصل بالنت.</li>
@@ -2958,14 +2959,23 @@ $('#pyCopy').addEventListener('click',()=>copyText($('#pyscript').textContent));
 /* ---------- ZKTeco pull: button + status ---------- */
 function zkFmt(ts){try{return new Date(ts).toLocaleString(LANG==='en'?'en-GB':'ar-EG',{dateStyle:'short',timeStyle:'short'})}catch(e){return ts||'—'}}
 let zkPoll=null;
+function zkChip(bg,fg,html){return '<span style="display:inline-block;padding:6px 11px;border-radius:9px;background:'+bg+';color:'+fg+';line-height:1.55;font-size:13px;border:1px solid '+fg+'22">'+html+'</span>'}
 async function zkRefresh(){
   const el=document.getElementById('zkState');if(!el||!IK.token())return;
   try{
     const r=await IK.rpc('att_zk_cmd',{p_token:IK.token(),p_action:'state'});
     if(!r||!r.ok){el.textContent='—';return}
-    if(r.req_at)el.textContent=L2('طلب سحب فى الانتظار…','Pull requested, waiting…');
-    else if(r.last_run)el.textContent=L2('آخر سحب: ','Last pull: ')+zkFmt(r.last_run)+(r.last_result?(' · '+r.last_result):'');
-    else el.textContent=L2('لسه مفيش سحب','No pull yet');
+    if(r.req_at){el.innerHTML=zkChip('#fff4d6','#7a5b00',L2('طلب سحب فى الانتظار…','Pull requested, waiting…'));return}
+    if(!r.last_run){el.innerHTML=zkChip('#eef2f7','#41546b',L2('لسه مفيش سحب من الكمبيوتر','No pull from the PC yet'));return}
+    const t=Date.parse(r.last_run)||0,mins=Math.max(0,Math.round((Date.now()-t)/60000));
+    const hh=new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    const ago=mins<1?L2('دلوقتى','just now'):mins<60?nf(mins)+L2(' دقيقة',' min'):nf(Math.floor(mins/60))+L2(' ساعة ',' h ')+(mins%60?nf(mins%60)+L2(' دقيقة',' min'):'');
+    const hhNow=new Date().getHours(),workHours=hhNow>=6&&hhNow<23;
+    const stale=workHours&&mins>=60;
+    const added=(r.last_added==null)?'':(r.last_added>0?L2(' · أضاف '+nf(r.last_added),' · added '+nf(r.last_added)):L2(' · مفيش بصمات جديدة',' · nothing new'));
+    const head=stale?L2('الماكينة واقفة من ','Sync stopped since ')+hh:L2('آخر سحب: ','Last pull: ')+hh;
+    const body=stale?(L2('منذ ','')+ago+added):(ago+added);
+    el.innerHTML=zkChip(stale?'#fdecea':'#e8f6ec',stale?'#a11a1a':'#12643a','<b>'+esc(head)+'</b><br><span style="font-size:12px;opacity:.9">'+esc(body)+'</span>');
   }catch(e){}
 }
 function zkWatch(){clearInterval(zkPoll);let n=0;zkPoll=setInterval(async()=>{n++;await zkRefresh();if(n>18)clearInterval(zkPoll)},10000)}

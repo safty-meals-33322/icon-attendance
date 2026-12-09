@@ -2805,7 +2805,7 @@ function bkRenderInfo(){
   el.textContent=last?(L2('آخر نسخة احتياطية: ','Last backup: ')+dmy(last.slice(0,10))+(old?L2(' (مر أكثر من 7 أيام، خذ نسخة جديدة)',' (more than 7 days ago, take a new one)'):'')):L2('آخر نسخة احتياطية: لم تؤخذ بعد، اضغط «نسخة احتياطية»','Last backup: none yet, press "Backup"');
 }
 function bkBuild(){
-  return{app:'icon-ksa',version:3,exportedAt:new Date().toISOString(),emps:S.emps,events:S.events,punchDocs:S.punchDocs,cfg:S.cfg,hadj:S.hadj||{},receipts:S.receipts||{},names:S.names,invs:S.invs||[],mc:S.mc||{},pj:S.pj||null,tr:S.tr||{list:[]},ar:S.ar||null,alres:S.alres||[],plan:S.plan||{jobs:{}},mo:S.mo||{days:{}}};
+  return{app:'icon-ksa',version:3,exportedAt:new Date().toISOString(),emps:S.emps,events:S.events,punchDocs:S.punchDocs,cfg:S.cfg,hadj:S.hadj||{},receipts:S.receipts||{},names:S.names,invs:S.invs||[],mc:S.mc||{},pj:S.pj||null,tr:S.tr||{list:[]},ar:S.ar||null,alres:S.alres||[],plan:S.plan||{jobs:{}},mo:S.mo||{days:{}},pm:S.pm||null};
 }
 async function bkSave(name){
   const txt=JSON.stringify(bkBuild());
@@ -2910,7 +2910,8 @@ $('#rsOk').addEventListener('click',async()=>{
     if(d.tr)await DB.doc('settings/trades').set(d.tr);tick();
     if(d.pj&&Array.isArray(d.pj.list))await DB.doc('settings/projects').set(d.pj);tick();
     if(d.ar)await DB.doc('settings/alerts').set(d.ar);tick();
-    if(d.plan&&bkObj(d.plan.jobs)&&(Object.keys(d.plan.jobs).length||(Array.isArray(d.plan.ents)&&d.plan.ents.length)||(bkObj(d.plan.proj)&&Object.keys(d.plan.proj).length)))await DB.doc('settings/plan').set(d.plan);tick();
+    if(d.pm&&bkObj(d.pm))await DB.doc('settings/perms').set(d.pm);tick();
+    if(d.plan&&bkObj(d.plan))await DB.doc('settings/plan').set(d.plan);tick();
     if(d.mo&&bkObj(d.mo.days)&&Object.keys(d.mo.days).length)await DB.doc('settings/mealsout').set(d.mo);tick();
     if(isFull){
       $('#rsMsg').textContent=L2('جاري حفظ البيانات والمرفقات معاً...','Saving data and scans together...');

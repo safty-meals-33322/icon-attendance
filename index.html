@@ -643,7 +643,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
         <li>دوس «اسحب الآن» فى أى وقت — الكمبيوتر لازم يكون مفتوح ومتصل بالنت.</li>
         <li>التشغيل اليومى: ضيف السكريبت فى Task Scheduler الساعة 11 بالليل بـ <bdi dir="ltr">--force</bdi>، وشغّله مرة بـ <bdi dir="ltr">--loop</bdi> عشان زرار «اسحب دلوقتي» يشتغل. الـ <bdi dir="ltr">--force</bdi> بيمنع رفض التحميل الليلى لو كنت سحبت بصمات الصبح.</li>
       </ol>
-      <p class="muted" style="font-size:12.5px;margin:10px 0 4px">السكريبت كامل تحت — استخدم زرار «نسخ السكريبت» بدل التحديد بالماوس. ومحتاج ملف <bdi dir="ltr">zk_config.json</bdi> جنبه فيه التوكن.</p>
+      <p class="muted" style="font-size:12.5px;margin:10px 0 4px">السكريبت كامل تحت — استخدم زرار «نسخ السكريبت» بدل التحديد بالماوس. ومحتاج ملف <bdi dir="ltr">icon_zk_config.json</bdi> جنبه فيه التوكن.</p>
       <pre id="pyBox"></pre>
       <button class="btn" id="pyCopy">نسخ السكريبت</button>
     </div>
@@ -942,16 +942,16 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 # ICON attendance - ZKTeco pusher
 # يقرأ قاعدة البرنامج القديم (att2000.mdb) ويرفع البصمات للبرنامج الأونلاين.
 # التشغيل:
-#   python zk_push.py            سحب ورفع (النهاردة + أمبارح)
-#   python zk_push.py --dry      يعرض اللى هيت رفع من غير ما يرفع
-#   python zk_push.py --check    يتأكد من القاعدة والتوكن
-#   python zk_push.py --loop     يفضل شغال ويبص على طلب «اسحب دلوقتي» كل دقيقة
-#   python zk_push.py --force    يتخطى حد الأمان لو اليوم فيه بصمات متسجلة (مثلاً بعد سحب الصبح)
+#   python icon_zk_push.py            سحب ورفع (النهاردة + أمبارح)
+#   python icon_zk_push.py --dry      يعرض اللى هيت رفع من غير ما يرفع
+#   python icon_zk_push.py --check    يتأكد من القاعدة والتوكن
+#   python icon_zk_push.py --loop     يفضل شغال ويبص على طلب «اسحب دلوقتي» كل دقيقة
+#   python icon_zk_push.py --force    يتخطى حد الأمان لو اليوم فيه بصمات متسجلة (مثلاً بعد سحب الصبح)
 import json, os, sys, time, datetime, urllib.request, traceback
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-CFG = os.path.join(BASE, 'zk_config.json')
-LOG = os.path.join(BASE, 'zk_push.log')
+CFG = os.path.join(BASE, 'icon_zk_config.json')
+LOG = os.path.join(BASE, 'icon_zk_push.log')
 DAYS_BACK = 2
 
 def log(msg):
@@ -2372,9 +2372,9 @@ if(zkBtn)zkBtn.addEventListener('click',async()=>{
   }catch(e){toast(L2('تعذر إرسال الطلب','Could not send the request'))}
 });
 function zkDl(name,text){try{var b=new Blob([text],{type:'application/octet-stream'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){try{URL.revokeObjectURL(a.href);a.remove()}catch(e){}},3000);return true}catch(e){return false}}
-function zkBat(){var L=[];L.push('@echo off');L.push('setlocal');L.push('cd /d "%~dp0"');L.push('set "PY=C:\\Users\\Dell\\AppData\\Local\\Python\\pythoncore-3.15-64\\python.exe"');L.push('if not exist "%PY%" set "PY=python"');L.push('"%PY%" -c "import pyodbc" 2>nul || "%PY%" -m pip install pyodbc');L.push(':run');L.push('"%PY%" zk_push.py --loop');L.push('echo.');L.push('echo Stopped. Press any key to start again.');L.push('pause >nul');L.push('goto run');return L.join('\r\n')+'\r\n'}
+function zkBat(){var L=[];L.push('@echo off');L.push('chcp 65001 >nul');L.push('set PYTHONIOENCODING=utf-8');L.push('setlocal');L.push('cd /d "%~dp0"');L.push('set "PY=C:\\Users\\Dell\\AppData\\Local\\Python\\pythoncore-3.15-64\\python.exe"');L.push('if not exist "%PY%" set "PY=python"');L.push('"%PY%" -c "import pyodbc" 2>nul || "%PY%" -m pip install pyodbc');L.push(':run');L.push('"%PY%" icon_zk_push.py --loop');L.push('echo.');L.push('echo Stopped. Press any key to start again.');L.push('pause >nul');L.push('goto run');return L.join('\r\n')+'\r\n'}
 function zkCfgText(){return JSON.stringify({url:'https://fvyslgkikgkuvuqpuuhd.supabase.co',key:'sb_publishable_cLLCxoru5p5DfXjzP6cohQ_qgsnUX2r',token:IK.token(),mdb:'D:\\ZKTeco\\att2000.mdb'},null,2)}
-(function(){var m=document.getElementById('zkDlMsg');var say=function(t){if(m)m.textContent=t};var bs=document.getElementById('zkDlScript');if(bs)bs.onclick=function(){try{var ok=zkDl('zk_push.py',document.getElementById('pyscript').textContent);say(ok?'اتنزّل zk_push.py':'تعذر التنزيل')}catch(e){say('تعذر التنزيل')}};var bc=document.getElementById('zkDlCfg');if(bc)bc.onclick=function(){try{if(!IK.token()){say('سجّل الدخول الأول');return}var ok=zkDl('zk_config.json',zkCfgText());say(ok?'اتنزّل zk_config.json':'تعذر التنزيل')}catch(e){say('تعذر التنزيل')}};var bb=document.getElementById('zkDlBat');if(bb)bb.onclick=function(){try{var ok=zkDl('run.bat',zkBat());say(ok?'اتنزّل run.bat':'تعذر التنزيل')}catch(e){say('تعذر التنزيل')}}})();
+(function(){var m=document.getElementById('zkDlMsg');var say=function(t){if(m)m.textContent=t};var bs=document.getElementById('zkDlScript');if(bs)bs.onclick=function(){try{var ok=zkDl('icon_zk_push.py',document.getElementById('pyscript').textContent);say(ok?'اتنزّل icon_zk_push.py':'تعذر التنزيل')}catch(e){say('تعذر التنزيل')}};var bc=document.getElementById('zkDlCfg');if(bc)bc.onclick=function(){try{if(!IK.token()){say('سجّل الدخول الأول');return}var ok=zkDl('icon_zk_config.json',zkCfgText());say(ok?'اتنزّل icon_zk_config.json':'تعذر التنزيل')}catch(e){say('تعذر التنزيل')}};var bb=document.getElementById('zkDlBat');if(bb)bb.onclick=function(){try{var ok=zkDl('icon_run.bat',zkBat());say(ok?'اتنزّل icon_run.bat':'تعذر التنزيل')}catch(e){say('تعذر التنزيل')}}})();
 setTimeout(zkRefresh,1500);
 $('#sSave').addEventListener('click',async()=>{
   if(!needDb())return;

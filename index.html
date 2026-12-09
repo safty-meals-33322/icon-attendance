@@ -2676,7 +2676,7 @@ $('#dDash').addEventListener('click',e=>{const k2=e.target.closest('[data-dk]'),
 $('#bkInfo').addEventListener('click',e=>{if(e.target.closest('#bkNow'))$('#bkBtn').click()});
 function bkRenderInfo(){
   const el=$('#bkInfo');if(!el)return;
-  let last='';try{last=localStorage.getItem('lastBk')||''}catch(e){}
+  let last='';try{last=localStorage.getItem('lastBk')||''}catch(e){};try{var _n=(S.emps||[]).length,_bt=last?new Date(last).getTime():0;(BK||[]).forEach(function(x){if((+x.emps||0)>=_n){var _t=new Date(x.taken_at||x.state_at||0).getTime();if(_t>_bt){_bt=_t;last=x.taken_at||x.state_at}}});}catch(e){}
   const days=last?Math.floor((Date.now()-new Date(last).getTime())/864e5):null,old=days===null||isNaN(days)||days>7;
   el.className=old?'note':'muted';
   if(old){el.className='bk-banner';el.innerHTML='<span class="bk-ic">⚠</span><span class="bk-tx">'+esc(last?(L2('آخر نسخة احتياطية: ','Last backup: ')+dmy(last.slice(0,10))+L2(' (مر '+days+' يوم). خذ نسخة جديدة الآن حتى لا تضيع بياناتك.',' ('+days+' days ago). Take a new backup now so your data is safe.')):L2('لم تؤخذ نسخة احتياطية بعد. خذ نسخة الآن حتى لا تضيع بياناتك.','No backup taken yet. Take one now so your data is safe.'))+'</span><button class="btn primary" id="bkNow">'+L2('خذ نسخة الآن','Backup now')+'</button>';return}
@@ -6784,7 +6784,7 @@ var KL={daily:'تلقائية',manual:'يدوية','pre-restore':'أمان قب�
 function drawBk(){var t=$('#bsTbl');if(!t)return;
   t.innerHTML=BK.length?'<div class="tablebox"><table><thead><tr><th>اليوم</th><th>النوع</th><th>حالة البيانات</th><th>موظفون</th><th>أيام بصمات</th><th>فواتير</th><th></th></tr></thead><tbody>'+
    BK.map(function(x){return '<tr><td>'+esc(x.day)+'</td><td>'+esc(KL[x.kind]||x.kind)+'</td><td>'+dt(x.state_at||x.taken_at)+'</td><td>'+x.emps+'</td><td>'+x.punch_days+'</td><td>'+x.invoices+'</td><td><button class="btn danger" data-bsrest="'+x.id+'">رجوع لنسخة يوم '+esc(x.day)+'</button></td></tr>'}).join('')+'</tbody></table></div>':'<p class="muted">لا توجد نسخ بعد.</p>'}
-async function loadBk(){if(!isAdmin()||!IK.token())return;var r=await call('att_backup_list',{p_token:IK.token()}).catch(function(){return null});if(r&&r.ok){BK=r.list||[];drawBk()}}
+async function loadBk(){if(!isAdmin()||!IK.token())return;var r=await call('att_backup_list',{p_token:IK.token()}).catch(function(){return null});if(r&&r.ok){BK=r.list||[];drawBk();try{bkRenderInfo()}catch(e){}}}
 function draw(){bar();badge();lockCard();bkCard()}
 window.addEventListener('ik-locks',draw);
 setInterval(function(){badge();if(IK.token()&&IK.role()){lockCard();bkCard()}},1500);

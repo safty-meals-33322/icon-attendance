@@ -2959,6 +2959,7 @@ $('#pyCopy').addEventListener('click',()=>copyText($('#pyscript').textContent));
 /* ---------- ZKTeco pull: button + status ---------- */
 function zkFmt(ts){try{return new Date(ts).toLocaleString(LANG==='en'?'en-GB':'ar-EG',{dateStyle:'short',timeStyle:'short'})}catch(e){return ts||'—'}}
 let zkPoll=null;
+function znum(v){try{var t=String(Math.round(Number(v)||0));return t.replace(/\B(?=(\d{3})+(?!\d))/g,',')}catch(e){return String(v)}}
 function zkChip(bg,fg,html){return '<span style="display:inline-block;padding:6px 11px;border-radius:9px;background:'+bg+';color:'+fg+';line-height:1.55;font-size:13px;border:1px solid '+fg+'22">'+html+'</span>'}
 async function zkRefresh(){
   const el=document.getElementById('zkState');if(!el||!IK.token())return;
@@ -2969,10 +2970,10 @@ async function zkRefresh(){
     if(!r.last_run){el.innerHTML=zkChip('#eef2f7','#41546b',L2('لسه مفيش سحب من الكمبيوتر','No pull from the PC yet'));return}
     const t=Date.parse(r.last_run)||0,mins=Math.max(0,Math.round((Date.now()-t)/60000));
     const hh=new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-    const ago=mins<1?L2('دلوقتى','just now'):mins<60?nf(mins)+L2(' دقيقة',' min'):nf(Math.floor(mins/60))+L2(' ساعة ',' h ')+(mins%60?nf(mins%60)+L2(' دقيقة',' min'):'');
+    const ago=mins<1?L2('دلوقتى','just now'):mins<60?znum(mins)+L2(' دقيقة',' min'):znum(Math.floor(mins/60))+L2(' ساعة ',' h ')+(mins%60?znum(mins%60)+L2(' دقيقة',' min'):'');
     const hhNow=new Date().getHours(),workHours=hhNow>=6&&hhNow<23;
     const stale=workHours&&mins>=60;
-    const added=(r.last_added==null)?'':(r.last_added>0?L2(' · أضاف '+nf(r.last_added),' · added '+nf(r.last_added)):L2(' · مفيش بصمات جديدة',' · nothing new'));
+    const added=(r.last_added==null)?'':(r.last_added>0?L2(' · أضاف '+znum(r.last_added),' · added '+znum(r.last_added)):L2(' · مفيش بصمات جديدة',' · nothing new'));
     const head=stale?L2('الماكينة واقفة من ','Sync stopped since ')+hh:L2('آخر سحب: ','Last pull: ')+hh;
     const body=stale?(L2('منذ ','')+ago+added):(ago+added);
     el.innerHTML=zkChip(stale?'#fdecea':'#e8f6ec',stale?'#a11a1a':'#12643a','<b>'+esc(head)+'</b><br><span style="font-size:12px;opacity:.9">'+esc(body)+'</span>');

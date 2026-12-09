@@ -2969,9 +2969,9 @@ async function zkRefresh(){
     if(r.req_at){el.innerHTML=zkChip('#fff4d6','#7a5b00',L2('طلب سحب فى الانتظار…','Pull requested, waiting…'));return}
     if(!r.last_run){el.innerHTML=zkChip('#eef2f7','#41546b',L2('لسه مفيش سحب من الكمبيوتر','No pull from the PC yet'));return}
     const t=Date.parse(r.last_run)||0,mins=Math.max(0,Math.round((Date.now()-t)/60000));
-    const hh=new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    const hh=new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Riyadh'});
     const ago=mins<1?L2('دلوقتى','just now'):mins<60?znum(mins)+L2(' دقيقة',' min'):znum(Math.floor(mins/60))+L2(' ساعة ',' h ')+(mins%60?znum(mins%60)+L2(' دقيقة',' min'):'');
-    const hhNow=new Date().getHours(),workHours=hhNow>=6&&hhNow<23;
+    const hhNow=Number(new Date().toLocaleString('en-GB',{hour:'2-digit',hour12:false,timeZone:'Asia/Riyadh'})),workHours=hhNow>=6&&hhNow<23;
     const stale=workHours&&mins>=60;
     const added=(r.last_added==null)?'':(r.last_added>0?L2(' · أضاف '+znum(r.last_added),' · added '+znum(r.last_added)):L2(' · مفيش بصمات جديدة',' · nothing new'));
     const head=stale?L2('الماكينة واقفة من ','Sync stopped since ')+hh:L2('آخر سحب: ','Last pull: ')+hh;

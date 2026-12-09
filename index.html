@@ -1091,7 +1091,8 @@ def main():
                     last = time.time()
                 elif time.time() - last >= AUTO_EVERY:
                     log('سحب تلقائي')
-                    push_all(c, False, '--force' in sys.argv)
+                    n = push_all(c, False, '--force' in sys.argv)
+                    done(c, 'auto added ' + str(n), max(n, 0))
                     last = time.time()
             except Exception:
                 log(traceback.format_exc())

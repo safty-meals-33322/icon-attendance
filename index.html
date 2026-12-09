@@ -426,9 +426,9 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
             <div class="egrid">
               <div class="field ewide"><label for="eCode">كود البصمة (رقم الموظف على الماكينة)</label><input id="eCode" inputmode="numeric"></div>
               <div class="field"><label for="eName">الاسم</label><input id="eName"></div>
-              <div class="field"><label for="eDept">القسم</label><input id="eDept"></div><div class="field"><label for="eSector">القطاع</label><input id="eSector"></div><div class="field"><label for="ePos">الوظيفة</label><input id="ePos"></div><div class="field"><label for="eCType">نوع العقد</label><input id="eCType"></div>
+              <div class="field"><label for="eDept">القسم</label><input id="eDept"></div><div class="field"><label for="eSector">القطاع</label><input id="eSector"></div><div class="field"><label for="ePos">الوظيفة</label><input id="ePos"></div><div class="field"><label for="eCType">نوع العقد</label><select id="eCType"></select></div>
               <div class="field"><label for="eBr">الفرع</label><select id="eBr"><option value="tabuk">تبوك</option><option value="riyadh">الرياض</option></select></div>
-              <div class="field"><label for="eNat">الجنسية</label><input id="eNat"></div>
+              <div class="field"><label for="eNat">الجنسية</label><select id="eNat"></select></div>
               <div class="field"><label for="eJob">المهنة</label><input id="eJob"></div>
               <div class="field"><label for="eTrade">المهنة</label><select id="eTrade"></select></div>
             </div>
@@ -1577,7 +1577,7 @@ function renderEmps(){
   $('#eCount').textContent=(S.empTab==='excl'?'المستبعدون':'الموظفون')+' ('+(list.length===all.length?all.length:list.length+' من '+(S.empTab==='excl'?nEx:nAct))+')';
   $('#eBody').innerHTML=pageRows.length?pageRows.map(e=>{
     const s2=shiftOf(e)==='2';
-    return '<tr><td><input type="checkbox" class="chk" data-sel="'+esc(e.id)+'"'+(S.sel.has(e.id)?' checked':'')+' aria-label="تحديد"></td><td style="width:76px;white-space:nowrap">'+esc(e.code)+'</td><td>'+esc(e.name)+(e.kind==='ext'&&(e.job||e.sup)?'<small>'+esc([e.job,e.sup].filter(Boolean).join(' · '))+'</small>':'')+(e.kind==='ext'?' <span class="pill" style="--c:var(--mission)">عمالة خارجية</span>':'')+(e.proj?' <span class="pill" style="--c:#0b2a4a">'+esc(e.proj)+'</span>':'')+(isExcl(e)?' '+exclBadge(e):'')+'</td><td>'+esc(e.sector||'')+'</td><td>'+esc(e.dept||'')+'</td><td>'+esc(e.pos||'')+'</td><td>'+esc(e.ctype||'')+'</td><td>'+esc(e.nat||'')+'</td><td>'+esc(e.iqama||'')+'</td><td>'+esc(e.hire||'')+'</td><td>'+(s2?'الثانية':'الأولى')+'</td><td>'+esc(payLabel(e))+'</td><td>'+(e.rate?money(e.rate):'—')+'</td><td>'+(e.kind==='ext'?'حسب البصمة':esc(e.start||(s2?S.cfg.s2start:S.cfg.start))+' – '+esc(e.end||(s2?S.cfg.s2end:S.cfg.end)))+'</td>'+'<td dir="ltr" style="font-size:12px">'+(e.email?esc(e.email):'<span class="muted">—</span>')+'</td>'+
+    return '<tr><td><input type="checkbox" class="chk" data-sel="'+esc(e.id)+'"'+(S.sel.has(e.id)?' checked':'')+' aria-label="تحديد"></td><td style="width:76px;white-space:nowrap">'+esc(e.code)+'</td><td>'+esc(e.name)+(e.kind==='ext'&&(e.job||e.sup)?'<small>'+esc([e.job,e.sup].filter(Boolean).join(' · '))+'</small>':'')+(e.kind==='ext'?' <span class="pill" style="--c:var(--mission)">عمالة خارجية</span>':'')+(e.proj?' <span class="pill" style="--c:#0b2a4a">'+esc(e.proj)+'</span>':'')+(isExcl(e)?' '+exclBadge(e):'')+'</td><td>'+esc(e.sector||'')+'</td><td>'+esc(e.dept||'')+'</td><td>'+esc(e.pos||'')+'</td><td>'+esc(ctypeTxt(e.ctype))+'</td><td>'+esc(e.nat||'')+'</td><td>'+esc(e.iqama||'')+'</td><td>'+esc(e.hire||'')+'</td><td>'+(s2?'الثانية':'الأولى')+'</td><td>'+esc(payLabel(e))+'</td><td>'+(e.rate?money(e.rate):'—')+'</td><td>'+(e.kind==='ext'?'حسب البصمة':esc(e.start||(s2?S.cfg.s2start:S.cfg.start))+' – '+esc(e.end||(s2?S.cfg.s2end:S.cfg.end)))+'</td>'+'<td dir="ltr" style="font-size:12px">'+(e.email?esc(e.email):'<span class="muted">—</span>')+'</td>'+
     '<td><button class="btn sm" data-edit="'+esc(e.id)+'">تعديل</button> <button class="btn sm'+(isExcl(e)?'':' danger')+'" data-excl="'+esc(e.id)+'">'+(isExcl(e)?'رجّع للموظفين':'استبعاد')+'</button> <button class="btn sm danger" data-del="'+esc(e.id)+'">'+(S.confirm===e.id?'تأكيد الحذف':'حذف')+'</button></td></tr>';
   }).join(''):'<tr><td colspan="16" class="empty">لا يوجد موظفون. أضف موظفاً أو الصق قائمة جماعية.</td></tr>';
   updateSelInfo();
@@ -1588,7 +1588,15 @@ function renderEmps(){
   if(cur)vs.value=cur;
 }
 const empDocId=c=>'e'+c.replace(/[^A-Za-z0-9_-]/g,'_');
-function resetEmpForm(){S.editId=null;try{window.__expxFill(null)}catch(e){}['#eCode','#eName','#eDept','#eStart','#eEnd','#eKind','#eShift','#ePay','#eRate','#eNat','#eJob','#eTrade','#eSup','#eProj','#eRc','#eLv','#eIqx','#eCtx','#ePmx','#eScx','#eIqama','#eHire','#eMail','#eBr','#eSector','#ePos','#eCType'].forEach(s=>{$(s).value=''});$('#eCode').disabled=false;$('#eFormTitle').textContent='إضافة موظف';$('#eCancel').hidden=true;try{fillExclBox(null)}catch(e){}}
+/* nat + ctype dropdowns */
+const NAT_BASE=['Bangladesh','Egyptian','Saudi','Pakistani','Indian','Yemeni','Afghanistan','Sudanese','Syrian','Jordanian'];
+function natList(cur){const st=new Set(NAT_BASE);try{(S.emps||[]).forEach(e=>{const v=String((e&&e.nat)||'').trim();if(v)st.add(v)})}catch(e){}const c=String(cur||'').trim();if(c)st.add(c);return Array.from(st).filter(Boolean).sort((a,b)=>a.localeCompare(b))}
+function natFill(cur){const el=$('#eNat');if(!el)return;const c=String(cur||'').trim();el.innerHTML='<option value="">\u2014</option>'+natList(c).map(v=>'<option value="'+esc(v)+'"'+(v===c?' selected':'')+'>'+esc(v)+'</option>').join('');el.value=c}
+const CTYPE_LABEL={'Tatweer':'\u062a\u0637\u0648\u064a\u0631','Jehan':'\u062c\u064a\u0647\u0627\u0646','Safwet elkhalej':'\u0635\u0641\u0648\u0629 \u0627\u0644\u062e\u0644\u064a\u062c'};
+const ctypeTxt=v=>CTYPE_LABEL[v]||v||'';
+function ctypeFill(cur){const el=$('#eCType');if(!el)return;const c=String(cur||'').trim();const o=[['','\u2014']].concat(Object.keys(CTYPE_LABEL).map(k=>[k,CTYPE_LABEL[k]]));if(c&&!CTYPE_LABEL[c])o.push([c,c]);el.innerHTML=o.map(p=>'<option value="'+esc(p[0])+'"'+(p[0]===c?' selected':'')+'>'+esc(p[1])+'</option>').join('');el.value=c}
+
+function resetEmpForm(){S.editId=null;try{window.__expxFill(null)}catch(e){}['#eCode','#eName','#eDept','#eStart','#eEnd','#eKind','#eShift','#ePay','#eRate','#eNat','#eJob','#eTrade','#eSup','#eProj','#eRc','#eLv','#eIqx','#eCtx','#ePmx','#eScx','#eIqama','#eHire','#eMail','#eBr','#eSector','#ePos','#eCType'].forEach(s=>{$(s).value=''});try{natFill('');ctypeFill('')}catch(e){}$('#eCode').disabled=false;$('#eFormTitle').textContent='إضافة موظف';$('#eCancel').hidden=true;try{fillExclBox(null)}catch(e){}}
 
 /* ---------- EVENTS ---------- */
 const EVE={mission:'Mission',leave:'Leave',sick:'Sick leave',travel:'Travel',holiday:'Public holiday'};
@@ -1926,7 +1934,7 @@ $('#eBody').addEventListener('click',async e=>{
   if(ed){
     const x=S.emps.find(v=>v.id===ed.dataset.edit);if(!x)return;
     S.editId=x.id;if($('#eProjDate')){$('#eProjDate').value=pjToday();PJED=$('#eProjDate').value}if($('#eProjDateHint'))$('#eProjDateHint').textContent=L2('لو غيّرت المشروع، النقل بيتسجل بالتاريخ ده','If you change the project, the move is recorded on this date');$('#eCode').value=x.code;$('#eCode').disabled=true;$('#eName').value=x.name;$('#eDept').value=x.dept||'';
-    $('#eStart').value=x.start||'';$('#eEnd').value=x.end||'';$('#eKind').value=x.kind||'';$('#eNat').value=x.nat||'';$('#eJob').value=x.job||'';trFill('#eTrade',L2('— بدون —','— none —'),x.trade||'');$('#eSup').value=x.sup||'';$('#eProj').value=x.proj||'';rcEnsure(x.rc);$('#eRc').value=x.rc||'';$('#eLv').value=x.lvb!=null?x.lvb:'';$('#eIqx').value=x.iqx||'';$('#eCtx').value=x.ctx||'';$('#ePmx').value=x.pmx||'';$('#eScx').value=x.scx||'';try{window.__expxFill(x)}catch(e){}$('#eIqama').value=x.iqama||'';$('#eHire').value=x.hire||'';$('#eMail').value=x.email||'';$('#eSector').value=x.sector||'';$('#ePos').value=x.pos||'';$('#eCType').value=x.ctype||'';$('#eBr').value=x.br||'tabuk';$('#eShift').value=x.shift||'';$('#ePay').value=x.pay||'';$('#eRate').value=x.rate!=null?x.rate:'';$('#eFormTitle').textContent='تعديل موظف';$('#eCancel').hidden=false;
+    $('#eStart').value=x.start||'';$('#eEnd').value=x.end||'';$('#eKind').value=x.kind||'';natFill(x.nat||'');$('#eJob').value=x.job||'';trFill('#eTrade',L2('— بدون —','— none —'),x.trade||'');$('#eSup').value=x.sup||'';$('#eProj').value=x.proj||'';rcEnsure(x.rc);$('#eRc').value=x.rc||'';$('#eLv').value=x.lvb!=null?x.lvb:'';$('#eIqx').value=x.iqx||'';$('#eCtx').value=x.ctx||'';$('#ePmx').value=x.pmx||'';$('#eScx').value=x.scx||'';try{window.__expxFill(x)}catch(e){}$('#eIqama').value=x.iqama||'';$('#eHire').value=x.hire||'';$('#eMail').value=x.email||'';$('#eSector').value=x.sector||'';$('#ePos').value=x.pos||'';ctypeFill(x.ctype||'');$('#eBr').value=x.br||'tabuk';$('#eShift').value=x.shift||'';$('#ePay').value=x.pay||'';$('#eRate').value=x.rate!=null?x.rate:'';$('#eFormTitle').textContent='تعديل موظف';$('#eCancel').hidden=false;
     try{fillExclBox(x)}catch(e){}
     $('#eName').focus();
   }else if(del){
@@ -6098,7 +6106,7 @@ function slipSheet(d){
     kv(SL('شركة التوريد','Supplier'),esc(e.sup||'—'),SL('الوردية','Shift'),shiftOf(e)==='2'?SL('الثانية','Second'):SL('الأولى','First'))+
     kv(SL('نظام الحساب','Pay system'),esc(payTxt),SL('الجنسية','Nationality'),esc(e.nat||'—'))+
     kv(SL('القطاع','Sector'),esc(e.sector||'—'),SL('الوظيفة','Position'),esc(e.pos||'—'))+
-    kv(SL('نوع العقد','Contract type'),esc(e.ctype||'—'),SL('القسم','Department'),esc(e.dept||'—'))+
+    kv(SL('نوع العقد','Contract type'),esc(ctypeTxt(e.ctype)||'—'),SL('القسم','Department'),esc(e.dept||'—'))+
     '</table>';
   var head=function(a){return '<th style="'+th+';width:auto">'+a+'</th>'};
   var cell=function(v,strong){return '<td style="'+td+(strong?';font-weight:700;font-size:15px':';font-size:15px')+'">'+v+'</td>'};

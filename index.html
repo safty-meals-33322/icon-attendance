@@ -2719,7 +2719,7 @@ $('#rsOk').addEventListener('click',async()=>{
 function renderTicker(){
   const tr=$('#tkTrack');if(!tr)return;
   if($('#brFlt'))$('#brFlt').value=S.br||'all';
-  let day=S.tkDate||TODAY;if(!S.tkExpl&&!(S.punchDocs&&S.punchDocs[day])){const __k=Object.keys(S.punchDocs||{}).filter(k=>k<=TODAY).sort();if(__k.length){day=__k[__k.length-1];S.tkDate=day}}$('#ticker').classList.toggle('fri',parseYmd(day).getDay()===5);$('#tkDate').value=day;$('#tkDate').max=TODAY;const wd=parseYmd(day).toLocaleDateString(LANG==='en'?'en-GB':'ar-EG',{weekday:'long'});$('#tkLbl').textContent=(day===TODAY?L2('اليوم · ','Today · '):'')+wd+' '+dmy(day);
+  let day=S.tkDate||TODAY;if(!S.tkExpl){const __hi=function(d){const p=S.punchDocs&&S.punchDocs[d];return !!(p&&p.items&&p.items.length)};if(!__hi(day)){const __k=Object.keys(S.punchDocs||{}).filter(function(k){return k<=TODAY&&__hi(k)}).sort();if(__k.length){day=__k[__k.length-1];S.tkDate=day}}}$('#ticker').classList.toggle('fri',parseYmd(day).getDay()===5);$('#tkDate').value=day;$('#tkDate').max=TODAY;const wd=parseYmd(day).toLocaleDateString(LANG==='en'?'en-GB':'ar-EG',{weekday:'long'});$('#tkLbl').textContent=(day===TODAY?L2('اليوم · ','Today · '):'')+wd+' '+dmy(day);
   const rows=activeEmps().filter(e=>brMatch(e)&&!exclOn(e,day)).map(e=>({e:e,r:dayStatus(e,day)}));
   const exp0=rows.filter(function(x){return x.r.key!=='future'&&x.r.key!=='excluded'&&x.r.key!=='noatt'});
   const pres=exp0.filter(function(x){return x.r.key==='present'}).length;

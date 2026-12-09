@@ -2532,7 +2532,7 @@ function setTab(t){
   $$('#tabs button[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
   $$('.panel').forEach(p=>{p.hidden=p.id!=='p-'+t});
   try{refreshTabs()}catch(e){}
-  try{if(t==='setup'){renderSetup();if(window.loadLL&&isAdmin())loadLL()}}catch(e){}
+  try{if(t==='setup'){renderSetup();if(window.loadLL&&isAdmin())loadLL();try{document.dispatchEvent(new Event('ikt:zk'))}catch(e){}}}catch(e){}
   try{if(t==='alerts')renderAlerts()}catch(e){}
   try{if(t==='emps')renderEmps()}catch(e){}
   try{if(t==='exec')exRefresh()}catch(e){}
@@ -2978,6 +2978,8 @@ async function zkRefresh(){
     el.innerHTML=zkChip(stale?'#fdecea':'#e8f6ec',stale?'#a11a1a':'#12643a','<b>'+esc(head)+'</b><br><span style="font-size:12px;opacity:.9">'+esc(body)+'</span>');
   }catch(e){}
 }
+document.addEventListener('ikt:zk',function(){try{zkRefresh()}catch(e){}});
+setInterval(function(){try{var p=document.getElementById('p-setup');if(p&&!p.hidden&&IK.token())zkRefresh()}catch(e){}},60000);
 function zkWatch(){clearInterval(zkPoll);let n=0;zkPoll=setInterval(async()=>{n++;await zkRefresh();if(n>18)clearInterval(zkPoll)},10000)}
 const zkBtn=document.getElementById('zkPull');
 if(zkBtn)zkBtn.addEventListener('click',async()=>{

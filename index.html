@@ -631,7 +631,13 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
         <button class="btn primary" id="zkPull">اسحب الآن</button>
         <span class="muted" id="zkState" style="font-size:13px">—</span>
       </div>
-      <ol class="steps">
+            <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px">
+        <button class="btn primary" id="zkDlBat">تنزيل ملف التشغيل</button>
+        <button class="btn" id="zkDlScript">تنزيل السكريبت</button>
+        <button class="btn" id="zkDlCfg">تنزيل ملف الإعداد</button>
+        <span class="muted" id="zkDlMsg" style="font-size:12.5px"></span>
+      </div>
+<ol class="steps">
         <li>فى البرنامج القديم: شغّل «تحميل حركات الماكينات» — وينفع تخليه تلقائى بوقت تحدده (مثلاً 11 بالليل).</li>
         <li>السكريبت بيقرأ <bdi dir="ltr">D:\ZKTeco\att2000.mdb</bdi> ويرفع بصمات النهاردة وأمبارح لوحده، ومش بيكرر بصمة موجودة.</li>
         <li>دوس «اسحب الآن» فى أى وقت — الكمبيوتر لازم يكون مفتوح ومتصل بالنت.</li>
@@ -2365,6 +2371,10 @@ if(zkBtn)zkBtn.addEventListener('click',async()=>{
     else toast(L2('تعذر إرسال الطلب','Could not send the request'));
   }catch(e){toast(L2('تعذر إرسال الطلب','Could not send the request'))}
 });
+function zkDl(name,text){try{var b=new Blob([text],{type:'application/octet-stream'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){try{URL.revokeObjectURL(a.href);a.remove()}catch(e){}},3000);return true}catch(e){return false}}
+function zkBat(){var L=[];L.push('@echo off');L.push('setlocal');L.push('cd /d "%~dp0"');L.push('set "PY=C:\\Users\\Dell\\AppData\\Local\\Python\\pythoncore-3.15-64\\python.exe"');L.push('if not exist "%PY%" set "PY=python"');L.push('"%PY%" -c "import pyodbc" 2>nul || "%PY%" -m pip install pyodbc');L.push(':run');L.push('"%PY%" zk_push.py --loop');L.push('echo.');L.push('echo Stopped. Press any key to start again.');L.push('pause >nul');L.push('goto run');return L.join('\r\n')+'\r\n'}
+function zkCfgText(){return JSON.stringify({url:SB,key:KEY,token:IK.token(),mdb:'D:\\ZKTeco\\att2000.mdb'},null,2)}
+(function(){var m=document.getElementById('zkDlMsg');var say=function(t){if(m)m.textContent=t};var bs=document.getElementById('zkDlScript');if(bs)bs.onclick=function(){try{var ok=zkDl('zk_push.py',document.getElementById('pyscript').textContent);say(ok?'اتنزّل zk_push.py':'تعذر التنزيل')}catch(e){say('تعذر التنزيل')}};var bc=document.getElementById('zkDlCfg');if(bc)bc.onclick=function(){try{if(!IK.token()){say('سجّل الدخول الأول');return}var ok=zkDl('zk_config.json',zkCfgText());say(ok?'اتنزّل zk_config.json':'تعذر التنزيل')}catch(e){say('تعذر التنزيل')}};var bb=document.getElementById('zkDlBat');if(bb)bb.onclick=function(){try{var ok=zkDl('run.bat',zkBat());say(ok?'اتنزّل run.bat':'تعذر التنزيل')}catch(e){say('تعذر التنزيل')}}})();
 setTimeout(zkRefresh,1500);
 $('#sSave').addEventListener('click',async()=>{
   if(!needDb())return;

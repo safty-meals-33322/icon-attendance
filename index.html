@@ -2593,7 +2593,7 @@ $('#mPrint').addEventListener('click',()=>{
   const m=$('#mMonth').value,st=monthStats(m,mFilt(),mRng());
   const sh=$('#mShift').value,py=$('#mPay').value;
   const sub='شهر '+m+rngTxt()+($('#mSup').value?' · المقاول: '+$('#mSup').value:'')+(sh?' · '+SHIFT_L[sh]:'')+(py?' · '+(PAY_L[py]||'غير محدد'):'');
-  const t1=tbl(['م','الموظف','الوظيفة / المهنة','الكود','استبعاد من','الوردية','النظام','حضور','غياب','إجازة','مرضي','مأمورية','سفر','مرات التأخير','دقائق التأخير','ساعات الإضافي','ساعات العمل'],st.map((t,i)=>[i+1,hideId()?'—':t.emp.name,profOf(t.emp)||'—',hideId()?'—':t.emp.code,isExcl(t.emp)?dmy(t.emp.excl):'—',shiftOf(t.emp)==='2'?'الثانية':'الأولى',payLabel(t.emp),t.present,t.absent,t.leave||0,t.sick||0,t.mission||0,t.travel||0,t.lateN,t.lateM,t.ext?'—':hrs(t.ot),hrs(t.worked)]));
+  const t1=tbl(['م','الموظف','تابع','الوظيفة / المهنة','الكود','استبعاد من','الوردية','النظام','حضور','غياب','إجازة','مرضي','مأمورية','سفر','مرات التأخير','دقائق التأخير','ساعات الإضافي','ساعات العمل'],st.map((t,i)=>[i+1,hideId()?'—':t.emp.name,entName(t.emp),profOf(t.emp)||'—',hideId()?'—':t.emp.code,isExcl(t.emp)?dmy(t.emp.excl):'—',shiftOf(t.emp)==='2'?'الثانية':'الأولى',payLabel(t.emp),t.present,t.absent,t.leave||0,t.sick||0,t.mission||0,t.travel||0,t.lateN,t.lateM,t.ext?'—':hrs(t.ot),hrs(t.worked)]));
   monthOut(m,sub,st,'');
 });
 $('#eQ').addEventListener('input',()=>{S.empPage=0;renderEmps()});
@@ -2704,7 +2704,7 @@ async function xDeliver(X,file,blob,name){
 const kpiHtml=st=>{const h=st.reduce((a,t)=>a+t.tot,0),a=st.reduce((a,t)=>a+t.amt,0);return '<div class="calc-total"><span>إجمالي الساعات</span><b>'+hrs(h)+'</b><span>إجمالي الرواتب المنصرفة</span><b>'+money(a)+' ريال</b><small>'+hcN(st)+' عامل'+'</small></div>'};
 function gridTbl(st,x,rg,m,cp){
   rg=rg||[1,31];const D=[];for(let i=rg[0];i<=rg[1];i++)D.push(i);
-  const lead=x?['م','العامل','الوظيفة / المهنة','الجنسية','شركة التوريد']:(cp?['م','العامل','الوظيفة / المهنة','المقاول']:['م','العامل','الوظيفة / المهنة','النظام']);
+  const lead=x?['م','العامل','الوظيفة / المهنة','الجنسية','تابع']:(cp?['م','العامل','الوظيفة / المهنة','تابع']:['م','العامل','الوظيفة / المهنة','النظام']);
   const heads=lead.concat(D,['إجمالي الساعات','الساعات المحتسبة','سعر الساعة','الراتب']);
   const jb=t=>profOf(t.emp)||'غير محدد';
   const ks=Array.from(new Set(st.map(jb))).sort((a,b)=>a==='غير محدد'?1:b==='غير محدد'?-1:a.localeCompare(b,'ar'));
@@ -2716,7 +2716,7 @@ function gridTbl(st,x,rg,m,cp){
     g.forEach((t,ix)=>{
       const c=D.map(i=>{const d=t.dm[i-1];let v=d&&d.m>0?hrs(d.m):(d&&d.k==='excluded'?'✕':(d&&d.k==='absent'?'غ':(d&&(d.k==='leave'||d.k==='sick')?'إ':(d&&d.k==='mission'?'م':(d&&d.k==='travel'?'س':'')))));try{const _f=(window.__ik.ST.c.pfix||{})[String(t.emp.code)+'_'+(m||'')+'-'+pad(i)];if(_f&&_f.est&&!_f.restored&&!(window.__ik.ST.estSup||{})[String(t.emp.code)+'_'+(m||'')+'-'+pad(i)])v=(v||'')+'*'}catch(e){}return v});
       const nm=(hideId()?'—':t.emp.name)+(isExcl(t.emp)?(cp?' ✕ مستبعد من '+dmy(t.emp.excl):' ✕'):'');
-      const l=x?[ix+1,nm,profOf(t.emp)||'—',t.emp.nat||'—',t.emp.sup||'—']:(cp?[ix+1,nm,profOf(t.emp)||'—',t.emp.sup||'—']:[ix+1,nm,profOf(t.emp)||'—',payLabel(t.emp)+(t.ext?' · خارجية':'')]);
+      const l=x?[ix+1,nm,profOf(t.emp)||'—',t.emp.nat||'—',entName(t.emp)]:(cp?[ix+1,nm,profOf(t.emp)||'—',entName(t.emp)]:[ix+1,nm,profOf(t.emp)||'—',payLabel(t.emp)+(t.ext?' · خارجية':'')]);
       rows.push(l.concat(c,[hrs(t.tot),t.pays?hrs(t.pm):'—',t.rate?money(t.rate):'—',t.pays?money(t.amt):'—']));
     });
     if(ks.length>1){const r=['','إجمالي',k+' ('+g.length+')'].concat(Array(lead.length-3).fill(''),D.map(i=>{const v=sm(g,t=>(t.dm[i-1]&&t.dm[i-1].m)||0);return v?hrs(v):''}),tot(g));r._b=1;rows.push(r)}

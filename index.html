@@ -1340,7 +1340,7 @@ const tbl=(heads,rows)=>'<table><thead><tr>'+heads.map(x=>'<th>'+esc(x)+'</th>')
 function groupTotals(rows){
   const g={};
   rows.forEach(r=>{
-    if(r.key==='future'||r.key==='excluded')return;
+    if(r.key==='future'||r.key==='excluded'||r.key==='noatt')return;
     const sh=shiftOf(r.emp),py=payOf(r.emp),k=sh+'|'+py;
     const o=g[k]=g[k]||{shift:sh,pay:py,n:0,present:0,absent:0,mission:0,leave:0,travel:0,late:0,worked:0};
     o.n++;
@@ -2964,7 +2964,7 @@ $('#uBody').addEventListener('click',async e=>{const b=e.target.closest('[data-u
 /* ---------- daily cost by profession ---------- */
 const PV='<style>.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0}.kpi{border:1px solid #d7dee8;border-radius:8px;padding:6px 10px}.kpi small{display:block;color:#566478;font-size:11px}.kpi b{font-size:18px;color:#0c4470}.card{border:1px solid #d7dee8;border-radius:8px;padding:8px 10px;background:#fff;text-align:right;display:block}.card h3{margin:0;font-size:14px}.pill{display:inline-block;padding:0 8px;border-radius:99px;font-size:11px;font-weight:700;color:var(--c);border:1px solid var(--c)}.cbar{display:block;width:100%;text-align:right;border:1px solid #d7dee8;border-radius:8px;padding:6px 10px;margin-bottom:6px;background:#fff;font:inherit;color:inherit}.cb-h{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}.cb-h i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:5px}.cb-t{height:7px;border-radius:4px;background:#e3e8ef;overflow:hidden}.cb-t div{height:100%}button{font:inherit}.pbar{display:grid;grid-template-columns:150px 1fr 54px 90px;gap:10px;align-items:center;width:100%;text-align:right;border:0;border-bottom:1px solid #e3e8ef;padding:7px 4px;background:#fff;font:inherit;color:inherit}.pb-t{height:8px;border-radius:4px;background:#e3e8ef;overflow:hidden;display:block}.pb-t i{display:block;height:100%;background:#17803c;border-radius:4px}.pb-v{text-align:center}.pb-c{text-align:left;font-weight:700}.muted{color:#566478}</style><div style="--ok:#17803c;--bad:#c2332b;--mission:#0d5c99;--leave:#a8700f;--travel:#7c4ab8;--sick:#c0407a;--off:#66746b;--accent:#0c4470;--surface:#fff;--ink:#0f1c2b;--muted:#566478;--line:#d7dee8;--font-head:Tahoma,Arial,sans-serif;font-family:Tahoma,Arial,sans-serif;font-size:12px">';
 function dayDash(rows,print){
-  const rr=rows.filter(r=>r.key!=='future'&&r.key!=='excluded'),tot=rr.length,pres=rr.filter(r=>r.key==='present').length,abs=rr.filter(r=>r.key==='absent').length;
+  const rr=rows.filter(r=>r.key!=='future'&&r.key!=='excluded'&&r.key!=='noatt'),tot=rr.length,pres=rr.filter(r=>r.key==='present').length,abs=rr.filter(r=>r.key==='absent').length;
   const c=costRows(rows),T=c.list.reduce((a,o)=>({h:a.h+o.h,a:a.a+o.a}),{h:0,a:0}),cost={};c.list.forEach(o=>{cost[o.k]=o});
   const g={};rr.forEach(r=>{const k=jobOf(r.emp),o=g[k]=g[k]||{k:k,n:0,p:0};o.n++;if(r.key==='present')o.p++});
   const list=Object.keys(g).map(k=>g[k]).sort((a,b)=>b.n-a.n||a.k.localeCompare(b.k,'ar'));
@@ -3618,7 +3618,7 @@ function renderCtlOwn(){
   const box=$('#ctlGrid2');if(!box)return;
   const ref=ctlRef(),all=activeEmps().filter(e=>e.kind!=='ext'&&brMatch(e));
   if(!all.length){box.innerHTML='<div class="empty" style="grid-column:1/-1">لا يوجد معينون مسجلون بعد.</div>';return}
-  const pop=all.filter(e=>!exclOn(e,ref)),rows=pop.map(e=>dayStatus(e,ref)),tot=pop.length;
+  const pop=all.filter(e=>!exclOn(e,ref)),rows0=pop.map(e=>dayStatus(e,ref)),rows=rows0,tot=rows0.filter(r=>r.key!=='noatt').length;
   if(!tot){box.innerHTML='<div class="empty" style="grid-column:1/-1">لا يوجد معينون نشطون في هذا اليوم.</div>';return}
   const pres=rows.filter(r=>r.key==='present').length,abs=rows.filter(r=>r.key==='absent').length;
   const mins=rows.reduce((a,r)=>a+(r.key==='present'?(r.worked||0):0),0),cost=ctlCost(rows,ref);
@@ -3644,7 +3644,7 @@ function renderCtl(){
   try{renderCtlOwn()}catch(e){}
   const ex=S.emps.some(e=>e.kind==='ext'),pop=activeEmps().filter(e=>(!ex||e.kind==='ext')&&brMatch(e));
   if(!pop.length){$('#ctlGrid').innerHTML='<div class="empty" style="grid-column:1/-1">لا توجد بيانات. أضف العمال واستورد البصمات.</div>';$('#ctlDate').textContent='';$('#ctlNote').textContent='';return}
-  const ref=ctlRef(),pop2=pop.filter(e=>!exclOn(e,ref)),rows=pop2.map(e=>dayStatus(e,ref)),tot=pop2.length;
+  const ref=ctlRef(),pop2=pop.filter(e=>!exclOn(e,ref)),rows0=pop2.map(e=>dayStatus(e,ref)),rows=rows0,tot=rows0.filter(r=>r.key!=='noatt').length;
   const pres=rows.filter(r=>r.key==='present').length,abs=rows.filter(r=>r.key==='absent').length;
   const mins=rows.reduce((a,r)=>a+(r.ext?(r.hours||0):(r.key==='present'?(r.worked||0):0)),0),cost=ctlCost(rows,ref);
   const pc=tot?Math.round(pres/tot*100):0,ap=tot?Math.round(abs/tot*100):0;

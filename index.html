@@ -3321,12 +3321,14 @@ $('#iDraft').addEventListener('click',()=>invPdf(false));
 
 /* ---------- monthly interactive dashboard ---------- */
 function mDashHtml(m){
-  const g=mGk(),key=t=>((g==='job'?profOf(t.emp):t.emp[g])||'غير محدد'),base=monthStats(m,e=>empFilter($('#mShift').value,$('#mPay').value)(e)&&mKindOk(e)&&mSupOk(e),mRng()),grp={};
+  const g=mGk(),key=t=>((g==='job'?profOf(t.emp):t.emp[g])||'غير محدد'),all=monthStats(m,e=>empFilter($('#mShift').value,$('#mPay').value)(e)&&mKindOk(e)&&mSupOk(e),mRng()),ck=S.mCostKind||'',base=ck?all.filter(t=>(t.emp.kind==='ext')===(ck==='ext')):all,grp={};
+  const mkB=(v,l)=>'<button class="btn sm'+(ck===v?' primary':'')+'" data-mck="'+v+'" aria-pressed="'+(ck===v)+'">'+l+'</button>';
+  const kindBtns='<div class="dnav">'+mkB('staff',L2('المعينين','Hired'))+mkB('ext',L2('العمالة الخارجية','External labor'))+'</div>';
   base.forEach(t=>{const k=key(t),o=grp[k]=grp[k]||{k:k,n:0,h:0,a:0};o.n++;o.h+=t.tot;o.a+=t.amt});
   const list=Object.keys(grp).map(k=>grp[k]).sort((a,b)=>b.a-a.a||b.h-a.h);
-  if(!list.length)return '';
+  if(!list.length)return '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><h2 style="font-size:17px">'+(ck?(ck==='ext'?L2('التكلفة — العمالة الخارجية','Cost — external labor'):L2('التكلفة — المعينين','Cost — hired')):L2('التكلفة حسب الوظيفة','Cost by profession'))+'</h2>'+kindBtns+'</div><div class="empty">لا توجد بيانات لهذه الفئة.</div>';
   const useA=list.some(o=>o.a>0),val=o=>useA?o.a:o.h,mx=Math.max.apply(null,list.map(val).concat([1]));
-  const top='<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><h2 style="font-size:17px">'+(useA?'التكلفة':'الساعات')+' حسب '+RFL[g]+'</h2>'+(S.mJobF?'<div class="dnav"><span class="pill" style="--c:var(--accent)">'+esc(S.mJobF)+'</span><button class="btn sm" data-mj="'+esc(S.mJobF)+'">إلغاء التصفية</button></div>':'<span class="muted" style="font-size:13px">اضغط على وظيفة لتصفية التقرير</span>')+'</div>';
+  const top='<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><h2 style="font-size:17px">'+(useA?'التكلفة':'الساعات')+' حسب '+RFL[g]+'</h2>'+kindBtns+(S.mJobF?'<div class="dnav"><span class="pill" style="--c:var(--accent)">'+esc(S.mJobF)+'</span><button class="btn sm" data-mj="'+esc(S.mJobF)+'">إلغاء التصفية</button></div>':'<span class="muted" style="font-size:13px">اضغط على وظيفة لتصفية التقرير</span>')+'</div>';
   const rows=list.map(o=>'<button class="pbar mb" data-mj="'+esc(o.k)+'" aria-pressed="'+(S.mJobF===o.k)+'"><span class="pb-n">'+esc(o.k)+' <small class="muted">· '+o.n+'</small></span><span class="pb-t"><i style="width:'+Math.max(2,val(o)/mx*100)+'%;background:var(--accent)"></i></span><span class="pb-v">'+hrs(o.h)+'</span><span class="pb-c">'+(o.a>0?money(o.a):'—')+'</span></button>').join('');
   const st=base.filter(t=>!S.mJobF||key(t)===S.mJobF),r=mRng(),ym=m.split('-').map(Number),days=[];
   for(let i=r[0];i<=r[1];i++)days.push({i:i,v:st.reduce((a,t)=>a+((t.dm[i-1]&&t.dm[i-1].m)||0),0),f:new Date(ym[0],ym[1]-1,i).getDay()===5});
@@ -3335,19 +3337,28 @@ function mDashHtml(m){
   return top+'<div class="card" style="padding:6px 14px 10px;margin-bottom:16px">'+rows+trend+'</div>';
 }
 $('#mDash').addEventListener('click',e=>{
-  const g=e.target.closest('[data-mg]'),j=e.target.closest('[data-mj]');
+  const g=e.target.closest('[data-mg]'),j=e.target.closest('[data-mj]'),k=e.target.closest('[data-mck]');
+  if(k){const v=k.dataset.mck;S.mCostKind=(S.mCostKind===v?'':v);renderMonthly();return}
   if(g){S.mG=g.dataset.mg;S.mJobF='';renderMonthly();return}
-  if(j){const k=j.dataset.mj;S.mJobF=S.mJobF===k?'':k;renderMonthly()}
+  if(j){const kk=j.dataset.mj;S.mJobF=S.mJobF===kk?'':kk;renderMonthly()}
+});
+$('#mJobs').addEventListener('click',e=>{
+  const b=e.target.closest('[data-jk]');if(!b)return;
+  const v=b.dataset.jk;S.mjKind=(S.mjKind===v?'':v);renderMonthly();
 });
 
 /* ---------- monthly profession summary + invoice link ---------- */
 function jobsTbl(st,print){
+  const jk=(!print&&S.mjKind)||'';
+  if(jk)st=st.filter(t=>(t.emp.kind==='ext')===(jk==='ext'));
+  const jkTitle='إجمالي كل مهنة'+(jk?(jk==='ext'?L2(' — العمالة الخارجية',' — external labor'):L2(' — المعينين',' — hired')):'');
+  const jkB=print?'':'<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px"><h2 style="margin:0;font-size:17px">'+jkTitle+'</h2><div class="dnav">'+['staff','ext'].map(v=>'<button class="btn sm'+(jk===v?' primary':'')+'" data-jk="'+v+'" aria-pressed="'+(jk===v)+'">'+(v==='staff'?L2('المعينين','Hired'):L2('العمالة الخارجية','External labor'))+'</button>').join('')+'</div></div>';
   const g={};st.forEach(t=>{const k=profOf(t.emp)||'غير محدد',o=g[k]=g[k]||{k:k,n:0,h:0,pm:0,a:0};if(!isExcl(t.emp))o.n++;o.h+=t.tot;o.pm+=t.pays?t.pm:0;o.a+=t.amt});
   const l=Object.keys(g).map(k=>g[k]).sort((a,b)=>b.a-a.a||b.h-a.h);if(!l.length)return '';
   const T=l.reduce((a,o)=>({n:a.n+o.n,h:a.h+o.h,pm:a.pm+o.pm,a:a.a+o.a}),{n:0,h:0,pm:0,a:0});
   const rows=l.map(o=>[o.k,o.n,hrs(o.h),hrs(o.pm),money(o.a)]);rows.push(['الإجمالي',T.n,hrs(T.h),hrs(T.pm),money(T.a)]);
   const tb=tbl(['الوظيفة / المهنة','عدد العمال','إجمالي الساعات','الساعات المحتسبة','التكلفة (ريال)'],rows);
-  return print?'<style>.cmp th,.cmp td{padding:2px 8px!important;font-size:11px}</style><h2>إجمالي كل مهنة</h2><div class="cmp">'+tb+'</div>':'<h2 style="margin:6px 0 10px">إجمالي كل مهنة</h2><div class="tablebox" style="margin-bottom:16px">'+tb+'</div>';
+  return print?'<style>.cmp th,.cmp td{padding:2px 8px!important;font-size:11px}</style><h2>إجمالي كل مهنة</h2><div class="cmp">'+tb+'</div>':jkB+'<div class="tablebox" style="margin-bottom:16px">'+tb+'</div>';
 }
 function syncInv(){
   const m=$('#mMonth').value;if(!m)return;

@@ -2979,7 +2979,8 @@ async function zkRefresh(){
   }catch(e){}
 }
 document.addEventListener('ikt:zk',function(){try{zkRefresh()}catch(e){}});
-setInterval(function(){try{var p=document.getElementById('p-setup');if(p&&!p.hidden&&IK.token())zkRefresh()}catch(e){}},60000);
+[3,9,20].forEach(function(ms){setTimeout(function(){try{if(IK.token())zkRefresh()}catch(e){}},ms*1000)});
+setInterval(function(){try{if(IK.token())zkRefresh()}catch(e){}},60000);
 function zkWatch(){clearInterval(zkPoll);let n=0;zkPoll=setInterval(async()=>{n++;await zkRefresh();if(n>18)clearInterval(zkPoll)},10000)}
 const zkBtn=document.getElementById('zkPull');
 if(zkBtn)zkBtn.addEventListener('click',async()=>{

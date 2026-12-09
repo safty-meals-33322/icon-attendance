@@ -52,7 +52,7 @@ echo ==================================================
 echo Folder: %CD%
 echo.
 "%PY%" icon_zk_push.py --diag
-"%PY%" -c "import re,sys;t=open('icon_zk_diag.txt',encoding='utf-8').read();u=[int(m) for m in re.findall(r'\"unknown\":(\d+)',t)];sys.exit(0 if u and max(u)==0 else 1)"
+"%PY%" -c "import re,sys;t=open('icon_zk_diag.txt',encoding='utf-8').read();u=[int(m) for m in re.findall(r'\"unknown\"\s*:\s*(\d+)',t)];print('unlinked badges: ' + (str(u) if u else 'none reported'));sys.exit(1 if (u and max(u)>0) else 0)"
 if errorlevel 1 goto notclean
 echo.
 echo ==================================================
@@ -72,7 +72,7 @@ exit /b
 echo.
 echo --------------------------------------------------
 echo Some badges are still not linked to an employee
-echo (see unknown=... above). Nothing was uploaded.
+echo (see "unlinked badges" above). Nothing was uploaded.
 echo Send a photo of this window or the file
 echo icon_zk_diag.txt and we will link them first.
 echo --------------------------------------------------

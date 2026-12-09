@@ -2738,14 +2738,15 @@ function renderTicker(){
   };
   const exNext=function(fs){let best=null;activeEmps().filter(function(e){return brMatch(e)}).forEach(function(e){fs.forEach(function(f){const d=e[f];if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return;const left=daysBetween(TODAY,d);if(left<0)return;if(!best||left<best.left)best={left:left,code:e.code,d:d}})});return best};
   const exOut=function(items,fs,labAr,labEn,winAr,winEn){if(items.length)return items.map(function(x){return x.html});const n=exNext(fs);return ['<span data-nt="1">'+L2(labAr,labEn)+': '+L2(winAr,winEn)+(n?' — '+L2('أقربها ','nearest ')+dmy(n.d)+' ('+esc(n.code)+')':'')+'</span>']};
-  const ipOut=exOut(exItem('iqx',30,'الإقامة','iqama').concat(exItem('pmx',30,'رخصة العمل','work permit')).sort(function(a,b){return a.left-b.left}),['iqx','pmx'],'الإقامات ورخص العمل','Iqama and work permits','مفيش حد داخل ٣٠ يوم','nobody inside 30 days');
+  const iqOut=exOut(exItem('iqx',30,'الإقامة','iqama'),['iqx'],'الإقامات','Iqama','مفيش حد داخل ٣٠ يوم','nobody inside 30 days');
+  const pmOut=exOut(exItem('pmx',30,'رخصة العمل','work permit'),['pmx'],'رخص العمل','Work permits','مفيش حد داخل ٣٠ يوم','nobody inside 30 days');
   const ctOut=exOut(exItem('ctx',70,'العقد','contract').sort(function(a,b){return a.left-b.left}),['ctx'],'العقود','Contracts','مفيش حد داخل ٧٠ يوم','nobody inside 70 days');
   const ownRows=activeEmps().filter(function(e){return e.kind!=='ext'&&brOf(e)==='tabuk'&&!exclOn(e,day)}).map(function(e){return {e:e,r:dayStatus(e,day)}});
   const ownExp=ownRows.filter(function(x){return x.r.key!=='future'&&x.r.key!=='excluded'&&x.r.key!=='noatt'});
   const it=[
    '<span data-nt="1">'+L2('المعينين — مصنع تبوك','Appointed staff — Tabuk plant')+': '+L2('حضور','present')+' <b>'+ownExp.filter(function(x){return x.r.key==='present'}).length+'</b> · '+L2('غياب','absent')+' <b>'+ownExp.filter(function(x){return x.r.key==='absent'}).length+'</b></span>',
    '<span data-nt="1">'+L2('العمالة الخارجية — مصنع تبوك','External labor — Tabuk plant')+': '+L2('حضور','present')+' <b>'+exE.filter(function(x){return x.r.key==='present'}).length+'</b> · '+L2('غياب','absent')+' <b>'+exE.filter(function(x){return x.r.key==='absent'}).length+'</b></span>',
-  ].concat(ipOut,ctOut);
+  ].concat(iqOut,pmOut,ctOut);
   const vw=tr.parentNode;
   if(!it.length){if(vw&&vw.classList&&vw.classList.contains('tk-view'))vw.style.display='none';if(tr.__html!==''){tr.__html='';tr.innerHTML=''};return}
   if(vw&&vw.classList&&vw.classList.contains('tk-view'))vw.style.display='';

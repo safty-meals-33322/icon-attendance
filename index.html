@@ -1325,20 +1325,51 @@ async function safe(fn){if(isViewer()&&!isSup()){toast(roMsg());return false}try
 function needDb(){if(isViewer()&&!isSup()){toast(roMsg());return false}if(!DB){toast('التخزين غير متاح في هذا العرض. افتح الصفحة من حسابك');return false}return true}
 
 /* ---------- indexes ---------- */
+/* device-code alias: durable mapping applied to every punch, whatever path it arrived by.
+   Default: code 29 -> IC1267 from 2026-10-21. Override or switch off with settings.punchalias
+   ({on:false} disables it; {from:'YYYY-MM-DD',map:{'29':'IC1267'}} retunes it). */
+const ALIAS_DEF={on:true,from:'2026-10-21',map:{'29':'IC1267'}};
+function aliasCfg(){try{const a=(window.__ik.ST.c.settings||{}).punchalias;return (a&&typeof a==='object')?a:ALIAS_DEF}catch(e){return ALIAS_DEF}}
+function aliasCode(code,date){
+  const a=aliasCfg();if(!a||a.on===false)return String(code);
+  const to=(a.map||{})[String(code)];if(!to)return String(code);
+  if(a.from&&String(date)<String(a.from))return String(code);
+  return String(to);
+}
 function rebuild(){
   empByCode={};S.emps.forEach(e=>{empByCode[e.code]=e});
   dayIdx={};dayTyp={};
+  const estSup={},pOrig={};
   Object.keys(S.punchDocs).forEach(d=>{
-    const m={},ty={};
+    const m={},ty={},byC={};
     (S.punchDocs[d].items||[]).forEach(it=>{
       const a=String(it).split('@');if(a.length<2||!a[0])return;
-      const c=a[0],t=toMin(a[1]);
-      (m[c]=m[c]||[]).push(t);
-      if(a[2]==='I'||a[2]==='O'){const o=ty[c]=ty[c]||{i:[],o:[]};(a[2]==='I'?o.i:o.o).push(t)}
+      const raw=String(a[0]),c=aliasCode(raw,d);
+      if(c!==raw)pOrig[c+'_'+d]=raw;
+      (byC[c]=byC[c]||[]).push({t:toMin(a[1]),dir:(a[2]==='I'||a[2]==='O')?a[2]:''});
+    });
+    const fxAll=(window.__ik&&window.__ik.ST&&window.__ik.ST.c&&window.__ik.ST.c.pfix)||{};
+    Object.keys(byC).forEach(c=>{
+      const all=byC[c];let list=all;
+      const fx=fxAll[String(c)+'_'+d];
+      if(fx&&fx.est&&!fx.restored){
+        list=all.filter(o=>{
+          if(!o.dir)return true;
+          const filled=o.dir==='I'?fx.filledIn:fx.filledOut;
+          if(!filled||o.t!==toMin(filled))return true;
+          return !all.some(x=>x!==o&&x.dir===o.dir);
+        });
+        if(list.length!==all.length)estSup[String(c)+'_'+d]=true;
+      }
+      list.forEach(o=>{
+        (m[c]=m[c]||[]).push(o.t);
+        if(o.dir){const o2=ty[c]=ty[c]||{i:[],o:[]};(o.dir==='I'?o2.i:o2.o).push(o.t)}
+      });
     });
     Object.keys(m).forEach(c=>m[c].sort((a,b)=>a-b));
     dayIdx[d]=m;dayTyp[d]=ty;
   });
+  try{window.__ik.ST.estSup=estSup;window.__ik.ST.punchOrig=pOrig}catch(e){}
   renderAll();
 }
 const activeEmps=()=>S.emps.filter(e=>e.active!==false).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
@@ -1461,7 +1492,7 @@ function dayStatus(e,date){
     r.worked=a.mins;
     if(r.ext){r.mult=parseYmd(date).getDay()===5?(S.cfg.fmult||2):1;r.hours=a.mins;r.wh=a.mins*r.mult}
   }
-  try{const _fx=(window.__ik.ST.c.pfix||{})[String(e.code)+'_'+date];if(_fx&&_fx.est&&!_fx.restored&&r.key!=='future'&&r.key!=='excluded'){r.est=true;r.estTxt='مُقدّر';if(_fx.filledIn)r.estIn=_fx.filledIn;if(_fx.filledOut)r.estOut=_fx.filledOut}}catch(e){}
+  try{const _fx=(window.__ik.ST.c.pfix||{})[String(e.code)+'_'+date];if(_fx&&_fx.est&&!_fx.restored&&!(window.__ik.ST.estSup||{})[String(e.code)+'_'+date]&&r.key!=='future'&&r.key!=='excluded'){r.est=true;r.estTxt='مُقدّر';if(_fx.filledIn)r.estIn=_fx.filledIn;if(_fx.filledOut)r.estOut=_fx.filledOut}}catch(e){}
   return r;
 }
 function adjBox(r){
@@ -1850,7 +1881,7 @@ function previewImport(){
 async function doImport(){
   if(!pendingParse||!needDb())return;
   $('#iGo').disabled=true;
-  const byDate={};pendingParse.items.forEach(i=>{(byDate[i.date]=byDate[i.date]||[]).push(i.code+'@'+i.time+(i.type?'@'+i.type:''))});
+  const byDate={};pendingParse.items.forEach(i=>{const c2=aliasCode(i.code,i.date);(byDate[i.date]=byDate[i.date]||[]).push(c2+'@'+i.time+'@'+(i.type||'')+(c2!==String(i.code)?'@'+i.code:''))});
   let added=0,days=0,ok=true,newEmps=0;
   if(pendingParse.emps&&$('#iAdd').checked){
     for(const c of Object.keys(pendingParse.emps)){
@@ -2672,7 +2703,7 @@ function gridTbl(st,x,rg,m,cp){
   ks.forEach(k=>{
     const g=st.filter(t=>jb(t)===k);
     g.forEach((t,ix)=>{
-      const c=D.map(i=>{const d=t.dm[i-1];let v=d&&d.m>0?hrs(d.m):(d&&d.k==='excluded'?'✕':(d&&d.k==='absent'?'غ':(d&&(d.k==='leave'||d.k==='sick')?'إ':(d&&d.k==='mission'?'م':(d&&d.k==='travel'?'س':'')))));try{const _f=(window.__ik.ST.c.pfix||{})[String(t.emp.code)+'_'+(m||'')+'-'+pad(i)];if(_f&&_f.est&&!_f.restored)v=(v||'')+'*'}catch(e){}return v});
+      const c=D.map(i=>{const d=t.dm[i-1];let v=d&&d.m>0?hrs(d.m):(d&&d.k==='excluded'?'✕':(d&&d.k==='absent'?'غ':(d&&(d.k==='leave'||d.k==='sick')?'إ':(d&&d.k==='mission'?'م':(d&&d.k==='travel'?'س':'')))));try{const _f=(window.__ik.ST.c.pfix||{})[String(t.emp.code)+'_'+(m||'')+'-'+pad(i)];if(_f&&_f.est&&!_f.restored&&!(window.__ik.ST.estSup||{})[String(t.emp.code)+'_'+(m||'')+'-'+pad(i)])v=(v||'')+'*'}catch(e){}return v});
       const nm=(hideId()?'—':t.emp.name)+(isExcl(t.emp)?(cp?' ✕ مستبعد من '+dmy(t.emp.excl):' ✕'):'');
       const l=x?[ix+1,nm,profOf(t.emp)||'—',t.emp.nat||'—',t.emp.sup||'—']:(cp?[ix+1,nm,profOf(t.emp)||'—',t.emp.sup||'—']:[ix+1,nm,profOf(t.emp)||'—',payLabel(t.emp)+(t.ext?' · خارجية':'')]);
       rows.push(l.concat(c,[hrs(t.tot),t.pays?hrs(t.pm):'—',t.rate?money(t.rate):'—',t.pays?money(t.amt):'—']));
@@ -2682,7 +2713,7 @@ function gridTbl(st,x,rg,m,cp){
   if(rows.length){const gt=['','الإجمالي'].concat(Array(lead.length-2).fill(''),Array(D.length).fill(''),tot(st));gt._b=1;rows.push(gt)}
   let fc='';
   if(m){const ym=m.split('-').map(Number);D.forEach((i,k)=>{if(new Date(ym[0],ym[1]-1,i).getDay()===5){const n=lead.length+k+1;fc+='.g th:nth-child('+n+'),.g td:nth-child('+n+'){background:#ffd9a0!important;color:#6b3300!important}'}})}
-  let _hasEst=false;try{const _pf=window.__ik.ST.c.pfix||{};Object.keys(_pf).forEach(k=>{const f=_pf[k];if(f&&f.est&&!f.restored&&m&&k.indexOf('_'+m+'-')>0)_hasEst=true})}catch(e){}
+  let _hasEst=false;try{const _pf=window.__ik.ST.c.pfix||{};Object.keys(_pf).forEach(k=>{const f=_pf[k];if(f&&f.est&&!f.restored&&!(window.__ik.ST.estSup||{})[k]&&m&&k.indexOf('_'+m+'-')>0)_hasEst=true})}catch(e){}
   const lg=(fc?'<p style="font-size:11px;margin:4px 0"><span style="background:#ffd9a0;border:1px solid #e0a84f;padding:0 9px">&nbsp;</span> الجمعة</p>':'')+(_hasEst?'<p style="font-size:11px;margin:4px 0"><b>*</b> يوم مُقدّر: اتجاه بصمة ناقص استُكمل من وقت الوردية</p>':'');
   return '<style>.g{font-size:'+(cp?'8':'8.5')+'px;width:100%;min-width:0}.g th,.g td{padding:2px '+(cp?'2':'3')+'px!important;text-align:center!important}'+(cp?'.g{table-layout:fixed;font-size:6.5px!important}.g th,.g td{padding:2px 1px!important;overflow:hidden}.g td{white-space:nowrap!important}.g th{white-space:normal!important;line-height:1.15}.g th:nth-child(1),.g td:nth-child(1){width:16px}.g th:nth-child(2),.g td:nth-child(2){width:96px}.g th:nth-child(3),.g td:nth-child(3){width:62px}.g th:nth-child(4),.g td:nth-child(4){width:56px}'+D.map((d,k)=>'').join('')+'.g th:nth-child(n+5):nth-child(-n+'+(4+D.length)+'),.g td:nth-child(n+5):nth-child(-n+'+(4+D.length)+'){width:20px}.g th:nth-child('+(5+D.length)+'),.g td:nth-child('+(5+D.length)+'),.g th:nth-child('+(6+D.length)+'),.g td:nth-child('+(6+D.length)+'){width:38px}.g th:nth-child('+(7+D.length)+'),.g td:nth-child('+(7+D.length)+'){width:28px}.g th:nth-child('+(8+D.length)+'),.g td:nth-child('+(8+D.length)+'){width:42px;font-weight:700}':'')+fc+'</style>'+lg+tbl(heads,rows).replace('<table>','<table class="g" style="'+(cp?'width:100%':'min-width:'+(D.length>20?1100:700)+'px')+'">');
 }

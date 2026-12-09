@@ -7459,4 +7459,29 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
   },5000);
 })();
 </script>
+<script>/* landing screen after sign-in: admins open on لوحة المتابعة, viewers stay on التقرير اليومي */
+(function(){
+  if(window.__landInit){return}
+  window.__landInit=1;
+  var done=false,n=0;
+  function viewerOnly(){var b=document.body.classList;return b.contains('viewer')&&!b.contains('sup')&&!b.contains('full')}
+  function land(){
+    if(done)return;
+    if(document.body.classList.contains('locked'))return;
+    if(location.hash){done=true;return}
+    done=true;
+    var sel=viewerOnly()?'#tabs button[data-tab="daily"]':'#tabs button[data-grp="exec"]';
+    var b=document.querySelector(sel);
+    if(!b){done=false;return}
+    setTimeout(function(){try{b.click()}catch(e){}},700);
+  }
+  var t=setInterval(function(){land();if(done||++n>80){clearInterval(t)}},250);
+  document.addEventListener('click',function(e){
+    var o=e.target&&e.target.closest?e.target.closest('#outBtn,#lgGo'):null;
+    if(!o)return;
+    if(o.id==='outBtn'){done=false;n=0;clearInterval(t);t=setInterval(function(){land();if(done||++n>80){clearInterval(t)}},250);}
+    else{setTimeout(function(){done=false;land()},1500);}
+  },true);
+})();
+</script>
 </body></html>

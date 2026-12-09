@@ -848,7 +848,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <th>الوردية</th><th>النظام</th><th>عدد العاملين</th><th>أيام الحضور</th><th>أيام الغياب</th><th>دقائق التأخير</th><th>ساعات الإضافي</th><th>ساعات العمل</th><th>المحتسبة (عمالة خارجية)</th>
     </tr></thead><tbody id="mTotals"></tbody></table></div>
     <div class="tablebox"><table><thead><tr>
-      <th>م</th><th>الموظف</th><th>الوردية</th><th>النظام</th><th>حضور</th><th>غياب</th><th>إجازة</th><th>مرضي</th><th>مأمورية</th><th>سفر</th><th>مرات التأخير</th><th>دقائق التأخير</th><th>ساعات الإضافي</th><th>ساعات العمل</th><th>ساعات العمالة الخارجية</th><th>الساعات المحتسبة (الجمعة ×2)</th>
+      <th>م</th><th>الموظف</th><th>تابع</th><th>الوردية</th><th>النظام</th><th>حضور</th><th>غياب</th><th>إجازة</th><th>مرضي</th><th>مأمورية</th><th>سفر</th><th>مرات التأخير</th><th>دقائق التأخير</th><th>ساعات الإضافي</th><th>ساعات العمل</th><th>ساعات العمالة الخارجية</th><th>الساعات المحتسبة (الجمعة ×2)</th>
     </tr></thead><tbody id="mBody"></tbody></table></div></details>
     <p class="muted" style="font-size:13px">العطلة الأسبوعية والإجازات الرسمية لا تُحسب غياباً. الأيام القادمة لا تُحسب.</p>
     <h2 style="margin:22px 0 10px">كشف الساعات اليومية (31 يوم)</h2>
@@ -1920,6 +1920,8 @@ function monthDays(m){
   for(let d=1;d<=n;d++){const s=m+'-'+pad(d);if(s<=TODAY)out.push(s)}return out;
 }
 const mGk=()=>S.mG||'job';
+const ENT_AR={'Tatweer':'شركة تطوير','Jehan':'جيهان','Safwet elkhalej':'صفوة الخليج','Trust Bright':'Trust Bright'};
+const entName=e=>{const v=String((e&&e.sup)||'').trim();return v?(ENT_AR[v]||v):'—'};
 const mSupOk=e=>{const el=$('#mSup'),v=el?el.value:'';return !v||(e.sup||'غير محدد')===v};
 function mKindOk(e){const k=(document.getElementById('mKind')||{}).value||'staff';return k==='all'||(k==='ext')===(e.kind==='ext')}
 const mFilt=()=>{const f=empFilter($('#mShift').value,$('#mPay').value),g=mGk(),v=S.mJobF,pv=(($('#mProj')||{}).value||'');return e=>f(e)&&mKindOk(e)&&mSupOk(e)&&(!pv||pjOf(e)===pv)&&(!v||((g==='job'?profOf(e):e[g])||'غير محدد')===v)};
@@ -1968,8 +1970,8 @@ function renderMonthly0(){
   const st=monthStats(m,mFilt(),mRng());
   $('#mTotals').innerHTML=st.length?rowsHtml(monthTotalRows(monthTotals(st))):'<tr><td colspan="9" class="empty">لا توجد بيانات.</td></tr>';
   $('#mKpi').innerHTML=kpiHtml(st);$('#mJobs').innerHTML=jobsTbl(st);$('#mDash').innerHTML=mDashHtml(m);$('#mGrid').innerHTML=gridTbl(st,false,mRng(),m);try{renderPva()}catch(e){}try{renderPest()}catch(e){}
-  $('#mBody').innerHTML=st.length?st.map((t,i)=>'<tr><td>'+(i+1)+'</td><td>'+(hideId()?'—':esc(t.emp.name)+'<small>'+esc(t.emp.code)+'</small>')+(isExcl(t.emp)?' '+exclBadge(t.emp):'')+(houseOn(t.emp)?' '+houseBadge(t.emp):'')+'</td><td>'+(shiftOf(t.emp)==='2'?'الثانية':'الأولى')+'</td><td>'+esc(payLabel(t.emp))+'</td><td>'+t.present+'</td><td'+(t.absent?' class="warn"':'')+'>'+t.absent+'</td><td>'+(t.leave||0)+'</td><td>'+(t.sick||0)+'</td><td>'+(t.mission||0)+'</td><td>'+(t.travel||0)+'</td><td>'+t.lateN+'</td><td>'+t.lateM+'</td><td>'+(t.ext?'—':hrs(t.ot))+'</td><td>'+hrs(t.worked)+'</td><td>'+(t.ext?hrs(t.hrs):'—')+'</td><td>'+(t.ext?hrs(t.wh):'—')+'</td></tr>').join('')
-    :'<tr><td colspan="16" class="empty">أضف الموظفين واستورد البصمات ليظهر الملخص الشهري.</td></tr>';
+  $('#mBody').innerHTML=st.length?st.map((t,i)=>'<tr><td>'+(i+1)+'</td><td>'+(hideId()?'—':esc(t.emp.name)+'<small>'+esc(t.emp.code)+'</small>')+(isExcl(t.emp)?' '+exclBadge(t.emp):'')+(houseOn(t.emp)?' '+houseBadge(t.emp):'')+'</td><td>'+esc(entName(t.emp))+'</td><td>'+(shiftOf(t.emp)==='2'?'الثانية':'الأولى')+'</td><td>'+esc(payLabel(t.emp))+'</td><td>'+t.present+'</td><td'+(t.absent?' class="warn"':'')+'>'+t.absent+'</td><td>'+(t.leave||0)+'</td><td>'+(t.sick||0)+'</td><td>'+(t.mission||0)+'</td><td>'+(t.travel||0)+'</td><td>'+t.lateN+'</td><td>'+t.lateM+'</td><td>'+(t.ext?'—':hrs(t.ot))+'</td><td>'+hrs(t.worked)+'</td><td>'+(t.ext?hrs(t.hrs):'—')+'</td><td>'+(t.ext?hrs(t.wh):'—')+'</td></tr>').join('')
+    :'<tr><td colspan="17" class="empty">أضف الموظفين واستورد البصمات ليظهر الملخص الشهري.</td></tr>';
 }
 
 /* ---------- SETUP ---------- */

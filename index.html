@@ -7056,4 +7056,57 @@ document.addEventListener('change',function(e){if(e.target&&e.target.id==='mMont
 })()
 
 </script>
+
+<script>
+/* ---------- viewer privacy: no pay data, no send buttons, no plan card ---------- */
+(function(){
+  var MONEY=/(سعر الساعة|الراتب|المستحق|الصافي|التكلفة|تكلفة|المبلغ|ريال سعودي|الإجمالي \(ريال\))/;
+  function pureViewer(){var b=document.body.classList;return b.contains('viewer')&&!b.contains('sup')&&!b.contains('full')}
+  var marked=[];
+  function hide(el){try{if(!el)return;if(el.getAttribute('data-mk')!=='1'){el.setAttribute('data-mk','1');marked.push([el,el.style.display])}if(el.style.display!=='none')el.style.display='none'}catch(e){}}
+  function unscrub(){for(var i=0;i<marked.length;i++){try{var o=marked[i][0];o.style.display=marked[i][1]||'';o.removeAttribute('data-mk');o.removeAttribute('data-money-col');o.removeAttribute('data-money-card')}catch(e){}}marked=[]}
+  function scrub(){
+    if(!pureViewer()){if(marked.length)unscrub();return}
+    hide(document.querySelector('#tabs button[data-tab="slip"]'));
+    hide(document.querySelector('#tabProbe [data-tab="slip"]'));
+    hide(document.getElementById('pvaBox'));
+    var tables=document.querySelectorAll('table');
+    for(var i=0;i<tables.length;i++){
+      var t=tables[i],hr=t.tHead&&t.tHead.rows[0];if(!hr)continue;
+      for(var c=0;c<hr.cells.length;c++){
+        var th=hr.cells[c];if(!th)continue;
+        if(th.getAttribute('data-money-col')==='1'||MONEY.test(th.textContent)){
+          th.setAttribute('data-money-col','1');hide(th);
+          for(var b2=0;b2<t.tBodies.length;b2++){var rs=t.tBodies[b2].rows;
+            for(var r=0;r<rs.length;r++){if(rs[r].cells[c])hide(rs[r].cells[c])}}
+        }
+      }
+    }
+    var s=document.querySelectorAll('a[href^="mailto:"],a[href*="wa.me"],a[href*="whatsapp"],button[data-wa],button[data-mail],button[data-send],#exXls,#exPdf,#mXls,#mPdf');
+    for(var k=0;k<s.length;k++)hide(s[k]);
+    var kp=document.querySelectorAll('.kpi');
+    for(var q=0;q<kp.length;q++){if(MONEY.test(kp[q].textContent))hide(kp[q])}
+    var bars=document.querySelectorAll('.calc-total');
+    for(var b3=0;b3<bars.length;b3++){var ch=bars[b3].children;
+      for(var c3=0;c3<ch.length;c3++){var x=ch[c3];var xt=(x.textContent||'').trim();
+        if(/الرواتب|الراتب|التكلفة|تكلفة|ريال/.test(xt)){hide(x);var nx=x.nextElementSibling;
+          if(nx&&/ريال|^[\d.,]+$/.test((nx.textContent||'').trim()))hide(nx)}}}
+    var hosts=document.querySelectorAll('#p-center,#p-monthly,#p-exec,#p-daily,#p-ext,#p-slip');
+    for(var h=0;h<hosts.length;h++){
+      var ds=hosts[h].querySelectorAll('div');
+      for(var d=0;d<ds.length;d++){
+        var el=ds[d];
+        if(el.getAttribute('data-money-card')==='1'){hide(el);continue}
+        if(el.children.length<=1&&!el.querySelector('table')&&el.textContent.length<80&&/(تكلفة|التكلفة|الراتب|المستحق|الصافي)/.test(el.textContent)){el.setAttribute('data-money-card','1');hide(el)}
+      }
+    }
+  }
+  var tmr=null;
+  function kick(){if(tmr)return;tmr=setTimeout(function(){tmr=null;try{scrub()}catch(e){}},150)}
+  try{new MutationObserver(kick).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+  setInterval(function(){try{scrub()}catch(e){}},1200);
+  window.addEventListener('load',kick);
+  kick();
+})();
+</script>
 </body></html>

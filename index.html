@@ -1186,9 +1186,30 @@ function push(){
   }).catch(function(e){pushing=false;if(e&&/LOCKED\|/.test(String(e.message))){onLocked(e);return}console.warn('att_put failed',e);setTimeout(push,4000)});
 }
 function schedule(){dirty=true;clearTimeout(tm);tm=setTimeout(push,900)}
+var NATFIX={'egyption':'Egyptian','egyptian':'Egyptian','india':'Indian','indian':'Indian','bangladesh':'Bangladesh','bangladeshi':'Bangladesh','pakistan':'Pakistani','pakistani':'Pakistani','afghanistan':'Afghan','afghan':'Afghan','yemeni':'Yemeni','saudi':'Saudi','saudi arabia':'Saudi'};
+var JOBFIX={'عامل إنشاءات':'عامل انشاءات','عامل وتحميل وتنزيل':'عامل تحميل وتنزيل','فني دهان':'فنى دهان','فنى سيمنت بورد +جبسن بورد':'فني سيمينت بورد +جبسن بورد'};
+var ADMINJ={'كاتب استعلامات':1,'مهندس مدنى':1,'مهندس ميكانيكا':1,'محاسب':1,'مندوب مبيعات':1,'اخصائى موارد بشرية':1,'أخصائى موارد بشرية':1,'اخصائى مشتريات':1,'أخصائى مشتريات':1,'أخصائى سلامة':1,'اخصائى سلامة':1,'مصمم أثاث':1,'سكرتيرة تنفيذى':1,'مدخل بيانات':1};
+function normNat(v){var t=String(v==null?'':v).trim();return NATFIX[t.toLowerCase()]||t}
+function normJob(v){var t=String(v==null?'':v).trim();return JOBFIX[t]||t}
+function clsOf(e){
+  if(!e)return 'عمالة فنية';
+  var nat=normNat(e.nat),job=normJob(e.job);
+  if(String(e.code)==='5057')return 'إداري';
+  if(nat==='Bangladesh')return 'عمالة فنية';
+  if(nat==='Saudi')return job==='حارس امن'?'عمالة فنية':'إداري';
+  return ADMINJ[job]?'إداري':'عمالة فنية';
+}
+function normEmp(e){
+  if(!e)return e;
+  e.nat=normNat(e.nat);e.job=normJob(e.job);e.cls=clsOf(e);
+  if(e.name)e.name=String(e.name).replace(/\s+/g,' ').trim();
+  return e;
+}
+window.__clsOf=clsOf;window.__normEmp=normEmp;
 function snapCol(n){
   if(n==='users'){var UL=USERS.length?USERS:((TOKEN&&ROLE&&userName())?[{u:userName(),role:ROLE,scope_kind:SCOPE&&SCOPE.k,scope_val:SCOPE&&SCOPE.v}]:[]);return {docs:UL.map(function(x){return {id:x.u,data:function(){return {u:x.u,role:x.role,scope_kind:x.scope_kind||null,scope_val:x.scope_val||null}}}}),metadata:{fromCache:false},size:UL.length}}
   var o=ST.c[n]||{};
+  if(n==='employees')Object.keys(o).forEach(function(k){normEmp(o[k])});
   return {docs:Object.keys(o).map(function(id){return {id:id,data:function(){return o[id]}}}),metadata:{fromCache:false},size:Object.keys(o).length};
 }
 function snapDoc(p){var v=ST.d[p];return {exists:!!v,id:p,data:function(){return v},metadata:{fromCache:false}}}
@@ -6801,6 +6822,17 @@ window.__morning=function(){
   function monthAr(ym){var m=['\u064a\u0646\u0627\u064a\u0631','\u0641\u0628\u0631\u0627\u064a\u0631','\u0645\u0627\u0631\u0633','\u0623\u0628\u0631\u064a\u0644','\u0645\u0627\u064a\u0648','\u064a\u0648\u0646\u064a\u0648','\u064a\u0648\u0644\u064a\u0648','\u0623\u063a\u0633\u0637\u0633','\u0633\u0628\u062a\u0645\u0628\u0631','\u0623\u0643\u062a\u0648\u0628\u0631','\u0646\u0648\u0641\u0645\u0628\u0631','\u062f\u064a\u0633\u0645\u0628\u0631'];var i=+String(ym).slice(5,7)-1;return m[i]+' '+String(ym).slice(0,4)}
   function dmy(d){var p=String(d||'').split('-');return p.length===3?(p[2]+'/'+p[1]+'/'+p[0]):String(d||'')}
   function lbl(k){var t=(k==null?'':String(k)).trim();if(!t||/^[^\p{L}\p{N}]+$/u.test(t)||/^_+/.test(t))return '\u063a\u064a\u0631 \u0645\u062d\u062f\u062f';return t}
+  var PNAT={'egyption':'Egyptian','egyptian':'Egyptian','india':'Indian','indian':'Indian','bangladesh':'Bangladesh','bangladeshi':'Bangladesh','pakistani':'Pakistani','afghanistan':'Afghan','afghan':'Afghan','yemeni':'Yemeni','saudi':'Saudi'};
+  var PADM={'كاتب استعلامات':1,'مهندس مدنى':1,'مهندس ميكانيكا':1,'محاسب':1,'مندوب مبيعات':1,'اخصائى موارد بشرية':1,'أخصائى موارد بشرية':1,'اخصائى مشتريات':1,'أخصائى مشتريات':1,'أخصائى سلامة':1,'اخصائى سلامة':1,'مصمم أثاث':1,'سكرتيرة تنفيذى':1,'مدخل بيانات':1};
+  function presCls(e){
+    if(!e)return 'عمالة فنية';
+    var n=String(e.nat==null?'':e.nat).trim(),j=String(e.job==null?'':e.job).trim();
+    n=PNAT[n.toLowerCase()]||n;
+    if(String(e.code)==='5057')return 'إداري';
+    if(n==='Bangladesh')return 'عمالة فنية';
+    if(n==='Saudi')return j==='حارس امن'?'عمالة فنية':'إداري';
+    return PADM[j]?'إداري':'عمالة فنية';
+  }
   function bars(rows){
     var top=rows.slice(0,6),mx=top.length?Math.max.apply(null,top.map(function(r){return r.v})):1;
     return top.map(function(r){
@@ -6831,8 +6863,12 @@ window.__morning=function(){
       '<div class="pres-t c4"><span>\u0627\u0644\u0625\u0636\u0627\u0641\u064a</span><b>'+hrsS(A.ot)+'</b><i>\u0633\u0627\u0639\u0629 \u0625\u0636\u0627\u0641\u064a</i></div>'+
       '<div class="pres-t c5"><span>\u0627\u0644\u062a\u0643\u0644\u0641\u0629</span><b>'+moneyS(A.a)+'</b><i>\u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u0639\u0645\u0627\u0644\u0629</i></div>';
     var jb=C.byJob.map(function(o){return {k:(typeof exLbl==='function'?exLbl(o.k):o.k),v:o.h}}).sort(function(a,b){return b.v-a.v});
-    var pb=C.byProj.map(function(o){return {k:o.k,v:o.h,c:o.a}}).sort(function(a,b){return b.v-a.v});
+    var pb=C.byProj.filter(function(o){var pk=String(o.k==null?'':o.k).trim();return pk&&pk!=='undefined'&&!/^[^\p{L}\p{N}]+$/u.test(pk)&&!/^_/.test(pk)}).map(function(o){return {k:o.k,v:o.h,c:o.a}}).sort(function(a,b){return b.v-a.v});
+    var ca={};
+    (C.st||[]).forEach(function(r){var k=presCls(r.emp);var t=ca[k]=ca[k]||{k:k,n:0,v:0};t.n++;t.v+=(r.tot||0)});
+    var cl=Object.keys(ca).map(function(k){return ca[k]}).sort(function(a,b){return b.v-a.v});
     $('#presCmp').innerHTML=cmpRow(C);
+    $('#presCls').innerHTML='<span><i>فئة</i>'+cl.map(function(x){return esc(x.k)+' <b>'+hrsS(x.v)+'</b> <i style="margin:0 0 0 .5vmin">('+nf(x.n)+' موظف)</i>'}).join(' &nbsp;·&nbsp; ')+'</span>';
     $('#presJob').innerHTML=bars(jb);
     $('#presProj').innerHTML=bars(pb);
     var el=$('#pres');el.hidden=false;el.setAttribute('aria-hidden','false');
@@ -7257,6 +7293,7 @@ document.addEventListener('change',function(e){if(e.target&&e.target.id==='mMont
   <div class="pres-top"><div class="pres-stamp" id="presStamp"></div><button type="button" class="pres-x" id="presX">خروج <span class="pres-esc">Esc</span></button></div>
   <div class="pres-tiles" id="presTiles"></div>
   <div class="pres-cmp" id="presCmp"></div>
+  <div class="pres-cmp pres-cls" id="presCls"></div>
   <div class="pres-charts">
     <div class="pres-card"><h3>ساعات العمل حسب المهنة</h3><div id="presJob"></div></div>
     <div class="pres-card p2"><h3>ساعات العمل حسب المشروع</h3><div id="presProj"></div></div>
@@ -7278,6 +7315,8 @@ document.addEventListener('change',function(e){if(e.target&&e.target.id==='mMont
 .pres-cmp{display:flex;gap:1.6vmin;flex-wrap:wrap;font-size:clamp(13px,1.75vmin,25px);color:#bcd2ea;align-items:center}
 .pres-cmp span{background:#0e2f52;border:1px solid #1d5182;border-radius:.8vmin;padding:.6vmin 1.4vmin;white-space:nowrap}
 .pres-cmp b{color:#fff;font-weight:700}
+.pres-cls{font-size:clamp(12px,1.55vmin,22px)}
+.pres-cls span{background:transparent;border:0;padding:0;color:#9dbdd9}
 .pres-cmp i{font-style:normal;color:#8fb3d6;margin-inline-end:.6vmin}
 .pres-charts{display:grid;grid-template-columns:1fr 1fr;gap:1.4vmin;flex:1;min-height:0}
 .pres-card{background:#123a63;border:1px solid #1d5182;border-radius:1.2vmin;padding:1.6vmin 2.4vmin;display:flex;flex-direction:column;justify-content:flex-start;gap:1.2vmin;overflow:hidden}

@@ -1230,7 +1230,7 @@ function loadState(){return rpc('att_get',{p_token:TOKEN,p_dev:dev()}).then(func
   if(r&&r.ok){ROLE=r.role;SCOPE=r.scope_kind?{k:r.scope_kind,v:r.scope_val}:null;lastVer=r.ver;USERS=r.users||[];applyData(r.data);notify('c:users');return true}
   persistTok(null);ROLE=null;USERS=[];try{sessionStorage.removeItem('sess')}catch(e){}return false;
 })}
-function afterAuth(){return loadState().then(function(){return loadUsers()}).then(function(){pullLocks()})}
+function afterAuth(){return loadState().then(function(){try{renderTicker()}catch(e){};return loadUsers()}).then(function(){pullLocks()})}
 window.IK={
  setup:function(u,p,code){return rpc('att_setup',{p_u:u,p_p:p,p_code:code}).then(function(r){
    if(r&&r.token){persistTok(r.token);ROLE='admin';return afterAuth().then(function(){return {ok:true}}) }
@@ -2373,7 +2373,7 @@ if(zkBtn)zkBtn.addEventListener('click',async()=>{
 });
 function zkDl(name,text){try{var b=new Blob([text],{type:'application/octet-stream'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){try{URL.revokeObjectURL(a.href);a.remove()}catch(e){}},3000);return true}catch(e){return false}}
 function zkBat(){var L=[];L.push('@echo off');L.push('setlocal');L.push('cd /d "%~dp0"');L.push('set "PY=C:\\Users\\Dell\\AppData\\Local\\Python\\pythoncore-3.15-64\\python.exe"');L.push('if not exist "%PY%" set "PY=python"');L.push('"%PY%" -c "import pyodbc" 2>nul || "%PY%" -m pip install pyodbc');L.push(':run');L.push('"%PY%" zk_push.py --loop');L.push('echo.');L.push('echo Stopped. Press any key to start again.');L.push('pause >nul');L.push('goto run');return L.join('\r\n')+'\r\n'}
-function zkCfgText(){return JSON.stringify({url:SB,key:KEY,token:IK.token(),mdb:'D:\\ZKTeco\\att2000.mdb'},null,2)}
+function zkCfgText(){return JSON.stringify({url:'https://fvyslgkikgkuvuqpuuhd.supabase.co',key:'sb_publishable_cLLCxoru5p5DfXjzP6cohQ_qgsnUX2r',token:IK.token(),mdb:'D:\\ZKTeco\\att2000.mdb'},null,2)}
 (function(){var m=document.getElementById('zkDlMsg');var say=function(t){if(m)m.textContent=t};var bs=document.getElementById('zkDlScript');if(bs)bs.onclick=function(){try{var ok=zkDl('zk_push.py',document.getElementById('pyscript').textContent);say(ok?'اتنزّل zk_push.py':'تعذر التنزيل')}catch(e){say('تعذر التنزيل')}};var bc=document.getElementById('zkDlCfg');if(bc)bc.onclick=function(){try{if(!IK.token()){say('سجّل الدخول الأول');return}var ok=zkDl('zk_config.json',zkCfgText());say(ok?'اتنزّل zk_config.json':'تعذر التنزيل')}catch(e){say('تعذر التنزيل')}};var bb=document.getElementById('zkDlBat');if(bb)bb.onclick=function(){try{var ok=zkDl('run.bat',zkBat());say(ok?'اتنزّل run.bat':'تعذر التنزيل')}catch(e){say('تعذر التنزيل')}}})();
 setTimeout(zkRefresh,1500);
 $('#sSave').addEventListener('click',async()=>{
@@ -2853,6 +2853,8 @@ function renderTicker(){
    '<span data-nt="1">'+L2('المعينين — مصنع تبوك','Appointed staff — Tabuk plant')+': '+L2('حضور','present')+' <b>'+ownExp.filter(function(x){return x.r.key==='present'}).length+'</b> · '+L2('غياب','absent')+' <b>'+ownExp.filter(function(x){return x.r.key==='absent'}).length+'</b></span>',
    '<span data-nt="1">'+L2('العمالة الخارجية — مصنع تبوك','External labor — Tabuk plant')+': '+L2('حضور','present')+' <b>'+exE.filter(function(x){return x.r.key==='present'}).length+'</b> · '+L2('غياب','absent')+' <b>'+exE.filter(function(x){return x.r.key==='absent'}).length+'</b></span>',
   ].concat(iqOut,pmOut,ctOut,pbOut);
+  try{var _hp=!!(S.punchDocs&&S.punchDocs[day]&&S.punchDocs[day].items&&S.punchDocs[day].items.length);if(!_hp){var _pd=Object.keys(S.punchDocs||{}).filter(function(k){return k<=TODAY&&S.punchDocs[k]&&S.punchDocs[k].items&&S.punchDocs[k].items.length}).sort();var _ld=_pd.length?_pd[_pd.length-1]:'';var _al=[];try{_al=exItem('iqx',30,'الإقامة','iqama').concat(exItem('pmx',30,'رخصة العمل','work permit')).concat(exItem('ctx',70,'العقد','contract'))}catch(e){}try{_al=_al.concat(activeEmps().filter(function(e){return e.kind!=='ext'&&brMatch(e)}).map(function(e){var d=e.hire;if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return null;var n=(+e.prob>0)?+e.prob:90;var lf=n-daysBetween(d,TODAY);if(lf<=0)return null;return {left:lf,html:'<span data-nt="1">'+(hideId()?'—':esc(e.name))+' — '+L2('باقي ','')+lf+L2(' يوم على انتهاء فترة الاختبار',' days before probation ends')+'</span>'}}).filter(Boolean))}catch(e){}var _ln=_al.sort(function(a,b){return a.left-b.left}).map(function(x){return x.html});it.length=0;it.push('<span data-nt="1">'+L2('لسه مفيش بصمات النهاردة','No punches yet today')+(_ld?(' — '+L2('آخر يوم فيه بصمات: ','last day with punches: ')+dmy(_ld)):'')+'</span>');if(_ln.length){Array.prototype.push.apply(it,_ln)}else{it.push('<span data-nt="1">'+L2('مفيش تنبيهات مستندات دلوقتي','No document alerts right now')+'</span>')}}}catch(e){}
+
 
   try{
     var _co={};

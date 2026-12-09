@@ -2737,7 +2737,10 @@ function renderTicker(){
     });
   };
   const exAll=exItem('iqx',30,'الإقامة','iqama').concat(exItem('pmx',30,'رخصة العمل','work permit'),exItem('ctx',70,'العقد','contract')).sort(function(a,b){return a.left-b.left});
+  const ownRows=activeEmps().filter(function(e){return e.kind!=='ext'&&brOf(e)==='tabuk'&&!exclOn(e,day)}).map(function(e){return {e:e,r:dayStatus(e,day)}});
+  const ownExp=ownRows.filter(function(x){return x.r.key!=='future'&&x.r.key!=='excluded'&&x.r.key!=='noatt'});
   const it=[
+   '<span data-nt="1">'+L2('المعينين — مصنع تبوك','Appointed staff — Tabuk plant')+': '+L2('حضور','present')+' <b>'+ownExp.filter(function(x){return x.r.key==='present'}).length+'</b> · '+L2('غياب','absent')+' <b>'+ownExp.filter(function(x){return x.r.key==='absent'}).length+'</b></span>',
    '<span data-nt="1">'+L2('العمالة الخارجية — مصنع تبوك','External labor — Tabuk plant')+': '+L2('حضور','present')+' <b>'+exE.filter(function(x){return x.r.key==='present'}).length+'</b> · '+L2('غياب','absent')+' <b>'+exE.filter(function(x){return x.r.key==='absent'}).length+'</b></span>',
   ].concat(exAll.map(function(x){return x.html}));
   const vw=tr.parentNode;

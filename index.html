@@ -2676,7 +2676,7 @@ $('#dDash').addEventListener('click',e=>{const k2=e.target.closest('[data-dk]'),
 $('#bkInfo').addEventListener('click',e=>{if(e.target.closest('#bkNow'))$('#bkBtn').click()});
 function bkRenderInfo(){
   const el=$('#bkInfo');if(!el)return;
-  let last='';try{last=localStorage.getItem('lastBk')||''}catch(e){};try{var _n=(S.emps||[]).length,_bt=last?new Date(last).getTime():0;(BK||[]).forEach(function(x){if((+x.emps||0)>=_n){var _t=new Date(x.taken_at||x.state_at||0).getTime();if(_t>_bt){_bt=_t;last=x.taken_at||x.state_at}}});}catch(e){}
+  let last='';try{last=localStorage.getItem('lastBk')||''}catch(e){};try{var _mx=0;(BK||[]).forEach(function(x){var m=+x.emps||0;if(m>_mx)_mx=m});var _bt=last?new Date(last).getTime():0;(BK||[]).forEach(function(x){if((+x.emps||0)>=_mx){var _t=new Date(x.taken_at||x.state_at||0).getTime();if(_t>_bt){_bt=_t;last=x.taken_at||x.state_at}}});}catch(e){}
   const days=last?Math.floor((Date.now()-new Date(last).getTime())/864e5):null,old=days===null||isNaN(days)||days>7;
   el.className=old?'note':'muted';
   if(old){el.className='bk-banner';el.innerHTML='<span class="bk-ic">⚠</span><span class="bk-tx">'+esc(last?(L2('آخر نسخة احتياطية: ','Last backup: ')+dmy(last.slice(0,10))+L2(' (مر '+days+' يوم). خذ نسخة جديدة الآن حتى لا تضيع بياناتك.',' ('+days+' days ago). Take a new backup now so your data is safe.')):L2('لم تؤخذ نسخة احتياطية بعد. خذ نسخة الآن حتى لا تضيع بياناتك.','No backup taken yet. Take one now so your data is safe.'))+'</span><button class="btn primary" id="bkNow">'+L2('خذ نسخة الآن','Backup now')+'</button>';return}

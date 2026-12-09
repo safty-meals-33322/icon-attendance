@@ -348,7 +348,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       </div>
       <div class="dfilt">
         <div class="field"><label for="dQ">بحث</label><input type="search" id="dQ" placeholder="اسم أو كود"></div>
-        <div class="field"><label for="dDept">المهنة</label><select id="dDept"><option value="">كل المهن</option></select></div>
+        <div class="field"><label for="dDept">الوظيفة / المهنة</label><select id="dDept"><option value="">كل المهن</option></select></div>
         <div class="field"><label for="dProj">المشروع</label><select id="dProj"><option value="">كل المشاريع</option></select></div>
         <div class="field"><label for="dShift">الوردية</label><select id="dShift"><option value="">الكل</option><option value="1">الأولى</option><option value="2">الثانية</option></select></div>
         <div class="field"><label for="dPay">نظام الحساب</label><select id="dPay"><option value="">الكل</option><option value="monthly">معين</option><option value="daily">يومية</option><option value="none">غير محدد</option></select></div>
@@ -368,7 +368,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div class="tiles" id="dTiles"></div>
     <div id="dUnknown"></div>
     <div class="tablebox"><table><thead><tr>
-      <th>الموظف</th><th>المهنة</th><th>الوردية · النظام</th><th>الحالة</th><th>حضور</th><th>انصراف</th><th>تأخير</th><th>إضافي / ساعات / ملاحظة</th>
+      <th>الموظف</th><th>الوظيفة / المهنة</th><th>الوردية · النظام</th><th>الحالة</th><th>حضور</th><th>انصراف</th><th>تأخير</th><th>إضافي / ساعات / ملاحظة</th>
     </tr></thead><tbody id="dBody"></tbody></table></div>
     <details><summary style="cursor:pointer;margin:22px 0 10px;font-weight:700">الإجماليات حسب الوردية ونظام الحساب</summary>
     <div class="tablebox"><table><thead><tr>
@@ -400,9 +400,9 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div class="mg">
       <div class="mg-card mg-filters">
         <div class="field"><label for="mgMonth">الشهر</label><input type="month" id="mgMonth"></div>
-        <div class="field"><label for="mgJob">المهنة</label><select id="mgJob"></select></div>
+        <div class="field"><label for="mgJob">الوظيفة / المهنة</label><select id="mgJob"></select></div>
         <div class="field"><label for="mgSup">الشركة</label><select id="mgSup"></select></div>
-        <div class="dnav"><button class="btn sm" data-mgk="ext" id="mgKExt">عمالة خارجية</button><button class="btn sm" data-mgk="all" id="mgKAll">الكل</button><button class="btn sm" id="mgReset">إعادة ضبط</button></div>
+        <div class="dnav"><button class="btn sm" data-mgk="staff" id="mgKStaff">الموظفون الدائمون</button><button class="btn sm" data-mgk="ext" id="mgKExt">عمالة يومية (خارجية)</button><button class="btn sm" data-mgk="all" id="mgKAll">الكل</button><button class="btn sm" id="mgReset">إعادة ضبط</button></div>
       </div>
       <div class="mg-kpis" id="mgKpi"></div>
       <div class="mg-grid">
@@ -938,6 +938,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 <div id="toast" class="toast" hidden></div>
 <textarea id="copyFallback" hidden style="position:fixed;inset-inline:16px;bottom:16px;height:140px;z-index:15;direction:rtl;text-align:right" aria-label="انسخ النص من هنا"></textarea>
 
+<script>window.profOf=function(e){if(!e)return '';return String((e.kind==='ext'?e.job:e.pos)||'').trim()};</script>
 <script type="text/plain" id="pyscript">
 # -*- coding: utf-8 -*-
 # ICON attendance - ZKTeco pusher
@@ -1523,7 +1524,7 @@ function dayStatus0(e,date){
 /* ---------- DAILY ---------- */
 function dailyRows(skip){
   const q=($('#dQ').value||'').trim().toLowerCase(), dept=$('#dDept').value, ef=empFilter($('#dShift').value,$('#dPay').value), pjD=(($('#dProj')||{}).value||'');
-  return activeEmps().filter(e=>brMatch(e)&&ef(e)&&(!pjD||pjOf(e)===pjD)&&(!dept||e.job===dept)&&(dMode()==='all'||(dMode()==='ext')===(e.kind==='ext'))&&(skip||!S.jobF||jobOf(e)===S.jobF)&&(!q||String(e.name).toLowerCase().includes(q)||e.code.includes(q)))
+  return activeEmps().filter(e=>brMatch(e)&&ef(e)&&(!pjD||pjOf(e)===pjD)&&(!dept||profOf(e)===dept)&&(dMode()==='all'||(dMode()==='ext')===(e.kind==='ext'))&&(skip||!S.jobF||jobOf(e)===S.jobF)&&(!q||String(e.name).toLowerCase().includes(q)||e.code.includes(q)))
     .sort((a,b)=>String(a.code).localeCompare(String(b.code),undefined,{numeric:true}))
     .map(e=>dayStatus(e,S.date));
 }
@@ -1543,9 +1544,9 @@ function dTrNote(){
 function renderDaily0(){
   $('#dDate').value=S.date;
   $('#dTitle').textContent=longDate(S.date);
-  const depts=Array.from(new Set(S.emps.map(e=>e.job).filter(Boolean))).sort();
+  const depts=Array.from(new Set(S.emps.map(e=>profOf(e)).filter(Boolean))).sort();
   const sel=$('#dDept'),cur=sel.value;
-  sel.innerHTML='<option value="">كل المهن</option>'+depts.map(d=>'<option>'+esc(d)+'</option>').join('');
+  sel.innerHTML='<option value="">كل الوظائف والمهن</option>'+depts.map(d=>'<option>'+esc(d)+'</option>').join('');
   sel.value=depts.indexOf(cur)>=0?cur:'';
   const rows=dailyRows();
   const cnt={present:0,absent:0,mission:0,leave:0,sick:0,travel:0,off:0,late:0};
@@ -1582,7 +1583,7 @@ function renderDaily0(){
     if(r.noOut)extra.push('بدون بصمة انصراف');
     if(r.noIn)extra.push('بدون بصمة حضور');
     if(r.note)extra.push(esc(r.note));
-    return '<tr><td>'+(hideId()?'<b>#'+(i+1)+'</b>':esc(r.emp.name)+'<small>'+esc(r.emp.code)+(r.ext?' · عمالة خارجية':'')+'</small>')+(isExcl(r.emp)?' '+exclBadge(r.emp):'')+(houseOn(r.emp)?' '+houseBadge(r.emp):'')+'</td><td>'+esc(r.emp.job||'')+'</td><td>'+esc(shiftShort(r.emp))+'</td>'+
+    return '<tr><td>'+(hideId()?'<b>#'+(i+1)+'</b>':esc(r.emp.name)+'<small>'+esc(r.emp.code)+(r.ext?' · عمالة خارجية':'')+'</small>')+(isExcl(r.emp)?' '+exclBadge(r.emp):'')+(houseOn(r.emp)?' '+houseBadge(r.emp):'')+'</td><td>'+esc(profOf(r.emp))+'</td><td>'+esc(shiftShort(r.emp))+'</td>'+
       '<td><span class="pill" style="--c:var('+s.c+')">'+s.label+'</span></td><td>'+fmt(r.in)+'</td><td>'+fmt(r.out)+'</td>'+
       '<td'+(r.late?' class="warn"':'')+'>'+(r.late?r.late+' د':'—')+'</td><td>'+(extra.join(' · ')||'—')+(r.key==='future'?'':adjBox(r))+'</td></tr>';
   }).join('');
@@ -1590,7 +1591,7 @@ function renderDaily0(){
 /* ملخص اليوم: قسمان مستقلان عن مفتاح الفئة — المعينون إجماليات فقط، والعمالة الخارجية بالتفصيل حسب المهنة، والضغط على الإجمالي يعرض الأسماء */
 function sumRows(){
   const q=($('#dQ').value||'').trim().toLowerCase(), dept=$('#dDept').value, ef=empFilter($('#dShift').value,$('#dPay').value), pjD=(($('#dProj')||{}).value||'');
-  return activeEmps().filter(e=>brMatch(e)&&ef(e)&&(!pjD||pjOf(e)===pjD)&&(!dept||e.job===dept)&&(!q||String(e.name).toLowerCase().includes(q)||e.code.includes(q)))
+  return activeEmps().filter(e=>brMatch(e)&&ef(e)&&(!pjD||pjOf(e)===pjD)&&(!dept||profOf(e)===dept)&&(!q||String(e.name).toLowerCase().includes(q)||e.code.includes(q)))
     .sort((a,b)=>String(a.code).localeCompare(String(b.code),undefined,{numeric:true}))
     .map(e=>dayStatus(e,S.date)).filter(r=>r.key!=='future');
 }
@@ -1602,13 +1603,13 @@ function sumSec(rows){
     else if(r.key==='absent')o.absent++;
     if(r.ext){
       o.hours+=r.hours||0;o.wh+=r.wh||0;o.cost+=(r.wh||0)/60*rateOf(r.emp);
-      const k=String(r.emp.job||'').trim()||'غير محدد', j=o.jobs[k]=o.jobs[k]||{k:k,p:0,n:0};
+      const k=String(profOf(r.emp)).trim()||'غير محدد', j=o.jobs[k]=o.jobs[k]||{k:k,p:0,n:0};
       j.n++;if(r.key==='present')j.p++;
     }else o.hours+=(r.key==='present'?(r.worked||0):0);
   });
   return o;
 }
-function sumJob(r){return String((r.emp.pos||r.emp.job||'')).trim()||'—'}
+function sumJob(r){return String(profOf(r.emp)).trim()||'—'}
 function sumBlock(){
   try{
     if(!S.emps||!S.emps.length)return '';
@@ -1877,7 +1878,7 @@ function monthDays(m){
 const mGk=()=>S.mG||'job';
 const mSupOk=e=>{const el=$('#mSup'),v=el?el.value:'';return !v||(e.sup||'غير محدد')===v};
 function mKindOk(e){const k=(document.getElementById('mKind')||{}).value||'staff';return k==='all'||(k==='ext')===(e.kind==='ext')}
-const mFilt=()=>{const f=empFilter($('#mShift').value,$('#mPay').value),g=mGk(),v=S.mJobF,pv=(($('#mProj')||{}).value||'');return e=>f(e)&&mKindOk(e)&&mSupOk(e)&&(!pv||pjOf(e)===pv)&&(!v||(e[g]||'غير محدد')===v)};
+const mFilt=()=>{const f=empFilter($('#mShift').value,$('#mPay').value),g=mGk(),v=S.mJobF,pv=(($('#mProj')||{}).value||'');return e=>f(e)&&mKindOk(e)&&mSupOk(e)&&(!pv||pjOf(e)===pv)&&(!v||((g==='job'?profOf(e):e[g])||'غير محدد')===v)};
 const mRng=()=>{const f=Math.min(31,Math.max(1,+$('#mFrom').value||1)),t=Math.min(31,Math.max(1,+$('#mTo').value||31));return f<=t?[f,t]:[t,f]};
 const rngTxt=()=>{const r=mRng();return(r[0]>1||r[1]<31)?' · من يوم '+r[0]+' إلى '+r[1]:''};
 function monthStats(m,filt,rng,keepAll){
@@ -2475,7 +2476,7 @@ $('#dPrint').addEventListener('click',()=>{
   const staff=rows.filter(r=>!r.ext),lab=rows.filter(r=>r.ext);
   const sh=$('#dShift').value,py=$('#dPay').value;
   const sub=longDate(S.date)+(sh?' · '+SHIFT_L[sh]:'')+(py?' · '+(PAY_L[py]||'غير محدد'):'');
-  const t1=staff.length?tbl(['الموظف','المهنة','الحالة','حضور','انصراف','ملاحظات'],staff.map((r,i)=>[hideId()?('#'+(i+1)):r.emp.name,r.emp.job||'',ST[r.key].label,fmt(r.in),fmt(r.out),[isExcl(r.emp)?exclTxt(r.emp)+exclWhy(r.emp):'',r.late?'تأخير '+r.late+' د':'',r.ot?'إضافي '+hrs(r.ot):'',r.note].filter(Boolean).join(' · ')])):'';
+  const t1=staff.length?tbl(['الموظف','الوظيفة / المهنة','الحالة','حضور','انصراف','ملاحظات'],staff.map((r,i)=>[hideId()?('#'+(i+1)):r.emp.name,profOf(r.emp),ST[r.key].label,fmt(r.in),fmt(r.out),[isExcl(r.emp)?exclTxt(r.emp)+exclWhy(r.emp):'',r.late?'تأخير '+r.late+' د':'',r.ot?'إضافي '+hrs(r.ot):'',r.note].filter(Boolean).join(' · ')])):'';
   const t2=lab.length?'<h2>عمالة يومية (خارجية) — إجماليات حسب المهنة</h2>'+labTradeTbl(lab):'';
   dayOut(sub,PV+dayDash(dailyRows(true),true)+'</div>'+t1+t2);
 });
@@ -2503,7 +2504,7 @@ function execSummaryHtml(m,st,rng,kl0){
   const wk=(S.cfg.weekend||[5]);
   const mx=Math.max.apply(null,cnt.concat([1])),avg=worked?Math.round(cnt.reduce((a,c)=>a+c,0)/worked):0,pk=cnt.indexOf(Math.max.apply(null,cnt));
   const pr=sum(t=>t.present),ab=sum(t=>t.absent),rate=(pr+ab)?Math.round(pr/(pr+ab)*1000)/10:0;
-  const job={};st.forEach(t=>{const key=t.emp.job||'غير محدد',o=job[key]=job[key]||{c:0,h:0,n:0};o.c+=t.amt;o.h+=t.tot;o.n++});
+  const job={};st.forEach(t=>{const key=profOf(t.emp)||'غير محدد',o=job[key]=job[key]||{c:0,h:0,n:0};o.c+=t.amt;o.h+=t.tot;o.n++});
   let jk=Object.keys(job).filter(x=>job[x].c>0).sort((a,b)=>job[b].c-job[a].c);
   const top=jk,rest=[];
   const rows=top.map(x=>({k:x,c:job[x].c,n:job[x].n}));
@@ -2546,7 +2547,7 @@ $('#mPrint').addEventListener('click',()=>{
   const m=$('#mMonth').value,st=monthStats(m,mFilt(),mRng());
   const sh=$('#mShift').value,py=$('#mPay').value;
   const sub='شهر '+m+rngTxt()+($('#mSup').value?' · المقاول: '+$('#mSup').value:'')+(sh?' · '+SHIFT_L[sh]:'')+(py?' · '+(PAY_L[py]||'غير محدد'):'');
-  const t1=tbl(['م','الموظف','المهنة','الكود','استبعاد من','الوردية','النظام','حضور','غياب','إجازة','مرضي','مأمورية','سفر','مرات التأخير','دقائق التأخير','ساعات الإضافي','ساعات العمل'],st.map((t,i)=>[i+1,hideId()?'—':t.emp.name,t.emp.job||'—',hideId()?'—':t.emp.code,isExcl(t.emp)?dmy(t.emp.excl):'—',shiftOf(t.emp)==='2'?'الثانية':'الأولى',payLabel(t.emp),t.present,t.absent,t.leave||0,t.sick||0,t.mission||0,t.travel||0,t.lateN,t.lateM,t.ext?'—':hrs(t.ot),hrs(t.worked)]));
+  const t1=tbl(['م','الموظف','الوظيفة / المهنة','الكود','استبعاد من','الوردية','النظام','حضور','غياب','إجازة','مرضي','مأمورية','سفر','مرات التأخير','دقائق التأخير','ساعات الإضافي','ساعات العمل'],st.map((t,i)=>[i+1,hideId()?'—':t.emp.name,profOf(t.emp)||'—',hideId()?'—':t.emp.code,isExcl(t.emp)?dmy(t.emp.excl):'—',shiftOf(t.emp)==='2'?'الثانية':'الأولى',payLabel(t.emp),t.present,t.absent,t.leave||0,t.sick||0,t.mission||0,t.travel||0,t.lateN,t.lateM,t.ext?'—':hrs(t.ot),hrs(t.worked)]));
   monthOut(m,sub,st,'');
 });
 $('#eQ').addEventListener('input',()=>{S.empPage=0;renderEmps()});
@@ -2657,9 +2658,9 @@ async function xDeliver(X,file,blob,name){
 const kpiHtml=st=>{const h=st.reduce((a,t)=>a+t.tot,0),a=st.reduce((a,t)=>a+t.amt,0);return '<div class="calc-total"><span>إجمالي الساعات</span><b>'+hrs(h)+'</b><span>إجمالي الرواتب المنصرفة</span><b>'+money(a)+' ريال</b><small>'+hcN(st)+' عامل'+'</small></div>'};
 function gridTbl(st,x,rg,m,cp){
   rg=rg||[1,31];const D=[];for(let i=rg[0];i<=rg[1];i++)D.push(i);
-  const lead=x?['م','العامل','المهنة','الجنسية','شركة التوريد']:(cp?['م','العامل','المهنة','المقاول']:['م','العامل','المهنة','النظام']);
+  const lead=x?['م','العامل','الوظيفة / المهنة','الجنسية','شركة التوريد']:(cp?['م','العامل','الوظيفة / المهنة','المقاول']:['م','العامل','الوظيفة / المهنة','النظام']);
   const heads=lead.concat(D,['إجمالي الساعات','الساعات المحتسبة','سعر الساعة','الراتب']);
-  const jb=t=>t.emp.job||'غير محدد';
+  const jb=t=>profOf(t.emp)||'غير محدد';
   const ks=Array.from(new Set(st.map(jb))).sort((a,b)=>a==='غير محدد'?1:b==='غير محدد'?-1:a.localeCompare(b,'ar'));
   const sm=(g,f)=>g.reduce((a,t)=>a+f(t),0);
   const tot=g=>[hrs(sm(g,t=>t.tot)),hrs(sm(g,t=>t.pays?t.pm:0)),'',money(sm(g,t=>t.amt))];
@@ -2669,7 +2670,7 @@ function gridTbl(st,x,rg,m,cp){
     g.forEach((t,ix)=>{
       const c=D.map(i=>{const d=t.dm[i-1];return d&&d.m>0?hrs(d.m):(d&&d.k==='excluded'?'✕':(d&&d.k==='absent'?'غ':(d&&(d.k==='leave'||d.k==='sick')?'إ':(d&&d.k==='mission'?'م':(d&&d.k==='travel'?'س':'')))))});
       const nm=(hideId()?'—':t.emp.name)+(isExcl(t.emp)?(cp?' ✕ مستبعد من '+dmy(t.emp.excl):' ✕'):'');
-      const l=x?[ix+1,nm,t.emp.job||'—',t.emp.nat||'—',t.emp.sup||'—']:(cp?[ix+1,nm,t.emp.job||'—',t.emp.sup||'—']:[ix+1,nm,t.emp.job||'—',payLabel(t.emp)+(t.ext?' · خارجية':'')]);
+      const l=x?[ix+1,nm,profOf(t.emp)||'—',t.emp.nat||'—',t.emp.sup||'—']:(cp?[ix+1,nm,profOf(t.emp)||'—',t.emp.sup||'—']:[ix+1,nm,profOf(t.emp)||'—',payLabel(t.emp)+(t.ext?' · خارجية':'')]);
       rows.push(l.concat(c,[hrs(t.tot),t.pays?hrs(t.pm):'—',t.rate?money(t.rate):'—',t.pays?money(t.amt):'—']));
     });
     if(ks.length>1){const r=['','إجمالي',k+' ('+g.length+')'].concat(Array(lead.length-3).fill(''),D.map(i=>{const v=sm(g,t=>(t.dm[i-1]&&t.dm[i-1].m)||0);return v?hrs(v):''}),tot(g));r._b=1;rows.push(r)}
@@ -2738,7 +2739,7 @@ async function sendPdf(doc,name,wa,port){
 const RFL={job:'الوظيفة',nat:'الجنسية',sup:'شركة التوريد'};
 
 /* ---------- daily dashboard by profession ---------- */
-const jobOf=e=>e[(S.dGroup==='job'||!S.dGroup)?'pos':S.dGroup]||'غير محدد';
+const jobOf=e=>(S.dGroup&&S.dGroup!=='job')?(e[S.dGroup]||'غير محدد'):(profOf(e)||'غير محدد');
 const hasStaff=()=>!S.emps||!S.emps.length||S.emps.some(e=>e.kind!=='ext');const dMode=()=>S.dKind||'all';const extOnly=()=>dMode()==='ext';
 function dashHtml(rows,print){
   const g={},ks=['present','absent'];
@@ -3183,7 +3184,7 @@ function invCmp(d){
   const r=mRng(),st=monthStats(m,mFilt(),mRng()),g={};
   const add=(k,f,v)=>{const o=g[k]=g[k]||{k:k,ih:0,ia:0,mh:0,ma:0};o[f]+=v};
   d.lines.forEach(l=>{add(l.job,'ih',l.h);add(l.job,'ia',l.tot)});
-  st.forEach(t=>{const k=t.emp.job||'غير محدد';add(k,'mh',(t.pays?t.pm:0)/60);add(k,'ma',t.amt)});
+  st.forEach(t=>{const k=profOf(t.emp)||'غير محدد';add(k,'mh',(t.pays?t.pm:0)/60);add(k,'ma',t.amt)});
   const l=Object.keys(g).map(k=>g[k]).sort((a,b)=>Math.abs(b.ia-b.ma)-Math.abs(a.ia-a.ma)||b.ma-a.ma);
   if(!l.length)return '';
   const sg=x=>(x>0.005?'+':'')+fm(x),sh=x=>(x>0.005?'+':'')+(Math.round(x*100)/100).toFixed(2),r2=x=>(Math.round(x*100)/100).toFixed(2);
@@ -3252,7 +3253,7 @@ $('#iDraft').addEventListener('click',()=>invPdf(false));
 
 /* ---------- monthly interactive dashboard ---------- */
 function mDashHtml(m){
-  const g=mGk(),key=t=>t.emp[g]||'غير محدد',base=monthStats(m,e=>empFilter($('#mShift').value,$('#mPay').value)(e)&&mKindOk(e)&&mSupOk(e),mRng()),grp={};
+  const g=mGk(),key=t=>((g==='job'?profOf(t.emp):t.emp[g])||'غير محدد'),base=monthStats(m,e=>empFilter($('#mShift').value,$('#mPay').value)(e)&&mKindOk(e)&&mSupOk(e),mRng()),grp={};
   base.forEach(t=>{const k=key(t),o=grp[k]=grp[k]||{k:k,n:0,h:0,a:0};o.n++;o.h+=t.tot;o.a+=t.amt});
   const list=Object.keys(grp).map(k=>grp[k]).sort((a,b)=>b.a-a.a||b.h-a.h);
   if(!list.length)return '';
@@ -3273,11 +3274,11 @@ $('#mDash').addEventListener('click',e=>{
 
 /* ---------- monthly profession summary + invoice link ---------- */
 function jobsTbl(st,print){
-  const g={};st.forEach(t=>{const k=t.emp.job||'غير محدد',o=g[k]=g[k]||{k:k,n:0,h:0,pm:0,a:0};if(!isExcl(t.emp))o.n++;o.h+=t.tot;o.pm+=t.pays?t.pm:0;o.a+=t.amt});
+  const g={};st.forEach(t=>{const k=profOf(t.emp)||'غير محدد',o=g[k]=g[k]||{k:k,n:0,h:0,pm:0,a:0};if(!isExcl(t.emp))o.n++;o.h+=t.tot;o.pm+=t.pays?t.pm:0;o.a+=t.amt});
   const l=Object.keys(g).map(k=>g[k]).sort((a,b)=>b.a-a.a||b.h-a.h);if(!l.length)return '';
   const T=l.reduce((a,o)=>({n:a.n+o.n,h:a.h+o.h,pm:a.pm+o.pm,a:a.a+o.a}),{n:0,h:0,pm:0,a:0});
   const rows=l.map(o=>[o.k,o.n,hrs(o.h),hrs(o.pm),money(o.a)]);rows.push(['الإجمالي',T.n,hrs(T.h),hrs(T.pm),money(T.a)]);
-  const tb=tbl(['المهنة','عدد العمال','إجمالي الساعات','الساعات المحتسبة','التكلفة (ريال)'],rows);
+  const tb=tbl(['الوظيفة / المهنة','عدد العمال','إجمالي الساعات','الساعات المحتسبة','التكلفة (ريال)'],rows);
   return print?'<style>.cmp th,.cmp td{padding:2px 8px!important;font-size:11px}</style><h2>إجمالي كل مهنة</h2><div class="cmp">'+tb+'</div>':'<h2 style="margin:6px 0 10px">إجمالي كل مهنة</h2><div class="tablebox" style="margin-bottom:16px">'+tb+'</div>';
 }
 function syncInv(){
@@ -3640,8 +3641,8 @@ const MG={m:'',job:'',sup:'',kind:'ext',sort:'a',dir:-1};
 const MGC=['#0f5fa8','#0d9488','#d99a1c','#7c4ab8','#d62b34','#17803c','#c0407a','#64748b'];
 const mgUnk='غير محدد';
 const hm=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(h+' ساعة'+(r?' '+r+' دقيقة':'')):(r+' دقيقة')};
-function mgBase(){return activeEmps().filter(e=>MG.kind==='all'||e.kind==='ext')}
-function mgEmps(){return mgBase().filter(e=>(!MG.job||(e.job||mgUnk)===MG.job)&&(!MG.sup||String(e.sup||mgUnk).trim()===MG.sup))}
+function mgBase(){return activeEmps().filter(e=>MG.kind==='all'||(MG.kind==='ext'?e.kind==='ext':e.kind!=='ext'))}
+function mgEmps(){return mgBase().filter(e=>(!MG.job||(profOf(e)||mgUnk)===MG.job)&&(!MG.sup||String(e.sup||mgUnk).trim()===MG.sup))}
 function mgStats(m,rng){const ids=new Set(mgEmps().map(e=>e.id||e.code));return monthStats(m,e=>ids.has(e.id||e.code),rng)}
 function mgAgg(st){const A={n:hcN(st),h:0,a:0,pm:0,p:0,ab:0};st.forEach(t=>{A.h+=t.tot;A.a+=t.amt;A.pm+=t.pays?t.pm:0;A.p+=t.present;A.ab+=t.absent});A.rate=(A.p+A.ab)?A.p/(A.p+A.ab)*100:null;return A}
 function mgDelta(c,p,kind){
@@ -3666,10 +3667,10 @@ function renderMgmt(){
   const m=MG.m,ym=m.split('-').map(Number),last=new Date(ym[0],ym[1],0).getDate(),isCur=m===TODAY.slice(0,7),to=isCur?+TODAY.slice(8):last,rng=[1,Math.min(to,last)];
   const pd=new Date(ym[0],ym[1]-2,1),pm=pd.getFullYear()+'-'+pad(pd.getMonth()+1);
   // filters
-  const base=mgBase(),jobs=Array.from(new Set(base.map(e=>e.job||mgUnk))).sort((a,b)=>a.localeCompare(b,'ar')),sups=Array.from(new Set(base.map(e=>String(e.sup||mgUnk).trim()))).sort((a,b)=>a.localeCompare(b,'ar'));
+  const base=mgBase(),jobs=Array.from(new Set(base.map(e=>profOf(e)||mgUnk))).sort((a,b)=>a.localeCompare(b,'ar')),sups=Array.from(new Set(base.map(e=>String(e.sup||mgUnk).trim()))).sort((a,b)=>a.localeCompare(b,'ar'));
   const fill=(q,list,cur,all)=>{const el=$(q);el.innerHTML='<option value="">'+all+'</option>'+list.map(x=>'<option>'+esc(x)+'</option>').join('');el.value=list.indexOf(cur)>=0?cur:''};
-  fill('#mgJob',jobs,MG.job,'كل المهن');fill('#mgSup',sups,MG.sup,'كل الشركات');
-  $('#mgKExt').classList.toggle('primary',MG.kind==='ext');$('#mgKAll').classList.toggle('primary',MG.kind==='all');
+  fill('#mgJob',jobs,MG.job,'كل الوظائف والمهن');fill('#mgSup',sups,MG.sup,'كل الشركات');
+  $('#mgKExt').classList.toggle('primary',MG.kind==='ext');$('#mgKAll').classList.toggle('primary',MG.kind==='all');$('#mgKStaff').classList.toggle('primary',MG.kind==='staff');
   const st=mgStats(m,rng),A=mgAgg(st),P=mgAgg(mgStats(pm,rng));
   if(!st.length){['#mgKpi','#mgTrend','#mgJobs','#mgSups','#mgIns','#mgTbl'].forEach(q=>{$(q).innerHTML=''});$('#mgKpi').innerHTML='<div class="empty" style="grid-column:1/-1">لا توجد بيانات لهذه الفلاتر.</div>';return}
   // meals
@@ -3681,7 +3682,7 @@ function renderMgmt(){
   $('#mgTrend').innerHTML=mgTrend(days);
   // groups
   const useA=A.a>0,val=o=>useA?o.a:o.h,tot=useA?A.a:A.h||1;
-  const gj=mgGroup(st,t=>t.emp.job||mgUnk).sort((a,b)=>val(b)-val(a)),gs=mgGroup(st,t=>String(t.emp.sup||mgUnk).trim()).sort((a,b)=>val(b)-val(a)),mx=Math.max.apply(null,gj.map(val).concat([1]));
+  const gj=mgGroup(st,t=>profOf(t.emp)||mgUnk).sort((a,b)=>val(b)-val(a)),gs=mgGroup(st,t=>String(t.emp.sup||mgUnk).trim()).sort((a,b)=>val(b)-val(a)),mx=Math.max.apply(null,gj.map(val).concat([1]));
   $('#mgJobsT').textContent=(useA?'التكلفة':'الساعات')+' حسب المهنة · اضغط للتصفية';
   $('#mgJobs').innerHTML=gj.map((o,i)=>'<button class="mg-row" data-mgj="'+esc(o.k)+'" aria-pressed="'+(MG.job===o.k)+'"><span>'+esc(o.k)+' <small class="muted">· '+o.n+'</small></span><span class="mg-bar"><i style="width:'+Math.max(2,val(o)/mx*100)+'%;background:'+MGC[i%MGC.length]+'"></i></span><b>'+(useA?money(o.a):hrs(o.h))+'</b></button>').join('');
   const R=52,CI=2*Math.PI*R;let off=0;
@@ -3701,7 +3702,7 @@ function renderMgmt(){
   const rows=gj.map(row).sort((a,b)=>key==='k'?dir*-1*a.k.localeCompare(b.k,'ar'):dir*(a[key]-b[key]));
   const th=(k,l)=>'<th data-mgsort="'+k+'">'+l+(MG.sort===k?(MG.dir<0?' ▼':' ▲'):'')+'</th>';
   const T=rows.reduce((a,o)=>({n:a.n+o.n,h:a.h+o.h,a:a.a+o.a}),{n:0,h:0,a:0});
-  $('#mgTbl').innerHTML='<table class="mg-tbl"><thead><tr>'+th('k','المهنة')+th('n','العمال')+th('h','الساعات')+th('avg','متوسط الساعات للعامل')+th('a','التكلفة (ريال سعودي)')+th('sh','الحصة')+'</tr></thead><tbody>'+rows.map(o=>'<tr><td>'+esc(o.k)+'</td><td>'+o.n+'</td><td>'+hrs(o.h)+'</td><td>'+hm(o.avg)+'</td><td>'+money(o.a)+'</td><td>'+o.sh.toFixed(1)+'%</td></tr>').join('')+'<tr style="font-weight:700;background:rgba(127,127,127,.15)"><td>الإجمالي</td><td>'+T.n+'</td><td>'+hrs(T.h)+'</td><td>'+hm(T.n?T.h/T.n:0)+'</td><td>'+money(T.a)+'</td><td>100%</td></tr></tbody></table>';
+  $('#mgTbl').innerHTML='<table class="mg-tbl"><thead><tr>'+th('k','الوظيفة / المهنة')+th('n','العمال')+th('h','الساعات')+th('avg','متوسط الساعات للعامل')+th('a','التكلفة (ريال سعودي)')+th('sh','الحصة')+'</tr></thead><tbody>'+rows.map(o=>'<tr><td>'+esc(o.k)+'</td><td>'+o.n+'</td><td>'+hrs(o.h)+'</td><td>'+hm(o.avg)+'</td><td>'+money(o.a)+'</td><td>'+o.sh.toFixed(1)+'%</td></tr>').join('')+'<tr style="font-weight:700;background:rgba(127,127,127,.15)"><td>الإجمالي</td><td>'+T.n+'</td><td>'+hrs(T.h)+'</td><td>'+hm(T.n?T.h/T.n:0)+'</td><td>'+money(T.a)+'</td><td>100%</td></tr></tbody></table>';
 }
 $('#p-mgmt').addEventListener('click',e=>{
   const j=e.target.closest('[data-mgj]'),sp=e.target.closest('[data-mgs]'),k=e.target.closest('[data-mgk]'),so=e.target.closest('[data-mgsort]');
@@ -4285,11 +4286,11 @@ $('#dBody').addEventListener('click',async ev=>{
   else if(await safe(()=>DB.collection('hadj').doc(id).set({code:c,date:d,mins:mins})))toast('تم تعديل الساعات');
 });
 /* ---------- executive HR analytics dashboard (added) ---------- */
-const EX={m:'',from:'',to:'',dept:'',job:'',proj:'',shift:'',pay:'',cmp:'same',kpi:'cost',drill:'',ps:'a',pd:-1};
+const EX={m:'',from:'',to:'',dept:'',job:'',proj:'',shift:'',pay:'',kind:'all',cmp:'same',kpi:'cost',drill:'',ps:'a',pd:-1};
 S.plan=S.plan||{jobs:{}};
 const EXU='__u',EXN='#0b2a4a',EXY='#f5b800';
 const exLbl=v=>v===EXU?L2('غير محدد','Unspecified'):v;
-const exVal=(e,f)=>String(e[f]||'').trim()||EXU;
+const exVal=(e,f)=>String((f==='job'?profOf(e):e[f])||'').trim()||EXU;
 const exDec=(min,d)=>((min||0)/60).toLocaleString('en-US',{minimumFractionDigits:d==null?1:d,maximumFractionDigits:d==null?1:d});
 const exNum=v=>(Math.round(v||0)).toLocaleString('en-US');
 const exPct=v=>(Math.round(v*10)/10).toFixed(1)+'%';
@@ -4303,7 +4304,7 @@ function exDatesOf(a,b){const o=[];if(!a||!b)return o;if(a>b){const t=a;a=b;b=t}
 function exSetMonth(m){EX.m=m;const y=+m.slice(0,4),mo=+m.slice(5,7);EX.from=m+'-01';EX.to=m+'-'+pad(new Date(y,mo,0).getDate())}
 function exInit(){if(EX.m)return;const ks=Object.keys(S.punchDocs||{}).sort();exSetMonth(ks.length?ks[ks.length-1].slice(0,7):TODAY.slice(0,7))}
 const exOpts=f=>Array.from(new Set(activeEmps().map(e=>exVal(e,f)))).sort((a,b)=>a===EXU?1:b===EXU?-1:a.localeCompare(b,'ar'));
-function exFilt(){const pf=empFilter(EX.shift,EX.pay);return e=>(!EX.dept||exVal(e,'dept')===EX.dept)&&(!EX.job||exVal(e,'job')===EX.job)&&(!EX.proj||exVal(e,'proj')===EX.proj)&&pf(e)}
+function exFilt(){const pf=empFilter(EX.shift,EX.pay);return e=>(EX.kind==='all'||(EX.kind==='ext')===(e.kind==='ext'))&&(!EX.dept||exVal(e,'dept')===EX.dept)&&(!EX.job||exVal(e,'job')===EX.job)&&(!EX.proj||exVal(e,'proj')===EX.proj)&&pf(e)}
 /* same rules as monthStats, over any list of dates (future dates are never passed in) */
 function exStats(dates,filt){
   return activeEmps().filter(filt).map(e=>{
@@ -4425,9 +4426,9 @@ function exProfTable(C,pr){
   const ok=rows.reduce((a,o)=>({n:a.n+o.n,h:a.h+o.h,a:a.a+o.a}),{n:0,h:0,a:0}),match=ok.n===A.n&&ok.h===A.h&&Math.abs(ok.a-A.a)<0.005;
   const body=rows.map(o=>'<tr'+(pr?'':' class="ex-tr'+(EX.drill===o.k?' on':'')+'" data-exj="'+esc(o.k)+'" tabindex="0"')+'><td class="ex-nm nm">'+esc(exLbl(o.k))+'</td><td>'+o.n+'</td><td>'+hrs(o.h)+'</td><td>'+hrs(o.ot)+'</td><td>'+o.ab+'</td><td class="ex-b b">'+money(o.a)+'</td><td>'+money(o.avg)+'</td><td>'+exPct(o.sh)+'</td></tr>').join('');
   const foot='<tr class="ex-tot tot"><td class="ex-nm nm">'+L2('الإجمالي','Total')+'</td><td>'+ok.n+'</td><td>'+hrs(ok.h)+'</td><td>'+hrs(rows.reduce((a,o)=>a+o.ot,0))+'</td><td>'+rows.reduce((a,o)=>a+o.ab,0)+'</td><td class="ex-b b">'+money(ok.a)+'</td><td>'+money(ok.n?ok.a/ok.n:0)+'</td><td>100%</td></tr>';
-  return{rows:rows,match:match,head:th('k',L2('المهنة','Profession'))+th('n',L2('عدد الموظفين','Employees'))+th('h',L2('ساعات العمل','Working hours'))+th('ot',L2('ساعات الإضافي','Overtime hrs'))+th('ab',L2('أيام الغياب','Absence days'))+th('a',L2('إجمالي التكلفة','Total cost')+' ('+exSar()+')')+th('avg',L2('متوسط التكلفة','Avg cost'))+th('sh',L2('الحصة','Share')),body:body,foot:foot};
+  return{rows:rows,match:match,head:th('k',L2('الوظيفة / المهنة','Job / Profession'))+th('n',L2('عدد الموظفين','Employees'))+th('h',L2('ساعات العمل','Working hours'))+th('ot',L2('ساعات الإضافي','Overtime hrs'))+th('ab',L2('أيام الغياب','Absence days'))+th('a',L2('إجمالي التكلفة','Total cost')+' ('+exSar()+')')+th('avg',L2('متوسط التكلفة','Avg cost'))+th('sh',L2('الحصة','Share')),body:body,foot:foot};
 }
-function exEmpHead(){return[L2('م','#'),L2('الكود','Code'),L2('الاسم','Name'),L2('المهنة','Profession'),L2('المشروع','Project'),L2('الوردية','Shift'),L2('النظام','System'),L2('حضور','Present'),L2('غياب','Absent'),L2('إضافي','OT'),L2('ساعات العمل','Hours'),L2('التكلفة','Cost')+' ('+exSar()+')']}
+function exEmpHead(){return[L2('م','#'),L2('الكود','Code'),L2('الاسم','Name'),L2('الوظيفة / المهنة','Job / Profession'),L2('المشروع','Project'),L2('الوردية','Shift'),L2('النظام','System'),L2('حضور','Present'),L2('غياب','Absent'),L2('إضافي','OT'),L2('ساعات العمل','Hours'),L2('التكلفة','Cost')+' ('+exSar()+')']}
 function exEmpRow(t,i){return['<td>'+(i+1)+'</td>','<td>'+esc(t.emp.code)+'</td>','<td class="ex-nm nm">'+esc(t.emp.name)+(isExcl(t.emp)?' <span class="ex-dl dn">'+L2('مستبعد من ','Excl. from ')+dmy(t.emp.excl)+'</span>':'')+(houseOn(t.emp)?' <span class="ex-dl" style="color:var(--accent)">'+L2('حضور دائم','Resident, no punch')+'</span>':'')+'</td>','<td class="ex-nm nm">'+esc(exLbl(exVal(t.emp,'job')))+'</td>','<td class="ex-nm nm">'+esc(exLbl(exVal(t.emp,'proj')))+'</td>','<td>'+(shiftOf(t.emp)==='2'?L2('الثانية','2nd'):L2('الأولى','1st'))+'</td>','<td>'+exPayL(payOf(t.emp))+(t.ext?' · '+L2('خارجية','Ext.'):'')+'</td>','<td>'+t.present+'</td>','<td>'+t.absent+'</td>','<td>'+hrs(t.ot)+'</td>','<td>'+hrs(t.tot)+'</td>','<td class="ex-b b">'+(t.pays?money(t.amt):'—')+'</td>'].join('')}
 const exSortEmps=l=>l.slice().sort((a,b)=>exLbl(exVal(a.emp,'job')).localeCompare(exLbl(exVal(b.emp,'job')),'ar')||String(a.emp.name).localeCompare(String(b.emp.name),'ar'));
 function exDrill(C){
@@ -4455,7 +4456,7 @@ function exNotes(C){
   return o;
 }
 function exShareText(C){
-  const A=C.A,fl=[['القسم',EX.dept],['المهنة',EX.job],['المشروع',EX.proj],['الوردية',EX.shift?exShL(EX.shift):''],['نظام الحساب',EX.pay?exPayL(EX.pay==='none'?'':EX.pay):'']].filter(x=>x[1]).map(x=>x[0]+': '+exLbl(x[1]));
+  const A=C.A,fl=[['الفئة',EX.kind==='ext'?'عمالة يومية (خارجية)':EX.kind==='staff'?'الموظفون الدائمون':'الكل'],['القسم',EX.dept],['الوظيفة / المهنة',EX.job],['المشروع',EX.proj],['الوردية',EX.shift?exShL(EX.shift):''],['نظام الحساب',EX.pay?exPayL(EX.pay==='none'?'':EX.pay):'']].filter(x=>x[1]).map(x=>x[0]+': '+exLbl(x[1]));
   return ['تقرير الحضور وتكلفة العمالة - ICON KSA','الفترة: من '+EX.from+' إلى '+EX.to+' ('+C.done.length+' من '+C.all.length+' يوم)'].concat(fl.length?['الفلاتر: '+fl.join(' · ')]:[],['إجمالي الموظفين: '+A.n,'إجمالي ساعات العمل: '+hrs(A.h),'إجمالي تكلفة العمالة: '+money(A.a)+' ريال سعودي'],exNotes(C)).join('\n');
 }
 async function exSendPdf(X){
@@ -4468,7 +4469,7 @@ async function exSendPdf(X){
   try{
     await new Promise(r=>{fr.onload=r});await new Promise(r=>setTimeout(r,200));
     const d=fr.contentDocument,body=d.body,pages=[];
-    const fl=[['القسم',EX.dept],['المهنة',EX.job],['المشروع',EX.proj],['الوردية',EX.shift?exShL(EX.shift):''],['نظام الحساب',EX.pay?exPayL(EX.pay==='none'?'':EX.pay):'']].filter(x=>x[1]).map(x=>x[0]+': '+exLbl(x[1]));
+    const fl=[['الفئة',EX.kind==='ext'?'عمالة يومية (خارجية)':EX.kind==='staff'?'الموظفون الدائمون':'الكل'],['القسم',EX.dept],['الوظيفة / المهنة',EX.job],['المشروع',EX.proj],['الوردية',EX.shift?exShL(EX.shift):''],['نظام الحساب',EX.pay?exPayL(EX.pay==='none'?'':EX.pay):'']].filter(x=>x[1]).map(x=>x[0]+': '+exLbl(x[1]));
     const sub='من '+EX.from+' إلى '+EX.to+' · الأيام المنقضية: '+C.done.length+' من '+C.all.length+(fl.length?' · '+fl.join(' · '):'');
     const mk=()=>{const p=d.createElement('div');p.className='pg';p.innerHTML='<div class="ph">'+(logo?'<img src="'+logo+'" alt="">':'')+'<div><h1>'+esc('تقرير الحضور وتكلفة العمالة')+'</h1><p>'+esc(sub)+'</p></div><div class="sp"></div><div style="text-align:end;font-size:11px;color:#cfe0f3">ICON KSA<br>تاريخ الإصدار: '+TODAY+'</div></div><div class="pc"></div><div class="pf"></div>';body.appendChild(p);pages.push(p);return p.querySelector('.pc')};
     const kv=[[EXK[0],A.n,'موظف'],[EXK[1],hrs(A.h),'ساعة:دقيقة'],[EXK[3],money(A.a),'ريال سعودي'],[EXK[4],money(A.n?A.a/A.n:0),'ريال سعودي']];
@@ -4535,9 +4536,9 @@ function exPeriodBar(C){
 function exFiltBar(){
   const opt=(f,cur,all)=>{let _vs=exOpts(f);if(f==='proj')_vs=Array.from(new Set(_vs.concat(pjList().map(p=>p.name))));return '<option value="">'+all+'</option>'+_vs.map(v=>'<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(exLbl(v))+'</option>').join('')};
   const fl=(id,l,h)=>'<div class="field"><label for="'+id+'">'+l+'</label>'+h+'</div>';
-  return fl('exM',L2('الشهر','Month'),'<input type="month" id="exM" value="'+EX.m+'">')+fl('exF',L2('من تاريخ','From'),'<input type="date" id="exF" value="'+EX.from+'">')+fl('exT',L2('إلى تاريخ','To'),'<input type="date" id="exT" value="'+EX.to+'">')
+  return '<div class="field"><label>'+L2('الفئة','Category')+'</label><div class="dnav">'+"<button type=\"button\" class=\"btn sm"+(EX.kind==='staff'?' primary':'')+"\" data-exkind=\"staff\">"+L2('الموظفون الدائمون','Salaried staff')+'</button>'+"<button type=\"button\" class=\"btn sm"+(EX.kind==='ext'?' primary':'')+"\" data-exkind=\"ext\">"+L2('عمالة يومية (خارجية)','Daily labor (external)')+'</button>'+"<button type=\"button\" class=\"btn sm"+(EX.kind==='all'?' primary':'')+"\" data-exkind=\"all\">"+L2('الكل','All')+'</button>'+'</div></div>'+fl('exM',L2('الشهر','Month'),'<input type="month" id="exM" value="'+EX.m+'">')+fl('exF',L2('من تاريخ','From'),'<input type="date" id="exF" value="'+EX.from+'">')+fl('exT',L2('إلى تاريخ','To'),'<input type="date" id="exT" value="'+EX.to+'">')
   +fl('exD',L2('القسم','Department'),'<select id="exD">'+opt('dept',EX.dept,L2('كل الأقسام','All departments'))+'</select>')
-  +fl('exJ',L2('المهنة','Profession'),'<select id="exJ">'+opt('job',EX.job,L2('كل المهن','All professions'))+'</select>')
+  +fl('exJ',L2('الوظيفة / المهنة','Job / Profession'),'<select id="exJ">'+opt('job',EX.job,L2('كل الوظائف والمهن','All jobs & professions'))+'</select>')
   +fl('exP',L2('المشروع','Project'),'<select id="exP">'+opt('proj',EX.proj,L2('كل المشاريع','All projects'))+'</select>')
   +fl('exS',L2('الوردية','Shift'),'<select id="exS"><option value="">'+L2('كل الورديات','All shifts')+'</option><option value="1"'+(EX.shift==='1'?' selected':'')+'>'+exShL('1')+'</option><option value="2"'+(EX.shift==='2'?' selected':'')+'>'+exShL('2')+'</option></select>')
   +fl('exY',L2('نظام الحساب','Calculation system'),'<select id="exY"><option value="">'+L2('كل الأنظمة','All systems')+'</option><option value="monthly"'+(EX.pay==='monthly'?' selected':'')+'>'+exPayL('monthly')+'</option><option value="daily"'+(EX.pay==='daily'?' selected':'')+'>'+exPayL('daily')+'</option><option value="none"'+(EX.pay==='none'?' selected':'')+'>'+exPayL('')+'</option></select>')
@@ -4679,14 +4680,15 @@ $('#p-exec').addEventListener('mouseover',e=>{const t=e.target.closest('[data-ti
 $('#p-exec').addEventListener('mousemove',e=>{if(exTip.hidden)return;const w=exTip.offsetWidth,x=Math.min(e.clientX+14,window.innerWidth-w-8);exTip.style.left=Math.max(4,x)+'px';exTip.style.top=(e.clientY+16)+'px'});
 $('#p-exec').addEventListener('mouseleave',()=>{exTip.hidden=true});
 $('#p-exec').addEventListener('click',e=>{
-  const t=e.target,k=t.closest('[data-exk]'),j=t.closest('[data-exj]'),p=t.closest('[data-exp]'),s=t.closest('[data-exs]'),so=t.closest('[data-exps]');
-  if(k)EX.kpi=k.dataset.exk;
+  const t=e.target,k=t.closest('[data-exk]'),j=t.closest('[data-exj]'),p=t.closest('[data-exp]'),s=t.closest('[data-exs]'),so=t.closest('[data-exps]'),kd=t.closest('[data-exkind]');
+  if(kd){EX.kind=kd.dataset.exkind;EX.drill=''}
+  else if(k)EX.kpi=k.dataset.exk;
   else if(j){EX.drill=EX.drill===j.dataset.exj?'':j.dataset.exj;renderExec();if(EX.drill){const b=$('#exDrillBox');if(b&&b.scrollIntoView)b.scrollIntoView({behavior:'smooth',block:'start'})}return}
   else if(p)EX.proj=EX.proj===p.dataset.exp?'':p.dataset.exp;
   else if(s)EX.shift=EX.shift===s.dataset.exs?'':s.dataset.exs;
   else if(so){const q=so.dataset.exps;if(EX.ps===q)EX.pd=-EX.pd;else{EX.ps=q;EX.pd=q==='k'?1:-1}}
   else if(t.closest('[data-exclose]'))EX.drill='';
-  else if(t.closest('#exReset')){const m=EX.m;EX.dept=EX.job=EX.proj=EX.shift=EX.pay='';EX.drill='';exSetMonth(m)}
+  else if(t.closest('#exReset')){const m=EX.m;EX.dept=EX.job=EX.proj=EX.shift=EX.pay='';EX.kind='all';EX.drill='';exSetMonth(m)}
   else if(t.closest('#exPdf')){exPdf();return}
   else if(t.closest('#exXls')){exXlsx();return}
   else return;
@@ -4711,7 +4713,7 @@ async function exXlsx(){
   if(!window.XLSX){toast(L2('تعذر تحميل مكتبة Excel، تأكد من الاتصال بالإنترنت','Could not load the Excel library, check your connection'));return}
   const C=exCtx(),A=C.A,P=C.P,X=XLSX,wb=X.utils.book_new(),sr=exSar(),r2=v=>Math.round((v||0)*100)/100,h2=m=>r2((m||0)/60);
   const add=(name,aoa,w)=>{const ws=X.utils.aoa_to_sheet(aoa.map(function(r){return r.map(xlLbl)}));ws['!cols']=(w||[]).map(x=>({wch:x}));X.utils.book_append_sheet(wb,ws,name)};
-  const fl=[[L2('القسم','Department'),EX.dept],[L2('المهنة','Profession'),EX.job],[L2('المشروع','Project'),EX.proj],[L2('الوردية','Shift'),EX.shift?exShL(EX.shift):''],[L2('نظام الحساب','Calculation system'),EX.pay?exPayL(EX.pay==='none'?'':EX.pay):'']].filter(x=>x[1]).map(x=>[x[0],exLbl(x[1])]);
+  const fl=[[L2('الفئة','Category'),EX.kind==='ext'?'عمالة يومية (خارجية)':EX.kind==='staff'?'الموظفون الدائمون':'الكل'],[L2('القسم','Department'),EX.dept],[L2('الوظيفة / المهنة','Job / Profession'),EX.job],[L2('المشروع','Project'),EX.proj],[L2('الوردية','Shift'),EX.shift?exShL(EX.shift):''],[L2('نظام الحساب','Calculation system'),EX.pay?exPayL(EX.pay==='none'?'':EX.pay):'']].filter(x=>x[1]).map(x=>[x[0],exLbl(x[1])]);
   add(L2('الملخص','Summary'),[[L2('تقرير الحضور وتكلفة العمالة التنفيذي','Executive attendance & labor cost report')],[L2('الفترة المختارة','Selected period'),EX.from+' → '+EX.to,C.all.length+' '+L2('يوم','days')],[L2('الأيام المنقضية الفعلية','Completed days'),C.done.length],[L2('أيام قادمة غير محتسبة','Future days (not counted)'),C.all.length-C.done.length],[L2('فترة المقارنة','Comparison period'),C.pf+' → '+C.pt+' ('+C.pall.length+' '+L2('يوم محتسب','counted days')+')']].concat(fl,[[],[L2('المؤشر','Indicator'),L2('الحالي','Current'),L2('السابق','Previous'),L2('التغيير','Change'),L2('النسبة %','%')]],
     EXK.map(k=>{const c=k.g(A),p=k.g(P),isH=k.k==='hrs'||k.k==='avgh'||k.k==='ot',cv=isH?h2(c):r2(c),pv=isH?h2(p):r2(p);return[L2(k.l[0],k.l[1]),cv,pv,r2(cv-pv),pv?r2((cv-pv)/pv*100):'']}),
     [[L2('حجم القوى العاملة (حضروا فعلياً)','Workforce size (attended)'),A.wf,P.wf,A.wf-P.wf,P.wf?r2((A.wf-P.wf)/P.wf*100):'']]),[34,22,22,16,12]);
@@ -4742,7 +4744,7 @@ async function exPdf(){
   try{
     await new Promise(r=>{fr.onload=r});await new Promise(r=>setTimeout(r,200));
     const d=fr.contentDocument,body=d.body,pages=[];
-    const fl=[[L2('القسم','Department'),EX.dept],[L2('المهنة','Profession'),EX.job],[L2('المشروع','Project'),EX.proj],[L2('الوردية','Shift'),EX.shift?exShL(EX.shift):''],[L2('نظام الحساب','System'),EX.pay?exPayL(EX.pay==='none'?'':EX.pay):'']].filter(x=>x[1]).map(x=>x[0]+': '+exLbl(x[1]));
+    const fl=[[L2('الفئة','Category'),EX.kind==='ext'?'عمالة يومية (خارجية)':EX.kind==='staff'?'الموظفون الدائمون':'الكل'],[L2('القسم','Department'),EX.dept],[L2('الوظيفة / المهنة','Job / Profession'),EX.job],[L2('المشروع','Project'),EX.proj],[L2('الوردية','Shift'),EX.shift?exShL(EX.shift):''],[L2('نظام الحساب','System'),EX.pay?exPayL(EX.pay==='none'?'':EX.pay):'']].filter(x=>x[1]).map(x=>x[0]+': '+exLbl(x[1]));
     const sub=EX.from+' → '+EX.to+' · '+L2('الأيام المنقضية','completed days')+': '+C.done.length+'/'+C.all.length+(fl.length?' · '+fl.join(' · '):'');
     const newPage=()=>{const p=d.createElement('div');p.className='pg';p.innerHTML='<div class="ph">'+(logo?'<img src="'+logo+'" alt="">':'')+'<div><h1>'+esc(L2('تقرير الحضور وتكلفة العمالة التنفيذي','Executive Attendance & Labor Cost Report'))+'</h1><p>'+esc(sub)+'</p></div><div class="sp"></div><div style="text-align:end;font-size:11px;color:#cfe0f3">ICON KSA<br>'+esc(L2('تاريخ الإصدار','Issued'))+': '+TODAY+'</div></div><div class="pc"></div><div class="pf"><span>ICON KSA · '+esc(L2('الموارد البشرية','Human Resources'))+'</span><span class="pn"></span></div>';body.appendChild(p);pages.push(p);return p.querySelector('.pc')};
     const kc=k=>'<div class="k" style="--c:'+k.c+'"><small>'+esc(L2(k.l[0],k.l[1]))+'</small><b>'+k.f(k.g(A))+'</b> <span class="u">'+esc(exKU(k))+'</span><div class="d">'+exDelta(k.g(A),k.g(P),k.bad,k.f)+'</div></div>';
@@ -5033,7 +5035,7 @@ function mXlsxBuild(m,st,rg){
   /* ---- 2) employees ---- */
   const h1=['م','الكود','الموظف','المهنة','اسم المقاول (شركة التوريد)','الوردية','النظام','حضور','غياب','إجازة','مرضي','مأمورية','سفر','مرات التأخير','دقائق التأخير','ساعات الإضافي','ساعات العمل','ساعات العمالة الخارجية','الساعات المحتسبة','سعر الساعة','الراتب'];
   const k1=['n','c','t','t','t','c','c','n','n','n','n','n','n','n','n','T','T','T','T','M','M'];
-  const r1=st.map((t,i)=>[i+1,(hideId()?'—':t.emp.code),(hideId()?'—':t.emp.name),t.emp.job||'غير محدد',t.emp.sup||'—',SHIFT_L[shiftOf(t.emp)],payLabel(t.emp)+(t.ext?' · خارجية':''),t.present,t.absent,t.leave,t.sick,t.mission,t.travel,t.lateN,t.lateM,t.ext?'—':T(t.ot),T(t.worked),t.ext?T(t.hrs):'—',t.pays?T(t.pm):'—',t.rate?M(t.rate):'—',t.pays?M(t.amt):'—']);
+  const r1=st.map((t,i)=>[i+1,(hideId()?'—':t.emp.code),(hideId()?'—':t.emp.name),profOf(t.emp)||'غير محدد',t.emp.sup||'—',SHIFT_L[shiftOf(t.emp)],payLabel(t.emp)+(t.ext?' · خارجية':''),t.present,t.absent,t.leave,t.sick,t.mission,t.travel,t.lateN,t.lateM,t.ext?'—':T(t.ot),T(t.worked),t.ext?T(t.hrs):'—',t.pays?T(t.pm):'—',t.rate?M(t.rate):'—',t.pays?M(t.amt):'—']);
   const gt=['','','الإجمالي','','','','',sm(t=>t.present),sm(t=>t.absent),sm(t=>t.leave),sm(t=>t.sick),sm(t=>t.mission),sm(t=>t.travel),sm(t=>t.lateN),sm(t=>t.lateM),T(sm(t=>t.ext?0:t.ot)),T(sm(t=>t.worked)),T(sm(t=>t.ext?t.hrs:0)),T(sm(t=>t.pays?t.pm:0)),'',M(sm(t=>t.amt))];
   const es=new XB.Sheet('الموظفون',{freeze:{r:4,c:0},titleRows:'$4:$4',tab:'2E75B6'});sheets.push(es);
   es.widths=[5,10,28,18,22,16,16,8,8,8,8,8,8,12,12,12,12,14,16,10,12];
@@ -5052,9 +5054,9 @@ function mXlsxBuild(m,st,rg){
   cf(cts,'D5:D'+(l2+1),[{type:'cellIs',op:'greaterThan',f:'0',dxf:D.red}]);
   /* ---- 4) daily hours ---- */
   const Dd=[];for(let i=rg[0];i<=rg[1];i++)Dd.push(i);
-  const h3=['م','العامل','المهنة','المشروع','اسم المقاول (شركة التوريد)','النظام'].concat(Dd,['إجمالي الساعات','الساعات المحتسبة','سعر الساعة','الراتب']);
+  const h3=['م','العامل','الوظيفة / المهنة','المشروع','اسم المقاول (شركة التوريد)','النظام'].concat(Dd,['إجمالي الساعات','الساعات المحتسبة','سعر الساعة','الراتب']);
   const k3=['n','t','t','t','t','c'].concat(Dd.map(()=>'T'),['T','T','M','M']);
-  const r3=st.map((t,i)=>[i+1,(hideId()?'—':t.emp.name),t.emp.job||'—',pjOfT(t),t.emp.sup||'—',payLabel(t.emp)+(t.ext?' · خارجية':'')].concat(Dd.map(d=>{const x=t.dm[d-1];return x&&x.m>0?T(x.m):(x&&x.k==='absent'?'غ':(x&&(x.k==='leave'||x.k==='sick')?'إ':(x&&x.k==='mission'?'م':(x&&x.k==='travel'?'س':''))))}),[T(t.tot),t.pays?T(t.pm):'—',t.rate?M(t.rate):'—',t.pays?M(t.amt):'—']));
+  const r3=st.map((t,i)=>[i+1,(hideId()?'—':t.emp.name),profOf(t.emp)||'—',pjOfT(t),t.emp.sup||'—',payLabel(t.emp)+(t.ext?' · خارجية':'')].concat(Dd.map(d=>{const x=t.dm[d-1];return x&&x.m>0?T(x.m):(x&&x.k==='absent'?'غ':(x&&(x.k==='leave'||x.k==='sick')?'إ':(x&&x.k==='mission'?'م':(x&&x.k==='travel'?'س':''))))}),[T(t.tot),t.pays?T(t.pm):'—',t.rate?M(t.rate):'—',t.pays?M(t.amt):'—']));
   const g3=['','الإجمالي','','','',''].concat(Dd.map(d=>{const v=sm(t=>(t.dm[d-1]&&t.dm[d-1].m)||0);return v?T(v):''}),[T(sm(t=>t.tot)),T(sm(t=>t.pays?t.pm:0)),'',M(sm(t=>t.amt))]);
   const ds=new XB.Sheet('كشف الساعات اليومية',{freeze:{r:4,c:2},titleRows:'$4:$4',tab:'2E75B6'});sheets.push(ds);
   ds.widths=[5,28,16,18,22,14].concat(Dd.map(()=>6.5),[12,14,10,12]);
@@ -5100,7 +5102,7 @@ async function mXlsxLegacy(){
   const sm=f=>st.reduce((a,t)=>a+f(t),0);
   const head=[['تقرير الحضور الشهري - '+m+rngTxt()],['الشهر',m,'الفترة','من يوم '+rg[0]+' إلى '+rg[1]],[]];
   const h1=['م','الكود','الموظف','المهنة','اسم المقاول (شركة التوريد)','الوردية','النظام','حضور','غياب','إجازة','مرضي','مأمورية','سفر','مرات التأخير','دقائق التأخير','ساعات الإضافي','ساعات العمل','ساعات العمالة الخارجية','الساعات المحتسبة','سعر الساعة','الراتب'];
-  const r1=st.map((t,i)=>[i+1,(hideId()?'—':t.emp.code),(hideId()?'—':t.emp.name),t.emp.job||'غير محدد',t.emp.sup||'—',SHIFT_L[shiftOf(t.emp)],payLabel(t.emp)+(t.ext?' · خارجية':''),t.present,t.absent,t.leave,t.sick,t.mission,t.travel,t.lateN,t.lateM,t.ext?'—':T(t.ot),T(t.worked),t.ext?T(t.hrs):'—',t.pays?T(t.pm):'—',t.rate?M(t.rate):'—',t.pays?M(t.amt):'—']);
+  const r1=st.map((t,i)=>[i+1,(hideId()?'—':t.emp.code),(hideId()?'—':t.emp.name),profOf(t.emp)||'غير محدد',t.emp.sup||'—',SHIFT_L[shiftOf(t.emp)],payLabel(t.emp)+(t.ext?' · خارجية':''),t.present,t.absent,t.leave,t.sick,t.mission,t.travel,t.lateN,t.lateM,t.ext?'—':T(t.ot),T(t.worked),t.ext?T(t.hrs):'—',t.pays?T(t.pm):'—',t.rate?M(t.rate):'—',t.pays?M(t.amt):'—']);
   const gt=['','','الإجمالي','','','','',sm(t=>t.present),sm(t=>t.absent),sm(t=>t.leave),sm(t=>t.sick),sm(t=>t.mission),sm(t=>t.travel),sm(t=>t.lateN),sm(t=>t.lateM),T(sm(t=>t.ext?0:t.ot)),T(sm(t=>t.worked)),T(sm(t=>t.ext?t.hrs:0)),T(sm(t=>t.pays?t.pm:0)),'',M(sm(t=>t.amt))];
   add('الموظفون',head.concat([h1],r1,[gt]),[5,10,28,18,22,16,16,8,8,8,8,8,8,12,12,12,12,14,16,10,12],[r1.length,h1.length]);
   const gs=monthTotals(st);
@@ -5114,8 +5116,8 @@ async function mXlsxLegacy(){
     cg.map((g,i)=>[cs[i],g.length,cf(g,t=>t.present),cf(g,t=>t.absent),T(cf(g,t=>t.worked)),T(cf(g,t=>t.pays?t.pm:0)),M(cf(g,t=>t.amt))]),
     [['الإجمالي',hcN(st),sm(t=>t.present),sm(t=>t.absent),T(sm(t=>t.worked)),T(sm(t=>t.pays?t.pm:0)),M(sm(t=>t.amt))]]),[30,12,12,12,14,16,14]);
   const D=[];for(let i=rg[0];i<=rg[1];i++)D.push(i);
-  const h3=['م','العامل','المهنة','المشروع','اسم المقاول (شركة التوريد)','النظام'].concat(D,['إجمالي الساعات','الساعات المحتسبة','سعر الساعة','الراتب']);
-  const r3=st.map((t,i)=>[i+1,(hideId()?'—':t.emp.name),t.emp.job||'—',pjOfT(t),t.emp.sup||'—',payLabel(t.emp)+(t.ext?' · خارجية':'')].concat(D.map(d=>{const x=t.dm[d-1];return x&&x.m>0?T(x.m):(x&&x.k==='absent'?'غ':(x&&(x.k==='leave'||x.k==='sick')?'إ':(x&&x.k==='mission'?'م':(x&&x.k==='travel'?'س':''))))}),[T(t.tot),t.pays?T(t.pm):'—',t.rate?M(t.rate):'—',t.pays?M(t.amt):'—']));
+  const h3=['م','العامل','الوظيفة / المهنة','المشروع','اسم المقاول (شركة التوريد)','النظام'].concat(D,['إجمالي الساعات','الساعات المحتسبة','سعر الساعة','الراتب']);
+  const r3=st.map((t,i)=>[i+1,(hideId()?'—':t.emp.name),profOf(t.emp)||'—',pjOfT(t),t.emp.sup||'—',payLabel(t.emp)+(t.ext?' · خارجية':'')].concat(D.map(d=>{const x=t.dm[d-1];return x&&x.m>0?T(x.m):(x&&x.k==='absent'?'غ':(x&&(x.k==='leave'||x.k==='sick')?'إ':(x&&x.k==='mission'?'م':(x&&x.k==='travel'?'س':''))))}),[T(t.tot),t.pays?T(t.pm):'—',t.rate?M(t.rate):'—',t.pays?M(t.amt):'—']));
   const g3=['','الإجمالي','','','',''].concat(D.map(d=>{const v=sm(t=>(t.dm[d-1]&&t.dm[d-1].m)||0);return v?T(v):''}),[T(sm(t=>t.tot)),T(sm(t=>t.pays?t.pm:0)),'',M(sm(t=>t.amt))]);
   add('كشف الساعات اليومية',head.concat([h3],r3,[g3],[[],['غ = غياب، إ = إجازة، م = مأمورية، س = سفر. اليومية والعمالة الخارجية: الراتب = الساعات المحتسبة × سعر الساعة (الجمعة ×'+(S.cfg.fmult||2)+'). الأيام القادمة لا تُحسب.']]),[5,28,16,22,14].concat(D.map(()=>6),[12,14,10,12]),[r3.length,h3.length]);
   wb.Workbook={Views:[{RTL:true}]};
@@ -5778,9 +5780,9 @@ async function mgmtPdf(){
   const T=(h,rows)=>'<table style="border-collapse:collapse;width:100%;margin:4px 0 10px"><thead><tr>'+h.map(x=>'<th style="'+TH+'">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td style="'+TD+'">'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
   const sup={};st.forEach(t=>{const k=t.emp.sup||'غير محدد',o=sup[k]=sup[k]||{n:0,p:0,a:0,h:0,c:0};o.n++;o.p+=t.present;o.a+=t.absent;o.h+=t.tot;o.c+=t.amt});
   const supRows=Object.keys(sup).sort((a,b)=>sup[b].c-sup[a].c).slice(0,8).map(k=>[esc(k),sup[k].n,sup[k].p,sup[k].a,hrs(sup[k].h),money(sup[k].c)]);
-  const job={};st.forEach(t=>{const k=t.emp.job||'غير محدد',o=job[k]=job[k]||{n:0,a:0,h:0,c:0};o.n++;o.a+=t.absent;o.h+=t.tot;o.c+=t.amt});
+  const job={};st.forEach(t=>{const k=profOf(t.emp)||'غير محدد',o=job[k]=job[k]||{n:0,a:0,h:0,c:0};o.n++;o.a+=t.absent;o.h+=t.tot;o.c+=t.amt});
   const jobRows=Object.keys(job).sort((a,b)=>job[b].c-job[a].c).slice(0,8).map(k=>[esc(k),job[k].n,job[k].a,hrs(job[k].h),money(job[k].c)]);
-  const topAbs=st.filter(t=>t.absent>0).sort((a,b)=>b.absent-a.absent).slice(0,6).map(t=>[esc(hideId()?'—':t.emp.name),esc(t.emp.sup||'—'),esc(t.emp.job||'—'),t.absent]);
+  const topAbs=st.filter(t=>t.absent>0).sort((a,b)=>b.absent-a.absent).slice(0,6).map(t=>[esc(hideId()?'—':t.emp.name),esc(t.emp.sup||'—'),esc(profOf(t.emp)||'—'),t.absent]);
   const pv=pvaData(m).rows.filter(r=>r.plan!=null).map(r=>[esc(r.k),r.plan,r.avg,(r.diff>0?'+':'')+r.diff]);
   const kp=(l,v)=>'<div style="flex:1;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;text-align:center"><div style="font-size:10.5px;color:#566478">'+l+'</div><div style="font-size:16px;font-weight:700;color:#0c4470">'+v+'</div></div>';
   const bars='<div style="display:flex;align-items:flex-end;gap:2px;height:70px;border-bottom:1px solid #94a3b8;margin:6px 0 2px;direction:ltr">'+cnt.map((c,i)=>'<div style="flex:1;background:#0f5fa8;height:'+Math.max(1,Math.round(c/mx*66))+'px" title="'+(i+1)+'"></div>').join('')+'</div><div style="display:flex;gap:2px;direction:ltr;font-size:7px;color:#566478">'+days.map((d,i)=>'<div style="flex:1;text-align:center">'+(i+1)+'</div>').join('')+'</div>';

@@ -328,11 +328,11 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
   <div class="tabs" role="tablist" id="tabs">
     <button role="tab" data-grp="home" aria-selected="false">الرئيسية</button>
     <button role="tab" data-grp="emps" aria-selected="false">الموظفين</button>
-    <button role="tab" data-grp="exec" aria-selected="false">لوحة المتابعة</button>
-    <button role="tab" data-grp="events" aria-selected="false">إجازات ومأموريات</button>
+        <button role="tab" data-grp="events" aria-selected="false">إجازات ومأموريات</button>
     <button role="tab" data-grp="ext" aria-selected="false">عمالة خارجية</button>
     <button role="tab" data-grp="inv" aria-selected="false">الفواتير</button>
-    <button role="tab" data-grp="reports" aria-selected="true">التقارير</button>
+    <button role="tab" data-grp="exec" aria-selected="false">لوحة المتابعة</button>
+<button role="tab" data-grp="reports" aria-selected="true">التقارير</button>
     <button role="tab" data-grp="setup" aria-selected="false">الإعدادات</button>
     <div id="subTabs" role="tablist" hidden></div>
   </div>
@@ -1619,7 +1619,7 @@ function sumBlock(){
       +'<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><h2 style="font-size:16px;margin:0">ملخص اليوم · الفئتان معاً</h2><span class="muted" style="font-size:12px">ثابت — لا يتأثر بمفتاح الفئة · اضغط على رقم لعرض الأسماء</span></div>'
       +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px">'
       +sec('الموظفون المعينون',st,'staff','')
-      +sec('العمالة اليومية (خارجية)',lab,'ext',jl)
+      +sec('العمالة اليومية (خارجية)',lab,'ext','')
       +'</div>'
       +'<div style="margin-top:10px;font-size:13.5px"><b>الإجمالي بدون المستبعدين:</b> حضر '+(st.present+lab.present)+' من '+(st.n+lab.n)+'</div>'
       +'</div>';
@@ -2958,6 +2958,7 @@ function renderTicker(){
   if(tr.__one!==one){tr.__one=one;tr.__k=0;tr.__single=0;tr.innerHTML='<div>'+one+'</div>';requestAnimationFrame(tkFit)}else tkFit();
   if(!tr.__ro&&window.ResizeObserver){tr.__ro=new ResizeObserver(tkFit);tr.__ro.observe(tr.parentNode)}
 }
+window.__tkKick=function(){try{renderTicker()}catch(e){}};
 
 /* ---------- login ---------- */
 const AUTH={user:null,users:null,access:null,adminMode:false,reqSent:false};
@@ -5963,10 +5964,10 @@ function startDb(){
   const timer=setTimeout(()=>{note.textContent='تعذر الوصول للبيانات حتى الآن. قد تكون البيانات المعروضة غير محدثة.';note.hidden=false},10000);
   const ok=snap=>{if(!snap.metadata.fromCache){clearTimeout(timer);note.hidden=true}};
   const err=e=>{clearTimeout(timer);note.textContent=(e&&e.code==='revoked')?'لا تملك صلاحية عرض هذه البيانات.':'تعذر تحميل البيانات.';note.hidden=false};
-  DB.collection('employees').onSnapshot(s=>{S.emps=s.docs.map(d=>Object.assign({id:d.id},d.data()));ok(s);rebuild()},err);
+  DB.collection('employees').onSnapshot(s=>{S.emps=s.docs.map(d=>Object.assign({id:d.id},d.data()));ok(s);rebuild();try{window.__tkKick&&window.__tkKick()}catch(e){}},err);
   DB.collection('events').onSnapshot(s=>{S.events=s.docs.map(d=>Object.assign({id:d.id},d.data()));ok(s);renderAll()},err);
   DB.collection('hadj').onSnapshot(s=>{S.hadj={};s.docs.forEach(d=>{S.hadj[d.id]=d.data()});ok(s);renderAll()},err);
-  DB.collection('punches').onSnapshot(s=>{S.punchDocs={};s.docs.forEach(d=>{S.punchDocs[d.id]=d.data()});try{initDayDefaults();syncToday()}catch(e){console.error(e)}ok(s);rebuild()},err);
+  DB.collection('punches').onSnapshot(s=>{S.punchDocs={};s.docs.forEach(d=>{S.punchDocs[d.id]=d.data()});try{initDayDefaults();syncToday()}catch(e){console.error(e)}ok(s);rebuild();try{window.__tkKick&&window.__tkKick()}catch(e){}},err);
   DB.collection('receipts').onSnapshot(s=>{S.receipts={};s.docs.forEach(d=>{S.receipts[d.id]=d.data()});ok(s);renderDaily();resolveNames()},err);
   DB.collection('users').onSnapshot(s=>{AUTH.users=s.docs.map(d=>d.data());ok(s);renderLogin()},err);
   DB.collection('access').onSnapshot(s=>{AUTH.access=s.docs.map(d=>d.data());ok(s);renderLogin()},err);

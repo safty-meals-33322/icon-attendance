@@ -2963,7 +2963,27 @@ function renderTicker(){
   const it=[
    '<span data-nt="1">'+L2('المعينين — مصنع تبوك','Appointed staff — Tabuk plant')+': '+L2('حضور','present')+' <b>'+ownExp.filter(function(x){return x.r.key==='present'}).length+'</b> · '+L2('غياب','absent')+' <b>'+ownExp.filter(function(x){return x.r.key==='absent'}).length+'</b></span>',
    '<span data-nt="1">'+L2('العمالة الخارجية — مصنع تبوك','External labor — Tabuk plant')+': '+L2('حضور','present')+' <b>'+exE.filter(function(x){return x.r.key==='present'}).length+'</b> · '+L2('غياب','absent')+' <b>'+exE.filter(function(x){return x.r.key==='absent'}).length+'</b></span>',
-  ].concat(iqOut,pmOut,ctOut,pbOut);
+  ];
+  try{
+    /* headcount per project: same data the project reports use (dated transfers applied, one bucket per employee),
+       and an employee with no project is left out instead of being folded into the first project. */
+    var _pjs=(window.__ik.ST.c.settings||{}).projects||{};
+    var _pjL=(_pjs.list||[]).filter(function(x){return x&&x.name&&x.active!==false});
+    var _pjT=(_pjs.transfers||[]).filter(function(x){return x&&x.emp&&x.date});
+    var _cnt={};
+    activeEmps().forEach(function(e){
+      var p=String(e.proj||'').trim();
+      _pjT.filter(function(x){return String(x.emp)===String(e.code)&&String(x.date)<=TODAY}).sort(function(a,b){return a.date<b.date?-1:1}).forEach(function(x){p=String(x.to||'').trim()||p});
+      if(!p)return;
+      _cnt[p]=(_cnt[p]||0)+1;
+    });
+    _pjL.forEach(function(pj){
+      var n=_cnt[pj.name]||0;
+      var w=LANG==='en'?(n===1?'worker':'workers'):(n===1?'عامل واحد':(n===2?'عاملان':(n>2&&n<=10?n+' عمال':n+' عامل')));
+      it.push('<span data-nt="1">'+esc(pj.name)+': <b>'+n+'</b> '+w+'</span>');
+    });
+  }catch(e){}
+  Array.prototype.push.apply(it,iqOut);Array.prototype.push.apply(it,pmOut);Array.prototype.push.apply(it,ctOut);Array.prototype.push.apply(it,pbOut);
   try{var _hp=!!(S.punchDocs&&S.punchDocs[day]&&S.punchDocs[day].items&&S.punchDocs[day].items.length);if(!_hp){var _pd=Object.keys(S.punchDocs||{}).filter(function(k){return k<=TODAY&&S.punchDocs[k]&&S.punchDocs[k].items&&S.punchDocs[k].items.length}).sort();var _ld=_pd.length?_pd[_pd.length-1]:'';var _al=[];try{_al=exItem('iqx',30,'الإقامة','iqama').concat(exItem('pmx',30,'رخصة العمل','work permit')).concat(exItem('ctx',70,'العقد','contract'))}catch(e){}try{_al=_al.concat(activeEmps().filter(function(e){return e.kind!=='ext'&&brMatch(e)}).map(function(e){var d=e.hire;if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return null;var n=(+e.prob>0)?+e.prob:90;var lf=n-daysBetween(d,TODAY);if(lf<=0)return null;return {left:lf,html:'<span data-nt="1">'+(hideId()?'—':esc(e.name))+' — '+L2('باقي ','')+lf+L2(' يوم على انتهاء فترة الاختبار',' days before probation ends')+'</span>'}}).filter(Boolean))}catch(e){}var _ln=_al.sort(function(a,b){return a.left-b.left}).map(function(x){return x.html});it.length=0;it.push('<span data-nt="1">'+L2('لسه مفيش بصمات النهاردة','No punches yet today')+(_ld?(' — '+L2('آخر يوم فيه بصمات: ','last day with punches: ')+dmy(_ld)):'')+'</span>');if(_ln.length){Array.prototype.push.apply(it,_ln)}else{it.push('<span data-nt="1">'+L2('مفيش تنبيهات مستندات دلوقتي','No document alerts right now')+'</span>')}}}catch(e){}
 
 

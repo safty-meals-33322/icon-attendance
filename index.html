@@ -504,6 +504,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <div id="eTabs" style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="btn sm" id="eTabAct">الموظفين <span id="eTabActN"></span></button>
         <button class="btn sm" id="eTabExcl">المستبعدين <span id="eTabExclN"></span></button>
+        <button class="btn sm" id="eTabSup" title="الموظفون المعينون من العمالة الخارجية">من العمالة الخارجية <span id="eTabSupN"></span></button>
       </div>
     </div>
     <div class="bulkbar">
@@ -1545,7 +1546,7 @@ function empList(){
   const q=($('#eQ').value||'').trim().toLowerCase();
   const ft=($('#eFTrade')||{}).value||'';
   const fp=($('#eFProj')||{}).value||'';
-  return activeEmps().filter(e=>brMatch(e)&&(tab==='excl'?isExcl(e):!isExcl(e))&&(!q||String(e.name).toLowerCase().includes(q)||String(e.code).includes(q)||String(e.dept||'').toLowerCase().includes(q)||String(e.iqama||'').toLowerCase().includes(q))&&(!ft||(ft==='_none'?!(e.trade&&trObj(e.trade)):e.trade===ft))&&(!fp||(fp==='_none'?!e.proj:e.proj===fp)));
+  return activeEmps().filter(e=>brMatch(e)&&(tab==='excl'?isExcl(e):!isExcl(e))&&(!q||String(e.name).toLowerCase().includes(q)||String(e.code).includes(q)||String(e.dept||'').toLowerCase().includes(q)||String(e.iqama||'').toLowerCase().includes(q))&&(!ft||(ft==='_none'?!(e.trade&&trObj(e.trade)):e.trade===ft))&&(!fp||(fp==='_none'?!e.proj:e.proj===fp))&&(!S.empSup||!!(e.sup||e.rc)));
 }
 const EMP_PAGE=10;
 function empPageRows(list){const n=Math.max(1,Math.ceil(list.length/EMP_PAGE));if(!S.empPage||S.empPage<0)S.empPage=0;if(S.empPage>n-1)S.empPage=n-1;return {n:n,from:S.empPage*EMP_PAGE,rows:list.slice(S.empPage*EMP_PAGE,S.empPage*EMP_PAGE+EMP_PAGE)}}
@@ -1571,6 +1572,7 @@ function renderEmps(){
   if($('#eTabExclN'))$('#eTabExclN').textContent='('+nEx+')';
   if($('#eTabAct'))$('#eTabAct').className='btn sm'+(S.empTab==='excl'?'':' primary');
   if($('#eTabExcl'))$('#eTabExcl').className='btn sm'+(S.empTab==='excl'?' primary':'');
+  if($('#eTabSup')){$('#eTabSup').className='btn sm'+(S.empSup?' primary':'');$('#eTabSupN').textContent='('+all.filter(function(e){return !!(e.sup||e.rc)}).length+')'}
   if($('#eRestoreSel'))$('#eRestoreSel').style.display=S.empTab==='excl'?'':'none';
   $('#eCount').textContent=(S.empTab==='excl'?'المستبعدون':'الموظفون')+' ('+(list.length===all.length?all.length:list.length+' من '+(S.empTab==='excl'?nEx:nAct))+')';
   $('#eBody').innerHTML=pageRows.length?pageRows.map(e=>{
@@ -2372,6 +2374,8 @@ $('#mPrint').addEventListener('click',()=>{
 $('#eQ').addEventListener('input',()=>{S.empPage=0;renderEmps()});
 $('#eBody').addEventListener('change',e=>{const c=e.target.closest('[data-sel]');if(!c)return;if(c.checked)S.sel.add(c.dataset.sel);else S.sel.delete(c.dataset.sel);updateSelInfo()});
 document.addEventListener('click',e=>{
+  const sp=e.target.closest('#eTabSup');
+  if(sp){S.empSup=!S.empSup;S.empPage=0;renderEmps();return}
   const a=e.target.closest('#eTabAct'),x=e.target.closest('#eTabExcl');
   if(!a&&!x)return;
   const t=a?'act':'excl';
@@ -2724,9 +2728,17 @@ function renderTicker(){
   const exWin=function(f,days){return activeEmps().filter(function(e){return brMatch(e)}).map(function(e){var d=e[f];if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return null;return {e:e,left:daysBetween(TODAY,d)}}).filter(function(x){return x&&x.left<=days}).sort(function(a,b){return a.left-b.left})};
   const exTxt=function(f,days){var l=exWin(f,days);if(!l.length)return L2('لا يوجد','none');return l.map(function(x){var nm=hideId()?'—':esc(x.e.name);var dt=x.left<0?L2('انتهت ','expired ')+(-x.left)+'ي':(x.left===0?L2('اليوم','today'):x.left+'ي');return nm+' <em style="font-style:normal;opacity:.8">'+dt+'</em>'}).join(' · ')};
   const exE=exr.filter(function(x){return x.r.key!=='future'&&x.r.key!=='excluded'&&x.r.key!=='noatt'});
+  const exItem=function(f,days,labAr,labEn){
+    return exWin(f,days).filter(function(x){return x.left>=0}).map(function(x){
+      const nm=hideId()?'—':esc(x.e.name);
+      const t=x.left===0?L2('ينتهي اليوم','ends today'):L2('باقي ','')+x.left+L2(' يوم على انتهاء ',' days before the ')+L2(labAr,labEn);
+      return {left:x.left,html:'<span data-nt="1">'+nm+' — '+t+'</span>'};
+    });
+  };
+  const exAll=exItem('iqx',30,'الإقامة','iqama').concat(exItem('pmx',30,'رخصة العمل','work permit'),exItem('ctx',70,'العقد','contract')).sort(function(a,b){return a.left-b.left});
   const it=[
    '<span data-nt="1">'+L2('العمالة الخارجية — مصنع تبوك','External labor — Tabuk plant')+': '+L2('حضور','present')+' <b>'+exE.filter(function(x){return x.r.key==='present'}).length+'</b> · '+L2('غياب','absent')+' <b>'+exE.filter(function(x){return x.r.key==='absent'}).length+'</b></span>',
-  ];
+  ].concat(exAll.map(function(x){return x.html}));
   const vw=tr.parentNode;
   if(!it.length){if(vw&&vw.classList&&vw.classList.contains('tk-view'))vw.style.display='none';if(tr.__html!==''){tr.__html='';tr.innerHTML=''};return}
   if(vw&&vw.classList&&vw.classList.contains('tk-view'))vw.style.display='';

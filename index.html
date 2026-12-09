@@ -2033,6 +2033,7 @@ function dayStatus0(e,date){
   if(ev.hol){r.key='holiday';r.note=ev.hol.note||'';return r}
   if(cfg.weekend.indexOf(parseYmd(date).getDay())>=0){r.key='weekend';return r}
   if(date>TODAY){r.key='future';return r}
+  if(date===TODAY&&todayPending()){r.key='future';r.pending=true;return r}
   if(houseDay(e,date)){r.key='present';r.house=true;r.note=e.houseFrom?('حضور دائم بدون بصمة من '+dmy(e.houseFrom)):'حضور دائم (سكن)';return r}
   return r;
 }
@@ -4274,7 +4275,7 @@ function renderMgmt(){
   // meals
   const mealsAmt=mealCalc(mgEmps().filter(e=>e.kind==='ext'),m+'-01',m+'-'+pad(rng[1])).amt;
   const kp=(l,v,c,d)=>'<div class="mg-k" style="--c:'+c+'"><small>'+l+'</small><b>'+v+'</b>'+(d||'')+'</div>';
-  $('#mgKpi').innerHTML=kp('عدد العمال',A.people,'#0f5fa8','')+kp('نسبة الحضور',A.rate==null?'—':A.rate.toFixed(1)+'%','#17803c',mgDelta(A.rate,P.rate,'pp'))+kp('إجمالي الساعات',hrs(A.h),'#0d9488',mgDelta(A.h,P.h))+kp('تكلفة العمالة (ريال)',money(A.a),'#d99a1c',mgDelta(A.a,P.a))+kp('تكلفة الوجبات (ريال)',money(mealsAmt),'#7c4ab8','')+kp('متوسط التكلفة لكل عامل خارجي (ريال)',A.people?money(A.a/A.people):'—','#d62b34','');
+  $('#mgKpi').innerHTML=kp('عدد العمال',A.people,'#0f5fa8','')+kp('نسبة الحضور',A.rate==null?'—':A.rate.toFixed(1)+'%','#17803c',mgDelta(A.rate,P.rate,'pp')+(todayPending()?'<span class="dl" style="color:#64748b">'+pendShort()+'</span>':''))+kp('إجمالي الساعات',hrs(A.h),'#0d9488',mgDelta(A.h,P.h))+kp('تكلفة العمالة (ريال)',money(A.a),'#d99a1c',mgDelta(A.a,P.a))+kp('تكلفة الوجبات (ريال)',money(mealsAmt),'#7c4ab8','')+kp('متوسط التكلفة لكل عامل خارجي (ريال)',A.people?money(A.a/A.people):'—','#d62b34','');
   // trend
   const days=[];for(let i=rng[0];i<=rng[1];i++){let h=0,w=0;st.forEach(t=>{const x=t.dm[i-1];if(x&&x.m>0){h+=x.m/60;w++}});days.push({i:i,h:h,w:w,f:new Date(ym[0],ym[1]-1,i).getDay()===5})}
   $('#mgTrend').innerHTML=mgTrend(days);
@@ -4318,6 +4319,12 @@ $('#mgSup').addEventListener('change',e=>{MG.sup=e.target.value;renderMgmt()});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b&&b.dataset.tab==='center')renderMgmt();if(b&&b.dataset.tab==='exec')exRefresh()});
 
 /* ---------- control panel: 5 cards ---------- */
+function dayHasPunch(d){const p=(S.punchDocs||{})[d];return !!(p&&p.items&&p.items.length)}
+let __pendSig='',__pendV=false;
+function todayPending(){const p=(S.punchDocs||{})[TODAY];const sig=Object.keys(S.punchDocs||{}).length+'/'+(p&&p.items?p.items.length:-1);if(sig!==__pendSig){__pendSig=sig;__pendV=!dayHasPunch(TODAY)}return __pendV}
+function pendEnd(){const ks=Object.keys(S.punchDocs||{}).filter(k=>k<=TODAY&&dayHasPunch(k)).sort();const e=ks.length?ks[ks.length-1]:TODAY;return e.slice(0,7)===TODAY.slice(0,7)?e:TODAY}
+function pendNote(){return todayPending()?L2('اليوم لم يبدأ — '+dmy(TODAY)+' لا توجد بصمات بعد','Today has not started — no punches yet on '+dmy(TODAY)):''}
+function pendShort(){return todayPending()?L2('اليوم لم يبدأ','today not started'):''}
 function ctlRef(){
   if((S.punchDocs||{})[TODAY])return TODAY;
   const ks=Object.keys(S.punchDocs||{}).sort().filter(k=>k<=TODAY);
@@ -7381,9 +7388,9 @@ window.__morning=function(){
     if(typeof exCtx!=='function'){return}
     var C=exCtx(),A=C.A;
     var rate=A.rate==null?null:A.rate;
-    $('#presStamp').textContent=monthAr(EX.from.slice(0,7))+'  \u00b7  \u062d\u062a\u0649 '+dmy(TODAY)+'  \u00b7  داخل الفترة '+nf(A.n)+'  \u00b7  مسجلون '+nf((C.st||[]).length)+'  \u00b7  مستبعدون '+nf(Math.max(0,(C.st||[]).length-A.n))+'  \u00b7  \u0622\u062e\u0631 \u062a\u062d\u062f\u064a\u062b '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    $('#presStamp').textContent=monthAr(EX.from.slice(0,7))+'  \u00b7  \u062d\u062a\u0649 '+dmy(pendEnd())+'  \u00b7  داخل الفترة '+nf(A.n)+'  \u00b7  مسجلون '+nf((C.st||[]).length)+'  \u00b7  مستبعدون '+nf(Math.max(0,(C.st||[]).length-A.n))+'  \u00b7  \u0622\u062e\u0631 \u062a\u062d\u062f\u064a\u062b '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+(todayPending()?'  \u00b7  '+pendNote():'');
     $('#presTiles').innerHTML=
-      '<div class="pres-t c1"><span>\u0627\u0644\u062d\u0636\u0648\u0631</span><b>'+(rate==null?'\u2014':nf(rate,1)+'%')+'</b><i>'+nf(A.pr)+' \u064a\u0648\u0645 \u062d\u0636\u0648\u0631</i></div>'+
+      '<div class="pres-t c1"><span>\u0627\u0644\u062d\u0636\u0648\u0631</span><b>'+(rate==null?'\u2014':nf(rate,1)+'%')+'</b><i>'+nf(A.pr)+' \u064a\u0648\u0645 \u062d\u0636\u0648\u0631'+(todayPending()?' \u00b7 \u0627\u0644\u064a\u0648\u0645 \u0644\u0645 \u064a\u0628\u062f\u0623':'')+'</i></div>'+
       '<div class="pres-t c2"><span>\u0627\u0644\u063a\u064a\u0627\u0628</span><b>'+nf(A.ab)+'</b><i>\u064a\u0648\u0645 \u063a\u064a\u0627\u0628</i></div>'+
       '<div class="pres-t c3"><span>\u0633\u0627\u0639\u0627\u062a \u0627\u0644\u0639\u0645\u0644</span><b>'+hrsS(A.h)+'</b><i>المعينون + العمالة الخارجية</i></div>'+
       '<div class="pres-t c4"><span>\u0627\u0644\u0625\u0636\u0627\u0641\u064a</span><b>'+hrsS(A.ot)+'</b><i>المعينون فقط · العمالة الخارجية بدون إضافي</i></div>'+

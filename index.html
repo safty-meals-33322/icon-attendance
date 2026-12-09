@@ -2730,9 +2730,9 @@ function renderTicker(){
   const exTxt=function(f,days){var l=exWin(f,days);if(!l.length)return L2('لا يوجد','none');return l.map(function(x){var nm=hideId()?'—':esc(x.e.name);var dt=x.left<0?L2('انتهت ','expired ')+(-x.left)+'ي':(x.left===0?L2('اليوم','today'):x.left+'ي');return nm+' <em style="font-style:normal;opacity:.8">'+dt+'</em>'}).join(' · ')};
   const exE=exr.filter(function(x){return x.r.key!=='future'&&x.r.key!=='excluded'&&x.r.key!=='noatt'});
   const exItem=function(f,days,labAr,labEn){
-    return exWin(f,days).filter(function(x){return x.left>=0}).map(function(x){
+    return exWin(f,days).map(function(x){
       const nm=hideId()?'—':esc(x.e.name);
-      const t=x.left===0?L2('ينتهي اليوم','ends today'):L2('باقي ','')+x.left+L2(' يوم على انتهاء ',' days before the ')+L2(labAr,labEn);
+      const t=x.left<0?(L2('منتهي منذ ','expired ')+(-x.left)+L2(' يوم — ',' days — ')+L2(labAr,labEn)):(x.left===0?L2('ينتهي اليوم','ends today'):L2('باقي ','')+x.left+L2(' يوم على انتهاء ',' days before the ')+L2(labAr,labEn));
       return {left:x.left,html:'<span data-nt="1">'+nm+' — '+t+'</span>'};
     });
   };

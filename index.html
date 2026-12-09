@@ -317,7 +317,6 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <p id="subtitle">تقرير يومي من بصمات الماكينة: حضر، غياب</p>
     </div>
     <button class="btn" id="langBtn" style="margin-inline-start:auto">English</button>
-    <select id="brFlt" aria-label="الفرع" style="max-width:150px;min-height:38px"><option value="all">كل الفروع</option><option value="tabuk">تبوك</option><option value="riyadh">الرياض</option></select>
     <button class="btn" id="outBtn" hidden>خروج <span id="outName"></span></button>
   </header>
   <div class="ticker" id="ticker" aria-live="off"><label class="tk-lbl" title="اختر اليوم"><span id="tkLbl">اليوم</span><input type="date" id="tkDate"></label><button class="tk-ar" id="tkPrev" aria-label="اليوم السابق">›</button><button class="tk-ar" id="tkNext" aria-label="اليوم التالي">‹</button><div class="tk-view"><div class="tk-track" id="tkTrack"></div></div></div>
@@ -903,9 +902,12 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 
   <section class="panel" id="p-exec" hidden>
     <div class="ex-top"><div><h2 id="exTitle"></h2><p id="exSub"></p></div><div class="dnav"><button class="btn" id="exPres">عرض تقديمي</button><button class="btn" id="exPdf"></button><button class="btn" id="exXls"></button><button class="btn" id="exWa">إرسال واتساب</button><button class="btn" id="exMail">إرسال ايميل</button></div></div>
-    <div class="card ex-filt" id="exFilt"></div>
-    <div id="exPeriod"></div>
     <div class="ex-kpis" id="exKpi"></div>
+    <div class="ex-fbar"><button type="button" class="btn" id="exFltBtn">الفلاتر والفترة</button><span id="exFltSum"></span></div>
+    <div id="exFwrap" hidden>
+      <div class="card ex-filt" id="exFilt"></div>
+      <div id="exPeriod"></div>
+    </div>
     <div id="exKpiDet"></div>
     <div id="exIns"></div>
     <div id="exCmp"></div>
@@ -1361,6 +1363,7 @@ function aliasCode(code,date){
   return String(to);
 }
 function rebuild(){
+  try{brFillForm()}catch(e){}
   empByCode={};S.emps.forEach(e=>{empByCode[e.code]=e});
   dayIdx={};dayTyp={};
   const estSup={},pOrig={};
@@ -4338,7 +4341,8 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-ta
 $('#tkDate').addEventListener('change',e=>{S.tkExpl=true;S.tkDate=e.target.value||TODAY;renderTicker()});
 $('#tkPrev').addEventListener('click',()=>{S.tkExpl=true;S.tkDate=addDays(S.tkDate||TODAY,-1);renderTicker()});
 $('#tkNext').addEventListener('click',()=>{S.tkExpl=true;const n=addDays(S.tkDate||TODAY,1);S.tkDate=n>TODAY?TODAY:n;renderTicker()});
-$('#brFlt').addEventListener('change',e=>{S.br=e.target.value||'all';try{renderAll()}catch(err){}});
+var __bf=$('#brFlt');if(__bf)__bf.addEventListener('change',e=>{S.br=e.target.value||'all';try{renderAll()}catch(err){}});
+document.addEventListener('change',function(ev){var t=ev.target;if(t&&t.id==='brFlt'){S.br=t.value||'all';try{renderAll()}catch(err){}}},true);
 
 /* ---------- language ---------- */
 const BUILD_ID='14d28819';
@@ -4414,7 +4418,7 @@ function exDatesOf(a,b){const o=[];if(!a||!b)return o;if(a>b){const t=a;a=b;b=t}
 function exSetMonth(m){EX.m=m;const y=+m.slice(0,4),mo=+m.slice(5,7);EX.from=m+'-01';EX.to=m+'-'+pad(new Date(y,mo,0).getDate())}
 function exInit(){if(EX.m)return;const ks=Object.keys(S.punchDocs||{}).sort();exSetMonth(ks.length?ks[ks.length-1].slice(0,7):TODAY.slice(0,7))}
 const exOpts=f=>Array.from(new Set(activeEmps().map(e=>exVal(e,f)))).sort((a,b)=>a===EXU?1:b===EXU?-1:a.localeCompare(b,'ar'));
-function exFilt(){const pf=empFilter(EX.shift,EX.pay);return e=>(EX.kind==='all'||(EX.kind==='ext')===(e.kind==='ext'))&&(!EX.dept||exVal(e,'dept')===EX.dept)&&(!EX.job||exVal(e,'job')===EX.job)&&(!EX.proj||exVal(e,'proj')===EX.proj)&&pf(e)}
+function exFilt(){const pf=empFilter(EX.shift,EX.pay);return e=>(EX.kind==='all'||(EX.kind==='ext')===(e.kind==='ext'))&&(!EX.dept||exVal(e,'dept')===EX.dept)&&(!EX.job||exVal(e,'job')===EX.job)&&(!EX.proj||exVal(e,'proj')===EX.proj)&&(S.br==='all'||!S.br||brOf(e)===S.br)&&pf(e)}
 /* same rules as monthStats, over any list of dates (future dates are never passed in) */
 function exStats(dates,filt){
   return activeEmps().filter(filt).map(e=>{
@@ -4643,10 +4647,16 @@ function exPeriodBar(C){
   const __n=exNotes(C).map(x=>'<div class="muted" style="margin-top:6px;font-size:12.5px">'+esc(x)+'</div>').join('');
   return '<div class="ex-period"><div><b>'+L2('الفترة المختارة','Selected period')+':</b> '+EX.from+' → '+EX.to+' <span class="muted">('+C.all.length+' '+L2('يوم','days')+')</span></div><div><b>'+L2('الأيام المنقضية الفعلية','Completed days')+':</b> '+C.done.length+' <span class="muted">('+C.wd+' '+L2('يوم عمل','working days')+')</span></div><div><b>'+L2('أيام قادمة غير محتسبة','Future days (not counted)')+':</b> '+(C.all.length-C.done.length)+'</div><div><b>'+L2('مقارنة مع','Compared with')+':</b> '+C.pf+' → '+C.pt+(EX.cmp==='same'?' <span class="muted">('+L2('نفس عدد الأيام','same days')+')</span>':'')+'</div></div>'+__n;
 }
+var BRAR={'tabuk':'تبوك','riyadh':'الرياض'};
+function brList(){var out=[],seen={};try{(S.emps||[]).forEach(function(e){var v=String((e&&e.br)||'').trim();if(v&&!seen[v]){seen[v]=1;out.push(v)}})}catch(e){}return out.sort(function(a,b){return a.localeCompare(b,'ar')})}
+function brLabel(v){return BRAR[String(v||'').trim().toLowerCase()]||String(v||'')}
+function brOptsHtml(cur){var l=brList();cur=String(cur||'all');var h='<option value="all">'+L2('كل الفروع','All branches')+'</option>';h+=l.map(function(v){return '<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(brLabel(v))+'</option>'}).join('');if(cur!=='all'&&l.indexOf(cur)<0)h+='<option value="'+esc(cur)+'" selected>'+esc(brLabel(cur))+'</option>';return h}
+function brFillForm(){var el=document.getElementById('eBr');if(!el)return;var cur=el.value;var h=brList().map(function(v){return '<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(brLabel(v))+'</option>'}).join('');if(el.dataset.k!==h){el.dataset.k=h;el.innerHTML=h;el.value=cur}}
 function exFiltBar(){
   const opt=(f,cur,all)=>{let _vs=exOpts(f);if(f==='proj')_vs=Array.from(new Set(_vs.concat(pjList().map(p=>p.name))));return '<option value="">'+all+'</option>'+_vs.map(v=>'<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(exLbl(v))+'</option>').join('')};
   const fl=(id,l,h)=>'<div class="field"><label for="'+id+'">'+l+'</label>'+h+'</div>';
-  return '<div class="field"><label>'+L2('الفئة','Category')+'</label><div class="dnav">'+"<button type=\"button\" class=\"btn sm"+(EX.kind==='staff'?' primary':'')+"\" data-exkind=\"staff\">"+L2('الموظفون الدائمون','Salaried staff')+'</button>'+"<button type=\"button\" class=\"btn sm"+(EX.kind==='ext'?' primary':'')+"\" data-exkind=\"ext\">"+L2('عمالة يومية (خارجية)','Daily labor (external)')+'</button>'+"<button type=\"button\" class=\"btn sm"+(EX.kind==='all'?' primary':'')+"\" data-exkind=\"all\">"+L2('الكل','All')+'</button>'+'</div></div>'+fl('exM',L2('الشهر','Month'),'<input type="month" id="exM" value="'+EX.m+'">')+fl('exF',L2('من تاريخ','From'),'<input type="date" id="exF" value="'+EX.from+'">')+fl('exT',L2('إلى تاريخ','To'),'<input type="date" id="exT" value="'+EX.to+'">')
+  return fl('brFlt',L2('الفرع','Branch'),'<select id="brFlt">'+brOptsHtml(S.br||'all')+'</select>')
+  +'<div class="field"><label>'+L2('الفئة','Category')+'</label><div class="dnav">'+"<button type=\"button\" class=\"btn sm"+(EX.kind==='staff'?' primary':'')+"\" data-exkind=\"staff\">"+L2('الموظفون الدائمون','Salaried staff')+'</button>'+"<button type=\"button\" class=\"btn sm"+(EX.kind==='ext'?' primary':'')+"\" data-exkind=\"ext\">"+L2('عمالة يومية (خارجية)','Daily labor (external)')+'</button>'+"<button type=\"button\" class=\"btn sm"+(EX.kind==='all'?' primary':'')+"\" data-exkind=\"all\">"+L2('الكل','All')+'</button>'+'</div></div>'+fl('exM',L2('الشهر','Month'),'<input type="month" id="exM" value="'+EX.m+'">')+fl('exF',L2('من تاريخ','From'),'<input type="date" id="exF" value="'+EX.from+'">')+fl('exT',L2('إلى تاريخ','To'),'<input type="date" id="exT" value="'+EX.to+'">')
   +fl('exD',L2('القسم','Department'),'<select id="exD">'+opt('dept',EX.dept,L2('كل الأقسام','All departments'))+'</select>')
   +fl('exJ',L2('الوظيفة / المهنة','Job / Profession'),'<select id="exJ">'+opt('job',EX.job,L2('كل الوظائف والمهن','All jobs & professions'))+'</select>')
   +fl('exP',L2('المشروع','Project'),'<select id="exP">'+opt('proj',EX.proj,L2('كل المشاريع','All projects'))+'</select>')
@@ -7331,4 +7341,19 @@ document.addEventListener('change',function(e){if(e.target&&e.target.id==='mMont
 @media (max-width:900px){.pres-tiles{grid-template-columns:repeat(2,1fr)}.pres-charts{grid-template-columns:1fr}}
 </style>
 
-</body></html>
+<style>
+#p-exec .ex-kpis{grid-template-columns:repeat(12,1fr)!important}
+#p-exec .ex-kpis .ex-k{grid-column:span 3}
+#p-exec .ex-kpis .ex-k:nth-child(n+5){grid-column:span 4}
+@media (max-width:900px){#p-exec .ex-kpis{grid-template-columns:repeat(2,1fr)!important}#p-exec .ex-kpis .ex-k,#p-exec .ex-kpis .ex-k:nth-child(n+5){grid-column:span 1}}
+</style><script>(function(){function init(){var b=document.getElementById('exFltBtn'),w=document.getElementById('exFwrap'),sm=document.getElementById('exFltSum');
+if(b&&w&&!b.dataset.b){b.dataset.b='1';b.addEventListener('click',function(){w.hidden=!w.hidden;b.textContent=w.hidden?'الفلاتر والفترة':'إخفاء الفلاتر';});}
+if(sm){setInterval(function(){try{var f=document.querySelectorAll('#exFilt select,#exFilt input');var n=0;f.forEach(function(x){if(x.value&&x.value!=='all'&&x.value!=='')n++});sm.textContent=n?('فلاتر مطبقة: '+n):'كل الفلاتر مفتوحة';}catch(e){}},1500);}}
+if(document.readyState!=='loading')init();else document.addEventListener('DOMContentLoaded',init);setTimeout(init,2500);})();</script><style>
+.stripe{display:none}
+#p-exec .ex-fbar{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+#p-exec .ex-fbar .btn{height:36px;background:#0c4470;color:#fff;border-color:#0c4470;font-weight:700}
+#p-exec #exFltSum{font-size:12.5px;color:#5b6b80}
+#p-exec .ex-k small{font-size:12.5px;font-weight:700;color:#43536a}
+#p-exec .ex-k b{font-size:26px;line-height:1.15}
+</style></body></html>

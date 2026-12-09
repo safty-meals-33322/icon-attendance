@@ -1232,6 +1232,7 @@ function docRef(cn,id){
 function col(n){
   ST.c[n]=ST.c[n]||{};
   return {doc:function(id){return docRef(n,id)},
+   add:function(obj){var id=n.slice(0,2)+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);return docRef(n,id).set(obj).then(function(){return {id:id}})},
    onSnapshot:function(cb){var k='c:'+n;(subs[k]=subs[k]||[]).push(cb);setTimeout(function(){cb(snapCol(n))},0);return function(){}},
    get:function(){return Promise.resolve(snapCol(n))}};
 }

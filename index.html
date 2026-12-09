@@ -852,6 +852,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div class="tablebox"><table><thead><tr>
       <th>م</th><th>الموظف</th><th>تابع</th><th>الوردية</th><th>النظام</th><th>حضور</th><th>غياب</th><th>إجازة</th><th>مرضي</th><th>مأمورية</th><th>سفر</th><th>مرات التأخير</th><th>دقائق التأخير</th><th>ساعات الإضافي</th><th>ساعات العمل</th><th>ساعات العمالة الخارجية</th><th>الساعات المحتسبة (الجمعة ×2)</th>
     </tr></thead><tbody id="mBody"></tbody></table></div></details>
+    <div class="card" id="mMiss" style="margin:10px 0"></div>
     <p class="muted" style="font-size:13px">العطلة الأسبوعية والإجازات الرسمية لا تُحسب غياباً. الأيام القادمة لا تُحسب.</p>
     <h2 style="margin:22px 0 10px">كشف الساعات اليومية (31 يوم)</h2>
     <div class="tablebox"><div id="mGrid"></div></div>
@@ -2447,6 +2448,39 @@ function monthStats(m,filt,rng,keepAll){
   });
   return out.filter(t=>keepAll||!(isExcl(t.emp)&&t.amt===0&&t.tot===0&&t.present===0));/* المستبعد بلا راتب ولا ساعات من أول الشهر لا يظهر في التقرير الشهري، إلا كشف الراتب فيجده */
 }
+function missRows(st){
+  const by={};
+  st.forEach(t=>{(t.detail||[]).forEach(r=>{
+    if(r.key!=='present'||r.adj!=null)return;
+    if(!(r.noOut||r.noIn))return;
+    const o=by[r.date]=by[r.date]||{d:r.date,n:0,items:[]};
+    o.n++;o.items.push({code:t.emp.code,name:t.emp.name,noOut:!!r.noOut,noIn:!!r.noIn,ext:!!t.ext});
+  })});
+  return Object.keys(by).sort().map(k=>by[k]);
+}
+function missBlock(st){
+  const days=missRows(st),tot=days.reduce((a,o)=>a+o.n,0);
+  const head='<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:6px"><h2 style="margin:0;font-size:17px">عدد البصمات الناقصة</h2><span class="pill" style="--c:var(--accent)">'+tot+' بصمة في '+days.length+(days.length===1?' يوم':' أيام')+'</span></div>';
+  const note='<p class="muted" style="font-size:12.5px;margin:0 0 10px">البصمة الناقصة = يوم فيه بصمة حضور بدون انصراف أو بصمة انصراف بدون حضور. الأيام المعدّلة يدوياً لا تُحتسب هنا.</p>';
+  if(!days.length)return head+note+'<div class="empty">لا توجد بصمات ناقصة في هذه الفترة.</div>';
+  const rows=days.map(o=>{
+    const wd=parseYmd(o.d).toLocaleDateString('ar-EG',{weekday:'long'});
+    const _no=o.items.filter(x=>x.noOut).length,_ni=o.items.length-_no;
+    const _sp=(_no&&_ni)?(o.n+(o.n===1?' بصمة':' بصمات')+' · '+_no+' بدون انصراف · '+_ni+' بدون حضور'):(_no?_no+' بدون بصمة انصراف':_ni+' بدون بصمة حضور');
+    return '<div style="padding:8px 0;border-top:1px solid var(--line,#e5e7eb)"><div style="font-weight:700;margin-bottom:4px">'+wd+' '+dmy(o.d)+' <span class="muted" style="font-weight:400">· '+_sp+'</span></div>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:6px">'+o.items.map(x=>'<span class="pill" style="--c:#7c4ab8">'+esc(x.name)+' <small class="muted">'+esc(x.code)+'</small> · '+(x.noOut?'بدون بصمة انصراف':'بدون بصمة حضور')+'</span>').join('')+'</div></div>';
+  }).join('');
+  return head+note+'<div>'+rows+'</div>';
+}
+function missTbl(st){
+  const days=missRows(st),tot=days.reduce((a,o)=>a+o.n,0);
+  if(!days.length)return '<h2>عدد البصمات الناقصة</h2><p>لا توجد بصمات ناقصة في هذه الفترة.</p>';
+  const rows=days.map(o=>{const _no=o.items.filter(x=>x.noOut).length,_ni=o.items.length-_no;const _sp=(_no&&_ni)?(_no+' بدون انصراف · '+_ni+' بدون حضور'):(_no?_no+' بدون بصمة انصراف':_ni+' بدون بصمة حضور');return '<tr><td>'+dmy(o.d)+'</td><td>'+o.n+'<br><small>'+_sp+'</small></td><td>'+o.items.map(x=>esc(x.name)+' ('+esc(x.code)+') — '+(x.noOut?'بدون بصمة انصراف':'بدون بصمة حضور')).join('<br>')+'</td></tr>'}).join('');
+  return '<h2>عدد البصمات الناقصة ('+tot+' بصمة في '+days.length+(days.length===1?' يوم':' أيام')+')</h2>'+
+    '<p style="font-size:11px;margin:0 0 6px">البصمة الناقصة = يوم فيه بصمة حضور بدون انصراف أو بصمة انصراف بدون حضور. الأيام المعدّلة يدوياً لا تُحتسب هنا.</p>'+
+    '<table><thead><tr><th style="width:110px">التاريخ</th><th style="width:70px">العدد</th><th>الموظفون</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+
 function monthlySummaryText(){
   const m=$('#mMonth').value,st=monthStats(m,mFilt(),mRng()),gs=monthTotals(st);
   return ['تقرير الحضور الشهري - '+m+rngTxt()].concat(gs.map(g=>'• '+SHIFT_L[g.shift]+(g.pay?' - '+PAY_L[g.pay]:'')+': '+g.n+' عامل | حضور '+g.present+' يوم | غياب '+g.absent+(g.lateM?' | تأخير '+g.lateM+' د':'')+' | ساعات '+hrs(g.worked))).join('\n');
@@ -2457,7 +2491,7 @@ function renderMonthly0(){
   {const el=$('#mSup'),cur=el.value,ks=Array.from(new Set(S.emps.map(e=>e.sup||'غير محدد'))).sort((a,b)=>a==='غير محدد'?1:b==='غير محدد'?-1:a.localeCompare(b,'ar')),h='<option value="">الكل</option>'+ks.map(k=>'<option value="'+esc(k)+'">'+esc(k)+'</option>').join('');if(el.dataset.k!==h){el.innerHTML=h;el.dataset.k=h;el.value=ks.indexOf(cur)>=0?cur:''}}
   const st=monthStats(m,mFilt(),mRng());
   $('#mTotals').innerHTML=st.length?rowsHtml(monthTotalRows(monthTotals(st))):'<tr><td colspan="9" class="empty">لا توجد بيانات.</td></tr>';
-  $('#mKpi').innerHTML=kpiHtml(st);$('#mJobs').innerHTML=jobsTbl(st);$('#mDash').innerHTML=mDashHtml(m);$('#mGrid').innerHTML=gridTbl(st,false,mRng(),m);try{renderPva()}catch(e){}try{renderPest()}catch(e){}
+  $('#mKpi').innerHTML=kpiHtml(st);$('#mJobs').innerHTML=jobsTbl(st);$('#mDash').innerHTML=mDashHtml(m);$('#mGrid').innerHTML=gridTbl(st,false,mRng(),m);try{renderPva()}catch(e){}try{renderPest()}catch(e){}try{$('#mMiss').innerHTML=missBlock(st)}catch(e){console.error(e)}
   $('#mBody').innerHTML=st.length?st.map((t,i)=>'<tr><td>'+(i+1)+'</td><td>'+(hideId()?'—':esc(t.emp.name)+'<small>'+esc(t.emp.code)+'</small>')+(isExcl(t.emp)?' '+exclBadge(t.emp):'')+(houseOn(t.emp)?' '+houseBadge(t.emp):'')+'</td><td>'+esc(entName(t.emp))+'</td><td>'+(shiftOf(t.emp)==='2'?'الثانية':'الأولى')+'</td><td>'+esc(payLabel(t.emp))+'</td><td>'+t.present+'</td><td'+(t.absent?' class="warn"':'')+'>'+t.absent+'</td><td>'+(t.leave||0)+'</td><td>'+(t.sick||0)+'</td><td>'+(t.mission||0)+'</td><td>'+(t.travel||0)+'</td><td>'+t.lateN+'</td><td>'+t.lateM+'</td><td>'+(t.ext?'—':hrs(t.ot))+'</td><td>'+hrs(t.worked)+'</td><td>'+(t.ext?hrs(t.hrs):'—')+'</td><td>'+(t.ext?hrs(t.wh):'—')+'</td></tr>').join('')
     :'<tr><td colspan="17" class="empty">أضف الموظفين واستورد البصمات ليظهر الملخص الشهري.</td></tr>';
 }
@@ -3236,7 +3270,7 @@ function gridTbl(st,x,rg,m,cp){
 }
 const kpiP=st=>'<p style="font-size:14px"><b>إجمالي الساعات: '+hrs(st.reduce((a,t)=>a+t.tot,0))+' &nbsp;|&nbsp; تكلفة العمالة الخارجية المحتسبة: '+money(st.reduce((a,t)=>a+t.amt,0))+' ريال (رواتب المعينين غير مدخلة)</b></p>';
 function monthOut(m,sub,st,body){
-  const full=kpiP(st)+jobsTbl(st,true)+body+pestPrint(m)+'<h2>كشف الساعات اليومية (31 يوم)</h2>'+gridTbl(st,false,mRng(),m,true);
+  const full=kpiP(st)+jobsTbl(st,true)+body+pestPrint(m)+missTbl(st)+'<h2>كشف الساعات اليومية (31 يوم)</h2>'+gridTbl(st,false,mRng(),m,true);
   const doc=printHtml('تقرير الحضور الشهري',sub,full);
   if(outMode==='html')saveHtml('attendance-'+m+'.html',doc);else sendPdf(doc,'attendance-'+m+'.pdf',outMode==='wa');
 }

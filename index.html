@@ -7388,7 +7388,7 @@ window.__morning=function(){
     if(typeof exCtx!=='function'){return}
     var C=exCtx(),A=C.A;
     var rate=A.rate==null?null:A.rate;
-    $('#presStamp').textContent=monthAr(EX.from.slice(0,7))+'  \u00b7  \u062d\u062a\u0649 '+dmy(pendEnd())+'  \u00b7  داخل الفترة '+nf(A.n)+'  \u00b7  مسجلون '+nf((C.st||[]).length)+'  \u00b7  مستبعدون '+nf(Math.max(0,(C.st||[]).length-A.n))+'  \u00b7  \u0622\u062e\u0631 \u062a\u062d\u062f\u064a\u062b '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+(todayPending()?'  \u00b7  '+pendNote():'');
+    $('#presStamp').textContent=monthAr(EX.from.slice(0,7))+'  \u00b7  \u062d\u062a\u0649 '+dmy(pendEnd())+'  \u00b7  داخل الفترة '+nf(A.n)+'  \u00b7  مسجلون '+nf((C.st||[]).length)+'  \u00b7  مستبعدون '+nf(Math.max(0,(C.st||[]).length-A.n))+'  \u00b7  \u0622\u062e\u0631 \u062a\u062d\u062f\u064a\u062b '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+(todayPending()?'  \u00b7  '+pendShort():'');
     $('#presTiles').innerHTML=
       '<div class="pres-t c1"><span>\u0627\u0644\u062d\u0636\u0648\u0631</span><b>'+(rate==null?'\u2014':nf(rate,1)+'%')+'</b><i>'+nf(A.pr)+' \u064a\u0648\u0645 \u062d\u0636\u0648\u0631'+(todayPending()?' \u00b7 \u0627\u0644\u064a\u0648\u0645 \u0644\u0645 \u064a\u0628\u062f\u0623':'')+'</i></div>'+
       '<div class="pres-t c2"><span>\u0627\u0644\u063a\u064a\u0627\u0628</span><b>'+nf(A.ab)+'</b><i>\u064a\u0648\u0645 \u063a\u064a\u0627\u0628</i></div>'+

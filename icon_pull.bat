@@ -52,7 +52,7 @@ echo ==================================================
 echo Folder: %CD%
 echo.
 "%PY%" icon_zk_push.py --diag
-"%PY%" -c "import re,sys;t=open('icon_zk_diag.txt',encoding='utf-8').read();u=[int(m) for m in re.findall(r'\"unknown\"\s*:\s*(\d+)',t)];print('unlinked badges: ' + (str(u) if u else 'none reported'));sys.exit(1 if (u and max(u)>0) else 0)"
+"%PY%" -c "import re,sys;t=open('icon_zk_diag.txt',encoding='utf-8').read();u=[int(m) for m in re.findall(r'unknown\W{0,3}(\d+)',t)];print('unlinked badges: ' + (str(u) if u else 'none reported'));sys.exit(1 if (u and max(u)>0) else 0)"
 if errorlevel 1 goto notclean
 echo.
 echo ==================================================

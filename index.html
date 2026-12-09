@@ -1461,6 +1461,7 @@ function dayStatus(e,date){
     r.worked=a.mins;
     if(r.ext){r.mult=parseYmd(date).getDay()===5?(S.cfg.fmult||2):1;r.hours=a.mins;r.wh=a.mins*r.mult}
   }
+  try{const _fx=(window.__ik.ST.c.pfix||{})[String(e.code)+'_'+date];if(_fx&&_fx.est&&!_fx.restored&&r.key!=='future'&&r.key!=='excluded'){r.est=true;r.estTxt='مُقدّر';if(_fx.filledIn)r.estIn=_fx.filledIn;if(_fx.filledOut)r.estOut=_fx.filledOut}}catch(e){}
   return r;
 }
 function adjBox(r){
@@ -1585,7 +1586,7 @@ function renderDaily0(){
     if(r.early)extra.push('انصراف مبكر '+r.early+' د');
     if(r.noOut)extra.push('بدون بصمة انصراف');
     if(r.noIn)extra.push('بدون بصمة حضور');
-    if(r.note)extra.push(esc(r.note));
+    if(r.note)extra.push(esc(r.note));if(r.est)extra.push('<span class="pill" style="--c:#b45309">مُقدّر</span>');
     return '<tr><td>'+(hideId()?'<b>#'+(i+1)+'</b>':esc(r.emp.name)+'<small>'+esc(r.emp.code)+(r.ext?' · عمالة خارجية':'')+'</small>')+(isExcl(r.emp)?' '+exclBadge(r.emp):'')+(houseOn(r.emp)?' '+houseBadge(r.emp):'')+'</td><td>'+esc(profOf(r.emp))+'</td><td>'+esc(shiftShort(r.emp))+'</td>'+
       '<td><span class="pill" style="--c:var('+s.c+')">'+s.label+'</span></td><td>'+fmt(r.in)+'</td><td>'+fmt(r.out)+'</td>'+
       '<td'+(r.late?' class="warn"':'')+'>'+(r.late?r.late+' د':'—')+'</td><td>'+(extra.join(' · ')||'—')+(r.key==='future'?'':adjBox(r))+'</td></tr>';
@@ -2671,7 +2672,7 @@ function gridTbl(st,x,rg,m,cp){
   ks.forEach(k=>{
     const g=st.filter(t=>jb(t)===k);
     g.forEach((t,ix)=>{
-      const c=D.map(i=>{const d=t.dm[i-1];return d&&d.m>0?hrs(d.m):(d&&d.k==='excluded'?'✕':(d&&d.k==='absent'?'غ':(d&&(d.k==='leave'||d.k==='sick')?'إ':(d&&d.k==='mission'?'م':(d&&d.k==='travel'?'س':'')))))});
+      const c=D.map(i=>{const d=t.dm[i-1];let v=d&&d.m>0?hrs(d.m):(d&&d.k==='excluded'?'✕':(d&&d.k==='absent'?'غ':(d&&(d.k==='leave'||d.k==='sick')?'إ':(d&&d.k==='mission'?'م':(d&&d.k==='travel'?'س':'')))));try{const _f=(window.__ik.ST.c.pfix||{})[String(t.emp.code)+'_'+(m||'')+'-'+pad(i)];if(_f&&_f.est&&!_f.restored)v=(v||'')+'*'}catch(e){}return v});
       const nm=(hideId()?'—':t.emp.name)+(isExcl(t.emp)?(cp?' ✕ مستبعد من '+dmy(t.emp.excl):' ✕'):'');
       const l=x?[ix+1,nm,profOf(t.emp)||'—',t.emp.nat||'—',t.emp.sup||'—']:(cp?[ix+1,nm,profOf(t.emp)||'—',t.emp.sup||'—']:[ix+1,nm,profOf(t.emp)||'—',payLabel(t.emp)+(t.ext?' · خارجية':'')]);
       rows.push(l.concat(c,[hrs(t.tot),t.pays?hrs(t.pm):'—',t.rate?money(t.rate):'—',t.pays?money(t.amt):'—']));
@@ -2681,7 +2682,8 @@ function gridTbl(st,x,rg,m,cp){
   if(rows.length){const gt=['','الإجمالي'].concat(Array(lead.length-2).fill(''),Array(D.length).fill(''),tot(st));gt._b=1;rows.push(gt)}
   let fc='';
   if(m){const ym=m.split('-').map(Number);D.forEach((i,k)=>{if(new Date(ym[0],ym[1]-1,i).getDay()===5){const n=lead.length+k+1;fc+='.g th:nth-child('+n+'),.g td:nth-child('+n+'){background:#ffd9a0!important;color:#6b3300!important}'}})}
-  const lg=fc?'<p style="font-size:11px;margin:4px 0"><span style="background:#ffd9a0;border:1px solid #e0a84f;padding:0 9px">&nbsp;</span> الجمعة</p>':'';
+  let _hasEst=false;try{const _pf=window.__ik.ST.c.pfix||{};Object.keys(_pf).forEach(k=>{const f=_pf[k];if(f&&f.est&&!f.restored&&m&&k.indexOf('_'+m+'-')>0)_hasEst=true})}catch(e){}
+  const lg=(fc?'<p style="font-size:11px;margin:4px 0"><span style="background:#ffd9a0;border:1px solid #e0a84f;padding:0 9px">&nbsp;</span> الجمعة</p>':'')+(_hasEst?'<p style="font-size:11px;margin:4px 0"><b>*</b> يوم مُقدّر: اتجاه بصمة ناقص استُكمل من وقت الوردية</p>':'');
   return '<style>.g{font-size:'+(cp?'8':'8.5')+'px;width:100%;min-width:0}.g th,.g td{padding:2px '+(cp?'2':'3')+'px!important;text-align:center!important}'+(cp?'.g{table-layout:fixed;font-size:6.5px!important}.g th,.g td{padding:2px 1px!important;overflow:hidden}.g td{white-space:nowrap!important}.g th{white-space:normal!important;line-height:1.15}.g th:nth-child(1),.g td:nth-child(1){width:16px}.g th:nth-child(2),.g td:nth-child(2){width:96px}.g th:nth-child(3),.g td:nth-child(3){width:62px}.g th:nth-child(4),.g td:nth-child(4){width:56px}'+D.map((d,k)=>'').join('')+'.g th:nth-child(n+5):nth-child(-n+'+(4+D.length)+'),.g td:nth-child(n+5):nth-child(-n+'+(4+D.length)+'){width:20px}.g th:nth-child('+(5+D.length)+'),.g td:nth-child('+(5+D.length)+'),.g th:nth-child('+(6+D.length)+'),.g td:nth-child('+(6+D.length)+'){width:38px}.g th:nth-child('+(7+D.length)+'),.g td:nth-child('+(7+D.length)+'){width:28px}.g th:nth-child('+(8+D.length)+'),.g td:nth-child('+(8+D.length)+'){width:42px;font-weight:700}':'')+fc+'</style>'+lg+tbl(heads,rows).replace('<table>','<table class="g" style="'+(cp?'width:100%':'min-width:'+(D.length>20?1100:700)+'px')+'">');
 }
 const kpiP=st=>'<p style="font-size:14px"><b>إجمالي الساعات: '+hrs(st.reduce((a,t)=>a+t.tot,0))+' &nbsp;|&nbsp; إجمالي الرواتب المنصرفة: '+money(st.reduce((a,t)=>a+t.amt,0))+' ريال</b></p>';

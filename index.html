@@ -1267,7 +1267,7 @@ window.claude={use:function(n){
   if(n==='user')return Promise.resolve({u:(function(){try{return sessionStorage.getItem('sess')||''}catch(e){return ''}})(),role:ROLE||'viewer'});
   return Promise.resolve(null);
 }};
-window.__ik={ST:ST,IK:window.IK};
+window.__ik={ST:ST,IK:window.IK,notifyAll:notifyAll};
 })();
 
 </script>
@@ -5989,6 +5989,8 @@ function startDb(){
     DB=r[0];DL=r[1];U=r[2];
     if(!DB){$('#netNote').textContent='حفظ البيانات يحتاج تسجيل الدخول لحسابك.';$('#netNote').hidden=false;return}
     startDb();
+    /* a saved session loads the state before these subscriptions exist, so push the loaded state to them once */
+    try{if(window.__ik&&window.__ik.notifyAll)window.__ik.notifyAll()}catch(e){}
   }catch(e){$('#netNote').textContent='تعذر تشغيل التخزين.';$('#netNote').hidden=false}
 })();
 (function(){

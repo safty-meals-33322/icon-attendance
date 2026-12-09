@@ -4468,7 +4468,7 @@ function exSplit(A,k){
  const G=(A&&A.gs)||{st:{hc:0,h:0,a:0,ot:0,ab:0,pr:0},ex:{hc:0,h:0,a:0,ot:0,ab:0,pr:0}};
  if(k==='ot')return exOtb(A);
  if(k==='cost'||k==='avgc')return '<div class="ex-note">العمالة الخارجية فقط · رواتب المعينين غير مدخلة</div>';
- if(k==='emp')return '<div class="ex-spl"><b>معينون</b> '+exNum(G.st.hc)+' <span>·</span> <b>خارجية</b> '+exNum(G.ex.hc)+'</div><div class="ex-spl"><b>مسجلون</b> '+exNum(A.reg||0)+' <span>·</span> <b>مستبعدون</b> '+exNum(A.exc||0)+'</div>';
+ if(k==='emp')return '<div class="ex-spl"><b>معينون</b> '+exNum(G.st.hc)+' <span>·</span> <b>خارجية</b> '+exNum(G.ex.hc)+'</div><div class="ex-spl" style="font-size:11px;line-height:1.45"><span style="font-size:11px;font-weight:800;color:#0b2a4a">مسجلون</span> '+exNum(A.reg||0)+' <span style="font-size:11px">·</span> <span style="font-size:11px;font-weight:800;color:#0b2a4a">مستبعدون</span> '+exNum(A.exc||0)+'</div>';
  if(k==='hrs')return '<div class="ex-spl"><b>معينون</b> '+exNum(Math.floor(G.st.h/60))+' <span>·</span> <b>خارجية</b> '+exNum(Math.floor(G.ex.h/60))+'</div>';
  if(k==='avgh')return '<div class="ex-spl"><b>الخارجية</b> '+exDec(G.ex.hc?G.ex.h/G.ex.hc:0,1)+' ساعة لكل عامل</div>';
  if(k==='abs')return '<div class="ex-spl"><b>معينون</b> '+exNum(G.st.ab)+' <span>·</span> <b>خارجية</b> '+exNum(G.ex.ab)+'</div>';

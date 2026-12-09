@@ -5,13 +5,16 @@
 #   python icon_zk_push.py            سحب ورفع (النهاردة + أمبارح)
 #   python icon_zk_push.py --dry      يعرض اللى هيت رفع من غير ما يرفع
 #   python icon_zk_push.py --check    يتأكد من القاعدة والتوكن
+#   python icon_zk_push.py --diag     تشخيص للقراءة فقط: بيقول كل صف اتقرأ من CHECKINOUT، ولكل جهاز كام، وليه اتساب، ورد السيرفر على السحب التجريبى
 #   python icon_zk_push.py --loop     يفضل شغال ويبص على طلب «اسحب دلوقتي» كل دقيقة وبيسحب لوحده كل ربع ساعة
 #   python icon_zk_push.py --force    يتخطى حد الأمان لو اليوم فيه بصمات متسجلة (مثلاً بعد سحب الصبح)
+# v2 (2026-12-09): أضيف --diag ، واللوج بقى بيطبع رد السيرفر كامل (dup / conflicts / unknown / bad)
 import json, os, sys, time, datetime, urllib.request, traceback
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 CFG = os.path.join(BASE, 'icon_zk_config.json')
 LOG = os.path.join(BASE, 'icon_zk_push.log')
+DIAG = os.path.join(BASE, 'icon_zk_diag.txt')
 DAYS_BACK = 2
 AUTO_EVERY = 15 * 60
 
@@ -48,6 +51,19 @@ def connect(mdb):
             last = e
     raise last
 
+def direction(sensor, ctype):
+    s = str(sensor or '').strip()
+    k = str(ctype or '').strip().upper()
+    if s == '101':
+        return 'I'
+    if s == '102':
+        return 'O'
+    if k in ('0', 'I', 'IN', 'CHECK-IN'):
+        return 'I'
+    if k in ('1', 'O', 'OUT', 'CHECK-OUT'):
+        return 'O'
+    return ''
+
 def read_punches(mdb, since):
     conn = connect(mdb)
     cur = conn.cursor()
@@ -71,20 +87,118 @@ def read_punches(mdb, since):
             t = datetime.datetime.fromisoformat(t)
         d = t.strftime('%Y-%m-%d')
         hm = t.strftime('%H:%M')
-        s = str(sensor or '').strip()
-        k = str(ctype or '').strip().upper()
-        if s == '101':
-            dirn = 'I'
-        elif s == '102':
-            dirn = 'O'
-        elif k in ('0', 'I', 'IN', 'CHECK-IN'):
-            dirn = 'I'
-        elif k in ('1', 'O', 'OUT', 'CHECK-OUT'):
-            dirn = 'O'
-        else:
-            dirn = ''
+        dirn = direction(sensor, ctype)
         out.setdefault(d, set()).add(code + '@' + hm + ('@' + dirn if dirn else ''))
     return {k: sorted(v) for k, v in out.items()}, unknown
+
+def read_raw(mdb, since):
+    conn = connect(mdb)
+    cur = conn.cursor()
+    cur.execute("select USERID, CHECKTIME, SENSORID, CHECKTYPE from CHECKINOUT where CHECKTIME >= ? order by CHECKTIME", since)
+    rows = cur.fetchall()
+    cur.execute("select USERID, BADGENUMBER, NAME from USERINFO")
+    info = {}
+    for r in cur.fetchall():
+        try:
+            info[int(r[0])] = (str(r[1]).strip() if r[1] is not None else '', str(r[2] or '').strip())
+        except Exception:
+            pass
+    tot = None
+    try:
+        cur.execute("select count(*), min(CHECKTIME), max(CHECKTIME) from CHECKINOUT")
+        tot = cur.fetchone()
+    except Exception as e:
+        tot = ('?', '?', str(e))
+    conn.close()
+    return rows, info, tot
+
+def diag(c):
+    out = []
+    def w(s):
+        out.append(str(s))
+    mdb = c.get('mdb', r'D:\ZKTeco\att2000.mdb')
+    w('== ICON ZK diag  ' + datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
+    w('script: icon_zk_push.py v2 (diag)')
+    w('mdb: ' + mdb)
+    if not os.path.exists(mdb):
+        w('!! الملف مش موجود')
+        return diag_out(out)
+    try:
+        st = os.stat(mdb)
+        w('mdb size=' + str(st.st_size) + '  modified=' + datetime.datetime.fromtimestamp(st.st_mtime).strftime('%Y-%m-%d %H:%M:%S'))
+    except Exception as e:
+        w('mdb stat error: ' + str(e))
+    since = (datetime.datetime.now() - datetime.timedelta(days=DAYS_BACK - 1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    w('window since=' + since.strftime('%Y-%m-%d %H:%M'))
+    try:
+        rows, info, tot = read_raw(mdb, since)
+    except Exception as e:
+        w('!! فشل قراءة القاعدة: ' + str(e))
+        return diag_out(out)
+    w('USERINFO users=' + str(len(info)))
+    w('CHECKINOUT all rows=' + str(tot[0]) + '  min=' + str(tot[1]) + '  max=' + str(tot[2]))
+    w('rows in window=' + str(len(rows)))
+    byday, bysensor, bytype, codes, dirs, nomap = {}, {}, {}, {}, {}, {}
+    for uid, t, sensor, ctype in rows:
+        try:
+            if isinstance(t, str):
+                t = datetime.datetime.fromisoformat(t)
+            d = t.strftime('%Y-%m-%d')
+            hm = t.strftime('%H:%M')
+        except Exception:
+            d, hm = '?', '?'
+        byday[d] = byday.get(d, 0) + 1
+        s = str(sensor or '').strip()
+        bysensor[s] = bysensor.get(s, 0) + 1
+        k = str(ctype or '').strip().upper()
+        bytype[k] = bytype.get(k, 0) + 1
+        try:
+            ent = info.get(int(uid))
+        except Exception:
+            ent = None
+        code = ent[0] if ent else ''
+        if not code:
+            nomap[uid] = nomap.get(uid, 0) + 1
+        dirn = direction(sensor, ctype)
+        dirs[dirn or '-'] = dirs.get(dirn or '-', 0) + 1
+        key = code or ('uid:' + str(uid))
+        codes.setdefault(d, {})
+        codes[d][key] = codes[d].get(key, 0) + 1
+    w('per day rows: ' + json.dumps(byday, ensure_ascii=False, sort_keys=True))
+    w('per SENSORID rows: ' + json.dumps(bysensor, ensure_ascii=False, sort_keys=True))
+    w('per CHECKTYPE rows: ' + json.dumps(bytype, ensure_ascii=False, sort_keys=True))
+    w('direction I/O/none: ' + json.dumps(dirs, ensure_ascii=False, sort_keys=True))
+    w('USERIDs بدون كود (مش فى USERINFO أو BADGENUMBER فاضى): ' + str(len(nomap)))
+    if nomap:
+        w('  ' + json.dumps(dict(list(nomap.items())[:15]), ensure_ascii=False))
+    for d in sorted(codes):
+        cm = codes[d]
+        w('day ' + d + ': rows=' + str(byday.get(d, 0)) + ' distinct codes=' + str(len(cm)))
+        w('  ' + ' '.join('%s(%d)' % (k, v) for k, v in sorted(cm.items())[:80]))
+    try:
+        days, unknown = read_punches(mdb, since)
+    except Exception as e:
+        w('!! read_punches failed: ' + str(e))
+        return diag_out(out)
+    w('items the script would push: ' + json.dumps({d: len(v) for d, v in days.items()}, ensure_ascii=False, sort_keys=True) + '  unmapped=' + str(unknown))
+    for d in sorted(days):
+        try:
+            r = rpc('att_punch_push', {'p_token': c['token'], 'p_date': d, 'p_items': days[d], 'p_force': False, 'p_dry': True}, c)
+            w('RPC dry ' + d + ' items=' + str(len(days[d])) + ' -> ' + json.dumps(r, ensure_ascii=False)[:1200])
+        except Exception as e:
+            w('RPC dry ' + d + ' FAILED: ' + str(e))
+    return diag_out(out)
+
+def diag_out(out):
+    txt = '\n'.join(out)
+    try:
+        with open(DIAG, 'w', encoding='utf-8') as f:
+            f.write(txt + '\n')
+        txt = txt + '\n\nمحفوظ فى: ' + DIAG
+    except Exception as e:
+        txt = txt + '\n\n(تعذر الحفظ: ' + str(e) + ')'
+    print(txt)
+    return 0
 
 def push_all(c, dry=False, force=False):
     mdb = c.get('mdb', r'D:\ZKTeco\att2000.mdb')
@@ -107,9 +221,16 @@ def push_all(c, dry=False, force=False):
             continue
         if r.get('ok'):
             total += int(r.get('added') or 0)
-            log(d + ': added=' + str(r.get('added')) + ' total=' + str(r.get('total')) + ' ver=' + str(r.get('ver')) + (' (unchanged)' if r.get('unchanged') else ''))
+            log(d + ': added=' + str(r.get('added')) + ' total=' + str(r.get('total')) + ' ver=' + str(r.get('ver'))
+                + ' dup=' + str(r.get('dup')) + ' conflicts=' + str(r.get('conflicts'))
+                + ' unknown=' + str(r.get('unknown')) + ' bad=' + str(r.get('bad'))
+                + (' (unchanged)' if r.get('unchanged') else '')
+                + (('  unknown_sample=' + json.dumps(r.get('unknown_sample'), ensure_ascii=False)) if r.get('unknown') else ''))
         elif r.get('err') == 'locked':
             log(d + ': الشهر مقفول - تم التجاهل')
+        elif r.get('err') == 'sanity':
+            log(d + ': السيرفر رفض اليوم كله (sanity) - added=' + str(r.get('added')) + ' existing=' + str(r.get('existing'))
+                + ' جرّب --force')
         else:
             log(d + ': رفض - ' + json.dumps(r, ensure_ascii=False))
     log('خلص: added=' + str(total) + ((' ; أرقام مش معروفة=' + str(unknown)) if unknown else ''))
@@ -129,6 +250,8 @@ def done(c, text, added):
 
 def main():
     c = cfg()
+    if '--diag' in sys.argv:
+        return diag(c)
     if '--check' in sys.argv:
         st = state(c)
         log('التوكن: ' + ('تمام' if st and st.get('ok') else 'مش شغال'))

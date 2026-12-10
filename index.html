@@ -3168,7 +3168,7 @@ function dayPrintBody(rows){
     +'<p style="font-size:10.5px;margin-top:2px">التكلفة = الساعات المحتسبة × سعر الساعة (الجمعة بالمضاعف). المعيّن بدون راتب محسوب.</p>';
 }
 /* ===== تقرير المتابعة اليومي — نسختان للطباعة: A تنفيذية / B فيها رسم ===== */
-function dayVariant(){try{return (new URLSearchParams(location.search).get('pv')||'a').toLowerCase()==='b'?'b':'a'}catch(e){return 'a'}}
+function dayVariant(){try{return (new URLSearchParams(location.search).get('pv')||'b').toLowerCase()==='a'?'a':'b'}catch(e){return 'b'}}
 function dayAgg(rows){
   const inside=rows.filter(r=>r.key!=='future'&&r.key!=='excluded'&&r.key!=='noatt');
   const pres=rows.filter(r=>r.key==='present'),abs=rows.filter(r=>r.key==='absent');

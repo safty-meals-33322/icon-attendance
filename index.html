@@ -5527,7 +5527,11 @@ function exAccCss(){
    +'.ex-card.acc>.ex-acc-h .ex-chev{margin-inline-start:auto;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#eef3f9;color:#0c4470;font-size:11px;line-height:1;transition:transform .18s ease;flex:0 0 auto}'
    +'.ex-card.acc.open>.ex-acc-h .ex-chev{transform:rotate(180deg)}'
    +'.ex-card.acc:not(.open)>.ex-acc-b{display:none}'
-   +'.ex-card.acc>.ex-acc-h h3{margin:0}';
+   +'.ex-card.acc>.ex-acc-h h3{margin:0}'
+   +'#exCharts{grid-template-columns:1fr!important;align-items:start}'
+   +'#exCharts .ex-card.acc{grid-column:1/-1}'
+   +'.ex-card.acc:not(.open){align-self:start;min-height:0;height:auto}'
+   +'.ex-card.acc:not(.open)>.ex-acc-h{margin:0}';
   document.head.appendChild(st);
 }
 function exAccInit(){

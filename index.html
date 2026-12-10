@@ -4655,7 +4655,7 @@ function egTickDay(ds){
 function egHM(m){m=Math.max(0,m|0);return (Math.floor(m/60)+':'+String(m%60).padStart(2,'0'))}
 function egRenderTicker(tr){
   try{if(!document.getElementById('egTickCss')){var _s=document.createElement('style');_s.id='egTickCss';
-    _s.textContent='@media(max-width:560px){#ticker{flex-wrap:wrap}#ticker .tk-lbl{order:1;flex:1 1 auto;min-width:0;padding:6px 10px;font-size:12px}#ticker .tk-ar{order:2;padding:0 8px;font-size:17px}#ticker .tk-view{order:3;flex:1 1 100%;border-top:1px solid rgba(255,255,255,.14)}#ticker .tk-track{font-size:12px;padding:6px 0}}';
+    _s.textContent='@media(max-width:560px){#ticker{flex-wrap:wrap}#ticker .tk-lbl{order:1;flex:1 1 auto;min-width:0;padding:6px 10px;font-size:12px}#ticker .tk-ar{order:2;padding:0 8px;font-size:17px}#ticker .tk-view{order:3;flex:1 1 100%;border-top:1px solid rgba(255,255,255,.14)}#ticker .tk-track{font-size:12px;padding:6px 0}#ticker .tk2 span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:1.6;padding:2px 0}}';
     document.head.appendChild(_s)}}catch(e){}
   var P=S.punchDocs||{};
   var days=Object.keys(P).filter(function(k){return k<=TODAY&&P[k]&&P[k].items&&P[k].items.length}).sort();
@@ -4668,11 +4668,14 @@ function egRenderTicker(tr){
   var line=function(lbl,x){
     return '<span data-nt="1">'+esc(lbl)+': '+esc(L2('بصموا','punched'))+' <b>'+x.punched+'</b> · '+esc(L2('حاضر','present'))+' <b>'+x.present+'</b> · '+esc(L2('غياب','absent'))+' <b>'+x.absent+'</b> · '+esc(L2('الإضافي','overtime'))+' <b>'+egHM(x.otm)+'</b> · '+esc(L2('السهر','night'))+' <b>'+x.night+'</b> '+esc(L2('ساعة','h'))+'</span>';
   };
+  var lineN=function(lbl,x){return '<span data-nt="1">'+esc(lbl)+': '+esc(L2('بصموا','punched'))+' <b>'+x.punched+'</b> · '+esc(L2('حاضر','present'))+' <b>'+x.present+'</b> · '+esc(L2('غياب','absent'))+' <b>'+x.absent+'</b></span>'};
   var it=[line(day===TODAY?L2('النهاردة','today'):dmy(day),egTickDay(day))];
   if(last&&last!==day)it.push(line(L2('آخر يوم فيه بصمات ','last day with punches ')+dmy(last),egTickDay(last)));
   if(!it.length)it.push('<span data-nt="1">'+L2('لسه مفيش بصمات','No punches yet')+'</span>');
   var narrow=(window.innerWidth||1200)<=560;
   if(narrow){
+    it=[lineN(day===TODAY?L2('النهاردة','today'):dmy(day),egTickDay(day))];
+    if(last&&last!==day)it.push(lineN(L2('آخر يوم فيه بصمات ','last day with punches ')+dmy(last),egTickDay(last)));
     var two='<div class="tk2">'+it.join('')+'</div>';
     if(tr.__egTwo!==two){tr.__egTwo=two;tr.__egOne='';tr.innerHTML=two;tr.style.animation='none'}
     return;
@@ -7798,7 +7801,7 @@ function invRecon(d){
   const x=invReconData(d);if(!d.lines.length)return '';
   const diff=x.inv-x.raw,ok=Math.abs(diff)<1&&!x.nz&&!x.ad;
   let h='<div class="card" style="margin:8px 0;border-inline-start:5px solid '+(ok?'#1f7a45':'#c2332b')+'"><div style="font-weight:700;margin-bottom:4px">مطابقة الفاتورة مع بصمات الحضور (قبل الاعتماد)</div>'
-   +'<div style="font-size:13.5px">ساعات الفاتورة (من نظام الحضور): <b>'+hrs(x.inv)+'</b> · ساعات البصمات الخام (أول بصمة إلى آخر بصمة): <b>'+hrs(x.raw)+'</b> · الفرق: <b style="color:'+(ok?'#1f7a45':'#c2332b')+'">'+(diff>0?'+':'')+hrs(Math.abs(diff)).replace(/^/,diff<0?'-':'')+'</b> ('+(x.sar>0?'+':'')+money(x.sar)+' ريال)</div>'
+   +'<div style="font-size:13.5px">ساعات الفاتورة (من نظام الحضور): <b>'+hrs(x.inv)+'</b> · ساعات البصمات الخام (أول بصمة إلى آخر بصمة): <b>'+hrs(x.raw)+'</b> · الفرق: <b style="color:'+(ok?'#1f7a45':'#c2332b')+'">'+(diff>0?'+':'')+hrs(Math.abs(diff)).replace(/^/,diff<0?'-':'')+'</b> ('+(x.sar>0?'+':'')+money(x.sar)+' '+curTxt()+')</div>'
    +'<div class="muted" style="font-size:12.5px;margin-top:4px">أيام حضور بدون ساعات (ناقص بصمة): '+x.nz+' · أيام فيها تعديل يدوي للساعات: '+x.ad+'. '+(ok?'لا فروق، الفاتورة مطابقة للبصمات.':'راجع الصفوف أدناه قبل إرسال الفاتورة للاعتماد.')+'</div>';
   if(x.rows.length)h+='<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:600">الفروق حسب العامل ('+x.rows.length+')</summary><div class="tablebox" style="margin-top:6px"><table><thead><tr><th>العامل</th><th>أيام الحضور</th><th>بدون ساعات</th><th>تعديل يدوي</th><th>ساعات البصمات</th><th>ساعات الفاتورة</th><th>الفرق</th></tr></thead><tbody>'
     +x.rows.slice(0,200).map(r=>'<tr><td>'+(hideId()?'—':esc(r.e.name)+'<small>'+esc(r.e.code)+'</small>')+'</td><td>'+r.dp+'</td><td>'+(r.z||'')+'</td><td>'+(r.a||'')+'</td><td>'+hrs(r.r1)+'</td><td>'+hrs(r.i1)+'</td><td>'+((r.i1-r.r1)<0?'-':'')+hrs(Math.abs(r.i1-r.r1))+'</td></tr>').join('')+'</tbody></table></div></details>';
@@ -8204,13 +8207,13 @@ function stmtHtml(t,m){
   var has=aj.rows.length>0||aj.auto>0;
   var payRows='<table><tbody>'+
     '<tr><th style="width:42%">نظام الحساب</th><td>'+esc(payLabel(e))+'</td></tr>'+
-    '<tr><th>سعر الساعة</th><td>'+(rate!=null&&rate!==''?money2(rate)+' ريال':'—')+'</td></tr>'+
+    '<tr><th>سعر الساعة</th><td>'+(rate!=null&&rate!==''?money2(rate)+' '+curTxt():'—')+'</td></tr>'+
     '<tr><th>الساعات المحتسبة</th><td>'+(daily?hrs(t.pm):'—')+'</td></tr>'+
-    '<tr><th>إجمالي المستحق</th><td><b>'+(daily?money2(gross)+' ريال':'—')+'</b></td></tr>'+
-    '<tr><th>المكافأة ('+aj.pct+'% من المستحق)</th><td>'+(aj.bonus?'+ '+money2(aj.bonus)+' ريال':'0.00 ريال')+'</td></tr>'+
-    '<tr><th>السلف</th><td>'+(aj.adv?'− '+money2(aj.adv)+' ريال':'0.00 ريال')+'</td></tr>'+
-    '<tr><th>الخصومات</th><td>'+(aj.ded?'− '+money2(aj.ded)+' ريال':'0.00 ريال')+'</td></tr>'+
-    '<tr><th>الصافي</th><td><b>'+((daily||has)?money2(net)+' ريال':'—')+'</b></td></tr>'+
+    '<tr><th>إجمالي المستحق</th><td><b>'+(daily?money2(gross)+' '+curTxt():'—')+'</b></td></tr>'+
+    '<tr><th>المكافأة ('+aj.pct+'% من المستحق)</th><td>'+(aj.bonus?'+ '+money2(aj.bonus)+' '+curTxt():'0.00 '+curTxt())+'</td></tr>'+
+    '<tr><th>السلف</th><td>'+(aj.adv?'− '+money2(aj.adv)+' '+curTxt():'0.00 '+curTxt())+'</td></tr>'+
+    '<tr><th>الخصومات</th><td>'+(aj.ded?'− '+money2(aj.ded)+' '+curTxt():'0.00 '+curTxt())+'</td></tr>'+
+    '<tr><th>الصافي</th><td><b>'+((daily||has)?money2(net)+' '+curTxt():'—')+'</b></td></tr>'+
     '</tbody></table>';
   var adjTbl=aj.rows.length?'<h2>تفاصيل المكافآت والسلف والخصومات</h2><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الطريقة</th><th>القيمة</th><th>المبلغ</th><th>السبب</th></tr></thead><tbody>'+aj.rows.map(function(x){
     var r=x.r,val=r.mode==='pct'?r.value+'%':(r.mode==='perday'?r.value+' / يوم'+(+r.minh?' (من '+r.minh+' ساعة)':''):money2(r.value));
@@ -8413,7 +8416,7 @@ function hsRender(){
   if(!code||!m){box.innerHTML='<div class="empty">'+SL('اختر العامل والشهر.','Pick a worker and a month.')+'</div>';if(note)note.textContent='';return}
   var d=slipData(code,m);
   if(!d){box.innerHTML='<div class="empty">'+SL('لا توجد بيانات لهذا العامل في هذا الشهر.','No data for this worker in this month.')+'</div>';if(note)note.textContent='';return}
-  if(note)note.textContent=SL('الساعات المحتسبة ','Counted hours ')+hrs(d.cntH)+SL(' · الصافي ',' · Net ')+(d.hasRate?money2(d.net)+SL(' ريال',' SAR'):SL('غير محسوب (سعر الساعة ناقص)','not calculated (hourly rate missing)'));
+  if(note)note.textContent=SL('الساعات المحتسبة ','Counted hours ')+hrs(d.cntH)+SL(' · الصافي ',' · Net ')+(d.hasRate?money2(d.net)+(LANG==='en'?' SAR':' '+curTxt()):SL('غير محسوب (سعر الساعة ناقص)','not calculated (hourly rate missing)'));
   box.innerHTML='<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><div style="background:#f6f8fb;border:1px solid #d7dee8;border-radius:10px;padding:10px;min-width:640px">'+slipSheet(d)+'</div></div>';
 }
 function slipData(code,m){
@@ -8431,7 +8434,7 @@ function slipData(code,m){
 }
 function slipSheet(d){
   var e=d.e,lg=document.querySelector('.logo'),logo=lg?lg.src:'';
-  var RTL=LANG!=='en',SAR=SL('ريال','SAR');
+  var RTL=LANG!=='en',SAR=(LANG==='en'?'SAR':curTxt());
   var td='padding:6px 8px;border:1px solid #cbd5e1;font-size:13px;word-wrap:break-word';
   var th='padding:6px 8px;border:1px solid #cbd5e1;font-size:13px;background:#e8eef5;color:#0c4470;font-weight:700;width:22%';
   var kv=function(a,b,c,f){return '<tr><th style="'+th+'">'+a+'</th><td style="'+td+'">'+b+'</td><th style="'+th+'">'+c+'</th><td style="'+td+'">'+f+'</td></tr>'};
@@ -8481,7 +8484,7 @@ function renderSlip(){
   if(!code||!m){box.innerHTML='<div class="empty">'+SL('اختر العامل والشهر.','Pick a worker and a month.')+'</div>';note.textContent='';return}
   var d=slipData(code,m);
   if(!d){box.innerHTML='<div class="empty">'+SL('لا توجد بيانات لهذا العامل في هذا الشهر.','No data for this worker in this month.')+'</div>';note.textContent='';return}
-  note.textContent='الساعات المحتسبة '+hrs(d.cntH)+' · الصافي '+(d.hasRate?money2(d.net)+' ريال':'غير محسوب (سعر الساعة ناقص)');
+  note.textContent='الساعات المحتسبة '+hrs(d.cntH)+' · الصافي '+(d.hasRate?money2(d.net)+' '+curTxt():'غير محسوب (سعر الساعة ناقص)');
   box.innerHTML='<div style="background:#f6f8fb;border:1px solid #d7dee8;border-radius:10px;padding:10px">'+slipSheet(d)+'</div>';
 }
 function printSlipDoc(d){

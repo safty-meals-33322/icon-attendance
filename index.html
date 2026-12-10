@@ -5302,7 +5302,7 @@ function exCharts(C,pr){
   const useA=A.a>0,val=o=>useA?o.a:o.h,fm=v=>useA?money(v):exDec(v,1)+' h';
   const jr=J.map(o=>({label:exLbl(o.k),v:[val(o)],tip:exLbl(o.k)+' · '+L2('التكلفة','Cost')+': '+money(o.a)+' '+sr+' · '+L2('الموظفون','Employees')+': '+o.n+' · '+L2('الساعات','Hours')+': '+hrs(o.h),attr:' data-exj="'+esc(o.k)+'"',on:EX.drill===o.k}));
   if(othJ.length)jr.push({label:L2('أخرى ('+othJ.length+' مهنة)','Others ('+othJ.length+')'),v:[othJ.reduce((a,o)=>a+val(o),0)]});
-  const c1=exCard(L2('تكلفة العمالة حسب المهنة','Labor Cost by Profession'),L2('المعونون والعمالة الخارجية منفصلين، والترتيب بالتكلفة تنازلياً','Hired and daily labor kept separate, sorted by cost')+(useA?'':' · '+L2('معروض الساعات','showing hours')),exProfSplit(C,pr),'ex-tall');
+  const c1=exCard(L2('تكلفة العمالة حسب المهنة','Labor Cost by Profession'),(EXPROF_STAFF?L2('المعونون والعمالة الخارجية منفصلين، والترتيب بالتكلفة تنازلياً','Hired and daily labor kept separate, sorted by cost'):L2('العمالة الخارجية فقط، مرتبة بالتكلفة تنازلياً','Daily labor only, sorted by cost'))+(useA?'':' · '+L2('معروض الساعات','showing hours')),exProfSplit(C,pr),'ex-tall');
   const shc=C.byShift.map(o=>({label:exShL(o.k),v:[o.h/60],on:EX.shift===o.k,tip:exShL(o.k)+' · '+L2('الساعات','Hours')+': '+hrs(o.h)+' · '+L2('الموظفون','Employees')+': '+o.n+' · '+L2('التكلفة','Cost')+': '+money(o.a)+' '+sr,attr:' data-exs="'+o.k+'" style="cursor:pointer"'}));
   const c2=exCard(L2('ساعات العمل حسب الوردية','Working Hours by Shift'),L2('اضغط على عمود لتصفية الوردية','Click a bar to filter by shift'),exCols(shc,[{n:'',c:EXN}],{pr:pr,w:pr?500:420,h:pr?190:210,b:30}));
   const PJ=pr?C.byProj.slice(0,7):C.byProj,othP=pr&&C.byProj.length>7?C.byProj.slice(7):[],useP=C.byProj.some(o=>o.a>0),vp=o=>useP?o.a:o.h;
@@ -5334,23 +5334,31 @@ function exProfRows(C){
 /* ===== تكلفة العمالة حسب المهنة — مجموعتان منفصلتان: المعينون / العمالة الخارجية ===== */
 /* نفس معادلة التكلفة بالحرف، بس مقسومة على الفئتين؛ مفيش خلط ولا متوسط مشترك */
 function exProfSum(l){return l.reduce((x,o)=>({n:x.n+o.n,h:x.h+o.h,a:x.a+o.a,ot:x.ot+o.ot,ab:x.ab+o.ab}),{n:0,h:0,a:0,ot:0,ab:0})}
+/* فلاج قسم «تكلفة العمالة حسب المهنة»: false = العمالة الخارجية بس (المطلوب دلوقتي).
+   رجّعها true (أو خلي EXPROF_STAFF=true) لما شيت الرواتب يدخل، فترجع مجموعة «المعينون» تلقائياً. */
+const EXPROF_STAFF=false;
 function exProfGroups(C){
   const srt=(a,b)=>b.a-a.a||b.h-a.h||exLbl(a.k).localeCompare(exLbl(b.k),'ar');
   const st=(C.byJobK&&C.byJobK.staff?C.byJobK.staff:[]).slice().sort(srt);
   const ex=(C.byJobK&&C.byJobK.ext?C.byJobK.ext:[]).slice().sort(srt);
-  return [{key:'staff',l:L2('المعينون','Hired staff'),list:st,tot:exProfSum(st)},{key:'ext',l:L2('العمالة الخارجية','Daily labor'),list:ex,tot:exProfSum(ex)}];
+  const g=[{key:'ext',l:L2('العمالة الخارجية','Daily labor'),list:ex,tot:exProfSum(ex)}];
+  if(EXPROF_STAFF)g.unshift({key:'staff',l:L2('المعينون','Hired staff'),list:st,tot:exProfSum(st)});
+  return g;
 }
 function exProfSplit(C,pr){
   const A=C.A,useA=A.a>0,val=o=>useA?o.a:o.h,fm=v=>useA?money(v):exDec(v,1)+' h',sr=exSar();
-  const G=exProfGroups(C),all=G.reduce((a,g)=>a.concat(g.list.map(val)),[]),mx=Math.max.apply(null,[0].concat(all));
+  const G=exProfGroups(C),multi=G.length>1,all=G.reduce((a,g)=>a.concat(g.list.map(val)),[]),mx=Math.max.apply(null,[0].concat(all));
   let h='';
   G.forEach(g=>{
     const t=g.tot;
     h+='<div style="margin:0 0 6px"><div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #e3e9f1;padding-bottom:2px;margin-bottom:2px"><span style="font-size:12px;font-weight:700;color:#0c4470">'+g.l+'</span><span style="font-size:11px;color:#566478">'+L2('مهن','trades')+': '+g.list.length+' · '+L2('الموظفون','Employees')+': '+t.n+'</span></div>';
     h+=g.list.length?exHBars(g.list.map(o=>({label:exLbl(o.k),v:[val(o)],tip:exLbl(o.k)+' · '+L2('التكلفة','Cost')+': '+money(o.a)+' '+sr+' · '+L2('الموظفون','Employees')+': '+o.n+' · '+L2('الساعات','Hours')+': '+hrs(o.h),attr:pr?'':' data-exj="'+esc(o.k)+'"',on:!pr&&EX.drill===o.k})),[{n:'',c:EXN,f:fm}],{pr:pr,mx:mx}):'<p class="ex-sub" style="margin:2px 0 4px">'+L2('لا توجد مهن في هذه المجموعة','No trades in this group')+'</p>';
-    h+='<div style="text-align:left;font-size:11.5px;font-weight:700;color:#0c4470;margin:1px 0 9px">'+L2('إجمالي المجموعة','Group total')+': '+fm(useA?t.a:t.h)+'</div></div>';
+    if(multi)h+='<div style="text-align:left;font-size:11.5px;font-weight:700;color:#0c4470;margin:1px 0 9px">'+L2('إجمالي المجموعة','Group total')+': '+fm(useA?t.a:t.h)+'</div></div>';
+    else h+='</div>';
   });
-  h+='<div style="border-top:2px solid #0c4470;padding-top:6px;display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#0f1c2b"><span>'+L2('الإجمالي الكلي','Grand total')+'</span><span>'+fm(useA?A.a:A.h)+'</span></div>';
+  const t1=G[0]?G[0].tot:{n:0,h:0,a:0};
+  h+='<div style="border-top:2px solid #0c4470;padding-top:6px;display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#0f1c2b"><span>'+(multi?L2('الإجمالي الكلي','Grand total'):L2('إجمالي العمالة الخارجية','Daily labor total'))+'</span><span>'+fm(multi?(useA?A.a:A.h):(useA?t1.a:t1.h))+'</span></div>';
+  if(!multi)h+='<div style="font-size:10.5px;color:#566478;margin-top:5px">'+L2('العمالة الخارجية فقط · رواتب المعينين غير مدخلة','External labor only · salaried staff wages not entered')+'</div>';
   return h;
 }
 function exProfTable(C,pr){
@@ -5358,15 +5366,15 @@ function exProfTable(C,pr){
   const tot=A.a>0?A.a:A.h||1;
   const ord=l=>{if(!EX.ps)return l.slice();const key=EX.ps,dir=EX.pd;return l.slice().sort((a,b)=>key==='k'?-dir*exLbl(a.k).localeCompare(exLbl(b.k),'ar'):dir*(a[key]-b[key]))};
   const line=(o,pr2)=>'<tr'+(pr?'':' class="ex-tr'+(EX.drill===o.k?' on':'')+'" data-exj="'+esc(o.k)+'" tabindex="0"')+'><td class="ex-nm nm">'+esc(exLbl(o.k))+'</td><td>'+o.n+'</td><td>'+hrs(o.h)+'</td><td>'+hrs(o.ot)+'</td><td>'+o.ab+'</td><td class="ex-b b">'+money(o.a)+'</td><td>'+money(o.n?o.a/o.n:0)+'</td><td>'+exPct((A.a>0?o.a:o.h)/tot*100)+'</td></tr>';
-  const G=exProfGroups(C);let body='',rows=[];
+  const G=exProfGroups(C),multi=G.length>1;let body='',rows=[];
   G.forEach(g=>{
     const l=ord(g.list),t=exProfSum(g.list);rows=rows.concat(l);
     body+='<tr style="background:#eef3f9;color:#0c4470;font-weight:700"><td class="ex-nm nm" colspan="8">'+g.l+' · '+L2('مهن','trades')+': '+l.length+'</td></tr>';
     body+=l.length?l.map(o=>line(o)).join(''):'<tr><td class="ex-nm nm" colspan="8" style="color:#566478">'+L2('لا توجد مهن في هذه المجموعة','No trades in this group')+'</td></tr>';
-    body+='<tr style="background:#f7f9fc;font-weight:700"><td class="ex-nm nm">'+L2('إجمالي ','Total ')+g.l+'</td><td>'+t.n+'</td><td>'+hrs(t.h)+'</td><td>'+hrs(t.ot)+'</td><td>'+t.ab+'</td><td class="ex-b b">'+money(t.a)+'</td><td>'+money(t.n?t.a/t.n:0)+'</td><td>'+exPct((A.a>0?t.a:t.h)/tot*100)+'</td></tr>';
+    if(multi)body+='<tr style="background:#f7f9fc;font-weight:700"><td class="ex-nm nm">'+L2('إجمالي ','Total ')+g.l+'</td><td>'+t.n+'</td><td>'+hrs(t.h)+'</td><td>'+hrs(t.ot)+'</td><td>'+t.ab+'</td><td class="ex-b b">'+money(t.a)+'</td><td>'+money(t.n?t.a/t.n:0)+'</td><td>'+exPct((A.a>0?t.a:t.h)/tot*100)+'</td></tr>';
   });
-  const ok=exProfSum(rows),match=Math.abs(ok.h-A.h)<0.005&&Math.abs(ok.a-A.a)<0.005;
-  const foot='<tr class="ex-tot tot"><td class="ex-nm nm">'+L2('الإجمالي الكلي','Grand total')+'</td><td>'+ok.n+'</td><td>'+hrs(ok.h)+'</td><td>'+hrs(ok.ot)+'</td><td>'+ok.ab+'</td><td class="ex-b b">'+money(ok.a)+'</td><td>'+money(ok.n?ok.a/ok.n:0)+'</td><td>100%</td></tr>';
+  const ok=exProfSum(rows),ref=multi?{h:A.h,a:A.a}:{h:(A.gs&&A.gs.ex?A.gs.ex.h:A.h),a:(A.gs&&A.gs.ex?A.gs.ex.a:A.a)},match=Math.abs(ok.h-ref.h)<0.005&&Math.abs(ok.a-ref.a)<0.005;
+  const foot='<tr class="ex-tot tot"><td class="ex-nm nm">'+(multi?L2('الإجمالي الكلي','Grand total'):L2('إجمالي العمالة الخارجية','Daily labor total'))+'</td><td>'+ok.n+'</td><td>'+hrs(ok.h)+'</td><td>'+hrs(ok.ot)+'</td><td>'+ok.ab+'</td><td class="ex-b b">'+money(ok.a)+'</td><td>'+money(ok.n?ok.a/ok.n:0)+'</td><td>100%</td></tr>';
   return{rows:rows,match:match,head:th('k',L2('الوظيفة / المهنة','Job / Profession'))+th('n',L2('عدد الموظفين','Employees'))+th('h',L2('ساعات العمل','Working hours'))+th('ot',L2('ساعات الإضافي','Overtime hrs'))+th('ab',L2('أيام الغياب','Absence days'))+th('a',L2('إجمالي التكلفة','Total cost')+' ('+exSar()+')')+th('avg',L2('متوسط التكلفة','Avg cost'))+th('sh',L2('الحصة','Share')),body:body,foot:foot};
 }
 function exEmpHead(){return[L2('م','#'),L2('الكود','Code'),L2('الاسم','Name'),L2('الوظيفة / المهنة','Job / Profession'),L2('المشروع','Project'),L2('الوردية','Shift'),L2('النظام','System'),L2('حضور','Present'),L2('غياب','Absent'),L2('إضافي','OT'),L2('ساعات العمل','Hours'),L2('التكلفة','Cost')+' ('+exSar()+')']}
@@ -5676,7 +5684,8 @@ async function exXlsx(){
     g.list.forEach(o=>PTA.push([exLbl(o.k),o.n,h2(o.h),h2(o.ot),o.ab,r2(o.a),o.n?r2(o.a/o.n):0,r2((A.a>0?o.a:o.h)/_totx*100)]));
     PTA.push([L2('إجمالي ','Total ')+g.l,t.n,h2(t.h),h2(t.ot),t.ab,r2(t.a),t.n?r2(t.a/t.n):0,r2((A.a>0?t.a:t.h)/_totx*100)]);
   });
-  PTA.push([L2('الإجمالي الكلي','Grand total'),A.n,h2(A.h),h2(A.ot),A.ab,r2(A.a),A.n?r2(A.a/A.n):0,100]);
+  const _gm=exProfGroups(C).length>1,_gr=_gm?{n:A.n,h:A.h,ot:A.ot,ab:A.ab,a:A.a}:(A.gs&&A.gs.ex?{n:A.gs.ex.hc,h:A.gs.ex.h,ot:A.gs.ex.ot,ab:A.gs.ex.ab,a:A.gs.ex.a}:{n:A.n,h:A.h,ot:A.ot,ab:A.ab,a:A.a});
+  PTA.push([(_gm?L2('الإجمالي الكلي','Grand total'):L2('إجمالي العمالة الخارجية','Daily labor total')),_gr.n,h2(_gr.h),h2(_gr.ot),_gr.ab,r2(_gr.a),_gr.n?r2(_gr.a/_gr.n):0,100]);
   add(L2('المهن','Professions'),[PTH].concat(PTA),[30,12,14,14,12,18,14,10]);
   add(L2('الورديات','Shifts'),[[L2('الوردية','Shift'),L2('عدد الموظفين','Employees'),L2('ساعات العمل','Working hours'),L2('التكلفة','Cost')+' ('+sr+')']].concat(C.byShift.map(o=>[exShL(o.k),o.n,h2(o.h),r2(o.a)]),[[L2('الإجمالي','Total'),A.n,h2(A.h),r2(A.a)]]),[22,14,16,18]);
   add(L2('المشاريع','Projects'),[[L2('المشروع','Project'),L2('عدد الموظفين','Employees'),L2('ساعات العمل','Working hours'),L2('التكلفة','Cost')+' ('+sr+')']].concat(C.byProj.map(o=>[exLbl(o.k),o.n,h2(o.h),r2(o.a)]),[[L2('الإجمالي','Total'),A.n,h2(A.h),r2(A.a)]]),[28,14,16,18]);

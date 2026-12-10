@@ -2079,6 +2079,9 @@ function renderDaily0(){
   $('#dTiles').innerHTML=tiles.map(t=>'<button class="tile" data-f="'+t[0]+'" aria-pressed="'+(S.filter===t[0])+'" style="--c:var('+t[3]+')"><b>'+t[2]+'</b><span>'+t[1]+'</span></button>').join('');
   const off=rows.length&&rows.every(r=>r.key==='holiday'||r.key==='weekend');
   $('#dBanner').innerHTML=off?'<div class="note">'+(rows[0].key==='holiday'?'اليوم إجازة رسمية':'اليوم عطلة أسبوعية')+'، لا يُحسب غياب.</div>':'';
+  const _noO=rows.filter(r=>r.key==='present'&&r.noOut);
+  const _noOext=_noO.filter(r=>r.ext).length;
+  if(_noO.length)$('#dBanner').innerHTML+='<div class="note" style="margin-top:8px;border-color:#f0c9a8;background:#fff5ec;color:#8a4b00">اليوم ناقص انصرافات: <b>'+_noO.length+'</b> موظف بدون بصمة انصراف'+(hideId()?'':' (منهم <b>'+_noOext+'</b> عمالة خارجية)')+' — ساعاتهم وتكلفتهم غير محسوبة.</div>';
   // unknown codes
   const unk=Object.keys(dayIdx[S.date]||{}).filter(c=>!empByCode[c]);
   $('#dUnknown').innerHTML=(unk.length&&!hideId())?'<div class="note">بصمات لأكواد غير مسجلة كموظفين: <b>'+unk.map(esc).join('، ')+'</b> <button class="btn sm" id="addUnk" style="margin-inline-start:8px">إضافتهم كموظفين</button></div>':'';
@@ -2086,6 +2089,8 @@ function renderDaily0(){
   $('#dTotals').innerHTML=gs.length?rowsHtml(dayTotalRows(gs)):'<tr><td colspan="7" class="empty">لا توجد بيانات.</td></tr>';
   renderReceipts();
   $('#dDash').innerHTML=dayDash(dailyRows(true));
+  try{let _dn=document.getElementById('dNoOut');if(!_dn){_dn=document.createElement('div');_dn.id='dNoOut';$('#dDash').insertAdjacentElement('afterend',_dn)}
+    _dn.innerHTML=_noO.length?'<div class="note" style="margin-top:8px">التكلفة المحسوبة للمكتملين فقط — <b>ناقصة '+(_noOext||_noO.length)+' '+(hideId()?'عامل':'عامل عمالة خارجية')+' بدون بصمة انصراف</b></div>':'';}catch(e){}
   $('#dCost').innerHTML='';
   const f=S.filter;
   const shown=rows.filter(r=>f==='all'||(f==='late'?(r.key==='present'&&r.late>0):r.key===f));

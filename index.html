@@ -37,7 +37,7 @@
   .mob1 .mjob:before{content:"· "}
   .mline{margin-top:4px;font-size:12.5px;color:var(--ink);opacity:.85;line-height:1.5}
 }
-</style></head><body class="locked">
+</style><style id="invMobCss">@media (max-width:900px){#iPrev>div{overflow-x:auto!important;-webkit-overflow-scrolling:touch}#iPrev table{min-width:620px}}</style></head><body class="locked">
 <title>ICON KSA</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
@@ -4150,7 +4150,7 @@ function invHtml(d){
   const sumq=k=>(d.daily||[]).reduce((a,x)=>a+x[k],0),TD='text-align:center;';
   const drows=(d.daily||[]).map(x=>{const dt=parseYmd(x.date),fr=dt.getDay()===5,bg=fr?'background:#ffe3b3;':'',c=v=>'<td style="'+B+TD+bg+'">'+v+'</td>';return '<tr>'+c('<b>'+dt.toLocaleDateString('en-GB',{weekday:'short'})+' '+dmy(x.date).slice(0,5)+'</b>')+c(x.b)+c(fm(x.bv))+c(x.l)+c(fm(x.lv))+c(x.d)+c(fm(x.dv))+c('<b>'+fm(x.tot)+'</b>')+'</tr>'}).join('');
   const dtot=d.daily?'<tr style="background:#eee;font-weight:700">'+['Total',sumq('b'),fm(sumq('bv')),sumq('l'),fm(sumq('lv')),sumq('d'),fm(sumq('dv')),fm(sumq('tot'))].map(v=>'<td style="'+B+TD+'">'+v+'</td>').join('')+'</tr>':'';
-  const tblHead=d.daily?'<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px"><thead><tr style="background:#7fb2e0"><th rowspan="2" style="'+B+'">Date</th><th colspan="2" style="'+B+'">Breakfast</th><th colspan="2" style="'+B+'">Lunch</th><th colspan="2" style="'+B+'">Dinner</th><th rowspan="2" style="'+B+'">Total (SAR)</th></tr><tr style="background:#7fb2e0">'+['Qty','Value (SAR)','Qty','Value (SAR)','Qty','Value (SAR)'].map(h=>'<th style="'+B+'">'+h+'</th>').join('')+'</tr></thead><tbody>':'<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:17px"><thead><tr style="background:#7fb2e0">'+[d.lo||'Occupation',d.lh||'Total Hrs',(d.lr||'Hr Rate')+' (SAR)','Total (SAR)'].map(h=>'<th style="'+B+'font-size:17px">'+h+'</th>').join('')+'</tr></thead><tbody>';
+  const tblHead=d.daily?'<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px"><thead><tr style="background:#7fb2e0"><th rowspan="2" style="'+B+'">Date</th><th colspan="2" style="'+B+'">Breakfast</th><th colspan="2" style="'+B+'">Lunch</th><th colspan="2" style="'+B+'">Dinner</th><th rowspan="2" style="'+B+'">Total (SAR)</th></tr><tr style="background:#7fb2e0">'+['Qty','Value (SAR)','Qty','Value (SAR)','Qty','Value (SAR)'].map(h=>'<th style="'+B+'">'+h+'</th>').join('')+'</tr></thead><tbody>':'<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:17px"><colgroup><col style="width:46%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup><thead><tr style="background:#7fb2e0">'+[d.lo||'Occupation',d.lh||'Total Hrs',(d.lr||'Hr Rate')+' (SAR)','Total (SAR)'].map(h=>'<th style="'+B+'font-size:17px">'+h+'</th>').join('')+'</tr></thead><tbody>';
   const sm=(lab,val,sz,bg)=>'<tr style="background:'+bg+'"><td colspan="'+(d.daily?7:3)+'" style="'+B+'font-weight:700;text-align:center;font-size:'+sz+'px">'+lab+'</td><td style="'+B+'font-weight:700;text-align:center;font-size:'+sz+'px">'+val+'</td></tr>';
   return '<div style="font-family:Arial,Tahoma,sans-serif;color:#000;background:#fff;padding:26px 30px;box-sizing:border-box;direction:ltr;max-width:794px;margin:0 auto" translate="no">'
    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><img src="'+logo+'" style="height:72px" alt=""><div style="text-align:center;flex:1"><div style="font-size:22px;font-weight:700;direction:rtl">شركة تطوير المباني الجاهزة الصناعية</div><div style="font-size:16px;font-weight:700;margin-top:4px">Tatweer <span style="font-size:13px">Prefabricated buildings company</span></div></div><div style="width:72px"></div></div>'
@@ -6963,10 +6963,10 @@ function invHtml(d){
   const rows=d.lines.map((l,i)=>{
     const bg=i%2?'background:#f6f9fc;':'';
     return '<tr style="'+bg+'">'
-      +'<td style="'+cell+'font-weight:700;color:#0f1c2b;text-align:left">'+esc(jobEn(l.job))+'</td>'
-      +'<td style="'+cell+'text-align:center">'+(d.fmtH||fh)(l.h)+'</td>'
-      +'<td style="'+cell+'text-align:center">'+fm(l.rate)+'</td>'
-      +'<td style="'+cell+'text-align:right;font-weight:700">'+fm(l.tot)+'</td></tr>';
+      +'<td style="'+cell+'font-weight:700;color:#0f1c2b;text-align:left;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.35;vertical-align:top"><div style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden">'+esc(jobEn(l.job))+'</div></td>'
+      +'<td style="'+cell+'text-align:center;white-space:nowrap;vertical-align:top">'+(d.fmtH||fh)(l.h)+'</td>'
+      +'<td style="'+cell+'text-align:center;white-space:nowrap;vertical-align:top">'+fm(l.rate)+'</td>'
+      +'<td style="'+cell+'text-align:right;font-weight:700;white-space:nowrap;vertical-align:top">'+fm(l.tot)+'</td></tr>';
   }).join('');
   const drows=(d.daily||[]).map((x,i)=>{
     const dt=parseYmd(x.date),fr=dt.getDay()===5,bg=fr?'background:#fff4e0;':(i%2?'background:#f6f9fc;':'');

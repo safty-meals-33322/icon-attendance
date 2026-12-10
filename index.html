@@ -885,6 +885,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       </div>
     </div>
     <div id="mKpi"></div>
+    <div class="card" id="egPay" style="margin:10px 0" hidden></div>
     <div id="mDash"></div>
     <div id="mJobs"></div>
     <div class="card" id="pvaBox" style="margin:10px 0"></div>
@@ -2612,7 +2613,7 @@ function monthlySummaryText(){
   const m=$('#mMonth').value,st=monthStats(m,mFilt(),mRng()),gs=monthTotals(st);
   return ['تقرير الحضور الشهري - '+m+rngTxt()].concat(gs.map(g=>'• '+SHIFT_L[g.shift]+(g.pay?' - '+PAY_L[g.pay]:'')+': '+g.n+' عامل | حضور '+g.present+' يوم | غياب '+g.absent+(g.lateM?' | تأخير '+g.lateM+' د':'')+' | ساعات '+hrs(g.worked))).join('\n');
 }
-let __mKindInit=false;function renderMonthly(){if(!__mKindInit&&S.emps&&S.emps.length){__mKindInit=true;{const k=document.getElementById('mKind');if(k)k.value='all'}}const __r=renderMonthly0();try{window.__laborMonthly&&window.__laborMonthly()}catch(e){console.error(e)}return __r}
+let __mKindInit=false;function renderMonthly(){if(!__mKindInit&&S.emps&&S.emps.length){__mKindInit=true;{const k=document.getElementById('mKind');if(k)k.value='all'}}const __r=renderMonthly0();try{window.__laborMonthly&&window.__laborMonthly()}catch(e){console.error(e)}try{renderEgPay()}catch(e){console.error(e)}return __r}
 function renderMonthly0(){
   const m=$('#mMonth').value;if(!m)return;
   {const el=$('#mSup'),cur=el.value,ks=Array.from(new Set(S.emps.map(e=>e.sup||'غير محدد'))).sort((a,b)=>a==='غير محدد'?1:b==='غير محدد'?-1:a.localeCompare(b,'ar')),h='<option value="">الكل</option>'+ks.map(k=>'<option value="'+esc(k)+'">'+esc(k)+'</option>').join('');if(el.dataset.k!==h){el.innerHTML=h;el.dataset.k=h;el.value=ks.indexOf(cur)>=0?cur:''}}
@@ -2622,6 +2623,93 @@ function renderMonthly0(){
   $('#mBody').innerHTML=st.length?st.map((t,i)=>'<tr><td>'+(i+1)+'</td><td>'+(hideId()?'—':esc(t.emp.name)+'<small>'+esc(t.emp.code)+'</small>')+(isExcl(t.emp)?' '+exclBadge(t.emp):'')+(houseOn(t.emp)?' '+houseBadge(t.emp):'')+'</td><td>'+esc(entName(t.emp))+'</td><td>'+(shiftOf(t.emp)==='2'?'الثانية':'الأولى')+'</td><td>'+esc(payLabel(t.emp))+'</td><td>'+t.present+'</td><td'+(t.absent?' class="warn"':'')+'>'+t.absent+'</td><td>'+(t.leave||0)+'</td><td>'+(t.sick||0)+'</td><td>'+(t.mission||0)+'</td><td>'+(t.travel||0)+'</td><td>'+t.lateN+'</td><td>'+t.lateM+'</td><td>'+(t.ext?'—':hrs(t.ot))+'</td><td>'+hrs(t.worked)+'</td><td>'+(t.ext?hrs(t.hrs):'—')+'</td><td>'+(t.ext?hrs(t.wh):'—')+'</td></tr>').join('')
     :'<tr><td colspan="17" class="empty">أضف الموظفين واستورد البصمات ليظهر الملخص الشهري.</td></tr>';
 }
+
+
+/* ---------- EGYPT PAYROLL (يومية + سهر) ---------- */
+(function(){var st=document.createElement('style');st.textContent='#egPay .tablebox{overflow-x:auto}#egPay table th,#egPay table td{padding:5px 4px;font-size:12px;white-space:nowrap}#egPay table th{font-size:10.5px;padding:6px 7px}#egPay table td:nth-child(2){white-space:normal;min-width:130px}#egPay table td:nth-child(13){white-space:normal;font-size:11px}';document.head.appendChild(st)})();
+var EG_IN=450, EG_OUT=960, EG_NIGHT=990;   /* 07:30 / 16:00 / 16:30 */
+function egMin(t){var p=String(t||'').split(':');if(p.length<2)return null;var h=+p[0],m=+p[1];if(isNaN(h)||isNaN(m))return null;return h*60+m}
+function egPayRows(m){
+  var days=monthDays(m), out=[];
+  activeEmps().forEach(function(e){
+    if(e.excl)return;
+    var dr=+e.drate||0, nr=+e.nrate||0, nd=0, dayAmt=0, nh=0, namt=0, miss=0, oo=0, first=null, last=null;
+    days.forEach(function(ds){
+      var it=((S.punchDocs||{})[ds]||{}).items||[], ins=[], outs=[];
+      for(var i=0;i<it.length;i++){
+        var p=String(it[i]).split('@');
+        if(p[0]!==String(e.code))continue;
+        var t=egMin(p[1]); if(t==null)continue;
+        if(p[2]==='O')outs.push(t); else if(p[2]==='I')ins.push(t);
+      }
+      if(!ins.length&&!outs.length)return;
+      if(ins.length){nd++;dayAmt+=dr;var f=Math.min.apply(null,ins);if(first==null||f<first)first=f;}
+      if(outs.length){
+        var o=Math.max.apply(null,outs);if(last==null||o>last)last=o;
+        if(ins.length){var h=Math.floor((o-EG_NIGHT)/60);if(h>0){nh+=h;namt+=h*nr;}}
+        else oo++;
+      } else if(ins.length) miss++;
+    });
+    out.push({e:e,dr:dr,nr:nr,nd:nd,dayAmt:dayAmt,nh:nh,namt:namt,miss:miss,oo:oo,tot:dayAmt+namt});
+  });
+  out.sort(function(a,b){var x=String(a.e.code||''),y=String(b.e.code||'');return x.localeCompare(y,'en',{numeric:true})||String(a.e.name).localeCompare(String(b.e.name),'ar')});
+  return out;
+}
+function renderEgPay(){
+  var box=document.getElementById('egPay'); if(!box)return;
+  if(typeof COID==='undefined'||COID!=='eg'){box.hidden=true;box.innerHTML='';return}
+  var m=(document.getElementById('mMonth')||{}).value; if(!m)return;
+  var rows=egPayRows(m);
+  if(!rows.length){box.hidden=true;box.innerHTML='';return}
+  box.hidden=false;
+  var T={n:rows.length,nd:0,dayAmt:0,nh:0,namt:0,miss:0,oo:0,tot:0};
+  rows.forEach(function(r){T.nd+=r.nd;T.dayAmt+=r.dayAmt;T.nh+=r.nh;T.namt+=r.namt;T.miss+=r.miss;T.oo+=r.oo;T.tot+=r.tot});
+  var chip=function(l,v,w){return '<div style="background:#f3f6fb;border:1px solid #dbe3ef;border-radius:10px;padding:8px 12px;min-width:96px"><div style="font-size:11.5px;color:#5a6a85;margin-bottom:2px">'+l+'</div><div style="font-size:15px;font-weight:800;color:'+(w?'#b42318':'#0f2f5c')+'">'+v+'</div></div>'};
+  var h='<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;margin-bottom:10px">'
+    +'<h2 style="margin:0;font-size:17px">حساب اليومية والسهر — ICON Egypt</h2>'
+    +'<span class="muted" style="font-size:12.5px">الشيفت 7:30 – 16:00 · السهر يبدأ بعد 16:30 · '+esc(m)+'</span></div>';
+  h+='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">'
+    +chip('عدد العمال',T.n)
+    +chip('أيام الحضور',T.nd)
+    +chip('إجمالي اليوميات',money(T.dayAmt)+' ج')
+    +chip('ساعات السهر',(Math.round(T.nh*100)/100).toFixed(2))
+    +chip('إجمالي السهر',money(T.namt)+' ج')
+    +chip('الإجمالي العام',money(T.tot)+' ج')
+    +(T.miss||T.oo?chip('بصمات ناقصة',(T.miss+T.oo)+' يوم',1):'')
+    +'</div>';
+  var body=rows.map(function(r,i){
+    var note='';
+    if(r.miss&&r.oo)note='<span class="warn">بصمة ناقصة: '+r.miss+' · خروج بدون دخول: '+r.oo+'</span>';
+    else if(r.miss)note='<span class="warn">بصمة ناقصة (دخول بدون خروج): '+r.miss+'</span>';
+    else if(r.oo)note='<span class="warn">خروج بدون دخول (خارج الإجمالي): '+r.oo+'</span>';
+    else note='<span class="muted">—</span>';
+    return '<tr>'
+      +'<td>'+(i+1)+'</td>'
+      +'<td>'+esc(r.e.name)+'</td>'
+      +'<td>'+esc(r.e.code||'')+'</td>'
+      +'<td>'+esc(r.e.proj||'')+'</td>'
+      +'<td>'+esc(r.e.dept||'')+'</td>'
+      +'<td>'+money(r.dr)+'</td>'
+      +'<td>'+money(r.nr)+'</td>'
+      +'<td>'+r.nd+'</td>'
+      +'<td>'+money(r.dayAmt)+'</td>'
+      +'<td>'+((Math.round(r.nh*100)/100).toFixed(2))+'</td>'
+      +'<td>'+money(r.namt)+'</td>'
+      +'<td style="font-weight:800">'+money(r.tot)+'</td>'
+      +'<td style="font-size:12px">'+note+'</td>'
+      +'</tr>';
+  }).join('');
+  h+='<div class="tablebox" style="overflow-x:auto;max-width:100%"><table style="width:100%;min-width:820px"><thead><tr>'
+    +'<th>م</th><th>العامل</th><th>الكود</th><th>الشركة</th><th>القسم</th>'
+    +'<th>اليومية</th><th>سهر/ساعة</th><th>أيام</th><th>اليوميات</th>'
+    +'<th>ساعات السهر</th><th>قيمة السهر</th><th>الإجمالي</th><th>تنبيه</th>'
+    +'</tr></thead><tbody>'+body
+    +'<tr style="background:#eef3fa;font-weight:800"><td colspan="7">الإجمالي</td><td>'+T.nd+'</td><td>'+money(T.dayAmt)+'</td><td>'+(Math.round(T.nh*100)/100).toFixed(2)+'</td><td>'+money(T.namt)+'</td><td>'+money(T.tot)+'</td><td></td></tr>'
+    +'</tbody></table></div>';
+  h+='<p class="muted" style="font-size:12.5px">يوم فيه بصمة دخول = اليومية كاملة (بدون خصم تأخير). السهر = الساعات الكاملة بعد 16:30 (الكسر بيتلغي) × سعر ساعة السهر، والخروج 16:30 أو أقل = صفر سهر. دخول بدون خروج = يومية بدون سهر + «محتاج مراجعة». خروج بدون دخول = لا يُحسب ويبقى للمراجعة.</p>';
+  box.innerHTML=h;
+}
+window.__egPayRows=egPayRows;
 
 /* ---------- SETUP ---------- */
 function renderSetup(){
@@ -8755,7 +8843,9 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
     try{
       if(document.title.indexOf('ICON KSA')>=0) document.title=document.title.split('ICON KSA').join(BR);
       var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n,list=[];
-      while((n=w.nextNode())){ if(n.nodeValue&&n.nodeValue.indexOf('ICON KSA')>=0) list.push(n); }
+      var SKIP={coPick:1,lgCos:1,coSwitch:1,brandLogos:1};
+      function skipNode(x){var p=x.parentNode;while(p&&p.nodeType===1){if(SKIP[p.id])return true;p=p.parentNode}return false}
+      while((n=w.nextNode())){ if(n.nodeValue&&n.nodeValue.indexOf('ICON KSA')>=0&&!skipNode(n)) list.push(n); }
       for(var i=0;i<list.length;i++) list[i].nodeValue=list[i].nodeValue.split('ICON KSA').join(BR);
     }catch(e){}
   }

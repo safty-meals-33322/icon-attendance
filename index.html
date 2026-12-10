@@ -24,10 +24,6 @@
   #dTbl td,#wDayTbl td{display:none;border:0;padding:0;background:none;font-size:13.5px}
   #dTbl td:nth-child(1),#wDayTbl td:nth-child(1){display:block;white-space:normal;max-width:100%;overflow-wrap:anywhere}
   #dTbl td:nth-child(8){display:block;margin-top:6px}
-  .adjw{display:none}
-  #dTbl tr.open .adjw{display:block}
-  #dTbl tr{cursor:pointer}
-  #dTbl tr.open{background:var(--surface2,#f6f8fb)}
   #dTbl .nmc,#wDayTbl .dnm{display:none}
   .mob{display:block}
   .mob1{display:block;line-height:1.45;font-size:14px;overflow-wrap:anywhere;word-break:break-word}
@@ -2142,7 +2138,7 @@ function renderDaily0(){
     const _mob='<div class="mob"><div class="mob1">'+_nm+' <span class="mjob">'+esc(profOf(r.emp))+'</span></div><div class="mline">'+_st+' حضور '+_inT+' · انصراف '+_outT+(_hrT!=='—'?' · ساعات '+_hrT:'')+'</div></div>';
     return '<tr><td><div class="nmc">'+_nm+'<small>'+esc(r.emp.code)+(r.ext?' · عمالة خارجية':'')+'</small>'+(isExcl(r.emp)?' '+exclBadge(r.emp):'')+(houseOn(r.emp)?' '+houseBadge(r.emp):'')+'</div>'+_mob+'</td><td>'+esc(profOf(r.emp))+'</td><td>'+esc(shiftShort(r.emp))+'</td>'+
       '<td>'+_st+'</td><td>'+fmt(r.in)+'</td><td>'+fmt(r.out)+'</td>'+
-      '<td'+(r.late?' class="warn"':'')+'>'+(r.late?r.late+' د':'—')+'</td><td><div class="exc">'+(extra.length?extra.map((x,i)=>(i?'<span class="sep"> · </span>':'')+x).join(''):'<span class="excnull">—</span>')+'</div>'+(r.key==='future'?'':'<div class="adjw">'+adjBox(r)+'</div>')+'</td></tr>';
+      '<td'+(r.late?' class="warn"':'')+'>'+(r.late?r.late+' د':'—')+'</td><td><div class="exc">'+(extra.length?extra.map((x,i)=>(i?'<span class="sep"> · </span>':'')+x).join(''):'<span class="excnull">—</span>')+'</div>'+(r.key==='future'?'':adjBox(r))+'</td></tr>';
   }).join('');
 }
 /* ملخص اليوم: قسمان مستقلان عن مفتاح الفئة — المعينون إجماليات فقط، والعمالة الخارجية بالتفصيل حسب المهنة، والضغط على الإجمالي يعرض الأسماء */
@@ -7656,16 +7652,6 @@ function addFixBtns(){
   }catch(e){window.__e4=String(e)}
 }
 (function(){var b=document.getElementById('dBody');if(!b)return;new MutationObserver(addFixBtns).observe(b,{childList:true});addFixBtns()})();
-/* موبايل: الضغط على صف تقرير اليوم يفتح/يقفل خانة الساعات والتعديل بدل الزرارين */
-(function(){var b=document.getElementById('dBody');if(!b)return;
-  b.addEventListener('click',function(ev){
-    if(window.innerWidth>900)return;
-    var t=ev.target; if(!t||!t.closest)return;
-    if(t.closest('.adjw')||t.closest('button,a,input,select,textarea,label'))return;
-    var tr=t.closest('tr'); if(!tr||!tr.querySelector('.mob'))return;
-    tr.classList.toggle('open');
-  });
-})();
 (function(){var g=null;try{g=sessionStorage.getItem('goDay');sessionStorage.removeItem('goDay')}catch(e){}
   if(g){var t=0,iv=setInterval(function(){t++;var d=document.getElementById('dDate');if(d&&!document.body.classList.contains('locked')&&S.emps.length){d.value=g;d.dispatchEvent(new Event('change',{bubbles:true}));clearInterval(iv)}if(t>40)clearInterval(iv)},400)}})();
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-pfix]');if(!b)return;ev.preventDefault();openFix(b.getAttribute('data-pfix'),S.date)});

@@ -1885,7 +1885,10 @@ const REG_N=()=>(S.emps||[]).length, EXC_N=()=>(S.emps||[]).filter(e=>isExcl(e))
 const VOC_STYLE='display:flex;flex-wrap:wrap;gap:9px;align-items:center;font-size:12.5px;margin:8px 0;padding:7px 11px;border:1px solid #d7dee8;border-radius:9px;background:#f6f8fc;color:#33415c';
 function vocabStrip(inN,inLbl,extra,excN){
   const b=s=>'<b style="color:#0c4470">'+s+'</b>',sep='<span style="opacity:.4">|</span>';
-  return '<div class="vocab" style="'+VOC_STYLE+'">'+b(L2('المسجلون','Registered'))+' '+REG_N()+sep+b(L2(inLbl||'داخل الفترة','In period'))+' '+inN+sep+b(L2('المستبعدون','Excluded'))+' '+(excN==null?EXC_N():excN)+(extra?sep+extra:'')+'</div>';
+  let _m='all';try{_m=(typeof dMode==='function')?dMode():'all'}catch(e){}
+  const _list=(S.emps||[]).filter(e=>_m==='all'||(_m==='ext')===(e.kind==='ext'));
+  const _reg=_list.length,_exc=(excN==null?_list.filter(e=>isExcl(e)).length:excN);
+  return '<div class="vocab" style="'+VOC_STYLE+'">'+b(L2('المسجلون','Registered'))+' '+_reg+sep+b(L2(inLbl||'داخل الفترة','In period'))+' '+inN+sep+b(L2('المستبعدون','Excluded'))+' '+_exc+(extra?sep+extra:'')+'</div>';
 }
 
 /* ---------- shifts / pay systems / totals ---------- */
@@ -7667,7 +7670,7 @@ function box(id,before){var el=document.getElementById(id);if(!el){el=document.c
 function kp(l,v,col){return '<div class="kpi" style="border-inline-start:4px solid '+col+'"><small>'+l+'</small><b>'+v+'</b></div>'}
 function hide(el,h){if(el)el.style.display=h?'none':''}
 window.__laborDaily=function(){
-  var ext=(S.dKind||'staff')==='ext';
+  var ext=false;
   var tiles=document.getElementById('dTiles'),tb=document.getElementById('dBody').closest('.tablebox'),unk=document.getElementById('dUnknown');
   var lb=box('dLabor',tiles);
   [tiles,tb,unk].forEach(function(e){hide(e,ext)});

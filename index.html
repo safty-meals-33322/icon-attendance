@@ -925,6 +925,11 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       </div>
       <div id="egImpPrev" style="margin-top:12px"></div>
     </div>
+    <div class="card" id="egReviewCard" style="margin-bottom:10px">
+      <h3 style="margin:0 0 8px;font-size:15px">محتاجة مراجعة</h3>
+      <div id="egReview"></div>
+      <style>@media(max-width:560px){#egReview table{width:100%!important;min-width:0!important;table-layout:fixed}#egReview th:nth-child(4),#egReview td:nth-child(4){display:none}#egReview th,#egReview td{padding:5px 3px;font-size:11px;white-space:normal!important;word-break:break-word}#egReview th:nth-child(1),#egReview td:nth-child(1){width:64px}#egReview th:nth-child(2),#egReview td:nth-child(2){width:42px}}</style>
+    </div>
     <div class="card"><h3 style="margin:0 0 8px;font-size:15px">سجل الاستيراد</h3><div id="egImpLog"></div></div>
     <style>@media(max-width:560px){table.egDaysTbl th:nth-child(4),table.egDaysTbl td:nth-child(4),table.egDaysTbl th:nth-child(5),table.egDaysTbl td:nth-child(5){display:none}table.egDaysTbl{width:100%!important;min-width:0!important;table-layout:fixed}table.egDaysTbl th,table.egDaysTbl td{padding:5px 3px;font-size:11px;white-space:normal!important}}</style>
   </section>
@@ -936,6 +941,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
         <span class="muted" style="font-size:12px">الشيفت 7:30 – 16:00 · السهر بالساعات الكاملة بعد 16:30</span>
       </div>
     </div>
+    <div class="card" id="egRevMini" style="margin:10px 0" hidden></div>
     <div class="card" id="egPay" style="margin:10px 0"></div>
   </section>
   <section class="panel" id="p-monthly" hidden>
@@ -2786,6 +2792,7 @@ function renderEgPay(){
     +'</tbody></table></div>';
   h+='<p class="muted" style="font-size:12.5px">يوم فيه بصمة دخول = اليومية كاملة (بدون خصم تأخير). السهر = الساعات الكاملة بعد 16:30 (الكسر بيتلغي) × سعر ساعة السهر، والخروج 16:30 أو أقل = صفر سهر. دخول بدون خروج = يومية بدون سهر + «محتاج مراجعة». خروج بدون دخول = لا يُحسب ويبقى للمراجعة.</p>';
   box.innerHTML=h;
+  try{egReviewRender()}catch(e){}
 }
 window.__egPayRows=egPayRows;
 
@@ -3098,6 +3105,18 @@ function egDedupe(list){
   });
   return {list:out,removed:removed};
 }
+function egEarlyShift(list){
+  /* قاعدة 05:00 (أحمد): أي بصمة قبل 05:00 تتحسب خروج لليوم السابق مش دخول */
+  var out=[],moved=0;
+  list.forEach(function(p){
+    if(String(p.hm)<'05:00'){
+      var d=new Date(p.date+'T00:00:00');d.setDate(d.getDate()-1);
+      out.push({code:p.code,date:d.getFullYear()+'-'+egPad2(d.getMonth()+1)+'-'+egPad2(d.getDate()),hm:p.hm,type:'O',moved:true});
+      moved++;
+    }else out.push(p);
+  });
+  return {list:out,moved:moved};
+}
 function egParseAny(file){
   return new Promise(function(res,rej){
     var fr=new FileReader();
@@ -3152,6 +3171,7 @@ function egImpPreview(){
     +chip('موظفين مطابقين',known)
     +chip('أكواد غير معروفة',unknown.length,unknown.length)
     +chip('مكرر بالفعل',dup)
+    +chip('مترحّل لليوم السابق',(d.meta&&d.meta.moved)||0,((d.meta&&d.meta.moved)||0)>0)
     +chip('أيام',ds.length)
     +'</div>';
   h+='<div class="muted" style="font-size:12.5px;margin-bottom:8px">الفترة: '+(ds.length?ds[0]+' → '+ds[ds.length-1]:'—')+' · الملف: '+esc(d.meta.name)+(d.meta.bad?' · صفوف مرفوضة: '+d.meta.bad:'')+(d.meta.removed?' · متكرر أقل من 60 ثانية: '+d.meta.removed:'')+'</div>';
@@ -3192,12 +3212,19 @@ async function egImpCommit(){
   st.log.unshift({at:new Date().toISOString(),file:d.meta.name,fmt:d.meta.fmt,total:d.rows.length,added:added,dup:dup,from:(Object.keys(byDate).sort()[0]||''),to:(Object.keys(byDate).sort().pop()||''),by:(typeof userName==='function'?userName():'')});
   st.log=st.log.slice(0,40);
   try{await safe(function(){return DB.doc('settings/egImpLog').set({log:st.log})})}catch(e){console.warn(e)}
+  try{var _T=window.__ik&&window.__ik.ST;if(_T){_T.d['settings/egImpLog']={log:st.log};_T.c.settings=_T.c.settings||{};_T.c.settings.egImpLog={log:st.log}}}catch(e){}
   EGIMP={file:null,rows:[],meta:null,ready:false};
   var box=document.getElementById('egImpPrev');
   if(box)box.innerHTML='<div style="background:#eefaf1;border:1px solid #b7e2c3;border-radius:10px;padding:10px;font-size:13px"><b>تم الاستيراد.</b> جديد: '+added+' · مكرر: '+dup+' · أيام: '+Object.keys(byDate).length+'</div>';
-  try{renderDaily();renderMonthly();renderEgPay();egImpLog()}catch(e){}
+  try{renderDaily();renderMonthly();renderEgPay();egImpLog();egReviewRender()}catch(e){}
 }
-function egImpState(){if(!S.egImp)S.egImp={log:[]};if(!S.egImp.log)S.egImp.log=[];return S.egImp}
+function egImpState(){
+  try{var T=window.__ik&&window.__ik.ST;
+    var a=T&&T.d&&T.d['settings/egImpLog'];
+    if(!a||!Array.isArray(a.log))a=(T&&T.c&&T.c.settings&&T.c.settings.egImpLog)||null;
+    if(a&&Array.isArray(a.log))S.egImp={log:a.log};
+  }catch(e){}
+  if(!S.egImp)S.egImp={log:[]};if(!S.egImp.log)S.egImp.log=[];return S.egImp}
 try{DB.doc('settings/egImpLog').onSnapshot(function(sn){S.egImp={log:(sn&&sn.exists&&(sn.data()||{}).log)||[]};try{egImpLog()}catch(e){}},function(){})}catch(e){}
 function egImpLog(){
   var box=document.getElementById('egImpLog');if(!box)return;
@@ -3211,6 +3238,8 @@ document.addEventListener('click',function(e){
   if(t.id==='egImpPick'){var f=document.getElementById('egImpFile');if(f)f.click();return}
   if(t.id==='egImpCancel'){EGIMP={file:null,rows:[],meta:null,ready:false};var b=document.getElementById('egImpPrev');if(b)b.innerHTML='';return}
   if(t.id==='egImpGo'){egImpCommit();return}
+  if(t.id==='egRevGo'){try{setTab('egimp')}catch(e){};var el=document.getElementById('egReviewCard');if(el&&el.scrollIntoView)el.scrollIntoView({block:'start'});return}
+  if(t.getAttribute&&t.getAttribute('data-egrf')){EGRF=t.getAttribute('data-egrf');egReviewRender();return}
 });
 document.addEventListener('change',function(e){
   if(!e.target||e.target.id!=='egImpFile')return;
@@ -3219,11 +3248,69 @@ document.addEventListener('change',function(e){
   if(box)box.innerHTML='<div class="muted">جاري قراءة الملف…</div>';
   egParseAny(f).then(function(r){
     var dd=egDedupe(r.list);
-    EGIMP={file:f,rows:dd.list,meta:{name:f.name,fmt:r.fmt,bad:r.bad||0,removed:dd.removed},ready:true};
+    var es=egEarlyShift(dd.list);
+    EGIMP={file:f,rows:es.list,meta:{name:f.name,fmt:r.fmt,bad:r.bad||0,removed:dd.removed,moved:es.moved},ready:true};
     egImpPreview();
   }).catch(function(){if(box)box.innerHTML='<div style="color:#b42318;font-weight:700">مش قادر أقرا الملف. اتأكد إنه ملف بصمات من الماكينة.</div>'});
 });
 window.__egImp={parse:egParseAny,preview:egImpPreview,commit:egImpCommit};
+/* ---------- محتاجة مراجعة ---------- */
+var EGRF='mid';
+function egReviewRows(){
+  if(typeof COID!=='undefined'&&COID!=='eg')return [];
+  var out=[],emps={};activeEmps().forEach(function(e){emps[String(e.code)]=e});
+  var days=Object.keys(S.punchDocs||{}).sort();
+  days.forEach(function(ds){
+    var it=((S.punchDocs||{})[ds]||{}).items||[],by={};
+    it.forEach(function(x){var p=String(x).split('@');(by[p[0]]=by[p[0]]||[]).push({hm:p[1],t:p[2]})});
+    Object.keys(by).forEach(function(code){
+      var ps=by[code].sort(function(a,b){return a.hm<b.hm?-1:(a.hm>b.hm?1:0)});
+      var ins=ps.filter(function(p){return p.t==='I'}),outs=ps.filter(function(p){return p.t==='O'});
+      var nm=(emps[code]&&emps[code].name)||'—';
+      var pl=ps.map(function(p){return p.hm+(p.t==='I'?' د':' خ')}).join(' · ');
+      var o={d:ds,code:code,name:nm,p:pl};
+      if(ps.length>=3)out.push({d:o.d,code:o.code,name:o.name,p:o.p,k:'multi',r:'أكثر من بصمتين في اليوم'});
+      else if(!ins.length)out.push({d:o.d,code:o.code,name:o.name,p:o.p,k:'oo',r:'خروج بدون دخول'});
+      else if(outs.some(function(x){return x.hm<'05:00'}))out.push({d:o.d,code:o.code,name:o.name,p:o.p,k:'mid',r:'خروج بعد منتصف الليل (مترحّل لليوم السابق)'});
+      else if(!outs.length)out.push({d:o.d,code:o.code,name:o.name,p:o.p,k:'one',r:(ins.length===1?'بصمة واحدة في اليوم':'دخول بدون خروج')});
+    });
+  });
+  return out;
+}
+function egReviewRender(){
+  var mini=document.getElementById('egRevMini'),box=document.getElementById('egReview');
+  var eg=(typeof COID!=='undefined'&&COID==='eg');
+  var rows=eg?egReviewRows():[];
+  var C={mid:0,one:0,oo:0,multi:0};rows.forEach(function(r){C[r.k]=(C[r.k]||0)+1});
+  if(mini){
+    if(!eg||!rows.length){mini.hidden=true;mini.innerHTML=''}
+    else{
+      mini.hidden=false;
+      mini.innerHTML='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
+        +'<div style="font-weight:800;font-size:14.5px;color:#b42318">'+rows.length+' حالة محتاجة مراجعة</div>'
+        +'<div class="muted" style="font-size:12.5px">خروج بعد منتصف الليل: '+C.mid+' · بصمة واحدة: '+C.one+' · خروج بدون دخول: '+C.oo+(C.multi?' · أكثر من بصمتين: '+C.multi:'')+'</div>'
+        +'<button class="btn sm" type="button" id="egRevGo">اعرض القائمة</button></div>';
+    }
+  }
+  if(!box)return;
+  if(!eg||!rows.length){box.innerHTML='<div class="muted" style="font-size:12.5px">مفيش حالات محتاجة مراجعة.</div>';return}
+  var chip=function(k,l,w){var on=(EGRF===k);return '<button class="btn sm" type="button" data-egrf="'+k+'" style="'+(on?'background:#0f2f5c;color:#fff;border-color:#0f2f5c':'')+'">'+l+' ('+(w||0)+')</button>'};
+  var show=(EGRF==='all')?rows:rows.filter(function(r){return r.k===EGRF});
+  var h='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">'
+    +chip('mid','خروج بعد منتصف الليل',C.mid)
+    +chip('one','بصمة واحدة',C.one)
+    +chip('oo','خروج بدون دخول',C.oo)
+    +chip('multi','أكثر من بصمتين',C.multi)
+    +chip('all','الكل',rows.length)
+    +'</div>';
+  if(!show.length){box.innerHTML=h+'<div class="muted" style="font-size:12.5px">مفيش حالات في التصنيف ده.</div>';return}
+  h+='<div class="tablebox" style="max-height:320px;overflow:auto"><table style="font-size:12px;width:100%"><thead><tr><th>اليوم</th><th>الكود</th><th>الاسم</th><th>البصمات</th><th>السبب</th></tr></thead><tbody>'
+    +show.slice(0,400).map(function(r){return '<tr><td>'+esc(r.d)+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.p)+'</td><td><span class="warn">'+esc(r.r)+'</span></td></tr>'}).join('')
+    +'</tbody></table></div>';
+  if(show.length>400)h+='<div class="muted" style="font-size:12px;margin-top:6px">معروض أول 400 من '+show.length+'.</div>';
+  box.innerHTML=h;
+}
+window.__egReview=egReviewRows;
 
 /* ---------- SETUP ---------- */
 function renderSetup(){
@@ -3332,7 +3419,7 @@ function setTab(t){
   try{if(t==='center')renderCtl()}catch(e){}
   try{if(t==='dash')renderDash()}catch(e){console.error(e)}
   try{if(t==='egpay')renderEgPay()}catch(e){console.error(e)}
-  try{if(t==='egimp')egImpLog()}catch(e){}
+  try{if(t==='egimp'){egImpLog();egReviewRender()}}catch(e){}
 }
 $('#tabs').addEventListener('click',e=>{
   const g=e.target.closest('button[data-grp]');

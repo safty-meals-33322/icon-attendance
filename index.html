@@ -8746,6 +8746,24 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
   },true);
 })();
 </script>
+<script>
+(function(){
+  var cur='sa';try{cur=localStorage.getItem('icon_co')||'sa'}catch(e){}
+  if(cur!=='eg')return;
+  var BR='ICON Egypt';
+  function fix(){
+    try{
+      if(document.title.indexOf('ICON KSA')>=0) document.title=document.title.split('ICON KSA').join(BR);
+      var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n,list=[];
+      while((n=w.nextNode())){ if(n.nodeValue&&n.nodeValue.indexOf('ICON KSA')>=0) list.push(n); }
+      for(var i=0;i<list.length;i++) list[i].nodeValue=list[i].nodeValue.split('ICON KSA').join(BR);
+    }catch(e){}
+  }
+  fix();
+  var t=null;
+  try{ new MutationObserver(function(){ if(t)return; t=setTimeout(function(){t=null;fix()},150); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+})();
+</script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){

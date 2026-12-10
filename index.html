@@ -442,6 +442,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
           <div class="esec">
             <div class="esh">البيانات الأساسية</div>
             <div class="egrid">
+              <div class="field"><label for="eCode">كود البصمة (رقم الموظف على الماكينة)</label><input id="eCode" inputmode="numeric"></div>
               <div class="field"><label for="eName">الاسم</label><input id="eName"></div>
               <div class="field"><label for="eSector">القطاع</label><input id="eSector"></div>
               <div class="field"><label for="eDept">الإدارة</label><input id="eDept"></div>
@@ -450,7 +451,6 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
               <div class="field"><label for="eNat">الجنسية</label><select id="eNat"></select></div>
               <div class="field"><label for="eJob">المهنة</label><input id="eJob"></div>
               <div class="field"><label for="eTrade">المهنة</label><select id="eTrade"></select></div>
-              <div class="field"><label for="eCode">كود البصمة (رقم الموظف على الماكينة)</label><input id="eCode" inputmode="numeric"></div>
             </div>
           </div>
           <div class="esec">
@@ -552,7 +552,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <div id="orgTree"></div>
       <p class="org-note" id="orgNote"></p>
     </div>
-    <div class="tablebox"><table id="eTbl"><thead><tr><th><input type="checkbox" class="chk" id="eAll" aria-label="تحديد الكل"></th><th>الاسم</th><th>القطاع</th><th>الإدارة</th><th>الوظيفة</th><th>نوع العقد</th><th>الجنسية</th><th>رقم الإقامة</th><th>بدء العمل</th><th data-x="exp">سنين الخبرة</th><th>الوردية</th><th>النظام</th><th>سعر الساعة</th><th>الدوام</th><th>الإيميل</th><th class="ecode">الكود</th><th></th></tr></thead><tbody id="eBody"></tbody></table></div>
+    <div class="tablebox"><table id="eTbl"><thead><tr><th><input type="checkbox" class="chk" id="eAll" aria-label="تحديد الكل"></th><th class="ecode">الكود</th><th class="ename">الاسم</th><th>القطاع</th><th>الإدارة</th><th>الوظيفة</th><th>نوع العقد</th><th>الجنسية</th><th>رقم الإقامة</th><th>بدء العمل</th><th data-x="exp">سنين الخبرة</th><th>الوردية</th><th>النظام</th><th>سعر الساعة</th><th>الدوام</th><th>الإيميل</th><th></th></tr></thead><tbody id="eBody"></tbody></table></div>
     <div id="ePager" class="row" style="display:none;align-items:center;gap:8px;margin:10px 0 0"></div>
     <div id="pjTrHost"></div>
     </div>
@@ -2270,7 +2270,7 @@ function renderEmps(){
   $('#eCount').textContent=(S.empTab==='excl'?'المستبعدون':'المسجلون')+' ('+(list.length===all.length?all.length:list.length+' من '+all.length)+')';
   $('#eBody').innerHTML=pageRows.length?pageRows.map(e=>{
     const s2=shiftOf(e)==='2';
-    return '<tr><td><input type="checkbox" class="chk" data-sel="'+esc(e.id)+'"'+(S.sel.has(e.id)?' checked':'')+' aria-label="تحديد"></td><td>'+esc(e.name)+(e.kind==='ext'&&(e.job||e.sup)?'<small>'+esc([e.job,e.sup].filter(Boolean).join(' · '))+'</small>':'')+(e.kind==='ext'?' <span class="pill" style="--c:var(--mission)">عمالة خارجية</span>':'')+(e.proj?' <span class="pill" style="--c:#0b2a4a">'+esc(e.proj)+'</span>':'')+(isExcl(e)?' '+exclBadge(e):'')+(houseOn(e)?' '+houseBadge(e):'')+'</td><td>'+esc(e.sector||'')+'</td><td>'+esc(e.dept||'')+'</td><td>'+esc(e.pos||'')+'</td><td>'+esc(ctypeTxt(e.ctype))+'</td><td>'+esc(e.nat||'')+'</td><td>'+(isSau(e)?'<span class="muted">'+SAU_NA+'</span>':esc(e.iqama||''))+'</td><td>'+esc(e.hire||'')+'</td><td data-x="exp">'+expTxt(e)+'</td><td>'+(s2?'الثانية':'الأولى')+'</td><td>'+esc(payLabel(e))+'</td><td>'+(e.rate?money(e.rate):'—')+'</td><td>'+(e.kind==='ext'?'حسب البصمة':esc(e.start||(s2?S.cfg.s2start:S.cfg.start))+' – '+esc(e.end||(s2?S.cfg.s2end:S.cfg.end)))+'</td>'+'<td dir="ltr" style="font-size:12px">'+(e.email?esc(e.email):'<span class="muted">—</span>')+'</td>'+'<td class="ecode">'+esc(e.code)+'</td>'+
+    return '<tr><td><input type="checkbox" class="chk" data-sel="'+esc(e.id)+'"'+(S.sel.has(e.id)?' checked':'')+' aria-label="تحديد"></td><td class="ecode">'+esc(e.code)+'</td><td class="ename">'+esc(e.name)+(e.kind==='ext'&&(e.job||e.sup)?'<small>'+esc([e.job,e.sup].filter(Boolean).join(' · '))+'</small>':'')+(e.kind==='ext'?' <span class="pill" style="--c:var(--mission)">عمالة خارجية</span>':'')+(e.proj?' <span class="pill" style="--c:#0b2a4a">'+esc(e.proj)+'</span>':'')+(isExcl(e)?' '+exclBadge(e):'')+(houseOn(e)?' '+houseBadge(e):'')+'</td><td>'+esc(e.sector||'')+'</td><td>'+esc(e.dept||'')+'</td><td>'+esc(e.pos||'')+'</td><td>'+esc(ctypeTxt(e.ctype))+'</td><td>'+esc(e.nat||'')+'</td><td>'+(isSau(e)?'<span class="muted">'+SAU_NA+'</span>':esc(e.iqama||''))+'</td><td>'+esc(e.hire||'')+'</td><td data-x="exp">'+expTxt(e)+'</td><td>'+(s2?'الثانية':'الأولى')+'</td><td>'+esc(payLabel(e))+'</td><td>'+(e.rate?money(e.rate):'—')+'</td><td>'+(e.kind==='ext'?'حسب البصمة':esc(e.start||(s2?S.cfg.s2start:S.cfg.start))+' – '+esc(e.end||(s2?S.cfg.s2end:S.cfg.end)))+'</td>'+'<td dir="ltr" style="font-size:12px">'+(e.email?esc(e.email):'<span class="muted">—</span>')+'</td>'+
     '<td><button class="btn sm" data-edit="'+esc(e.id)+'">تعديل</button> <button class="btn sm'+(isExcl(e)?'':' danger')+'" data-excl="'+esc(e.id)+'">'+(isExcl(e)?'رجّع للموظفين':'استبعاد')+'</button> <button class="btn sm danger" data-del="'+esc(e.id)+'">'+(S.confirm===e.id?'تأكيد الحذف':'حذف')+'</button></td></tr>';
   }).join(''):'<tr><td colspan="17" class="empty">لا يوجد موظفون. أضف موظفاً أو الصق قائمة جماعية.</td></tr>';
   updateSelInfo();
@@ -8146,9 +8146,9 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
 #eTbl th.ecode,#eTbl td.ecode{width:58px!important;max-width:58px!important;min-width:58px!important;padding-inline:5px!important;text-align:center!important;font-size:12px!important;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media (max-width:700px){#eTbl th.ecode,#eTbl td.ecode{width:52px!important;max-width:52px!important;min-width:52px!important;font-size:12.5px!important;padding-inline:4px!important}}
 @media (max-width:700px){
-  #eTbl th:nth-child(2),#eTbl td:nth-child(2){width:168px!important;min-width:168px!important;max-width:168px!important;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
-  #eTbl td:nth-child(2) small{display:block;white-space:normal}
-  #eTbl td:nth-child(2) .pill{font-size:10.5px;padding:1px 5px;line-height:1.5}
+  #eTbl th.ename,#eTbl td.ename{width:120px!important;min-width:120px!important;max-width:120px!important;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+  #eTbl td.ename small{display:block;white-space:normal}
+  #eTbl td.ename .pill{font-size:10.5px;padding:1px 5px;line-height:1.5}
 }
 </style>
 </body></html>

@@ -14,6 +14,24 @@
   #loginLogCard th,#loginLogCard td{padding:5px 3px!important}
   #llBody td:nth-child(6),#loginLogCard thead th:nth-child(6){display:none}
 }
+</style><style id="mobRows">
+.mob{display:none}
+@media (max-width:900px){
+  #dTbl,#dTbl tbody,#wDayTbl,#wDayTbl tbody{display:block;width:100%;min-width:0!important}
+  #dTbl thead,#wDayTbl thead{display:none}
+  #dTbl tr,#wDayTbl tr{display:block;padding:10px 12px;border-bottom:1px solid var(--line)}
+  #dTbl tr:last-child,#wDayTbl tr:last-child{border-bottom:0}
+  #dTbl td,#wDayTbl td{display:none;border:0;padding:0;background:none;font-size:13.5px}
+  #dTbl td:nth-child(1),#wDayTbl td:nth-child(1){display:block;white-space:normal;max-width:100%;overflow-wrap:anywhere}
+  #dTbl td:nth-child(8){display:block;margin-top:6px}
+  #dTbl .nmc,#wDayTbl .dnm{display:none}
+  .mob{display:block}
+  .mob1{display:block;line-height:1.45;font-size:14px;overflow-wrap:anywhere;word-break:break-word}
+  .mob1 .mjob{color:var(--muted);font-size:12.5px;margin-inline-start:2px}
+  .mline .pill{display:inline-block;margin-inline-end:6px;vertical-align:middle;font-size:12px}
+  .mob1 .mjob:before{content:"· "}
+  .mline{margin-top:4px;font-size:12.5px;color:var(--ink);opacity:.85;line-height:1.5}
+}
 </style></head><body class="locked">
 <title>ICON KSA</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -692,7 +710,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     </div>
     <p class="muted" style="margin-top:0;font-size:13px">الساعات تُحسب من أول بصمة حتى آخر بصمة في اليوم، ويوم الجمعة يُضرب في المضاعف المحدد في الإعدادات.</p>
     <h2 id="wDayTitle" style="margin-bottom:10px"></h2>
-    <div class="tablebox"><table><thead><tr>
+    <div class="tablebox"><table id="wDayTbl"><thead><tr>
       <th>العامل</th><th>المهنة</th><th>الحالة</th><th>أول بصمة</th><th>آخر بصمة</th><th>الساعات</th><th>المضاعف</th><th>المحتسبة</th>
     </tr></thead><tbody id="wDayBody"></tbody></table></div>
     <h2 style="margin:22px 0 10px">ملخص الشهر</h2>
@@ -2109,8 +2127,14 @@ function renderDaily0(){
     if(r.noOut)extra.push('بدون بصمة انصراف');
     if(r.noIn)extra.push('بدون بصمة حضور');
     if(r.note)extra.push(esc(r.note));if(r.est)extra.push('<span class="pill" style="--c:#b45309">مُقدّر</span>');
-    return '<tr><td><div class="nmc">'+(hideId()?'<b>#'+(i+1)+'</b>':esc(r.emp.name)+'<small>'+esc(r.emp.code)+(r.ext?' · عمالة خارجية':'')+'</small>')+(isExcl(r.emp)?' '+exclBadge(r.emp):'')+(houseOn(r.emp)?' '+houseBadge(r.emp):'')+'</div></td><td>'+esc(profOf(r.emp))+'</td><td>'+esc(shiftShort(r.emp))+'</td>'+
-      '<td><span class="pill" style="--c:var('+s.c+')">'+s.label+'</span></td><td>'+fmt(r.in)+'</td><td>'+fmt(r.out)+'</td>'+
+    const _nm=hideId()?'<b>#'+(i+1)+'</b>':esc(r.emp.name);
+    const _st='<span class="pill" style="--c:var('+s.c+')">'+s.label+'</span>';
+    const _op=S.date===TODAY;
+    const _inT=fmt(r.in), _outT=(r.out!=null?fmt(r.out):(_op&&r.in!=null?'لسه ما خرجش':'—'));
+    const _hrT=r.ext?((r.out!=null&&r.hours)?hrs(r.hours):'—'):(r.worked?hrs(r.worked):'—');
+    const _mob='<div class="mob"><div class="mob1">'+_nm+' <span class="mjob">'+esc(profOf(r.emp))+'</span></div><div class="mline">'+_st+' حضور '+_inT+' · انصراف '+_outT+(_hrT!=='—'?' · ساعات '+_hrT:'')+'</div></div>';
+    return '<tr><td><div class="nmc">'+_nm+'<small>'+esc(r.emp.code)+(r.ext?' · عمالة خارجية':'')+'</small>'+(isExcl(r.emp)?' '+exclBadge(r.emp):'')+(houseOn(r.emp)?' '+houseBadge(r.emp):'')+'</div>'+_mob+'</td><td>'+esc(profOf(r.emp))+'</td><td>'+esc(shiftShort(r.emp))+'</td>'+
+      '<td>'+_st+'</td><td>'+fmt(r.in)+'</td><td>'+fmt(r.out)+'</td>'+
       '<td'+(r.late?' class="warn"':'')+'>'+(r.late?r.late+' د':'—')+'</td><td><div class="exc">'+(extra.join(' · ')||'—')+'</div>'+(r.key==='future'?'':adjBox(r))+'</td></tr>';
   }).join('');
 }
@@ -2582,7 +2606,12 @@ function renderExt(){
   $('#wDate').value=S.wDate;$('#wDayTitle').textContent=longDate(S.wDate);
   $('#wDayBody').innerHTML=ws.length?ws.map((e,i)=>{
     const r=dayStatus(e,S.wDate),s=ST[r.key];
-    return '<tr><td>'+(hideId()?'<b>#'+(i+1)+'</b>':esc(e.name)+'<small>'+esc(e.code)+'</small>')+'</td><td>'+esc(e.job||'')+'</td><td><span class="pill" style="--c:var('+s.c+')">'+s.label+'</span></td>'+
+    const _op=S.wDate===TODAY;
+    const _inT=fmt(r.in);
+    const _outT=(r.out!=null?fmt(r.out):(_op&&r.in!=null?'لسه ما خرجش':'لا يوجد'));
+    const _hrT=(r.out!=null?hrs(r.hours):'—');
+    const _mob='<div class="mob"><div class="mob1">'+(hideId()?'<b>#'+(i+1)+'</b>':esc(e.name))+' <span class="mjob">'+esc(e.job||'')+'</span></div><div class="mline"><span class="pill" style="--c:var('+s.c+')">'+s.label+'</span> حضور '+_inT+' · انصراف '+_outT+(_hrT!=='—'?' · ساعات '+_hrT:'')+'</div></div>';
+    return '<tr><td><span class="dnm">'+(hideId()?'<b>#'+(i+1)+'</b>':esc(e.name)+'<small>'+esc(e.code)+'</small>')+'</span>'+_mob+'</td><td>'+esc(e.job||'')+'</td><td><span class="pill" style="--c:var('+s.c+')">'+s.label+'</span></td>'+
       '<td>'+fmt(r.in)+'</td><td>'+(r.noOut?'<span class="warn">لا يوجد</span>':fmt(r.out))+'</td>'+
       '<td>'+(r.out!=null?hrs(r.hours):'—')+'</td><td>'+(r.out!=null?'× '+r.mult:'—')+'</td><td><b>'+(r.out!=null?hrs(r.wh):'—')+'</b></td></tr>';
   }).join(''):'<tr><td colspan="8" class="empty">لا توجد عمالة خارجية بعد. اضغط «إضافة عامل» أو اختر النوع «عمالة خارجية» عند إضافة موظف.</td></tr>';
@@ -3047,7 +3076,7 @@ $('#kGo').addEventListener('click',async()=>{
 });
 
 /* ---------- external workers events ---------- */
-$('#wDate').addEventListener('change',e=>{if(e.target.value){S.wDate=e.target.value;renderExt()}});
+$('#wDate').addEventListener('change',e=>{if(e.target.value){S.wDate=e.target.value;try{localStorage.setItem('icon_wdate',S.wDate)}catch(_){}renderExt()}});
 $('#wMonth').addEventListener('change',renderExt);
 $('#wAddWorker').addEventListener('click',()=>{if(!isAdmin())return;setTab('emps');resetEmpForm();$('#eKind').value='ext';$('#eCode').focus()});
 
@@ -5158,7 +5187,7 @@ $('#langBtn').addEventListener('click',()=>setLang(LANG==='en'?'ar':'en'));
 /* ---------- boot ---------- */
 $('#mMonth').value=TODAY.slice(0,7);
 $('#wMonth').value=TODAY.slice(0,7);
-S.wDate=TODAY;
+S.wDate=(function(){try{var k=localStorage.getItem('icon_wdate');if(k&&/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<=TODAY)return k}catch(e){}var ds=Object.keys(S.punchDocs||{}).filter(function(d){return d<=TODAY&&((S.punchDocs[d]||{}).items||[]).length}).sort();return ds.length?ds[ds.length-1]:TODAY})();
 $('#kFrom').value=TODAY;
 $('#iFrom').value=TODAY.slice(0,8)+'01';$('#iTo').value=TODAY;
 $('#vFrom').value=TODAY;

@@ -409,7 +409,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <button role="tab" data-grp="setup" aria-selected="false">الإعدادات</button>
   <div id="subTabs" role="tablist" hidden></div>
   </div>
-  <div id="tabProbe" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"><span data-tab="dash"></span><span data-tab="egpay"></span><span data-tab="center"></span><span data-tab="emps"></span><span data-tab="slip"></span><span data-tab="daily"></span><span data-tab="monthly"></span><span data-tab="ext"></span><span data-tab="inv"></span><span data-tab="meal"></span><span data-tab="invlog"></span><span data-tab="setup"></span><span data-tab="import"></span><span data-tab="alerts"></span><span data-tab="events"></span><span data-tab="exec"></span></div>
+  <div id="tabProbe" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"><span data-tab="dash"></span><span data-tab="egpay"></span><span data-tab="egimp"></span><span data-tab="center"></span><span data-tab="emps"></span><span data-tab="slip"></span><span data-tab="daily"></span><span data-tab="monthly"></span><span data-tab="ext"></span><span data-tab="inv"></span><span data-tab="meal"></span><span data-tab="invlog"></span><span data-tab="setup"></span><span data-tab="import"></span><span data-tab="alerts"></span><span data-tab="events"></span><span data-tab="exec"></span></div>
 
   <!-- DAILY -->
   <section class="panel" id="p-daily">
@@ -910,6 +910,21 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div class="dhg" id="dhCharts"></div>
     <div class="dhrep" id="dhReps"></div>
     <div id="dhTable"></div>
+  </section>
+  <section class="panel" id="p-egimp" hidden>
+    <div class="card" style="margin-bottom:10px">
+      <h2 style="margin:0 0 6px;font-size:17px">استيراد بصمات من الماكينة</h2>
+      <p class="muted" style="margin:0 0 10px;font-size:12.5px">ارفع ملف الفلاشة من الماكينة: <b>.dat</b> (ZK attendance log) أو <b>.txt / .csv / .xlsx</b> من برنامج ZK. المطابقة بكود البصمة مع كود الموظف. مفيش أي حفظ قبل ما تأكد.</p>
+      <div id="egImpDrop" style="border:2px dashed #b9c8dc;border-radius:14px;padding:22px;text-align:center;background:#f8fafd">
+        <div style="font-size:14px;font-weight:800;color:#0f2f5c;margin-bottom:4px">اسحب الملف هنا أو اختار من الجهاز</div>
+        <div class="muted" style="font-size:12px;margin-bottom:10px">.dat · .txt · .csv · .xlsx</div>
+        <input type="file" id="egImpFile" accept=".dat,.txt,.csv,.xlsx,.xls" style="display:none">
+        <button class="btn primary" type="button" id="egImpPick">اختار ملف</button>
+      </div>
+      <div id="egImpPrev" style="margin-top:12px"></div>
+    </div>
+    <div class="card"><h3 style="margin:0 0 8px;font-size:15px">سجل الاستيراد</h3><div id="egImpLog"></div></div>
+    <style>@media(max-width:560px){table.egDaysTbl th:nth-child(4),table.egDaysTbl td:nth-child(4),table.egDaysTbl th:nth-child(5),table.egDaysTbl td:nth-child(5){display:none}table.egDaysTbl{width:100%!important;min-width:0!important;table-layout:fixed}table.egDaysTbl th,table.egDaysTbl td{padding:5px 3px;font-size:11px;white-space:normal!important}}</style>
   </section>
   <section class="panel" id="p-egpay" hidden>
     <div class="card" style="margin-bottom:10px">
@@ -2904,7 +2919,7 @@ window.__dash={renderDash:renderDash,data:dhData};
 (function(){
   if(typeof COID==='undefined'||COID!=='eg')return;
   var L={dash:'الداشبورد',emps:'الموظفين',att:'الحضور/البصمات',egpay:'حساب اليومية والسهر',reports:'التقارير',ext:'عمالة التوريد',setup:'الإعدادات'};
-  var G=[['dash',['dash']],['emps',['emps']],['att',['daily','import']],['egpay',['egpay']],['reports',['monthly']],['ext',['ext']],['setup',['setup']]];
+  var G=[['dash',['dash']],['emps',['emps']],['att',['daily','egimp']],['egpay',['egpay']],['reports',['monthly']],['ext',['ext']],['setup',['setup']]];
   function egApplyTabs(){
     try{
       GROUPS.length=0;G.forEach(function(g){GROUPS.push(g)});
@@ -2990,6 +3005,185 @@ window.__dash={renderDash:renderDash,data:dhData};
   },true);
 })();
 
+/* ---------- EGYPT: استيراد بصمات من الماكينة (فلاشة) ---------- */
+var EGIMP={file:null,rows:[],meta:null,ready:false};
+function egPad2(n){return ('0'+n).slice(-2)}
+function egZkTime(v){
+  if(!v||v<0)return null;
+  var d=new Date(Date.UTC(2000,0,1)+v*1000);
+  if(isNaN(d.getTime()))return null;
+  return {date:d.getUTCFullYear()+'-'+egPad2(d.getUTCMonth()+1)+'-'+egPad2(d.getUTCDate()),hm:egPad2(d.getUTCHours())+':'+egPad2(d.getUTCMinutes())};
+}
+function egDatParse(buf){
+  var dv=new DataView(buf),size=buf.byteLength,rec=(size%40===0)?40:16;
+  var cands=[[5,6],[5,9],[4,8]],best=null,bestScore=-1,bestList=[];
+  for(var ci=0;ci<cands.length;ci++){
+    var stOff=cands[ci][0],tOff=cands[ci][1],score=0,list=[];
+    for(var i=0;i+rec<=size;i+=rec){
+      var uid=dv.getUint32(i,true);if(uid===0||uid>99999999)continue;
+      var st=dv.getUint8(i+stOff),t=dv.getUint32(i+tOff,true),z=egZkTime(t);
+      if(!z)continue;
+      if(z.date<'2015-01-01'||z.date>'2040-12-31')continue;
+      score++;
+      list.push({code:String(uid),date:z.date,hm:z.hm,type:(st===1||st===2||st===5)?'O':'I'});
+    }
+    if(score>bestScore){bestScore=score;bestList=list}
+  }
+  return bestList;
+}
+function egDateNorm(v){
+  if(v instanceof Date){return {date:v.getFullYear()+'-'+egPad2(v.getMonth()+1)+'-'+egPad2(v.getDate()),hm:egPad2(v.getHours())+':'+egPad2(v.getMinutes())}}
+  var s=String(v||'').trim();if(!s)return null;
+  var m=s.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})[ T](\d{1,2}):(\d{2})/);
+  if(m)return {date:m[1]+'-'+egPad2(+m[2])+'-'+egPad2(+m[3]),hm:egPad2(+m[4])+':'+m[5]};
+  m=s.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})[ T](\d{1,2}):(\d{2})/);
+  if(m)return {date:m[3]+'-'+egPad2(+m[2])+'-'+egPad2(+m[1]),hm:egPad2(+m[4])+':'+m[5]};
+  return null;
+}
+function egRowsToPunches(rows){
+  var out=[],bad=0;
+  rows.forEach(function(r){
+    if(!r||!r.length)return;
+    var cells=r.map(function(c){return (c instanceof Date)?c:String(c==null?'':c).trim()});
+    var code=null,dt=null,st=null;
+    for(var i=0;i<cells.length;i++){
+      var c=cells[i];
+      if(code===null&&/^\d{2,10}$/.test(String(c)))code=String(c);
+      if(!dt){var z=(c instanceof Date)?{date:c.getFullYear()+'-'+egPad2(c.getMonth()+1)+'-'+egPad2(c.getDate()),hm:egPad2(c.getHours())+':'+egPad2(c.getMinutes())}:egDateNorm(c);if(z)dt=z}
+      if(st===null&&/^(in|out|0|1|2|3|4|5)$/i.test(String(c)))st=String(c).toLowerCase();
+    }
+    if(!code||!dt){bad++;return}
+    var typ;
+    if(st===null)typ='I';
+    else if(st==='in'||st==='0'||st==='3'||st==='4')typ='I';
+    else if(st==='out'||st==='1'||st==='2'||st==='5')typ='O';
+    else typ='I';
+    out.push({code:code,date:dt.date,hm:dt.hm,type:typ});
+  });
+  return {list:out,bad:bad};
+}
+function egParseAny(file){
+  return new Promise(function(res,rej){
+    var fr=new FileReader();
+    var ext=(file.name.split('.').pop()||'').toLowerCase();
+    fr.onerror=function(){rej(new Error('read'))};
+    fr.onload=function(){
+      try{
+        var buf=fr.result;
+        if(ext==='dat'){res({list:egDatParse(buf),bad:0,fmt:'ZK .dat'})}
+        else if(ext==='xlsx'||ext==='xls'){
+          var wb=XLSX.read(new Uint8Array(buf),{type:'array',cellDates:true});
+          var ws=wb.Sheets[wb.SheetNames[0]];
+          var rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+          var r=egRowsToPunches(rows);res({list:r.list,bad:r.bad,fmt:'Excel'});
+        }else{
+          var txt=new TextDecoder('utf-8').decode(new Uint8Array(buf));
+          if(txt.indexOf('\u0000')>=0){res({list:egDatParse(buf),bad:0,fmt:'ZK .dat'})}
+          else{
+            var lines=txt.split(/\r?\n/).filter(function(l){return l.trim()});
+            var rows2=lines.map(function(l){return l.split(/\t|,|;/)});
+            var r2=egRowsToPunches(rows2);res({list:r2.list,bad:r2.bad,fmt:'نص'});
+          }
+        }
+      }catch(e){rej(e)}
+    };
+    fr.readAsArrayBuffer(file);
+  });
+}
+function egImpPreview(){
+  var box=document.getElementById('egImpPrev');if(!box)return;
+  var d=EGIMP;if(!d.ready){box.innerHTML='';return}
+  var list=d.rows,codes={},dates={};
+  list.forEach(function(p){codes[p.code]=1;dates[p.date]=(dates[p.date]||0)+1});
+  var emps={};activeEmps().forEach(function(e){emps[String(e.code)]=e});
+  var known=Object.keys(codes).filter(function(c){return emps[c]}).length;
+  var unknown=Object.keys(codes).filter(function(c){return !emps[c]});
+  var ds=Object.keys(dates).sort();
+  var dup=0;
+  list.forEach(function(p){
+    var it=((S.punchDocs||{})[p.date]||{}).items||[];
+    var key=p.code+'@'+p.hm+'@'+p.type;
+    if(it.indexOf(key)>=0)dup++;
+  });
+  var chip=function(l,v,w){return '<div style="background:#f3f6fb;border:1px solid #dbe3ef;border-radius:10px;padding:8px 12px;min-width:92px"><div style="font-size:11px;color:#5a6a85">'+l+'</div><div style="font-size:16px;font-weight:800;color:'+(w?'#b42318':'#0f2f5c')+'">'+v+'</div></div>'};
+  var h='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">'
+    +chip('الصيغة',d.meta.fmt)
+    +chip('بصمات',list.length)
+    +chip('موظفين مطابقين',known)
+    +chip('أكواد غير معروفة',unknown.length,unknown.length)
+    +chip('مكرر بالفعل',dup)
+    +chip('أيام',ds.length)
+    +'</div>';
+  h+='<div class="muted" style="font-size:12.5px;margin-bottom:8px">الفترة: '+(ds.length?ds[0]+' → '+ds[ds.length-1]:'—')+' · الملف: '+esc(d.meta.name)+(d.meta.bad?' · صفوف مرفوضة: '+d.meta.bad:'')+'</div>';
+  if(unknown.length)h+='<div style="background:#fff4f2;border:1px solid #f3c7c0;border-radius:10px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"><b>أكواد مش موجودة في الموظفين ('+unknown.length+'):</b> '+esc(unknown.slice(0,12).join(' · '))+(unknown.length>12?' …':'')+'</div>';
+  var byDate={};list.forEach(function(p){(byDate[p.date]=byDate[p.date]||[]).push(p)});
+  h+='<div class="tablebox" style="max-height:260px;overflow:auto"><table class="egDaysTbl" style="font-size:12px"><thead><tr><th>اليوم</th><th>عدد البصمات</th><th>موظفين</th><th>أول بصمة</th><th>آخر بصمة</th></tr></thead><tbody>';
+  ds.forEach(function(k){
+    var arr=byDate[k],cs={};arr.forEach(function(p){cs[p.code]=1});
+    var hs=arr.map(function(p){return p.hm}).sort();
+    h+='<tr><td>'+k+'</td><td>'+arr.length+'</td><td>'+Object.keys(cs).length+'</td><td>'+hs[0]+'</td><td>'+hs[hs.length-1]+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  h+='<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn primary" type="button" id="egImpGo">تأكيد الاستيراد</button><button class="btn" type="button" id="egImpCancel">إلغاء</button></div>';
+  box.innerHTML=h;
+}
+async function egImpCommit(){
+  var d=EGIMP;if(!d.ready||!d.rows.length)return;
+  var byDate={};d.rows.forEach(function(p){(byDate[p.date]=byDate[p.date]||[]).push(p)});
+  var added=0,dup=0;
+  var dates=Object.keys(byDate);
+  for(var i=0;i<dates.length;i++){
+    var ds=dates[i],cur=((S.punchDocs||{})[ds]||{}).items||[],set=cur.slice(),seen={};
+    cur.forEach(function(x){seen[x]=1});
+    byDate[ds].forEach(function(p){
+      var key=p.code+'@'+p.hm+'@'+p.type;
+      if(seen[key]){dup++;return}
+      seen[key]=1;set.push(key);added++;
+    });
+    if(set.length!==cur.length){
+      set=Array.from(new Set(set)).sort();
+      var okSave=await safe(function(){return DB.collection('punches').doc(ds).set({date:ds,items:set})});
+      if(!okSave)return;
+      S.punchDocs=S.punchDocs||{};S.punchDocs[ds]={date:ds,items:set};
+    }
+  }
+  var st=egImpState();
+  st.log=st.log||[];
+  st.log.unshift({at:new Date().toISOString(),file:d.meta.name,fmt:d.meta.fmt,total:d.rows.length,added:added,dup:dup,from:(Object.keys(byDate).sort()[0]||''),to:(Object.keys(byDate).sort().pop()||''),by:(typeof userName==='function'?userName():'')});
+  st.log=st.log.slice(0,40);
+  try{await safe(function(){return DB.doc('settings/egImpLog').set({log:st.log})})}catch(e){console.warn(e)}
+  EGIMP={file:null,rows:[],meta:null,ready:false};
+  var box=document.getElementById('egImpPrev');
+  if(box)box.innerHTML='<div style="background:#eefaf1;border:1px solid #b7e2c3;border-radius:10px;padding:10px;font-size:13px"><b>تم الاستيراد.</b> جديد: '+added+' · مكرر: '+dup+' · أيام: '+Object.keys(byDate).length+'</div>';
+  try{renderDaily();renderMonthly();renderEgPay();egImpLog()}catch(e){}
+}
+function egImpState(){if(!S.egImp)S.egImp={log:[]};if(!S.egImp.log)S.egImp.log=[];return S.egImp}
+try{DB.doc('settings/egImpLog').onSnapshot(function(sn){S.egImp={log:(sn&&sn.exists&&(sn.data()||{}).log)||[]};try{egImpLog()}catch(e){}},function(){})}catch(e){}
+function egImpLog(){
+  var box=document.getElementById('egImpLog');if(!box)return;
+  var st=egImpState(),L=st.log||[];
+  if(!L.length){box.innerHTML='<div class="muted" style="font-size:12.5px">لسه مفيش عمليات استيراد.</div>';return}
+  box.innerHTML='<div class="tablebox"><table style="font-size:12px"><thead><tr><th>التاريخ</th><th>الملف</th><th>الصيغة</th><th>بصمات</th><th>جديد</th><th>مكرر</th><th>الفترة</th><th>المستخدم</th></tr></thead><tbody>'+
+    L.map(function(x){return '<tr><td>'+esc(String(x.at).slice(0,16).replace('T',' '))+'</td><td>'+esc(x.file||'')+'</td><td>'+esc(x.fmt||'')+'</td><td>'+x.total+'</td><td>'+x.added+'</td><td>'+x.dup+'</td><td>'+esc((x.from||'')+' → '+(x.to||''))+'</td><td>'+esc(x.by||'')+'</td></tr>'}).join('')+'</tbody></table></div>';
+}
+document.addEventListener('click',function(e){
+  var t=e.target;if(!t)return;
+  if(t.id==='egImpPick'){var f=document.getElementById('egImpFile');if(f)f.click();return}
+  if(t.id==='egImpCancel'){EGIMP={file:null,rows:[],meta:null,ready:false};var b=document.getElementById('egImpPrev');if(b)b.innerHTML='';return}
+  if(t.id==='egImpGo'){egImpCommit();return}
+});
+document.addEventListener('change',function(e){
+  if(!e.target||e.target.id!=='egImpFile')return;
+  var f=e.target.files&&e.target.files[0];if(!f)return;
+  var box=document.getElementById('egImpPrev');
+  if(box)box.innerHTML='<div class="muted">جاري قراءة الملف…</div>';
+  egParseAny(f).then(function(r){
+    EGIMP={file:f,rows:r.list,meta:{name:f.name,fmt:r.fmt,bad:r.bad||0},ready:true};
+    egImpPreview();
+  }).catch(function(){if(box)box.innerHTML='<div style="color:#b42318;font-weight:700">مش قادر أقرا الملف. اتأكد إنه ملف بصمات من الماكينة.</div>'});
+});
+window.__egImp={parse:egParseAny,preview:egImpPreview,commit:egImpCommit};
+
 /* ---------- SETUP ---------- */
 function renderSetup(){
   if(!$('#p-setup').contains(document.activeElement)){
@@ -3045,7 +3239,7 @@ function renderKill(){
 function renderAll(){renderDaily();renderEmps();renderExt();renderInv();renderMeal();renderInvLog();renderTicker();renderLinks();renderMgmt();renderCtl();renderTrades();renderProjects();renderAlerts();bkRenderInfo();renderEvents();renderMonthly();renderSetup();renderKill();if(window.__hsRefresh)window.__hsRefresh();if(typeof renderExec==="function")renderExec()}
 
 /* ---------- tabs (grouped) ---------- */
-const TABS=[['dash','الداشبورد'],['center','الرئيسية'],['emps','الموظفين'],['slip','قسيمة الراتب'],['daily','التقرير اليومي'],['monthly','التقرير الشهري'],['ext','عمالة خارجية'],['inv','فاتورة المقاول'],['meal','الوجبات'],['invlog','سجل الفواتير'],['setup','الإعدادات'],['import','البصمات'],['alerts','التنبيهات'],['events','إجازات ومأموريات'],['exec','لوحة المتابعة']];
+const TABS=[['egimp','استيراد بصمات'],['dash','الداشبورد'],['center','الرئيسية'],['emps','الموظفين'],['slip','قسيمة الراتب'],['daily','التقرير اليومي'],['monthly','التقرير الشهري'],['ext','عمالة خارجية'],['inv','فاتورة المقاول'],['meal','الوجبات'],['invlog','سجل الفواتير'],['setup','الإعدادات'],['import','البصمات'],['alerts','التنبيهات'],['events','إجازات ومأموريات'],['exec','لوحة المتابعة']];
 const GROUPS=[['dash',['dash']],['home',['center']],['emps',['emps','slip','events']],['exec',['exec']],['ext',['ext']],['inv',['inv','meal','invlog']],['reports',['daily','monthly']],['setup',['setup','import','alerts']]];
 const tabLabel=t=>{const f=TABS.filter(x=>x[0]===t)[0];return f?f[1]:t};
 /* ---------- preview: merged nav (?nav=v2) ---------- */
@@ -3097,6 +3291,7 @@ function setTab(t){
   try{if(t==='center')renderCtl()}catch(e){}
   try{if(t==='dash')renderDash()}catch(e){console.error(e)}
   try{if(t==='egpay')renderEgPay()}catch(e){console.error(e)}
+  try{if(t==='egimp')egImpLog()}catch(e){}
 }
 $('#tabs').addEventListener('click',e=>{
   const g=e.target.closest('button[data-grp]');

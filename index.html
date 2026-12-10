@@ -2922,13 +2922,36 @@ window.__dash={renderDash:renderDash,data:dhData};
   }
   setTimeout(egApplyTabs,0);
   document.addEventListener('DOMContentLoaded',function(){setTimeout(egApplyTabs,50)});
+  function egFixProj(){
+    try{
+      var sel=document.getElementById('eProj');
+      if(sel){
+        var want=['بدون شركة','مشروعات','بانلز'],got=Array.prototype.slice.call(sel.options).map(function(o){return o.text.trim()});
+        if(got.join('|')!==want.join('|')){
+          var cur=sel.value;
+          sel.innerHTML='<option value="">بدون شركة</option><option value="مشروعات">مشروعات</option><option value="بانلز">بانلز</option>';
+          sel.value=cur||'';
+        }
+      }
+      var lb=document.querySelector('label[for="eProj"]');if(lb)lb.textContent='الشركة';
+      ['eBProj','eBProjDate','eProjDate','eProjDateHint','eFProj','dProj','mProj'].forEach(function(id){
+        var el=document.getElementById(id);if(!el)return;var f=el.closest('.field');if(f)f.style.display='none';
+      });
+      Array.prototype.slice.call(document.querySelectorAll('#p-emps th')).forEach(function(th){if(/^المشروع$/.test(th.textContent.trim()))th.textContent='الشركة'});
+      Array.prototype.slice.call(document.querySelectorAll('#p-setup h2,#p-setup h3')).forEach(function(h){if(/المشاريع/.test(h.textContent)){var c=h.closest('.card')||h.parentNode;if(c)c.style.display='none'}});
+    }catch(e){}
+  }
+  window.__egFixProj=egFixProj;
   window.__egHideSaudi=function(){
-    var PAT=/رقم الإقامة|انتهاء الإقامة|الجنسية|الفرع|جهة التعيين|الوردية|الورديات|إقامة|جواز|السعودية/;
+    egFixProj();
+    var PAT=/رقم الإقامة|انتهاء الإقامة|الجنسية|الفرع|جهة التعيين|الوردية|الورديات|إقامة|جواز|السعودية|المشروع|المشاريع/;
     ['p-emps','p-setup','p-monthly','p-ext','p-dash'].forEach(function(pid){
       var root=document.getElementById(pid);if(!root)return;
       Array.prototype.slice.call(root.querySelectorAll('.field')).forEach(function(f){
-        var lb=f.querySelector('label');var tx=(lb?lb.textContent:'')+(f.querySelector('select,input')||{}).id||'';
-        if(lb&&PAT.test(lb.textContent))f.style.display='none';
+        var lb=f.querySelector('label');
+        if(!lb)return;
+        if(f.querySelector('#eProj')){lb.textContent='الشركة';return}
+        if(PAT.test(lb.textContent))f.style.display='none';
       });
       Array.prototype.slice.call(root.querySelectorAll('table')).forEach(function(tb){
         var hs=Array.prototype.slice.call(tb.querySelectorAll('thead tr')).pop();

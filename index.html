@@ -3240,7 +3240,7 @@ function renderAll(){renderDaily();renderEmps();renderExt();renderInv();renderMe
 
 /* ---------- tabs (grouped) ---------- */
 const TABS=[['egimp','استيراد بصمات'],['dash','الداشبورد'],['center','الرئيسية'],['emps','الموظفين'],['slip','قسيمة الراتب'],['daily','التقرير اليومي'],['monthly','التقرير الشهري'],['ext','عمالة خارجية'],['inv','فاتورة المقاول'],['meal','الوجبات'],['invlog','سجل الفواتير'],['setup','الإعدادات'],['import','البصمات'],['alerts','التنبيهات'],['events','إجازات ومأموريات'],['exec','لوحة المتابعة']];
-const GROUPS=[['dash',['dash']],['home',['center']],['emps',['emps','slip','events']],['exec',['exec']],['ext',['ext']],['inv',['inv','meal','invlog']],['reports',['daily','monthly']],['setup',['setup','import','alerts']]];
+const GROUPS=[['home',['center']],['emps',['emps','slip','events']],['exec',['exec']],['ext',['ext']],['inv',['inv','meal','invlog']],['reports',['daily','monthly']],['setup',['setup','import','alerts']]];
 const tabLabel=t=>{const f=TABS.filter(x=>x[0]===t)[0];return f?f[1]:t};
 /* ---------- preview: merged nav (?nav=v2) ---------- */
 const NAV2=true;/* merged nav is now the default; ?nav=v2 still works */
@@ -3249,7 +3249,7 @@ if(NAV2){
     const setL=function(k,l){const r=TABS.filter(function(x){return x[0]===k})[0];if(r)r[1]=l};
     setL('daily','يومي');setL('monthly','شهري');setL('emps','الموظفون');setL('events','الإجازات والمأموريات');
     setL('inv','فاتورة المقاول');setL('invlog','سجل الفواتير');setL('meal','الوجبات');
-    const G2=[['dash',['dash']],['home',['center']],['emps',['emps','slip','events']],['ext',['ext']],['exec',['exec']],['reports',['daily','monthly']],['inv',['inv','invlog','meal']],['setup',['setup','import','alerts']]];
+    const G2=[['home',['center']],['emps',['emps','slip','events']],['ext',['ext']],['exec',['exec']],['reports',['daily','monthly']],['inv',['inv','invlog','meal']],['setup',['setup','import','alerts']]];
     GROUPS.length=0;G2.forEach(function(g){GROUPS.push(g)});
     const LBL={dash:'الداشبورد',home:'الرئيسية',emps:'الموظفين',ext:'عمالة خارجية',exec:'لوحة المتابعة',reports:'التقارير',inv:'فواتير المقاولين',setup:'الإدارة'};
     document.querySelectorAll('#tabs button[data-grp]').forEach(function(b){if(LBL[b.dataset.grp])b.textContent=LBL[b.dataset.grp]});
@@ -9333,6 +9333,7 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
 
 <script>/* القائمة ☰ بتحتوي كل التابات: شريط التابات الأفقي بيتشال من فوق */
 (function(){
+  if(typeof COID==='undefined'||COID!=='eg')return;
   if(window.__tabsInDrawer)return; window.__tabsInDrawer=true;
   var tabs=document.getElementById('tabs'),dr=document.getElementById('smDrawer'),hb=document.getElementById('smBtn'),hdr=document.querySelector('header.brand');
   if(!tabs||!dr||!hb||!hdr)return;

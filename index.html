@@ -2141,17 +2141,17 @@ function renderDaily0(){
     if(r.ext&&(r.out!=null||r.adj!=null)){const _hh='ساعات '+hrs(r.hours)+(r.mult>1?' × '+r.mult+' = '+hrs(r.wh):'');extra.push(r.mult>1?_hh:'<span class="hrsdup">'+_hh+'</span>')}
     if(r.ot)extra.push('إضافي '+hrs(r.ot));
     if(r.early)extra.push('انصراف مبكر '+r.early+' د');
-    if(r.noOut)extra.push((S.date===TODAY&&r.in!=null)?'<span class="nopill">بدون بصمة انصراف</span>':'بدون بصمة انصراف');
+    if(r.noOut&&!(S.date===TODAY&&r.in!=null))extra.push('بدون بصمة انصراف');
     if(r.noIn)extra.push('بدون بصمة حضور');
     if(r.note)extra.push(esc(r.note));if(r.est)extra.push('<span class="pill" style="--c:#b45309">مُقدّر</span>');
     const _nm=hideId()?'<b>#'+(i+1)+'</b>':esc(r.emp.name);
     const _st='<span class="pill" style="--c:var('+s.c+')">'+s.label+'</span>';
     const _op=S.date===TODAY;
-    const _inT=fmt(r.in), _outT=(r.out!=null?fmt(r.out):(_op&&r.in!=null?'لسه ما خرجش':'—'));
+    const _inT=fmt(r.in), _outT=(r.out!=null?fmt(r.out):(_op&&r.in!=null?'بانتظار الانصراف':'—'));
     const _hrT=r.ext?((r.out!=null&&r.hours)?hrs(r.hours):'—'):(r.worked?hrs(r.worked):'—');
     const _mob='<div class="mob"><div class="mob1">'+_nm+' <span class="mjob">'+esc(profOf(r.emp))+'</span></div><div class="mline">'+_st+' حضور '+_inT+' · انصراف '+_outT+(_hrT!=='—'?' · ساعات '+_hrT:'')+'</div></div>';
     return '<tr><td><div class="nmc">'+_nm+'<small>'+esc(r.emp.code)+(r.ext?' · عمالة خارجية':'')+'</small>'+(isExcl(r.emp)?' '+exclBadge(r.emp):'')+(houseOn(r.emp)?' '+houseBadge(r.emp):'')+'</div>'+_mob+'</td><td>'+esc(profOf(r.emp))+'</td><td>'+esc(shiftShort(r.emp))+'</td>'+
-      '<td>'+_st+'</td><td>'+fmt(r.in)+'</td><td>'+fmt(r.out)+'</td>'+
+      '<td>'+_st+'</td><td>'+fmt(r.in)+'</td><td'+(r.out==null&&_outT!=='—'?' class="pend"':'')+'>'+(r.out!=null?fmt(r.out):_outT)+'</td>'+
       '<td'+(r.late?' class="warn"':'')+'>'+(r.late?r.late+' د':'—')+'</td><td><div class="exc">'+(extra.length?extra.map((x,i)=>(i?'<span class="sep"> · </span>':'')+x).join(''):'<span class="excnull">—</span>')+'</div>'+(r.key==='future'?'':adjBox(r))+'</td></tr>';
   }).join('');
 }
@@ -2625,11 +2625,11 @@ function renderExt(){
     const r=dayStatus(e,S.wDate),s=ST[r.key];
     const _op=S.wDate===TODAY;
     const _inT=fmt(r.in);
-    const _outT=(r.out!=null?fmt(r.out):(_op&&r.in!=null?'لسه ما خرجش':'لا يوجد'));
+    const _outT=(r.out!=null?fmt(r.out):(_op&&r.in!=null?'بانتظار الانصراف':'لا يوجد'));
     const _hrT=(r.out!=null?hrs(r.hours):'—');
     const _mob='<div class="mob"><div class="mob1">'+(hideId()?'<b>#'+(i+1)+'</b>':esc(e.name))+' <span class="mjob">'+esc(e.job||'')+'</span></div><div class="mline"><span class="pill" style="--c:var('+s.c+')">'+s.label+'</span> حضور '+_inT+' · انصراف '+_outT+(_hrT!=='—'?' · ساعات '+_hrT:'')+'</div></div>';
     return '<tr><td><span class="dnm">'+(hideId()?'<b>#'+(i+1)+'</b>':esc(e.name)+'<small>'+esc(e.code)+'</small>')+'</span>'+_mob+'</td><td>'+esc(e.job||'')+'</td><td><span class="pill" style="--c:var('+s.c+')">'+s.label+'</span></td>'+
-      '<td>'+fmt(r.in)+'</td><td>'+(r.noOut?'<span class="warn">لا يوجد</span>':fmt(r.out))+'</td>'+
+      '<td>'+fmt(r.in)+'</td><td>'+(r.noOut?'<span class="warn">'+(_op?'بانتظار الانصراف':'لا يوجد')+'</span>':fmt(r.out))+'</td>'+
       '<td>'+(r.out!=null?hrs(r.hours):'—')+'</td><td>'+(r.out!=null?'× '+r.mult:'—')+'</td><td><b>'+(r.out!=null?hrs(r.wh):'—')+'</b></td></tr>';
   }).join(''):'<tr><td colspan="8" class="empty">لا توجد عمالة خارجية بعد. اضغط «إضافة عامل» أو اختر النوع «عمالة خارجية» عند إضافة موظف.</td></tr>';
   const m=$('#wMonth').value;
@@ -3221,9 +3221,9 @@ function dayPrintBody(rows){
   const sp='<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0">'
     +'<div class="card"><h3>المعينون</h3><div style="font-size:15px;margin-top:2px">حاضر <b>'+st.filter(r=>r.key==='present').length+'</b> · غياب <b>'+st.filter(r=>r.key==='absent').length+'</b></div></div>'
     +'<div class="card"><h3>العمالة الخارجية</h3><div style="font-size:15px;margin-top:2px">حاضر <b>'+ex.filter(r=>r.key==='present').length+'</b> · غياب <b>'+ex.filter(r=>r.key==='absent').length+'</b></div></div></div>';
-  const _opn=dayOpenNoOut();
+  const _opn=dayOpenRows(pres);
   const k2='<div class="kpis" style="grid-template-columns:repeat(3,1fr)">'
-    +kp('إجمالي الساعات',(_opn&&!T.h)?'لسه مفتوح':hrs(T.h),'#0c6fb4')+kp('إجمالي التكلفة (ريال)',(_opn&&!T.a)?'لسه مفتوح':money(T.a),'#d99a1c')+kp('بدون بصمة انصراف',noOut,'#c2332b')+'</div>';
+    +kp('إجمالي الساعات',_opn?hrs(0):hrs(T.h),'#0c6fb4')+kp('إجمالي التكلفة (ريال)',_opn?money(0):money(T.a),'#d99a1c')+kp('بدون بصمة انصراف',noOut,'#c2332b')+'</div>';
   const dow=parseYmd(S.date).getDay()===5?(S.cfg.fmult||2):1,g={};
   inside.forEach(r=>{
     /* العمالة الخارجية (Outsource / Supplier) تظهر داخل Operations — عرض فقط، البيانات ما اتغيّرتش */
@@ -3280,7 +3280,7 @@ function dayAgg(rows){
   const list=Object.keys(g).map(k=>g[k]).sort((a,b)=>b.h-a.h||b.n-a.n);
   const TT=list.reduce((a,o)=>({n:a.n+o.n,p:a.p+o.p,ab:a.ab+o.a,h:a.h+o.h,c:a.c+o.cost}),{n:0,p:0,ab:0,h:0,c:0});
   const oth={};inside.forEach(r=>{if(r.key!=='present'&&r.key!=='absent')oth[r.key]=(oth[r.key]||0)+1});
-  return {inside:inside,pres:pres,abs:abs,exc:exc,na:na,st:st,ex:ex,T:T,noOut:noOut,list:list,TT:TT,evs:inside.length-pres.length-abs.length,oth:oth,opn:dayOpenNoOut()};
+  return {inside:inside,pres:pres,abs:abs,exc:exc,na:na,st:st,ex:ex,T:T,noOut:noOut,list:list,TT:TT,evs:inside.length-pres.length-abs.length,oth:oth,opn:dayOpenRows(pres)};
 }
 const DAY_CSS='@page{size:A4 landscape;margin:10mm}'
  +'*{box-sizing:border-box}'
@@ -3337,8 +3337,8 @@ function daySectorRows(a,withBar){
 function dayPrintDoc(sub,rows){
   const a=dayAgg(rows),v=dayVariant();
   const lg=$('.logo'),logo=lg?lg.src:'';
-  const hrsTxt=(a.opn&&!a.T.h)?'لسه مفتوح':hrs(a.T.h);
-  const costTxt=(a.opn&&!a.T.a)?'لسه مفتوح':money(a.T.a);
+  const hrsTxt=a.opn?hrs(0):hrs(a.T.h);
+  const costTxt=a.opn?money(0):money(a.T.a);
   const kpi=(l,val)=>'<div class="kpi"><small>'+l+'</small><b>'+val+'</b></div>';
   const k4='<div class="k4'+(v==='b'?' sm':'')+'">'+kpi('داخل اليوم',a.inside.length)+kpi('حضور',a.pres.length)+kpi('غياب',a.abs.length)+kpi('إجمالي التكلفة (ريال)',costTxt)+'</div>';
   const stP=a.st.filter(r=>r.key==='present').length,stA=a.st.filter(r=>r.key==='absent').length;
@@ -4026,6 +4026,10 @@ function dayOpenNoOut(d){
   const ty=dayTyp[d]||{};
   return !Object.keys(ty).some(function(c){const o=ty[c];return !!(o&&o.o&&o.o.length)});
 }
+function dayOpenRows(rows){
+  if(String(S.date)!==String(TODAY))return false;
+  return (rows||[]).some(function(r){return r&&r.key==='present'&&r.noOut});
+}
 function dayDash(rows,print){
   const rr=rows.filter(r=>r.key!=='future'&&r.key!=='excluded'&&r.key!=='noatt'),tot=rr.length,pres=rr.filter(r=>r.key==='present').length,abs=rr.filter(r=>r.key==='absent').length;
   const c=costRows(rows),T=c.list.reduce((a,o)=>({h:a.h+o.h,a:a.a+o.a}),{h:0,a:0}),cost={};c.list.forEach(o=>{cost[o.k]=o});
@@ -4033,8 +4037,8 @@ function dayDash(rows,print){
   const list=Object.keys(g).map(k=>g[k]).sort((a,b)=>b.n-a.n||a.k.localeCompare(b.k,'ar'));
   const kp=(l,v,col)=>'<div class="kpi" style="border-inline-start:4px solid '+col+'"><small>'+l+'</small><b>'+v+'</b></div>';
   const pc=tot?pres/tot*100:0;
-  const _opn=dayOpenNoOut();
-  const kpis='<div class="kpis">'+kp('الحضور من داخل اليوم',pres+'<small class="muted" style="font-size:14px"> / '+tot+' · '+p1(pc)+'%</small>','#17803c')+kp('الغياب',abs,'#d62b34')+kp('ساعات العمل',(_opn&&!T.h)?'لسه مفتوح':hrs(T.h),'#0c6fb4')+kp('تكلفة اليوم (ريال سعودي)',(_opn&&!T.a)?'لسه مفتوح':money(T.a),'#d99a1c')+'</div>';
+  const _opn=dayOpenRows(rows);
+  const kpis='<div class="kpis">'+kp('الحضور من داخل اليوم',pres+'<small class="muted" style="font-size:14px"> / '+tot+' · '+p1(pc)+'%</small>','#17803c')+kp('الغياب',abs,'#d62b34')+kp('ساعات العمل',_opn?hrs(0):hrs(T.h),'#0c6fb4')+kp('تكلفة اليوم (ريال سعودي)',_opn?money(0):money(T.a),'#d99a1c')+'</div>';
   const G2={st:{p:0,a:0,h:0},ex:{p:0,a:0,h:0}};
   rows.forEach(r=>{const gk=r.ext?'ex':'st';if(r.key==='present'){G2[gk].p++;G2[gk].h+=r.worked||0}else if(r.key==='absent'){G2[gk].a++}if(r.ext&&r.key==='present')G2.ex.h+=0});
   if(print)return kpis+(list.length?'<h2>الحضور حسب الوظيفة</h2>':'')+list.map(o=>pbar(o,cost[o.k],true)).join('');
@@ -8592,6 +8596,7 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
   #dTbl th,#dTbl td{padding:5px 6px;vertical-align:middle}
   #dTbl th{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #dTbl td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+  #dTbl td.pend,#wDayTbl td.pend{white-space:normal;overflow:visible;line-height:1.3;font-size:11.5px}
   #dTbl th:nth-child(1),#dTbl td:nth-child(1){width:22%}
   #dTbl th:nth-child(2),#dTbl td:nth-child(2){width:14%}
   #dTbl th:nth-child(3),#dTbl td:nth-child(3){width:9%}

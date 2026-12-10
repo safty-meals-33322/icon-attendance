@@ -837,6 +837,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
           <button class="btn" id="mXls">تصدير Excel</button>
           <button class="btn" id="mMgmt">تقرير الإدارة PDF (صفحة)</button>
           <button class="btn" id="mInv">فاتورة المقاول لنفس الفترة</button>
+          <button class="btn" id="mMissBtn">البصمات الناقصة</button>
         </div>
       </div>
     </div>
@@ -852,7 +853,6 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div class="tablebox"><table><thead><tr>
       <th>م</th><th>الموظف</th><th>تابع</th><th>الوردية</th><th>النظام</th><th>حضور</th><th>غياب</th><th>إجازة</th><th>مرضي</th><th>مأمورية</th><th>سفر</th><th>مرات التأخير</th><th>دقائق التأخير</th><th>ساعات الإضافي</th><th>ساعات العمل</th><th>ساعات العمالة الخارجية</th><th>الساعات المحتسبة (الجمعة ×2)</th>
     </tr></thead><tbody id="mBody"></tbody></table></div></details>
-    <div class="card" id="mMiss" style="margin:10px 0"></div>
     <p class="muted" style="font-size:13px">العطلة الأسبوعية والإجازات الرسمية لا تُحسب غياباً. الأيام القادمة لا تُحسب.</p>
     <h2 style="margin:22px 0 10px">كشف الساعات اليومية (31 يوم)</h2>
     <div class="tablebox"><div id="mGrid"></div></div>
@@ -2454,7 +2454,7 @@ function missRows(st){
     if(r.key!=='present'||r.adj!=null)return;
     if(!(r.noOut||r.noIn))return;
     const o=by[r.date]=by[r.date]||{d:r.date,n:0,items:[]};
-    o.n++;o.items.push({code:t.emp.code,name:t.emp.name,noOut:!!r.noOut,noIn:!!r.noIn,ext:!!t.ext});
+    o.n++;o.items.push({code:t.emp.code,name:t.emp.name,noOut:!!r.noOut,noIn:!!r.noIn,ext:!!t.ext,comp:entName(t.emp),br:brName(brOf(t.emp)),pj:pjOf(t.emp)||'—'});
   })});
   return Object.keys(by).sort().map(k=>by[k]);
 }
@@ -2481,6 +2481,57 @@ function missTbl(st){
     '<table><thead><tr><th style="width:110px">التاريخ</th><th style="width:70px">العدد</th><th>الموظفون</th></tr></thead><tbody>'+rows+'</tbody></table>';
 }
 
+function missView(){
+  const m=$('#mMonth').value,st=monthStats(m,mFilt(),mRng());
+  return {m:m,st:st,days:missRows(st),tot:missRows(st).reduce((a,o)=>a+o.n,0)};
+}
+function missSubTxt(v){return (AR_MON[+v.m.slice(5,7)-1]||v.m.slice(0,7))+' '+v.m.slice(0,4)+' · '+v.tot+' بصمة في '+v.days.length+(v.days.length===1?' يوم':' أيام')+rngTxt()}
+function openMiss(){
+  const v=missView();
+  $('#missSub').textContent=missSubTxt(v);
+  $('#missBody').innerHTML='<div class="card" style="padding:14px 16px">'+missBlock(v.st)+'</div>';
+  const el=$('#missView');el.hidden=false;el.setAttribute('aria-hidden','false');
+  document.documentElement.style.overflow='hidden';
+  try{el.scrollTop=0}catch(e){}
+}
+function closeMiss(){
+  const el=$('#missView');if(!el)return;
+  el.hidden=true;el.setAttribute('aria-hidden','true');
+  document.documentElement.style.overflow='';
+}
+async function missPdf(){
+  const v=missView();
+  const doc=printHtml('البصمات الناقصة',missSubTxt(v),missTbl(v.st));
+  await sendPdf(doc,'missing-punches-'+v.m+'.pdf');
+}
+async function missXlsx(){
+  if(!window.XLSX){toast('تعذر تحميل مكتبة Excel. تأكد من الاتصال بالإنترنت وأعد تحميل الصفحة.');return}
+  if(!DL){toast('التنزيل غير متاح في هذا العرض');return}
+  const v=missView();
+  const H=['التاريخ','اليوم','الكود','الاسم','الشركة','الفرع','المشروع','السبب'];
+  const rows=[];
+  v.days.forEach(o=>{
+    const wd=parseYmd(o.d).toLocaleDateString('ar-EG',{weekday:'long'});
+    o.items.forEach(x=>rows.push([dmy(o.d),wd,x.code,x.name,x.comp,x.br,x.pj,x.noOut?'بدون بصمة انصراف':'بدون بصمة حضور']));
+  });
+  const aoa=[['البصمات الناقصة — '+(AR_MON[+v.m.slice(5,7)-1]||v.m.slice(0,7))+' '+v.m.slice(0,4),v.tot+' بصمة في '+v.days.length+(v.days.length===1?' يوم':' أيام')],['','','','','','','',''],H].concat(rows,[['الإجمالي',v.tot,'','','','','','']]);
+  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols']=[{wch:12},{wch:11},{wch:9},{wch:30},{wch:20},{wch:10},{wch:22},{wch:20}];
+  const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,'البصمات الناقصة');
+  const out=XLSX.write(wb,{type:'array',bookType:'xlsx',bookSST:true});
+  const blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  await DL.save({filename:'missing-punches-'+v.m+'.xlsx',data:blob});
+  toast('تم تحميل ملف البصمات الناقصة');
+}
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(t.closest&&t.closest('#mMissBtn')){e.preventDefault();openMiss();return}
+  if(t.closest&&t.closest('#missX')){e.preventDefault();closeMiss();return}
+  if(t.closest&&t.closest('#missPdf')){e.preventDefault();missPdf().catch(function(){toast('تعذر إنشاء ملف PDF')});return}
+  if(t.closest&&t.closest('#missXls')){e.preventDefault();missXlsx().catch(function(){toast('تعذر إنشاء ملف Excel')});return}
+},true);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'||e.keyCode===27){var el=$('#missView');if(el&&!el.hidden)closeMiss()}},true);
+
 function monthlySummaryText(){
   const m=$('#mMonth').value,st=monthStats(m,mFilt(),mRng()),gs=monthTotals(st);
   return ['تقرير الحضور الشهري - '+m+rngTxt()].concat(gs.map(g=>'• '+SHIFT_L[g.shift]+(g.pay?' - '+PAY_L[g.pay]:'')+': '+g.n+' عامل | حضور '+g.present+' يوم | غياب '+g.absent+(g.lateM?' | تأخير '+g.lateM+' د':'')+' | ساعات '+hrs(g.worked))).join('\n');
@@ -2491,7 +2542,7 @@ function renderMonthly0(){
   {const el=$('#mSup'),cur=el.value,ks=Array.from(new Set(S.emps.map(e=>e.sup||'غير محدد'))).sort((a,b)=>a==='غير محدد'?1:b==='غير محدد'?-1:a.localeCompare(b,'ar')),h='<option value="">الكل</option>'+ks.map(k=>'<option value="'+esc(k)+'">'+esc(k)+'</option>').join('');if(el.dataset.k!==h){el.innerHTML=h;el.dataset.k=h;el.value=ks.indexOf(cur)>=0?cur:''}}
   const st=monthStats(m,mFilt(),mRng());
   $('#mTotals').innerHTML=st.length?rowsHtml(monthTotalRows(monthTotals(st))):'<tr><td colspan="9" class="empty">لا توجد بيانات.</td></tr>';
-  $('#mKpi').innerHTML=kpiHtml(st);$('#mJobs').innerHTML=jobsTbl(st);$('#mDash').innerHTML=mDashHtml(m);$('#mGrid').innerHTML=gridTbl(st,false,mRng(),m);try{renderPva()}catch(e){}try{renderPest()}catch(e){}try{$('#mMiss').innerHTML=missBlock(st)}catch(e){console.error(e)}
+  $('#mKpi').innerHTML=kpiHtml(st);$('#mJobs').innerHTML=jobsTbl(st);$('#mDash').innerHTML=mDashHtml(m);$('#mGrid').innerHTML=gridTbl(st,false,mRng(),m);try{renderPva()}catch(e){}try{renderPest()}catch(e){}try{const _mn=missRows(st).reduce((a,o)=>a+o.n,0);const _mb=$('#mMissBtn');if(_mb)_mb.textContent='البصمات الناقصة'+(_mn?' ('+_mn+')':'')}catch(e){}
   $('#mBody').innerHTML=st.length?st.map((t,i)=>'<tr><td>'+(i+1)+'</td><td>'+(hideId()?'—':esc(t.emp.name)+'<small>'+esc(t.emp.code)+'</small>')+(isExcl(t.emp)?' '+exclBadge(t.emp):'')+(houseOn(t.emp)?' '+houseBadge(t.emp):'')+'</td><td>'+esc(entName(t.emp))+'</td><td>'+(shiftOf(t.emp)==='2'?'الثانية':'الأولى')+'</td><td>'+esc(payLabel(t.emp))+'</td><td>'+t.present+'</td><td'+(t.absent?' class="warn"':'')+'>'+t.absent+'</td><td>'+(t.leave||0)+'</td><td>'+(t.sick||0)+'</td><td>'+(t.mission||0)+'</td><td>'+(t.travel||0)+'</td><td>'+t.lateN+'</td><td>'+t.lateM+'</td><td>'+(t.ext?'—':hrs(t.ot))+'</td><td>'+hrs(t.worked)+'</td><td>'+(t.ext?hrs(t.hrs):'—')+'</td><td>'+(t.ext?hrs(t.wh):'—')+'</td></tr>').join('')
     :'<tr><td colspan="17" class="empty">أضف الموظفين واستورد البصمات ليظهر الملخص الشهري.</td></tr>';
 }
@@ -3270,7 +3321,7 @@ function gridTbl(st,x,rg,m,cp){
 }
 const kpiP=st=>'<p style="font-size:14px"><b>إجمالي الساعات: '+hrs(st.reduce((a,t)=>a+t.tot,0))+' &nbsp;|&nbsp; تكلفة العمالة الخارجية المحتسبة: '+money(st.reduce((a,t)=>a+t.amt,0))+' ريال (رواتب المعينين غير مدخلة)</b></p>';
 function monthOut(m,sub,st,body){
-  const full=kpiP(st)+jobsTbl(st,true)+body+pestPrint(m)+missTbl(st)+'<h2>كشف الساعات اليومية (31 يوم)</h2>'+gridTbl(st,false,mRng(),m,true);
+  const full=kpiP(st)+jobsTbl(st,true)+body+pestPrint(m)+'<h2>كشف الساعات اليومية (31 يوم)</h2>'+gridTbl(st,false,mRng(),m,true);
   const doc=printHtml('تقرير الحضور الشهري',sub,full);
   if(outMode==='html')saveHtml('attendance-'+m+'.html',doc);else sendPdf(doc,'attendance-'+m+'.pdf',outMode==='wa');
 }
@@ -8055,4 +8106,19 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
   },true);
 })();
 </script>
+<div id="missView" hidden aria-hidden="true">
+  <div class="missv-top"><div class="missv-t">البصمات الناقصة</div><div class="missv-sub" id="missSub"></div>
+    <div class="missv-act"><button class="btn primary" type="button" id="missPdf">تحميل PDF</button><button class="btn" type="button" id="missXls">تصدير Excel</button><button class="btn" type="button" id="missX">خروج</button></div></div>
+  <div class="missv-body" id="missBody"></div>
+</div>
+<style id="missCSS">
+#missView{position:fixed;inset:0;z-index:90001;background:#f4f7fb;display:flex;flex-direction:column;direction:rtl;font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
+#missView[hidden]{display:none}
+.missv-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;background:#0b2a4a;color:#fff}
+.missv-t{font-weight:700;font-size:18px}
+.missv-sub{font-size:12.5px;color:#bcd2ea}
+.missv-act{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.missv-body{flex:1;overflow:auto;padding:14px 16px}
+.missv-body .card{background:#fff;border-radius:10px}
+</style>
 </body></html>

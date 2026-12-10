@@ -3140,22 +3140,31 @@ function dayPrintBody(rows){
     +kp('إجمالي الساعات',(_opn&&!T.h)?'لسه مفتوح':hrs(T.h),'#0c6fb4')+kp('إجمالي التكلفة (ريال)',(_opn&&!T.a)?'لسه مفتوح':money(T.a),'#d99a1c')+kp('بدون بصمة انصراف',noOut,'#c2332b')+'</div>';
   const dow=parseYmd(S.date).getDay()===5?(S.cfg.fmult||2):1,g={};
   inside.forEach(r=>{
-    const k=String(r.emp.sector||'').trim()||'بدون قطاع',o=g[k]=g[k]||{k:k,n:0,p:0,a:0,h:0,cost:0,dp:{},jb:{}};
+    /* العمالة الخارجية (Outsource / Supplier) تظهر داخل Operations — عرض فقط، البيانات ما اتغيّرتش */
+    const k=r.ext?'Operations':(String(r.emp.sector||'').trim()||'بدون قطاع');
+    const o=g[k]=g[k]||{k:k,n:0,p:0,a:0,h:0,cost:0,dp:{},en:0,ep:0,eh:0,ecost:0};
     o.n++;
-    if(r.key==='present'){o.p++;o.h+=r.ext?(r.hours||0):(r.worked||0);
-      const pays=r.ext||payOf(r.emp)==='daily';
-      if(pays)o.cost+=((r.ext?(r.wh||0):(r.worked||0)*dow)/60)*rateOf(r.emp)}
+    const hh=r.ext?(r.hours||0):(r.worked||0);
+    const pays=r.ext||payOf(r.emp)==='daily';
+    const cc=pays?(((r.ext?(r.wh||0):(r.worked||0)*dow)/60)*rateOf(r.emp)):0;
+    if(r.key==='present'){o.p++;o.h+=hh;o.cost+=cc;
+      if(r.ext){o.ep++;o.eh+=hh;o.ecost+=cc}}
     else if(r.key==='absent')o.a++;
-    const dp=String(r.emp.dept||'').trim();if(dp)o.dp[dp]=1;
-    const jb=String(profOf(r.emp)||'').trim();if(jb)o.jb[jb]=1;
+    if(r.ext)o.en++;
+    if(!r.ext){const dp=String(r.emp.dept||'').trim();if(dp)o.dp[dp]=1}
   });
   const list=Object.keys(g).map(k=>g[k]).sort((a,b)=>b.h-a.h||b.n-a.n);
   const TT=list.reduce((a,o)=>({n:a.n+o.n,p:a.p+o.p,ab:a.ab+o.a,h:a.h+o.h,c:a.c+o.cost}),{n:0,p:0,ab:0,h:0,c:0});
-  let trs=list.map(o=>'<tr><td>'+esc(o.k)+'</td><td>'+o.n+'</td><td>'+o.p+'</td><td>'+o.a+'</td><td>'+hrs(o.h)+'</td><td>'+money(o.cost)+'</td></tr>'
-    +'<tr><td colspan="6" style="font-size:10px;color:#566478;border-top:0;padding-top:0;padding-bottom:3px">'+(o.k==='بدون قطاع'?'عمالة خارجية · عدد المهن: '+Object.keys(o.jb).length:'عدد الإدارات: '+Object.keys(o.dp).length)+'</td></tr>').join('');
+  let trs=list.map(o=>{
+    let sub='';
+    if(o.k!=='بدون قطاع')sub+='<tr><td colspan="6" style="font-size:10px;color:#566478;border-top:0;padding-top:0;padding-bottom:1px">عدد الإدارات: '+Object.keys(o.dp).length+'</td></tr>';
+    if(o.en)sub+='<tr><td colspan="6" style="font-size:10px;color:#8a4b00;border-top:0;padding-top:0;padding-bottom:3px">عمالة خارجية — Outsource / Supplier · العدد '+o.en+' · الساعات '+hrs(o.eh)+' · التكلفة '+money(o.ecost)+' ريال</td></tr>';
+    return '<tr><td>'+esc(o.k)+'</td><td>'+o.n+'</td><td>'+o.p+'</td><td>'+o.a+'</td><td>'+hrs(o.h)+'</td><td>'+money(o.cost)+'</td></tr>'+sub;
+  }).join('');
   trs+='<tr style="font-weight:700;background:#eef3f9"><td>الإجمالي</td><td>'+TT.n+'</td><td>'+TT.p+'</td><td>'+TT.ab+'</td><td>'+hrs(TT.h)+'</td><td>'+money(TT.c)+'</td></tr>';
   const ccss='<style>.kpis{margin:4px 0!important;gap:6px!important}.kpi{padding:4px 8px!important}.kpi small{font-size:10.5px!important}.kpi b{font-size:16px!important}h2{font-size:13px!important;margin:8px 0 3px!important}table{margin:4px 0 8px!important}th,td{padding:3px 5px!important;font-size:11.5px!important}.sig{margin-top:12px!important}</style>';
   return ccss+k1+sp+k2+'<h2>مجمّع حسب القطاع</h2><table><thead><tr><th>القطاع</th><th>عدد العاملين</th><th>الحضور</th><th>الغياب</th><th>الساعات</th><th>التكلفة (ريال)</th></tr></thead><tbody>'+trs+'</tbody></table>'
+    +'<p style="font-size:10px;margin:3px 0 0">العمالة الخارجية (Outsource / Supplier) مجمّعة تحت Operations — عرض في الورق فقط، بيانات القطاع في البرنامج ما اتغيّرتش.</p>'
     +'<p style="font-size:10.5px;margin-top:2px">التكلفة = الساعات المحتسبة × سعر الساعة (الجمعة بالمضاعف). المعيّن بدون راتب محسوب.</p>';
 }
 $('#dPrint').addEventListener('click',()=>{

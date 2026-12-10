@@ -2987,6 +2987,7 @@ function mapHeaders(row){
     if(/^الفرع$|^فرع$|^branch$|^br$/.test(n)){if(map.br==null)map.br=i;return}
     let f=null;
     if(/توريد|مورد|supplier|contractor/.test(n))f='sup';
+    else if(/مشروع|project|^proj$/.test(n))f='proj';
     else if(/وظيف|position|المسم/.test(n))f='pos';
     else if(/مهن|job|profession|trade/.test(n))f='job';
     else if(/اقام|هويه|iqama|residen/.test(n))f='iqama';
@@ -3046,6 +3047,7 @@ function parseWorkbook(buf){
     if(map.nat!=null&&cellStr(r[map.nat]))o.nat=cellStr(r[map.nat]);
     if(map.job!=null&&cellStr(r[map.job]))o.job=cellStr(r[map.job]);
     if(map.sup!=null&&cellStr(r[map.sup]))o.sup=cellStr(r[map.sup]);
+    if(map.proj!=null&&cellStr(r[map.proj]))o.proj=cellStr(r[map.proj]);
     if(map.iqama!=null&&cellStr(r[map.iqama]))o.iqama=cellStr(r[map.iqama]);
     if(map.hire!=null){const h=toYmdLoose(r[map.hire]);if(h)o.hire=h}
     if(map.shift!=null){const sv=xnorm(r[map.shift]);if(/2|ثاني|تاني/.test(sv))o.shift='2';else if(/1|اول/.test(sv))o.shift='1'}
@@ -3116,7 +3118,7 @@ $('#eTplX').addEventListener('click',async()=>{
   }catch(e){toast('تعذر إنشاء النموذج')}
 });
 $('#xlTpl').addEventListener('click',()=>{
-  saveFile('employees-template.csv',toCsv([['الكود','الاسم','القسم','الجنسية','رقم الإقامة','تاريخ بدء العمل','الوردية','نظام الحساب','سعر الساعة','النوع','المهنة','شركة التوريد'],['101','مثال: اسم العامل','التشغيل','مصري','2400000000','2024-01-15','1','يومية','12.5','عمالة خارجية','نجار','شركة النور للتوريد']]));
+  saveFile('employees-template.csv',toCsv([['الكود','الاسم','القسم','الجنسية','رقم الإقامة','تاريخ بدء العمل','الوردية','نظام الحساب','سعر الساعة','النوع','المهنة','شركة التوريد','المشروع'],['101','مثال: اسم العامل','التشغيل','مصري','2400000000','2024-01-15','1','يومية','12.5','عمالة خارجية','نجار','شركة النور للتوريد','مشروع المثال']]));
 });
 
 /* ---------- clear punches events ---------- */

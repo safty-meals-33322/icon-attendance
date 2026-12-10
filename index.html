@@ -29,7 +29,7 @@
   .mob1{display:block;line-height:1.45;font-size:14px;overflow-wrap:anywhere;word-break:break-word}
   .mob1 .mjob{color:var(--muted);font-size:12.5px;margin-inline-start:2px}
   .mline .pill{display:inline-block;margin-inline-end:6px;vertical-align:middle;font-size:12px}
-  .hrsdup{display:none}
+  .hrsdup,.excnull{display:none}
   .hrsdup+.sep{display:none}
   .mob1 .mjob:before{content:"· "}
   .mline{margin-top:4px;font-size:12.5px;color:var(--ink);opacity:.85;line-height:1.5}
@@ -2138,7 +2138,7 @@ function renderDaily0(){
     const _mob='<div class="mob"><div class="mob1">'+_nm+' <span class="mjob">'+esc(profOf(r.emp))+'</span></div><div class="mline">'+_st+' حضور '+_inT+' · انصراف '+_outT+(_hrT!=='—'?' · ساعات '+_hrT:'')+'</div></div>';
     return '<tr><td><div class="nmc">'+_nm+'<small>'+esc(r.emp.code)+(r.ext?' · عمالة خارجية':'')+'</small>'+(isExcl(r.emp)?' '+exclBadge(r.emp):'')+(houseOn(r.emp)?' '+houseBadge(r.emp):'')+'</div>'+_mob+'</td><td>'+esc(profOf(r.emp))+'</td><td>'+esc(shiftShort(r.emp))+'</td>'+
       '<td>'+_st+'</td><td>'+fmt(r.in)+'</td><td>'+fmt(r.out)+'</td>'+
-      '<td'+(r.late?' class="warn"':'')+'>'+(r.late?r.late+' د':'—')+'</td><td><div class="exc">'+(extra.length?extra.map((x,i)=>(i?'<span class="sep"> · </span>':'')+x).join(''):'—')+'</div>'+(r.key==='future'?'':adjBox(r))+'</td></tr>';
+      '<td'+(r.late?' class="warn"':'')+'>'+(r.late?r.late+' د':'—')+'</td><td><div class="exc">'+(extra.length?extra.map((x,i)=>(i?'<span class="sep"> · </span>':'')+x).join(''):'<span class="excnull">—</span>')+'</div>'+(r.key==='future'?'':adjBox(r))+'</td></tr>';
   }).join('');
 }
 /* ملخص اليوم: قسمان مستقلان عن مفتاح الفئة — المعينون إجماليات فقط، والعمالة الخارجية بالتفصيل حسب المهنة، والضغط على الإجمالي يعرض الأسماء */

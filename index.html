@@ -409,7 +409,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <button role="tab" data-grp="setup" aria-selected="false">الإعدادات</button>
   <div id="subTabs" role="tablist" hidden></div>
   </div>
-  <div id="tabProbe" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"><span data-tab="dash"></span><span data-tab="center"></span><span data-tab="emps"></span><span data-tab="slip"></span><span data-tab="daily"></span><span data-tab="monthly"></span><span data-tab="ext"></span><span data-tab="inv"></span><span data-tab="meal"></span><span data-tab="invlog"></span><span data-tab="setup"></span><span data-tab="import"></span><span data-tab="alerts"></span><span data-tab="events"></span><span data-tab="exec"></span></div>
+  <div id="tabProbe" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"><span data-tab="dash"></span><span data-tab="egpay"></span><span data-tab="center"></span><span data-tab="emps"></span><span data-tab="slip"></span><span data-tab="daily"></span><span data-tab="monthly"></span><span data-tab="ext"></span><span data-tab="inv"></span><span data-tab="meal"></span><span data-tab="invlog"></span><span data-tab="setup"></span><span data-tab="import"></span><span data-tab="alerts"></span><span data-tab="events"></span><span data-tab="exec"></span></div>
 
   <!-- DAILY -->
   <section class="panel" id="p-daily">
@@ -911,6 +911,16 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div class="dhrep" id="dhReps"></div>
     <div id="dhTable"></div>
   </section>
+  <section class="panel" id="p-egpay" hidden>
+    <div class="card" style="margin-bottom:10px">
+      <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+        <div class="field"><label for="egMonth">الشهر</label><input type="month" id="egMonth"></div>
+        <button class="btn primary" id="egXls" type="button">تصدير Excel</button>
+        <span class="muted" style="font-size:12px">الشيفت 7:30 – 16:00 · السهر بالساعات الكاملة بعد 16:30</span>
+      </div>
+    </div>
+    <div class="card" id="egPay" style="margin:10px 0"></div>
+  </section>
   <section class="panel" id="p-monthly" hidden>
     <div class="card dbar">
       <div class="dfilt mf">
@@ -937,7 +947,6 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       </div>
     </div>
     <div id="mKpi"></div>
-    <div class="card" id="egPay" style="margin:10px 0" hidden></div>
     <div id="mDash"></div>
     <div id="mJobs"></div>
     <div class="card" id="pvaBox" style="margin:10px 0"></div>
@@ -2709,8 +2718,8 @@ function egPayRows(m){
 }
 function renderEgPay(){
   var box=document.getElementById('egPay'); if(!box)return;
-  if(typeof COID==='undefined'||COID!=='eg'){box.hidden=true;box.innerHTML='';return}
-  var m=(document.getElementById('mMonth')||{}).value; if(!m)return;
+  var mm=document.getElementById('egMonth'); if(mm&&!mm.value){var d0=new Date();mm.value=d0.getFullYear()+'-'+pad(d0.getMonth()+1)}
+  var m=(mm&&mm.value)||(document.getElementById('mMonth')||{}).value; if(!m)return;
   var rows=egPayRows(m);
   if(!rows.length){box.hidden=true;box.innerHTML='';return}
   box.hidden=false;
@@ -2890,6 +2899,74 @@ document.addEventListener('click',function(e){
 (function(){var q=document.getElementById('dhQ');if(q)q.addEventListener('input',function(){dhS().q=q.value.trim();clearTimeout(window.__dhT);window.__dhT=setTimeout(renderDash,250)})})();
 window.__dash={renderDash:renderDash,data:dhData};
 
+
+/* ---------- EGYPT: قائمة تابات خاصة + إخفاء الحقول السعودية ---------- */
+(function(){
+  if(typeof COID==='undefined'||COID!=='eg')return;
+  var L={dash:'الداشبورد',emps:'الموظفين',att:'الحضور/البصمات',egpay:'حساب اليومية والسهر',reports:'التقارير',ext:'عمالة التوريد',setup:'الإعدادات'};
+  var G=[['dash',['dash']],['emps',['emps']],['att',['daily','import']],['egpay',['egpay']],['reports',['monthly']],['ext',['ext']],['setup',['setup']]];
+  function egApplyTabs(){
+    try{
+      GROUPS.length=0;G.forEach(function(g){GROUPS.push(g)});
+      var box=document.getElementById('tabs'),sub=document.getElementById('subTabs');
+      if(box){
+        Array.prototype.slice.call(box.querySelectorAll('button[data-grp]')).forEach(function(b){b.remove()});
+        G.forEach(function(g){
+          var b=document.createElement('button');b.setAttribute('role','tab');b.setAttribute('data-grp',g[0]);b.setAttribute('aria-selected','false');b.textContent=L[g[0]]||g[0];
+          if(sub&&sub.parentNode===box)box.insertBefore(b,sub);else box.appendChild(b);
+        });
+      }
+      try{window.__nav2=GROUPS.map(function(g){return [g[0],L[g[0]],g[1]]})}catch(e){}
+      try{refreshTabs()}catch(e){}
+    }catch(e){console.error(e)}
+  }
+  setTimeout(egApplyTabs,0);
+  document.addEventListener('DOMContentLoaded',function(){setTimeout(egApplyTabs,50)});
+  window.__egHideSaudi=function(){
+    var PAT=/رقم الإقامة|انتهاء الإقامة|الجنسية|الفرع|جهة التعيين|الوردية|الورديات|إقامة|جواز|السعودية/;
+    ['p-emps','p-setup','p-monthly','p-ext','p-dash'].forEach(function(pid){
+      var root=document.getElementById(pid);if(!root)return;
+      Array.prototype.slice.call(root.querySelectorAll('.field')).forEach(function(f){
+        var lb=f.querySelector('label');var tx=(lb?lb.textContent:'')+(f.querySelector('select,input')||{}).id||'';
+        if(lb&&PAT.test(lb.textContent))f.style.display='none';
+      });
+      Array.prototype.slice.call(root.querySelectorAll('table')).forEach(function(tb){
+        var hs=Array.prototype.slice.call(tb.querySelectorAll('thead tr')).pop();
+        if(!hs)return;var cells=Array.prototype.slice.call(hs.children),idx=[];
+        cells.forEach(function(th,i){if(PAT.test(th.textContent))idx.push(i)});
+        if(!idx.length)return;
+        idx.forEach(function(i){
+          Array.prototype.slice.call(tb.querySelectorAll('tr')).forEach(function(tr){
+            var c=tr.children[i];if(c)c.style.display='none';
+          });
+        });
+      });
+    });
+  };
+  var _rt=window.setTab;
+  try{
+    var oldSet=setTab;
+    setTab=function(t){oldSet(t);try{window.__egHideSaudi()}catch(e){}};
+  }catch(e){}
+  try{var _rm=renderMonthly;renderMonthly=function(){var r=_rm.apply(null,arguments);try{window.__egHideSaudi()}catch(e){}return r}}catch(e){}
+  try{var _re=renderEmps;renderEmps=function(){var r=_re.apply(null,arguments);try{window.__egHideSaudi()}catch(e){}return r}}catch(e){}
+  document.addEventListener('DOMContentLoaded',function(){try{window.__egHideSaudi()}catch(e){}});
+  setTimeout(function(){try{window.__egHideSaudi()}catch(e){}},1200);
+  document.addEventListener('click',function(e){
+    if(!e.target||e.target.id!=='egXls')return;
+    try{
+      var b=document.getElementById('egPay');if(!b)return;
+      var rows=[];
+      b.querySelectorAll('tr').forEach(function(tr){
+        var c=[].slice.call(tr.children).map(function(td){return '"'+td.textContent.replace(/\s+/g,' ').trim().replace(/"/g,'""')+'"'});
+        if(c.length)rows.push(c.join(','));
+      });
+      var blob=new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv;charset=utf-8'});
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='egypt-payroll.csv';a.click();
+    }catch(err){}
+  },true);
+})();
+
 /* ---------- SETUP ---------- */
 function renderSetup(){
   if(!$('#p-setup').contains(document.activeElement)){
@@ -2996,6 +3073,7 @@ function setTab(t){
   try{if(t==='exec')exRefresh()}catch(e){}
   try{if(t==='center')renderCtl()}catch(e){}
   try{if(t==='dash')renderDash()}catch(e){console.error(e)}
+  try{if(t==='egpay')renderEgPay()}catch(e){console.error(e)}
 }
 $('#tabs').addEventListener('click',e=>{
   const g=e.target.closest('button[data-grp]');

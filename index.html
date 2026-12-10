@@ -16,7 +16,6 @@
 }
 </style><style id="mobRows">
 .mob{display:none}
-.dkindbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
 @media (max-width:900px){
   #dTbl,#dTbl tbody,#wDayTbl,#wDayTbl tbody{display:block;width:100%;min-width:0!important}
   #dTbl thead,#wDayTbl thead{display:none}
@@ -30,8 +29,6 @@
   .mob1{display:block;line-height:1.45;font-size:14px;overflow-wrap:anywhere;word-break:break-word}
   .mob1 .mjob{color:var(--muted);font-size:12.5px;margin-inline-start:2px}
   .mline .pill{display:inline-block;margin-inline-end:6px;vertical-align:middle;font-size:12px}
-  .dkindbar{gap:6px;flex-wrap:wrap}
-  .dkindbar .btn{font-size:12.5px;padding:5px 10px}
   .hrsdup,.excnull{display:none}
   .hrsdup+.sep{display:none}
   .mob1 .mjob:before{content:"· "}
@@ -389,7 +386,6 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div id="dDash"></div>
     <div id="dCost"></div>
     <div class="tiles" id="dTiles"></div>
-    <div class="dkindbar" id="dKindBar" role="group" aria-label="فلتر نوع العاملين"></div>
     <div id="dUnknown"></div>
     <div class="tablebox"><table id="dTbl"><thead><tr>
       <th>الموظف</th><th>الوظيفة / المهنة</th><th>الوردية · النظام</th><th>الحالة</th><th>حضور</th><th>انصراف</th><th>تأخير</th><th>إضافي / ساعات / ملاحظة</th>
@@ -2102,10 +2098,6 @@ function renderDaily0(){
   const tiles=[['all','الكل',rows.length,'--ink'],['present','حضر',cnt.present,'--ok'],['absent','غياب',cnt.absent,'--bad'],
     ['late','متأخرين',cnt.late,'--leave']];
   $('#dTiles').innerHTML=tiles.map(t=>'<button class="tile" data-f="'+t[0]+'" aria-pressed="'+(S.filter===t[0])+'" style="--c:var('+t[3]+')"><b>'+t[2]+'</b><span>'+t[1]+'</span></button>').join('');
-  const _dk=dMode(),_dkk=[['all','الكل'],['staff','معينون'],['ext','عمالة خارجية']];
-  const _kb=$('#dKindBar');
-  if(_kb){_kb.innerHTML='<span class="muted">نوع العاملين:</span>'+_dkk.map(x=>'<button class="btn sm'+(_dk===x[0]?' primary':'')+'" data-dk="'+x[0]+'" aria-pressed="'+(_dk===x[0])+'">'+x[1]+'</button>').join('');
-    if(!_kb.__w){_kb.__w=1;_kb.addEventListener('click',function(ev){const b=ev.target.closest('[data-dk]');if(!b)return;S.dKind=b.dataset.dk;S.jobF='';try{localStorage.setItem('icon_dkind',S.dKind)}catch(e){}renderDaily()})}}
   const off=rows.length&&rows.every(r=>r.key==='holiday'||r.key==='weekend');
   $('#dBanner').innerHTML=off?'<div class="note">'+(rows[0].key==='holiday'?'اليوم إجازة رسمية':'اليوم عطلة أسبوعية')+'، لا يُحسب غياب.</div>':'';
   const _noO=rows.filter(r=>r.key==='present'&&r.noOut);
@@ -3626,7 +3618,7 @@ function dashHtml(rows,print){
     return '<button class="card" data-job="'+esc(o.k)+'" aria-pressed="'+on+'" style="margin:0;text-align:start;cursor:pointer;font:inherit;color:var(--ink);'+(on?'border:2px solid var(--accent);':'')+'"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>'+esc(o.k)+'</h3><span style="font-family:var(--font-head);font-size:24px;font-weight:800;color:var(--ok)">'+(o.c.present||0)+'<small class="muted" style="font-size:14px"> / '+o.n+'</small></span></div><div style="display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line);margin:8px 0">'+seg+'</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px">'+pills+'</div><div class="muted" style="font-size:13px">ساعات العمل '+hrs(o.h)+(o.late?' · متأخرين '+o.late:'')+'</div></button>';
   }).join('')+'</div>';
 }
-$('#dDash').addEventListener('click',e=>{const k2=e.target.closest('[data-dk]'),g2=e.target.closest('[data-dg]');if(k2){S.dKind=k2.dataset.dk;S.jobF='';renderDaily();return}if(g2){S.dGroup=g2.dataset.dg;S.jobF='';renderDaily();return}const b=e.target.closest('[data-job]');if(!b)return;const k=b.dataset.job;S.jobF=S.jobF===k?'':k;renderDaily()});
+$('#dDash').addEventListener('click',e=>{const k2=e.target.closest('[data-dk]'),g2=e.target.closest('[data-dg]');if(k2){S.dKind=k2.dataset.dk;S.jobF='';try{localStorage.setItem('icon_dkind',S.dKind)}catch(e){}renderDaily();return}if(g2){S.dGroup=g2.dataset.dg;S.jobF='';renderDaily();return}const b=e.target.closest('[data-job]');if(!b)return;const k=b.dataset.job;S.jobF=S.jobF===k?'':k;renderDaily()});
 
 /* ---------- backup & restore ---------- */
 $('#bkInfo').addEventListener('click',e=>{if(e.target.closest('#bkNow'))$('#bkBtn').click()});
@@ -3995,7 +3987,7 @@ function dayDash(rows,print){
   const dk=dMode(),tg=(v,l)=>'<button class="btn sm'+(dk===v?' primary':'')+'" data-dk="'+v+'">'+l+'</button>';
   const sb=sumBlock();
   const dsp=dMode()==='all'?'<div class="dsp"><b>المعينون:</b> حاضر '+G2.st.p+' · غياب '+G2.st.a+' &nbsp;·&nbsp; <b>العمالة الخارجية:</b> حاضر '+G2.ex.p+' · غياب '+G2.ex.a+'</div>':'';
-  const top='<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><h2 style="font-size:17px">إجمالي اليوم</h2><div class="dnav">'+(S.jobF?'<span class="pill" style="--c:var(--accent)">'+esc(S.jobF)+'</span><button class="btn sm" data-job="'+esc(S.jobF)+'">إلغاء التصفية</button>':'')+tg('staff','المعينون')+tg('ext','العمالة الخارجية')+tg('all','الكل')+'</div></div>';
+  const top='<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><h2 style="font-size:17px">إجمالي اليوم</h2><div class="dnav">'+(S.jobF?'<span class="pill" style="--c:var(--accent)">'+esc(S.jobF)+'</span><button class="btn sm" data-job="'+esc(S.jobF)+'">إلغاء التصفية</button>':'')+'<span class="muted" style="font-size:13px">نوع العاملين:</span>'+tg('all','الكل')+tg('staff','معينون')+tg('ext','عمالة خارجية')+'</div></div>';
   const _na=rows.filter(r=>r.key==='noatt').length,_fu=rows.filter(r=>r.key==='future').length;
   const _exI=rows.filter(r=>r.key==='excluded'&&isExcl(r.emp)).length,_sau=rows.filter(r=>r.key==='excluded'&&!isExcl(r.emp)).length;
   const _sp=' <span style="opacity:.4">|</span> ';

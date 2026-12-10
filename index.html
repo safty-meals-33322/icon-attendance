@@ -367,7 +367,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div id="dCost"></div>
     <div class="tiles" id="dTiles"></div>
     <div id="dUnknown"></div>
-    <div class="tablebox"><table><thead><tr>
+    <div class="tablebox"><table id="dTbl"><thead><tr>
       <th>الموظف</th><th>الوظيفة / المهنة</th><th>الوردية · النظام</th><th>الحالة</th><th>حضور</th><th>انصراف</th><th>تأخير</th><th>إضافي / ساعات / ملاحظة</th>
     </tr></thead><tbody id="dBody"></tbody></table></div>
     <details><summary style="cursor:pointer;margin:22px 0 10px;font-weight:700">الإجماليات حسب الوردية ونظام الحساب</summary>
@@ -2108,9 +2108,9 @@ function renderDaily0(){
     if(r.noOut)extra.push('بدون بصمة انصراف');
     if(r.noIn)extra.push('بدون بصمة حضور');
     if(r.note)extra.push(esc(r.note));if(r.est)extra.push('<span class="pill" style="--c:#b45309">مُقدّر</span>');
-    return '<tr><td>'+(hideId()?'<b>#'+(i+1)+'</b>':esc(r.emp.name)+'<small>'+esc(r.emp.code)+(r.ext?' · عمالة خارجية':'')+'</small>')+(isExcl(r.emp)?' '+exclBadge(r.emp):'')+(houseOn(r.emp)?' '+houseBadge(r.emp):'')+'</td><td>'+esc(profOf(r.emp))+'</td><td>'+esc(shiftShort(r.emp))+'</td>'+
+    return '<tr><td><div class="nmc">'+(hideId()?'<b>#'+(i+1)+'</b>':esc(r.emp.name)+'<small>'+esc(r.emp.code)+(r.ext?' · عمالة خارجية':'')+'</small>')+(isExcl(r.emp)?' '+exclBadge(r.emp):'')+(houseOn(r.emp)?' '+houseBadge(r.emp):'')+'</div></td><td>'+esc(profOf(r.emp))+'</td><td>'+esc(shiftShort(r.emp))+'</td>'+
       '<td><span class="pill" style="--c:var('+s.c+')">'+s.label+'</span></td><td>'+fmt(r.in)+'</td><td>'+fmt(r.out)+'</td>'+
-      '<td'+(r.late?' class="warn"':'')+'>'+(r.late?r.late+' د':'—')+'</td><td>'+(extra.join(' · ')||'—')+(r.key==='future'?'':adjBox(r))+'</td></tr>';
+      '<td'+(r.late?' class="warn"':'')+'>'+(r.late?r.late+' د':'—')+'</td><td><div class="exc">'+(extra.join(' · ')||'—')+'</div>'+(r.key==='future'?'':adjBox(r))+'</td></tr>';
   }).join('');
 }
 /* ملخص اليوم: قسمان مستقلان عن مفتاح الفئة — المعينون إجماليات فقط، والعمالة الخارجية بالتفصيل حسب المهنة، والضغط على الإجمالي يعرض الأسماء */
@@ -8157,3 +8157,28 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
 }
 </style>
 </body></html>
+<style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
+@media (min-width:900px){
+  #dTbl{table-layout:fixed;width:100%;font-size:12.5px}
+  #dTbl th,#dTbl td{padding:5px 6px;vertical-align:middle}
+  #dTbl th{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #dTbl td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+  #dTbl th:nth-child(1),#dTbl td:nth-child(1){width:22%}
+  #dTbl th:nth-child(2),#dTbl td:nth-child(2){width:14%}
+  #dTbl th:nth-child(3),#dTbl td:nth-child(3){width:9%}
+  #dTbl th:nth-child(4),#dTbl td:nth-child(4){width:8%}
+  #dTbl th:nth-child(5),#dTbl td:nth-child(5),#dTbl th:nth-child(6),#dTbl td:nth-child(6){width:7%}
+  #dTbl th:nth-child(7),#dTbl td:nth-child(7){width:5%}
+  #dTbl th:nth-child(8),#dTbl td:nth-child(8){width:28%}
+  #dTbl td:nth-child(8){white-space:normal}
+  #dTbl .nmc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;line-height:1.3;max-height:2.7em}
+  #dTbl .nmc small{display:block;font-size:10.5px;opacity:.7;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #dTbl .exc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;line-height:1.35;margin-bottom:3px}
+  #dTbl td:nth-child(8){font-size:11.5px}
+  #dTbl td:nth-child(8) .btn{font-size:10.5px;padding:2px 5px;line-height:1.5;white-space:nowrap}
+  #dTbl td:nth-child(8) .exc{margin-bottom:0}
+  #dTbl td:nth-child(8)>div{display:inline-flex!important;flex-wrap:nowrap!important;vertical-align:middle;margin:2px 3px 0 0!important;gap:3px!important}
+  #dTbl td:nth-child(8) .adjin{width:52px;padding:2px 4px;font-size:11px}
+  #dTbl td:nth-child(4) .pill,#dTbl td:nth-child(1) .pill{font-size:10.5px;padding:1px 5px}
+}
+</style>

@@ -2659,6 +2659,28 @@ function renderAll(){renderDaily();renderEmps();renderExt();renderInv();renderMe
 const TABS=[['center','الرئيسية'],['emps','الموظفين'],['slip','قسيمة الراتب'],['daily','التقرير اليومي'],['monthly','التقرير الشهري'],['ext','عمالة خارجية'],['inv','فاتورة المقاول'],['meal','الوجبات'],['invlog','سجل الفواتير'],['setup','الإعدادات'],['import','البصمات'],['alerts','التنبيهات'],['events','إجازات ومأموريات'],['exec','لوحة المتابعة']];
 const GROUPS=[['home',['center']],['emps',['emps','slip','events']],['exec',['exec']],['ext',['ext']],['inv',['inv','meal','invlog']],['reports',['daily','monthly']],['setup',['setup','import','alerts']]];
 const tabLabel=t=>{const f=TABS.filter(x=>x[0]===t)[0];return f?f[1]:t};
+/* ---------- preview: merged nav (?nav=v2) ---------- */
+const NAV2=/[?&]nav=v2(?:&|$)/.test(location.search);
+if(NAV2){
+  (function(){
+    const setL=function(k,l){const r=TABS.filter(function(x){return x[0]===k})[0];if(r)r[1]=l};
+    setL('daily','يومي');setL('monthly','شهري');setL('emps','الموظفون');setL('events','الإجازات والمأموريات');
+    setL('inv','فاتورة المقاول');setL('invlog','سجل الفواتير');setL('meal','الوجبات');
+    const G2=[['home',['center']],['emps',['emps','slip','events']],['ext',['ext']],['exec',['exec']],['reports',['daily','monthly']],['inv',['inv','invlog','meal']],['setup',['setup','import','alerts']]];
+    GROUPS.length=0;G2.forEach(function(g){GROUPS.push(g)});
+    const LBL={home:'الرئيسية',emps:'الموظفين',ext:'عمالة خارجية',exec:'لوحة المتابعة',reports:'التقارير',inv:'فواتير المقاولين',setup:'الإدارة'};
+    document.querySelectorAll('#tabs button[data-grp]').forEach(function(b){if(LBL[b.dataset.grp])b.textContent=LBL[b.dataset.grp]});
+    var _rt0=refreshTabs;
+    refreshTabs=function(){
+      _rt0();
+      var _f=false;try{_f=(typeof IK!=='undefined'&&IK&&IK.role)?(function(r){return r==='admin'||r==='full'})(IK.role()):false}catch(e){}
+      var sb=document.querySelector('#tabs button[data-grp="setup"]');
+      if(sb&&!_f)sb.hidden=true;
+    };
+    try{window.__nav2=GROUPS.map(function(g){return [g[0],document.querySelector('#tabs button[data-grp="'+g[0]+'"]').textContent.trim(),g[1].map(function(t){return [t,tabLabel(t)]})]})}catch(e){}
+  })();
+}
+
 function tabVisible(t){const p=document.querySelector('#tabProbe [data-tab="'+t+'"]');return !!p&&getComputedStyle(p).display!=='none'}
 function grpOf(t){for(let i=0;i<GROUPS.length;i++)if(GROUPS[i][1].indexOf(t)>=0)return GROUPS[i];return null}
 function refreshTabs(){
@@ -8166,38 +8188,46 @@ document.addEventListener('change',function(e){if(e.target&&e.target.id==='mMont
   var x=document.createElement('button'); x.className='smX'; x.id='smX'; x.type='button'; x.setAttribute('aria-label','إغلاق القائمة'); x.textContent='\u00D7';
   head.appendChild(x); d.appendChild(head);
   var list=document.createElement('div'); list.id='smList'; d.appendChild(list);
-  var SUBS=[['daily','التقرير اليومي'],['monthly','التقرير الشهري']];
-  SUBS.forEach(function(sb){
+  var ICON={};ITEMS.forEach(function(x){ICON[x[0]]=x[2]});
+  var SUBMAP={reports:[['daily','التقرير اليومي'],['monthly','التقرير الشهري']]};
+  if(window.__nav2){
+    SUBMAP={};
+    window.__nav2.forEach(function(g){ if(g[2]&&g[2].length>1){ SUBMAP[g[0]]=g[2]; } });
+    ITEMS=window.__nav2.map(function(g){return [g[0],g[1],(ICON[g[0]]||'\u25CF')]});
+  }
+  var ALLSUB=[];Object.keys(SUBMAP).forEach(function(k){SUBMAP[k].forEach(function(x){ALLSUB.push(x)})});
+  ALLSUB.forEach(function(sb){
     if(!tabs.querySelector('button[data-tab="'+sb[0]+'"]')){
       var hb=document.createElement('button'); hb.type='button'; hb.dataset.tab=sb[0]; hb.textContent=sb[1];
       hb.style.display='none'; hb.setAttribute('aria-hidden','true'); tabs.appendChild(hb);
     }
   });
-  var subWrap=null, repItem=null;
+  var WRAPS={};
   ITEMS.forEach(function(it){
+    var subs=SUBMAP[it[0]]||null;
     var a=document.createElement('a'); a.className='smIt'; a.href='#'; a.dataset.grp=it[0]; a.setAttribute('role','button');
-    a.innerHTML='<span class="smIc">'+it[2]+'</span><span class="smLb">'+it[1]+'</span><span class="smDot">\u25CF</span>'+(it[0]==='reports'?'<span class="smCare">\u25BE</span>':'');
+    a.innerHTML='<span class="smIc">'+it[2]+'</span><span class="smLb">'+it[1]+'</span><span class="smDot">\u25CF</span>'+(subs?'<span class="smCare">\u25BE</span>':'');
     a.addEventListener('click',function(e){ e.preventDefault();
-      if(it[0]==='reports'){ if(btns.reports){btns.reports.click();} setSubs(true); return; }
+      if(subs){ if(btns[it[0]]){btns[it[0]].click();} setSubs(it[0],true); return; }
       if(btns[it[0]]){btns[it[0]].click();} close(); });
     list.appendChild(a);
-    if(it[0]==='reports'){
-      repItem=a;
-      subWrap=document.createElement('div'); subWrap.className='smSubWrap'; subWrap.id='smSubWrap'; subWrap.hidden=true;
-      SUBS.forEach(function(sb){
+    if(subs){
+      var wrap=document.createElement('div'); wrap.className='smSubWrap'; wrap.id='smSubWrap-'+it[0]; wrap.hidden=true;
+      subs.forEach(function(sb){
         var sa=document.createElement('a'); sa.className='smSub'; sa.href='#'; sa.dataset.sub=sb[0]; sa.setAttribute('role','button');
         sa.innerHTML='<span class="smSubB">\u2022</span><span>'+sb[1]+'</span>';
         sa.addEventListener('click',function(e){ e.preventDefault();
           var hb=tabs.querySelector('button[data-tab="'+sb[0]+'"]');
-          if(hb){hb.click();}else if(btns.reports){btns.reports.click();}
+          if(hb){hb.click();}else if(btns[it[0]]){btns[it[0]].click();}
           try{mark()}catch(x){}
           close(); });
-        subWrap.appendChild(sa);
+        wrap.appendChild(sa);
       });
-      list.appendChild(subWrap);
+      list.appendChild(wrap);
+      WRAPS[it[0]]={wrap:wrap,item:a};
     }
   });
-  function setSubs(on){ if(!subWrap)return; subWrap.hidden=!on; if(repItem){ if(on){repItem.classList.add('smExpanded');}else{repItem.classList.remove('smExpanded');} } }
+  function setSubs(g,on){ Object.keys(WRAPS).forEach(function(k){ var w=WRAPS[k]; if(k===g&&on){w.wrap.hidden=false;w.item.classList.add('smExpanded');} else {w.wrap.hidden=true;w.item.classList.remove('smExpanded');} }); }
   var foot=document.createElement('div'); foot.className='smFoot'; foot.textContent='اختر القسم من القائمة.';
   d.appendChild(foot);
   document.body.appendChild(d);
@@ -8223,15 +8253,13 @@ document.addEventListener('change',function(e){if(e.target&&e.target.id==='mMont
     var curTab='';
     var sel=document.querySelector('#subTabs button[aria-selected="true"]');
     if(sel&&sel.dataset){curTab=sel.dataset.tab||'';}
-    if(cur==='reports'){ setSubs(true); } else { setSubs(false); }
-    if(subWrap){
-      var any=false;
-      subWrap.querySelectorAll('a.smSub').forEach(function(a){
-        if(cur==='reports'&&curTab&&a.dataset.sub===curTab){a.setAttribute('aria-current','page');any=true;}else{a.removeAttribute('aria-current');}
+    setSubs(cur,true);
+    if(WRAPS[cur]){
+      WRAPS[cur].wrap.querySelectorAll('a.smSub').forEach(function(a){
+        if(curTab&&a.dataset.sub===curTab){a.setAttribute('aria-current','page');}else{a.removeAttribute('aria-current');}
       });
-      if(any&&repItem){repItem.classList.add('smExpanded');}
     }
-    var LB={home:'\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629',emps:'\u0627\u0644\u0645\u0648\u0638\u0641\u064a\u0646',ext:'\u0639\u0645\u0627\u0644\u0629 \u062e\u0627\u0631\u062c\u064a\u0629',exec:'\u0644\u0648\u062d\u0629 \u0627\u0644\u0645\u062a\u0627\u0628\u0639\u0629',reports:'\u0627\u0644\u062a\u0642\u0627\u0631\u064a\u0631',inv:'\u0627\u0644\u0641\u0648\u0627\u062a\u064a\u0631',setup:'\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a'};
+    var LB={};ITEMS.forEach(function(x){LB[x[0]]=x[1]});
     if(curLbl)curLbl.textContent=cur?(LB[cur]||''):'';
   }
   new MutationObserver(mark).observe(tabs,{attributes:true,subtree:true,attributeFilter:['aria-selected']});

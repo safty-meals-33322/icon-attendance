@@ -2660,7 +2660,7 @@ const TABS=[['center','الرئيسية'],['emps','الموظفين'],['slip','�
 const GROUPS=[['home',['center']],['emps',['emps','slip','events']],['exec',['exec']],['ext',['ext']],['inv',['inv','invlog']],['reports',['daily','monthly']],['setup',['setup','import','alerts']]];
 const tabLabel=t=>{const f=TABS.filter(x=>x[0]===t)[0];return f?f[1]:t};
 /* ---------- preview: merged nav (?nav=v2) ---------- */
-const NAV2=/[?&]nav=v2(?:&|$)/.test(location.search);
+const NAV2=true;/* merged nav is now the default; ?nav=v2 still works */
 if(NAV2){
   (function(){
     const setL=function(k,l){const r=TABS.filter(function(x){return x[0]===k})[0];if(r)r[1]=l};
@@ -2676,6 +2676,7 @@ if(NAV2){
       var _f=false;try{_f=(typeof IK!=='undefined'&&IK&&IK.role)?(function(r){return r==='admin'||r==='full'})(IK.role()):false}catch(e){}
       var sb=document.querySelector('#tabs button[data-grp="setup"]');
       if(sb&&!_f)sb.hidden=true;
+      if(!_f&&S.tab==='setup'){setTab('center');return}
     };
     try{window.__nav2=GROUPS.map(function(g){return [g[0],document.querySelector('#tabs button[data-grp="'+g[0]+'"]').textContent.trim(),g[1].map(function(t){return [t,tabLabel(t)]})]})}catch(e){}
   })();

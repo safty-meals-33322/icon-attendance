@@ -3022,7 +3022,7 @@ function parseWorkbook(buf){
   let hi=-1,map=null;
   for(let i=0;i<Math.min(rows.length,10);i++){const m=mapHeaders(rows[i]);if(m.code!=null&&(m.name!=null||m.en!=null)){hi=i;map=m;break}}
   if(hi<0)return {error:'لم أجد عمودي «الكود» و«الاسم» في أول الصفوف. تأكد من عناوين الأعمدة.'};
-  const byCode={};let skipped=0;
+  const byCode={};let skipped=0;const ERRS=[];
   for(let i=hi+1;i<rows.length;i++){
     const r=rows[i];const g=k=>map[k]!=null?cellStr(r[map[k]]):'',dt=k=>map[k]!=null?toYmdLoose(r[map[k]]):'';
     const nameAr=g('name'),nameEn=g('en');
@@ -3052,9 +3052,14 @@ function parseWorkbook(buf){
     if(map.pay!=null){const pv=xnorm(r[map.pay]);if(/معين|شهر/.test(pv))o.pay='monthly';else if(/يوم/.test(pv))o.pay='daily'}
     if(map.rate!=null){const rv=parseFloat(String(r[map.rate]).replace(',','.'));if(rv>=0)o.rate=rv}
     if(map.kind!=null&&/خارج|ext/.test(xnorm(r[map.kind])))o.kind='ext';
+    const _nm=String(o.name||'').trim();
+    if(!/[A-Za-z\u0600-\u06FF]/.test(_nm)||/^\d{6,}$/.test(_nm.replace(/\s/g,'')))ERRS.push({row:i+1,col:'الاسم',val:_nm});
+    if(o.iqama&&!/^\d{6,14}$/.test(String(o.iqama).replace(/[\s-]/g,'')))ERRS.push({row:i+1,col:'رقم الإقامة',val:o.iqama});
+    if(o.hire&&!/^\d{4}-\d{2}-\d{2}$/.test(o.hire))ERRS.push({row:i+1,col:'تاريخ بدء العمل',val:o.hire});
+    if(o.rate!=null&&!(+o.rate>=0))ERRS.push({row:i+1,col:'سعر الساعة',val:o.rate});
     byCode[code]=o;
   }
-  return {rows:Object.keys(byCode).map(k=>byCode[k]),skipped:skipped,map:map};
+  return {rows:Object.keys(byCode).map(k=>byCode[k]),skipped:skipped,map:map,errors:ERRS};
 }
 let pendingEmps=null;
 $('#xlFile').addEventListener('change',e=>{
@@ -3065,12 +3070,21 @@ $('#xlFile').addEventListener('change',e=>{
   r.onload=()=>{
     let res;try{res=parseWorkbook(r.result)}catch(err){res={error:'تعذر قراءة الملف. تأكد أنه ملف Excel سليم.'}}
     if(res.error){$('#xlPrev').textContent=res.error;return}
+    if(res.errors&&res.errors.length){
+      const E=res.errors.slice(0,6).map(x=>'صف '+x.row+' · عمود «'+x.col+'» فيه «'+esc(String(x.val==null?'':x.val)).slice(0,40)+'» — مش شكل قيمة العمود ده، غالبًا الأعمدة متزحلقة في الشيت.').join('<br>');
+      $('#xlPrev').innerHTML='<div class="note" style="border-color:#e0a84f;background:#fff5ec;color:#8a4b00;line-height:1.9"><b>الملف مش متطابق — مفيش أي حاجة اتستوردت.</b><br>'+E+(res.errors.length>6?'<br>و'+(res.errors.length-6)+' قيمة تانية بنفس المشكلة.':'')+'<br>نزّل «تحميل نموذج الأعمدة» وحط بياناتك تحته، أو صلّح أعمدة الشيت.'+'</div>';
+      pendingEmps=null;$('#xlGo').disabled=true;return;
+    }
     if(!res.rows.length){$('#xlPrev').textContent='لا توجد صفوف صالحة (كل صف يحتاج كود واسم).';return}
     pendingEmps=res.rows;
     const upd=res.rows.filter(o=>empByCode[o.code]).length;
     const keys=Object.keys(res.map),core=keys.filter(k=>XCORE.indexOf(k)>=0),extra=keys.filter(k=>XCORE.indexOf(k)<0&&FLABEL[k]);
     const cols=core.map(k=>FLABEL[k]).join('، ')+(extra.length?' (+'+extra.length+' عمود يُحفظ كما هو)':'');
     $('#xlPrev').innerHTML='تمت قراءة <b>'+res.rows.length+'</b> موظف (جديد '+(res.rows.length-upd)+'، تحديث '+upd+')'+(res.skipped?'، وتجاهل '+res.skipped+' صف ناقص الكود أو الاسم':'')+'. الأعمدة المعتمدة: '+esc(cols)+'.<br>أول الأسماء: '+res.rows.slice(0,3).map(o=>esc(o.name)).join('، ');
+    const pv=res.rows.slice(0,10);
+    $('#xlPrev').innerHTML+='<div class="tablebox" style="margin-top:8px;max-height:260px;overflow:auto"><table style="font-size:12.5px"><thead><tr><th>الكود</th><th>الاسم</th><th>رقم الإقامة</th><th>المهنة</th><th>الجنسية</th><th>بداية العمل</th><th>شركة التوريد</th><th>المشروع</th></tr></thead><tbody>'
+      +pv.map(o=>'<tr><td>'+esc(o.code)+'</td><td>'+esc(o.name)+'</td><td>'+esc(o.iqama||'—')+'</td><td>'+esc(o.job||'—')+'</td><td>'+esc(o.nat||'—')+'</td><td>'+esc(o.hire||'—')+'</td><td>'+esc(o.sup||'—')+'</td><td>'+esc(o.proj||'—')+'</td></tr>').join('')
+      +'</tbody></table></div>'+(res.rows.length>10?'<div class="muted" style="font-size:12px;margin-top:4px">معروض أول 10 صفوف من '+res.rows.length+'.</div>':'');
     $('#xlGo').disabled=false;
   };
   r.readAsArrayBuffer(f);

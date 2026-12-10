@@ -3117,14 +3117,52 @@ $('#dReceipt').addEventListener('click',async e=>{
   let by='';try{if(U)by=(await U.id())||''}catch(err){}
   if(await safe(()=>DB.collection('receipts').doc(id).set({date:S.date,shift:s,by:by,at:new Date().toISOString()})))toast('تم تأكيد الاستلام');
 });
+/* تقرير المتابعة المطبوع: ملخص مجمّع فقط — بدون أي اسم أو كود شخصي */
+function dayPrintBody(rows){
+  const inside=rows.filter(r=>r.key!=='future'&&r.key!=='excluded'&&r.key!=='noatt');
+  const pres=rows.filter(r=>r.key==='present'),abs=rows.filter(r=>r.key==='absent');
+  const exc=rows.filter(r=>r.key==='excluded'),na=rows.filter(r=>r.key==='noatt');
+  const st=rows.filter(r=>!r.ext),ex=rows.filter(r=>r.ext);
+  const c=costRows(rows);
+  const T=c.list.reduce((a,o)=>({n:a.n+o.n,h:a.h+o.h,a:a.a+o.a}),{n:0,h:0,a:0});
+  const noOut=pres.filter(r=>r.noOut).length;
+  const kp=(l,v,col)=>'<div class="kpi" style="border-inline-start:4px solid '+col+'"><small>'+l+'</small><b>'+v+'</b></div>';
+  const k1='<div class="kpis" style="grid-template-columns:repeat(7,1fr)">'
+    +kp('داخل اليوم',inside.length,'#0c4470')+kp('المسجلون',rows.length,'#566478')
+    +kp('حضور',pres.length,'#17803c')+kp('غياب',abs.length,'#c2332b')
+    +kp('مستبعدون',exc.filter(r=>isExcl(r.emp)).length,'#8a4b00')+kp('سعوديون خارج الحساب',exc.filter(r=>!isExcl(r.emp)).length,'#8a4b00')
+    +kp('بدون بصمات',na.length,'#7c4ab8')+'</div>';
+  const sp='<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0">'
+    +'<div class="card"><h3>المعينون</h3><div style="font-size:15px;margin-top:2px">حاضر <b>'+st.filter(r=>r.key==='present').length+'</b> · غياب <b>'+st.filter(r=>r.key==='absent').length+'</b></div></div>'
+    +'<div class="card"><h3>العمالة الخارجية</h3><div style="font-size:15px;margin-top:2px">حاضر <b>'+ex.filter(r=>r.key==='present').length+'</b> · غياب <b>'+ex.filter(r=>r.key==='absent').length+'</b></div></div></div>';
+  const _opn=dayOpenNoOut();
+  const k2='<div class="kpis" style="grid-template-columns:repeat(3,1fr)">'
+    +kp('إجمالي الساعات',(_opn&&!T.h)?'لسه مفتوح':hrs(T.h),'#0c6fb4')+kp('إجمالي التكلفة (ريال)',(_opn&&!T.a)?'لسه مفتوح':money(T.a),'#d99a1c')+kp('بدون بصمة انصراف',noOut,'#c2332b')+'</div>';
+  const dow=parseYmd(S.date).getDay()===5?(S.cfg.fmult||2):1,g={};
+  inside.forEach(r=>{
+    const k=String(r.emp.sector||'').trim()||'بدون قطاع',o=g[k]=g[k]||{k:k,n:0,p:0,a:0,h:0,cost:0,dp:{},jb:{}};
+    o.n++;
+    if(r.key==='present'){o.p++;o.h+=r.ext?(r.hours||0):(r.worked||0);
+      const pays=r.ext||payOf(r.emp)==='daily';
+      if(pays)o.cost+=((r.ext?(r.wh||0):(r.worked||0)*dow)/60)*rateOf(r.emp)}
+    else if(r.key==='absent')o.a++;
+    const dp=String(r.emp.dept||'').trim();if(dp)o.dp[dp]=1;
+    const jb=String(profOf(r.emp)||'').trim();if(jb)o.jb[jb]=1;
+  });
+  const list=Object.keys(g).map(k=>g[k]).sort((a,b)=>b.h-a.h||b.n-a.n);
+  const TT=list.reduce((a,o)=>({n:a.n+o.n,p:a.p+o.p,ab:a.ab+o.a,h:a.h+o.h,c:a.c+o.cost}),{n:0,p:0,ab:0,h:0,c:0});
+  let trs=list.map(o=>'<tr><td>'+esc(o.k)+'</td><td>'+o.n+'</td><td>'+o.p+'</td><td>'+o.a+'</td><td>'+hrs(o.h)+'</td><td>'+money(o.cost)+'</td></tr>'
+    +'<tr><td colspan="6" style="font-size:10px;color:#566478;border-top:0;padding-top:0;padding-bottom:3px">'+(o.k==='بدون قطاع'?'عمالة خارجية · عدد المهن: '+Object.keys(o.jb).length:'عدد الإدارات: '+Object.keys(o.dp).length)+'</td></tr>').join('');
+  trs+='<tr style="font-weight:700;background:#eef3f9"><td>الإجمالي</td><td>'+TT.n+'</td><td>'+TT.p+'</td><td>'+TT.ab+'</td><td>'+hrs(TT.h)+'</td><td>'+money(TT.c)+'</td></tr>';
+  const ccss='<style>.kpis{margin:4px 0!important;gap:6px!important}.kpi{padding:4px 8px!important}.kpi small{font-size:10.5px!important}.kpi b{font-size:16px!important}h2{font-size:13px!important;margin:8px 0 3px!important}table{margin:4px 0 8px!important}th,td{padding:3px 5px!important;font-size:11.5px!important}.sig{margin-top:12px!important}</style>';
+  return ccss+k1+sp+k2+'<h2>مجمّع حسب القطاع</h2><table><thead><tr><th>القطاع</th><th>عدد العاملين</th><th>الحضور</th><th>الغياب</th><th>الساعات</th><th>التكلفة (ريال)</th></tr></thead><tbody>'+trs+'</tbody></table>'
+    +'<p style="font-size:10.5px;margin-top:2px">التكلفة = الساعات المحتسبة × سعر الساعة (الجمعة بالمضاعف). المعيّن بدون راتب محسوب.</p>';
+}
 $('#dPrint').addEventListener('click',()=>{
-  const rows=dailyRows().filter(r=>r.key!=='future');
-  const staff=rows.filter(r=>!r.ext),lab=rows.filter(r=>r.ext);
+  const rows=dailyRows(true);
   const sh=$('#dShift').value,py=$('#dPay').value;
   const sub=longDate(S.date)+(sh?' · '+SHIFT_L[sh]:'')+(py?' · '+(PAY_L[py]||'غير محدد'):'');
-  const t1=staff.length?tbl(['الموظف','الوظيفة / المهنة','الحالة','حضور','انصراف','ملاحظات'],staff.map((r,i)=>[hideId()?('#'+(i+1)):r.emp.name,profOf(r.emp),ST[r.key].label,fmt(r.in),fmt(r.out),[isExcl(r.emp)?exclTxt(r.emp)+exclWhy(r.emp):'',r.late?'تأخير '+r.late+' د':'',r.ot?'إضافي '+hrs(r.ot):'',r.note].filter(Boolean).join(' · ')])):'';
-  const t2=lab.length?'<h2>العمالة الخارجية — إجماليات حسب المهنة</h2>'+labTradeTbl(lab):'';
-  dayOut(sub,PV+dayDash(dailyRows(true),true)+'</div>'+t1+t2);
+  dayOut(sub,PV+dayPrintBody(rows)+'</div>');
 });
 ['change','input'].forEach(ev=>['#mShift','#mPay','#mSup','#mProj','#mFrom','#mTo'].forEach(q=>$(q).addEventListener(ev,renderMonthly)));
 $('#mPdf').addEventListener('click',()=>{outMode='pdf';$('#mPrint').click();outMode='html'});
@@ -3361,11 +3399,12 @@ async function sendPdf(doc,name,wa,port){
     const cv=await html2canvas(d.body,{scale:SC,backgroundColor:'#ffffff',windowWidth:W,windowHeight:d.documentElement.scrollHeight+80,onclone:cd=>{try{CL=meas(cd)}catch(e){}}});
     const pdf=new window.jspdf.jsPDF({orientation:port?'portrait':'landscape',unit:'mm',format:'a4'});
     const mg=8,iw=PW-2*mg,ratio=iw/cv.width,pageH=Math.floor((PH-2*mg)/ratio);
+    const realH=Math.min(cv.height,Math.round((d.body.getBoundingClientRect().height+30)*SC));
     const M=CL||meas(d),cands=M.cands,tabs=M.tabs;
     const pages=[];let y=0,hdr=null;
-    while(y<cv.height){
+    while(y<realH-2){
       const hh=hdr?hdr.h1-hdr.h0:0,avail=Math.max(pageH-hh,120);let end=y+avail;
-      if(end>=cv.height)end=cv.height;else{let best=0;for(const c of cands){if(c>y+30&&c<=end)best=c}if(best)end=best}
+      if(end>=realH)end=realH;else{let best=0;for(const c of cands){if(c>y+30&&c<=end)best=c}if(best)end=best}
       pages.push({y:y,end:end,hdr:hdr});
       y=end;hdr=tabs.find(t=>y>=t.b0&&y<t.b1)||null;
     }

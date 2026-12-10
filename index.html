@@ -16,6 +16,8 @@
 }
 </style><style id="mobRows">
 .mob{display:none}
+.noname{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;user-select:none}
+.noname input{width:16px;height:16px;margin:0}
 @media (max-width:900px){
   #dTbl,#dTbl tbody,#wDayTbl,#wDayTbl tbody{display:block;width:100%;min-width:0!important}
   #dTbl thead,#wDayTbl thead{display:none}
@@ -29,7 +31,8 @@
   .mob1{display:block;line-height:1.45;font-size:14px;overflow-wrap:anywhere;word-break:break-word}
   .mob1 .mjob{color:var(--muted);font-size:12.5px;margin-inline-start:2px}
   .mline .pill{display:inline-block;margin-inline-end:6px;vertical-align:middle;font-size:12px}
-  .hrsdup,.excnull{display:none}
+  .hrsdup,.excnull,.nopill{display:none}
+  .nopill+.sep{display:none}
   .hrsdup+.sep{display:none}
   .mob1 .mjob:before{content:"· "}
   .mline{margin-top:4px;font-size:12.5px;color:var(--ink);opacity:.85;line-height:1.5}
@@ -378,6 +381,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
         <button class="btn" id="dCopy">نسخ إجمالي اليوم</button>
         <button class="btn primary" id="dPdf">تحميل PDF</button>
         <button class="btn" id="dPrint">ملف للطباعة</button>
+        <label class="noname"><input type="checkbox" class="nonamechk" id="dNoNames"> بدون أسماء</label>
       </div>
     </div>
     <h2 id="dTitle" style="margin-bottom:12px"></h2>
@@ -855,6 +859,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
         <div class="dnav">
           <button class="btn primary" id="mPdf">تحميل PDF</button>
           <button class="btn" id="mPrint">ملف للطباعة</button>
+          <label class="noname"><input type="checkbox" class="nonamechk" id="mNoNames"> بدون أسماء</label>
           <button class="btn" id="mCopy">نسخ ملخص الشهر</button>
           <button class="btn" id="mXls">تصدير Excel</button>
           <button class="btn" id="mMgmt">تقرير الإدارة PDF (صفحة)</button>
@@ -1816,7 +1821,10 @@ const csvCell=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/
 const toCsv=rows=>rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
 const isViewer=()=>{try{return !!(AUTH.user&&AUTH.user.role!=='admin')}catch(e){return false}};
 /* المستخدم «مشاهدة فقط» لا يرى أسماء العمال ولا أكوادهم: رقم مسلسل فقط */
-const hideId=()=>{try{if(AUTH.user)return AUTH.user.role==='viewer'}catch(e){}return document.body.classList.contains('viewer')&&!document.body.classList.contains('sup')};const isSup=()=>{try{return !!(AUTH.user&&AUTH.user.role==='supervisor')}catch(e){return false}};const isFull=()=>{try{return !!(AUTH.user&&AUTH.user.role==='full')}catch(e){return false}};const roMsg=()=>isFull()?'حسابك للمشاهدة الكاملة: لا يمكن التعديل':'حسابك للمشاهدة فقط';
+let PRINT_NONAME=false;
+const noNamesOn=()=>{try{return localStorage.getItem('icon_noname')==='1'}catch(e){return false}};
+function setNoNames(v){try{localStorage.setItem('icon_noname',v?'1':'0')}catch(e){}document.querySelectorAll('.nonamechk').forEach(function(c){c.checked=!!v})}
+const hideId=()=>{if(PRINT_NONAME)return true;try{if(AUTH.user)return AUTH.user.role==='viewer'}catch(e){}return document.body.classList.contains('viewer')&&!document.body.classList.contains('sup')};const isSup=()=>{try{return !!(AUTH.user&&AUTH.user.role==='supervisor')}catch(e){return false}};const isFull=()=>{try{return !!(AUTH.user&&AUTH.user.role==='full')}catch(e){return false}};const roMsg=()=>isFull()?'حسابك للمشاهدة الكاملة: لا يمكن التعديل':'حسابك للمشاهدة فقط';
 async function safe(fn){if(isViewer()&&!isSup()){toast(roMsg());return false}try{await fn();return true}catch(e){if(e&&e.locked){toast('الشهر '+e.month+' مغلق: التعديل مرفوض. لفتحه اذهب إلى الإعدادات ثم «فتح الشهر» واكتب السبب.');return false}toast('تعذر الحفظ ('+((e&&e.code)||'خطأ')+')');return false}}
 function needDb(){if(isViewer()&&!isSup()){toast(roMsg());return false}if(!DB){toast('التخزين غير متاح في هذا العرض. افتح الصفحة من حسابك');return false}return true}
 
@@ -2132,7 +2140,7 @@ function renderDaily0(){
     if(r.ext&&(r.out!=null||r.adj!=null)){const _hh='ساعات '+hrs(r.hours)+(r.mult>1?' × '+r.mult+' = '+hrs(r.wh):'');extra.push(r.mult>1?_hh:'<span class="hrsdup">'+_hh+'</span>')}
     if(r.ot)extra.push('إضافي '+hrs(r.ot));
     if(r.early)extra.push('انصراف مبكر '+r.early+' د');
-    if(r.noOut)extra.push('بدون بصمة انصراف');
+    if(r.noOut)extra.push((S.date===TODAY&&r.in!=null)?'<span class="nopill">بدون بصمة انصراف</span>':'بدون بصمة انصراف');
     if(r.noIn)extra.push('بدون بصمة حضور');
     if(r.note)extra.push(esc(r.note));if(r.est)extra.push('<span class="pill" style="--c:#b45309">مُقدّر</span>');
     const _nm=hideId()?'<b>#'+(i+1)+'</b>':esc(r.emp.name);
@@ -2698,6 +2706,7 @@ $('#dQ').addEventListener('input',renderDaily);
 $('#dDept').addEventListener('change',renderDaily);$('#dProj').addEventListener('change',renderDaily);
 $('#dShift').addEventListener('change',renderDaily);
 $('#dPay').addEventListener('change',renderDaily);
+document.querySelectorAll('.nonamechk').forEach(function(c){c.checked=noNamesOn();c.addEventListener('change',function(){setNoNames(c.checked)})});
 $('#dTiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b){S.filter=S.filter===b.dataset.f?'all':b.dataset.f;renderDaily()}});
 $('#dCopy').addEventListener('click',()=>copyText(dailySummaryText()));
 document.addEventListener('click',e=>{const t=e.target,b=(t&&t.closest)?t.closest('[data-sums]'):null;if(b){e.preventDefault();sumList(b.getAttribute('data-sums'))}});
@@ -3333,6 +3342,7 @@ function dayOutDoc(doc){
 }
 
 $('#dPrint').addEventListener('click',()=>{
+  PRINT_NONAME=noNamesOn();setTimeout(()=>{PRINT_NONAME=false},0);
   const rows=dailyRows(true);
   const sh=$('#dShift').value,py=$('#dPay').value;
   const sub=longDate(S.date)+(sh?' · '+SHIFT_L[sh]:'')+(py?' · '+(PAY_L[py]||'غير محدد'):'');
@@ -3402,6 +3412,7 @@ function execSummaryHtml(m,st,rng,kl0){
   return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>الملخص الشهري</title><style>body{margin:0;background:#fff}</style></head><body>'+body+'</body></html>';
 }
 $('#mPrint').addEventListener('click',()=>{
+  PRINT_NONAME=noNamesOn();setTimeout(()=>{PRINT_NONAME=false},0);
   const m=$('#mMonth').value,st=monthStats(m,function(e){return mFilt()(e)&&g31Ok(e)},mRng());
   const sh=$('#mShift').value,py=$('#mPay').value;
   const sub='شهر '+(['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][+m.slice(5,7)-1]||m)+' '+m.slice(0,4)+rngTxt()+($('#mSup').value?' · المقاول: '+$('#mSup').value:'')+(sh?' · '+SHIFT_L[sh]:'')+(py?' · '+(PAY_L[py]||'غير محدد'):'')+(g31Kind()!=='all'?' · الفئة: '+g31Lbl():'');

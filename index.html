@@ -5,6 +5,11 @@ var CO=COMPANIES[COID]||COMPANIES.sa;var CURLBL=CO.curName;
 var EGM=(typeof COID!=='undefined'&&COID==='eg');
 var EG_CUR='ج.م';
 function curTxt(){return (typeof EGM!=='undefined'&&EGM)?EG_CUR:'ريال'}
+function ICU(){return (typeof EGM!=='undefined'&&EGM)?'EGP':'SAR'}
+function ICUN(){return (typeof EGM!=='undefined'&&EGM)?'Egyptian Pound':'Saudi Riyal'}
+function egCitPct(){var v=(typeof S!=='undefined'&&S.cfg)?+S.cfg.cit:NaN;return (isFinite(v)&&v>=0)?v:1}
+var EGS=null;function egSupStore(){try{if(typeof S!=='undefined'&&S.cfg){if(!S.cfg.egSup)S.cfg.egSup={};return S.cfg.egSup}}catch(e){}if(!EGS)EGS={};return EGS}
+function egSupCfg(n){var m=egSupStore(),o=m[String(n||'')]||{};return{cit:!!o.cit,si:Math.max(0,+o.si||0),siMode:o.siMode==='add'?'add':'sub'}}
 </script>
 <meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>/* كشف الراتب على الموبايل */
 @media (max-width:680px){
@@ -1345,7 +1350,8 @@ var NATFIX={'egyption':'Egyptian','egyptian':'Egyptian','india':'Indian','indian
 var JOBFIX={'عامل إنشاءات':'عامل انشاءات','عامل وتحميل وتنزيل':'عامل تحميل وتنزيل','فني دهان':'فنى دهان','فنى سيمنت بورد +جبسن بورد':'فني سيمينت بورد +جبسن بورد'};
 var ADMINJ={'كاتب استعلامات':1,'مهندس مدنى':1,'مهندس ميكانيكا':1,'محاسب':1,'مندوب مبيعات':1,'اخصائى موارد بشرية':1,'أخصائى موارد بشرية':1,'اخصائى مشتريات':1,'أخصائى مشتريات':1,'أخصائى سلامة':1,'اخصائى سلامة':1,'مصمم أثاث':1,'سكرتيرة تنفيذى':1,'مدخل بيانات':1};
 function normNat(v){var t=String(v==null?'':v).trim();return NATFIX[t.toLowerCase()]||t}
-function normJob(v){var t=String(v==null?'':v).trim();return JOBFIX[t]||t}
+function egJobCanon(v){var t=String(v==null?'':v).replace(/\s+/g,' ').trim();if(!t)return t;return t.split(' ').map(function(w){w=w.replace(/\u0649$/,'\u064a');return w==='\u062f\u0647\u0627\u0646'?'\u062f\u0647\u0627\u0646\u0627\u062a':w}).join(' ')}
+function normJob(v){var t=String(v==null?'':v).trim();if(typeof COID!=='undefined'&&COID==='eg')t=egJobCanon(t);return JOBFIX[t]||t}
 function clsOf(e){
   if(!e)return 'عمالة فنية';
   var nat=normNat(e.nat),job=normJob(e.job);
@@ -2756,6 +2762,27 @@ function egPayRows(m,rng){
   out.sort(function(a,b){var x=String(a.e.code||''),y=String(b.e.code||'');return x.localeCompare(y,'en',{numeric:true})||String(a.e.name).localeCompare(String(b.e.name),'ar')});
   return out;
 }
+/* ---- فاتورة المقاول في مصر: أيام × يومية + سهر، من البصمات مباشرة ---- */
+function egInvLines(sup,f,t){
+  if(!f||!t||f>t)return [];
+  var emps=activeEmps().filter(function(e){return e.kind==='ext'&&(!sup||String(e.sup||'').trim()===sup)});
+  var g={},d=parseYmd(f),end=parseYmd(t),n=0;
+  while(d<=end&&n<366){
+    var ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+    var items=((S.punchDocs||{})[ds]||{}).items||[];
+    emps.forEach(function(e){
+      var ins=[],outs=[],code=String(e.code);
+      for(var i=0;i<items.length;i++){var p=String(items[i]).split('@');if(p[0]!==code)continue;var tt=egMin(p[1]);if(tt==null)continue;if(p[2]==='O')outs.push(tt);else if(p[2]==='I')ins.push(tt);}
+      if(!ins.length)return;
+      var dr=+e.drate||0,nr=+e.nrate||0,job=e.job||'غير محدد';
+      var key=job+'|'+dr,o=g[key]=g[key]||{job:job,rate:dr,days:0,dayAmt:0,nh:0,namt:0,nrate:nr};
+      o.days++;o.dayAmt+=dr;
+      if(outs.length){var oo=Math.max.apply(null,outs);var h=Math.floor((oo-EG_NIGHT)/60);if(h>0){o.nh+=h;o.namt+=h*nr}}
+    });
+    d.setDate(d.getDate()+1);n++;
+  }
+  return Object.keys(g).map(function(k){return g[k]});
+}
 /* ---- التقرير الشهري في مصر: نفس حساب اليومية/السهر (egPayRows) بشكل صفوف التقرير الشهري ---- */
 function egMonthRows(m,rng){
   var days=monthDays(m).filter(function(d){return !rng||(+d.slice(8)>=rng[0]&&+d.slice(8)<=rng[1])});
@@ -2863,7 +2890,7 @@ function renderEgPay(){
   box.innerHTML=h;
   try{egReviewRender()}catch(e){}
 }
-window.__egPayRows=egPayRows;
+window.__egPayRows=egPayRows;window.__egSupCfg=egSupCfg;window.__egSupSet=function(n,o){if(!n)return null;var m=egSupStore();m[n]={cit:!!(o&&o.cit),si:Math.max(0,+(o&&o.si)||0),siMode:(o&&o.siMode)==='add'?'add':'sub'};try{if(typeof S!=='undefined'&&S.cfg&&typeof needDb==='function'&&needDb())safe(function(){return DB.doc('settings/main').set(Object.assign({},S.cfg,{egSup:m}))})}catch(e){}try{renderInv()}catch(e){}return m[n]};
 
 
 /* ---------- DASHBOARD (مصر: يومية + سهر · السعودية: ساعات) ---------- */
@@ -3170,7 +3197,7 @@ function egRowsToPunches(rows){
     }
     if(!code||!dt){bad++;return}
     var yy=parseInt(dt.date.slice(0,4),10);
-    if(!(yy>=2015&&yy<=2035)){bad++;return}
+    if(!(yy>=2000&&yy<=2035)){bad++;return}
     var typ='I';
     var attlog=(cells.length>=5&&dtIdx===1);
     if(attlog){
@@ -3182,7 +3209,7 @@ function egRowsToPunches(rows){
         else if(st==='out'||st==='1'||st==='2'||st==='5')typ='O';
       }
     }
-    out.push({code:code,date:dt.date,hm:dt.hm,type:typ});
+    var _pp={code:code,date:dt.date,hm:dt.hm,type:typ};if(yy<2015)_pp.old=true;out.push(_pp);
   });
   return {list:out,bad:bad};
 }
@@ -3240,6 +3267,28 @@ function egParseAny(file){
     fr.readAsArrayBuffer(file);
   });
 }
+
+/* ---- تصحيح تاريخ الماكينة: إزاحة ثابتة (سنين/شهور/أيام) على البصمات القديمة قبل 2015 فقط، بمعاينة قبل الحفظ ---- */
+function egShiftDate(ds,y,m,d){
+  var a=String(ds).split('-'),Y=+a[0]+y,M=+a[1]-1+m,D=+a[2];
+  Y+=Math.floor(M/12);M=((M%12)+12)%12;
+  var last=new Date(Date.UTC(Y,M+1,0)).getUTCDate();if(D>last)D=last;
+  var t=new Date(Date.UTC(Y,M,D+d));
+  return t.getUTCFullYear()+'-'+egPad2(t.getUTCMonth()+1)+'-'+egPad2(t.getUTCDate());
+}
+function egImpBuild(){
+  var d=EGIMP;if(!d||!d.raw)return;
+  var sh=d.shift||{on:false,y:0,m:0,d:0},oldN=0,rows=[],rej=0;
+  d.raw.forEach(function(p){
+    if(p.old){oldN++;if(!sh.on){rej++;return}
+      var q={code:p.code,date:egShiftDate(p.date,sh.y,sh.m,sh.d),hm:p.hm,type:p.type,rawDate:p.date};
+      if(q.date<'2015-01-01'||q.date>'2035-12-31'){rej++;return}
+      rows.push(q);
+    }else rows.push(p);
+  });
+  var es=egEarlyShift(rows);
+  d.rows=es.list;d.meta.moved=es.moved;d.meta.oldN=oldN;d.meta.oldRej=rej;
+}
 function egImpPreview(){
   var box=document.getElementById('egImpPrev');if(!box)return;
   var d=EGIMP;if(!d.ready){box.innerHTML='';return}
@@ -3256,11 +3305,15 @@ function egImpPreview(){
     if(it.indexOf(key)>=0)dup++;
   });
   var chip=function(l,v,w){return '<div style="background:#f3f6fb;border:1px solid #dbe3ef;border-radius:10px;padding:8px 12px;min-width:92px"><div style="font-size:11px;color:#5a6a85">'+l+'</div><div style="font-size:16px;font-weight:800;color:'+(w?'#b42318':'#0f2f5c')+'">'+v+'</div></div>'};
-  if(!list.length){
+  if(!list.length&&!((d.meta&&d.meta.oldN)>0)){
     box.innerHTML='<div style="background:#fff4f2;border:1px solid #f3c7c0;border-radius:10px;padding:12px;font-size:13px"><b>الملف مرفوض.</b> مفيش بصمات صالحة فيه (التواريخ خارج المدى المنطقي أو الصيغة مش مفهومة). الملف: '+esc(d.meta.name)+'</div>';
     return;
   }
-  var h='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">'
+  var _sh=d.shift||{on:false,y:17,m:8,d:12},_in=function(id,v,l){return '<label style="font-size:12px">'+l+' <input type="number" id="'+id+'" value="'+v+'" style="width:64px"></label>'};
+  var _ov=0;ds.forEach(function(k){if(((S.punchDocs||{})[k]||{}).items&&S.punchDocs[k].items.length)_ov++});
+  var h='<details'+((_sh.on||(d.meta.oldN||0)>0)?' open':'')+' style="margin-bottom:10px;border:1px solid #dbe3ef;border-radius:10px;padding:8px 12px;background:#fbfcfe"><summary style="font-weight:800;cursor:pointer;font-size:13px">تصحيح تاريخ الماكينة (إزاحة ثابتة)</summary><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px"><label style="font-size:13px"><input type="checkbox" id="egShOn"'+(_sh.on?' checked':'')+'> فعّل الإزاحة على البصمات القديمة (قبل 2015)</label>'+_in('egShY',_sh.y,'+ سنين')+_in('egShM',_sh.m,'+ شهور')+_in('egShD',_sh.d,'+ أيام')+'</div><div class="muted" style="font-size:12px;margin-top:6px">الإزاحة بتتطبق على البصمات اللي تاريخها قبل 2015 بس. غير كده بتفضل زي ما هي. بصمات قديمة في الملف: <b>'+(d.meta.oldN||0)+'</b>'+((d.meta.oldN&&!_sh.on)?' <span style="color:#b42318">(مرفوضة لحد ما تفعّل الإزاحة)</span>':'')+'.</div></details>'
+    +((_sh.on&&(d.meta.oldN||0)>0)?'<div style="background:#fff8e6;border:1px solid #f0d58a;border-radius:10px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"><b>راجع قبل التأكيد:</b> إزاحة +'+_sh.y+' سنة و+'+_sh.m+' شهور و+'+_sh.d+' يوم. مكرر بالفعل: '+dup+' بصمة. أيام فيها بصمات مسجلة قبل كده: '+_ov+' من '+ds.length+(_ov?' (البصمات الجديدة بتتضاف عليها، والمكرر بالظبط بيتجاهل).':'.')+'</div>':'')
+    +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">'
     +chip('الصيغة',d.meta.fmt)
     +chip('بصمات',list.length)
     +chip('موظفين مطابقين',known)
@@ -3272,14 +3325,14 @@ function egImpPreview(){
   h+='<div class="muted" style="font-size:12.5px;margin-bottom:8px">الفترة: '+(ds.length?ds[0]+' → '+ds[ds.length-1]:'—')+' · الملف: '+esc(d.meta.name)+(d.meta.bad?' · صفوف مرفوضة: '+d.meta.bad:'')+(d.meta.removed?' · متكرر أقل من 60 ثانية: '+d.meta.removed:'')+'</div>';
   if(unknown.length)h+='<div style="background:#fff4f2;border:1px solid #f3c7c0;border-radius:10px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"><b>أكواد مش موجودة في الموظفين ('+unknown.length+'):</b> '+esc(unknown.slice(0,12).join(' · '))+(unknown.length>12?' …':'')+'</div>';
   var byDate={};list.forEach(function(p){(byDate[p.date]=byDate[p.date]||[]).push(p)});
-  h+='<div class="tablebox" style="max-height:260px;overflow:auto"><table class="egDaysTbl" style="font-size:12px"><thead><tr><th>اليوم</th><th>عدد البصمات</th><th>موظفين</th><th>أول بصمة</th><th>آخر بصمة</th></tr></thead><tbody>';
+  h+='<div class="tablebox" style="max-height:260px;overflow:auto"><table class="egDaysTbl" style="font-size:12px"><thead><tr><th>اليوم</th>'+(_sh.on?'<th>التاريخ في الملف</th>':'')+'<th>عدد البصمات</th><th>موظفين</th><th>أول بصمة</th><th>آخر بصمة</th></tr></thead><tbody>';
   ds.forEach(function(k){
     var arr=byDate[k],cs={};arr.forEach(function(p){cs[p.code]=1});
     var hs=arr.map(function(p){return p.hm}).sort();
-    h+='<tr><td>'+k+'</td><td>'+arr.length+'</td><td>'+Object.keys(cs).length+'</td><td>'+hs[0]+'</td><td>'+hs[hs.length-1]+'</td></tr>';
+    h+='<tr><td>'+k+'</td>'+(_sh.on?'<td>'+esc(arr[0].rawDate||'—')+'</td>':'')+'<td>'+arr.length+'</td><td>'+Object.keys(cs).length+'</td><td>'+hs[0]+'</td><td>'+hs[hs.length-1]+'</td></tr>';
   });
   h+='</tbody></table></div>';
-  h+='<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn primary" type="button" id="egImpGo">تأكيد الاستيراد</button><button class="btn" type="button" id="egImpCancel">إلغاء</button></div>';
+  h+='<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'+(list.length?'<button class="btn primary" type="button" id="egImpGo">تأكيد الاستيراد</button>':'')+'<button class="btn" type="button" id="egImpCancel">إلغاء</button></div>';
   box.innerHTML=h;
 }
 async function egImpCommit(){
@@ -3304,7 +3357,7 @@ async function egImpCommit(){
   }
   var st=egImpState();
   st.log=st.log||[];
-  st.log.unshift({at:new Date().toISOString(),file:d.meta.name,fmt:d.meta.fmt,total:d.rows.length,added:added,dup:dup,from:(Object.keys(byDate).sort()[0]||''),to:(Object.keys(byDate).sort().pop()||''),by:(typeof userName==='function'?userName():'')});
+  st.log.unshift({at:new Date().toISOString(),file:d.meta.name,fmt:d.meta.fmt,total:d.rows.length,added:added,dup:dup,shift:((d.shift&&d.shift.on&&d.meta.oldN)?('+'+d.shift.y+'y +'+d.shift.m+'m +'+d.shift.d+'d'):''),from:(Object.keys(byDate).sort()[0]||''),to:(Object.keys(byDate).sort().pop()||''),by:(typeof userName==='function'?userName():'')});
   st.log=st.log.slice(0,40);
   try{await safe(function(){return DB.doc('settings/egImpLog').set({log:st.log})})}catch(e){console.warn(e)}
   try{var _T=window.__ik&&window.__ik.ST;if(_T){_T.d['settings/egImpLog']={log:st.log};_T.c.settings=_T.c.settings||{};_T.c.settings.egImpLog={log:st.log}}}catch(e){}
@@ -3337,6 +3390,13 @@ document.addEventListener('click',function(e){
   if(t.getAttribute&&t.getAttribute('data-egrf')){EGRF=t.getAttribute('data-egrf');egReviewRender();return}
 });
 document.addEventListener('change',function(e){
+  var _id=e.target&&e.target.id;
+  if(_id==='egShOn'||_id==='egShY'||_id==='egShM'||_id==='egShD'){
+    var D=EGIMP;if(!D||!D.raw)return;
+    var g=function(i){return parseInt((document.getElementById(i)||{}).value,10)||0};
+    D.shift={on:!!(document.getElementById('egShOn')||{}).checked,y:g('egShY'),m:g('egShM'),d:g('egShD')};
+    egImpBuild();egImpPreview();return;
+  }
   if(!e.target||e.target.id!=='egImpFile')return;
   var f=e.target.files&&e.target.files[0];if(!f)return;
   var box=document.getElementById('egImpPrev');
@@ -3344,11 +3404,11 @@ document.addEventListener('change',function(e){
   egParseAny(f).then(function(r){
     var dd=egDedupe(r.list);
     var es=egEarlyShift(dd.list);
-    EGIMP={file:f,rows:es.list,meta:{name:f.name,fmt:r.fmt,bad:r.bad||0,removed:dd.removed,moved:es.moved},ready:true};
-    egImpPreview();
+    EGIMP={file:f,raw:dd.list,shift:{on:false,y:17,m:8,d:12},rows:es.list,meta:{name:f.name,fmt:r.fmt,bad:r.bad||0,removed:dd.removed,moved:es.moved},ready:true};
+    egImpBuild();egImpPreview();
   }).catch(function(){if(box)box.innerHTML='<div style="color:#b42318;font-weight:700">مش قادر أقرا الملف. اتأكد إنه ملف بصمات من الماكينة.</div>'});
 });
-window.__egImp={parse:egParseAny,preview:egImpPreview,commit:egImpCommit};
+window.__egImp={parse:egParseAny,preview:egImpPreview,commit:egImpCommit,build:egImpBuild};window.__egReviewRows=egReviewRows;
 /* ---------- محتاجة مراجعة ---------- */
 var EGRF='mid';
 function egReviewRows(){
@@ -3410,7 +3470,7 @@ window.__egReview=egReviewRows;
 /* ---------- SETUP ---------- */
 function renderSetup(){
   if(!$('#p-setup').contains(document.activeElement)){
-    $('#sStart').value=S.cfg.start;$('#sEnd').value=S.cfg.end;$('#sGrace').value=S.cfg.grace;$('#sOt').value=S.cfg.ot;$('#sFri').value=S.cfg.fmult;$('#sS2Start').value=S.cfg.s2start;$('#sS2End').value=S.cfg.s2end;$('#sRate').value=S.cfg.hrate||'';{const __bp=S.cfg.brpunch||{tabuk:true,riyadh:false};if($('#sBrTabuk'))$('#sBrTabuk').checked=__bp.tabuk!==false;if($('#sBrRiyadh'))$('#sBrRiyadh').checked=!!__bp.riyadh}if($('#sSauX'))$('#sSauX').checked=(S.cfg||{}).nosau!==false;$('#sMgr').value=S.cfg.mgr||'';$('#sCc').value=S.cfg.cco||'';{const __st=(S.cfg&&S.cfg.st)||{};if($('#sStStart'))$('#sStStart').value=__st.start||'08:00';if($('#sStEnd'))$('#sStEnd').value=__st.end||'17:00';if($('#sStOt'))$('#sStOt').value=__st.ot||'17:00';if($('#sStOn'))$('#sStOn').checked=__st.on!==false}
+    $('#sStart').value=S.cfg.start;$('#sEnd').value=S.cfg.end;$('#sGrace').value=S.cfg.grace;$('#sOt').value=S.cfg.ot;$('#sFri').value=S.cfg.fmult;$('#sS2Start').value=S.cfg.s2start;$('#sS2End').value=S.cfg.s2end;$('#sRate').value=S.cfg.hrate||'';{const _c=$('#sCit');if(_c)_c.value=(S.cfg.cit!=null?S.cfg.cit:1)}{const __bp=S.cfg.brpunch||{tabuk:true,riyadh:false};if($('#sBrTabuk'))$('#sBrTabuk').checked=__bp.tabuk!==false;if($('#sBrRiyadh'))$('#sBrRiyadh').checked=!!__bp.riyadh}if($('#sSauX'))$('#sSauX').checked=(S.cfg||{}).nosau!==false;$('#sMgr').value=S.cfg.mgr||'';$('#sCc').value=S.cfg.cco||'';{const __st=(S.cfg&&S.cfg.st)||{};if($('#sStStart'))$('#sStStart').value=__st.start||'08:00';if($('#sStEnd'))$('#sStEnd').value=__st.end||'17:00';if($('#sStOt'))$('#sStOt').value=__st.ot||'17:00';if($('#sStOn'))$('#sStOn').checked=__st.on!==false}
     $('#sWeek').innerHTML=DOW.map((n,i)=>'<label style="display:flex;gap:4px;align-items:center;font-size:14px;color:var(--ink)"><input type="checkbox" data-wd="'+i+'"'+(S.cfg.weekend.indexOf(i)>=0?' checked':'')+'>'+n+'</label>').join('');
   }
 }
@@ -3994,7 +4054,7 @@ setTimeout(zkRefresh,1500);
 $('#sSave').addEventListener('click',async()=>{
   if(!needDb())return;
   const wk=$$('#sWeek input:checked').map(i=>+i.dataset.wd);
-  const cfg={brpunch:{tabuk:!!(($('#sBrTabuk')||{}).checked),riyadh:!!(($('#sBrRiyadh')||{}).checked)},nosau:(($('#sSauX')||{}).checked)!==false,start:$('#sStart').value||DEF.start,end:$('#sEnd').value||DEF.end,grace:Math.max(0,+$('#sGrace').value||0),ot:Math.max(0,+$('#sOt').value||0),fmult:Math.max(1,+$('#sFri').value||2),s2start:$('#sS2Start').value||DEF.s2start,s2end:$('#sS2End').value||DEF.s2end,hrate:Math.max(0,+$('#sRate').value||0),weekend:wk,mgr:($('#sMgr').value||'').trim(),cco:($('#sCc').value||'').trim(),st:{start:($('#sStStart').value||'08:00'),end:($('#sStEnd').value||'17:00'),ot:($('#sStOt').value||'17:00'),on:!!(($('#sStOn')||{}).checked)},};
+  const cfg={brpunch:{tabuk:!!(($('#sBrTabuk')||{}).checked),riyadh:!!(($('#sBrRiyadh')||{}).checked)},nosau:(($('#sSauX')||{}).checked)!==false,start:$('#sStart').value||DEF.start,end:$('#sEnd').value||DEF.end,grace:Math.max(0,+$('#sGrace').value||0),ot:Math.max(0,+$('#sOt').value||0),fmult:Math.max(1,+$('#sFri').value||2),s2start:$('#sS2Start').value||DEF.s2start,s2end:$('#sS2End').value||DEF.s2end,hrate:Math.max(0,+$('#sRate').value||0),cit:(function(){var e=document.getElementById('sCit');return e?Math.max(0,+e.value||0):S.cfg.cit})(),egSup:(S.cfg&&S.cfg.egSup)||{},weekend:wk,mgr:($('#sMgr').value||'').trim(),cco:($('#sCc').value||'').trim(),st:{start:($('#sStStart').value||'08:00'),end:($('#sStEnd').value||'17:00'),ot:($('#sStOt').value||'17:00'),on:!!(($('#sStOn')||{}).checked)},};
   if(await safe(()=>DB.doc('settings/main').set(cfg)))toast('تم حفظ الإعدادات');
 });
 function lastWorkday(){let d=TODAY;for(let i=0;i<7;i++){if(S.cfg.weekend.indexOf(parseYmd(d).getDay())<0)return d;d=addDays(d,-1)}return TODAY}
@@ -4477,7 +4537,7 @@ const RFL={job:'الوظيفة',nat:'الجنسية',sup:'شركة التوري�
 
 /* ---------- daily dashboard by profession ---------- */
 const jobOf=e=>(S.dGroup&&S.dGroup!=='job')?(e[S.dGroup]||'غير محدد'):(profOf(e)||'غير محدد');
-const hasStaff=()=>!S.emps||!S.emps.length||S.emps.some(e=>e.kind!=='ext');const dMode=()=>S.dKind||'all';const extOnly=()=>dMode()==='ext';
+const hasStaff=()=>!S.emps||!S.emps.length||S.emps.some(e=>e.kind!=='ext');const dMode=()=>{var k=S.dKind||'all';return (typeof COID!=='undefined'&&COID==='eg'&&k==='staff')?'all':k};const extOnly=()=>dMode()==='ext';
 function dashHtml(rows,print){
   const g={},ks=['present','absent'];
   rows.forEach(r=>{if(r.key==='future')return;const k=jobOf(r.emp),o=g[k]=g[k]||{k:k,n:0,c:{},h:0,late:0};o.n++;o.c[r.key]=(o.c[r.key]||0)+1;if(r.key==='present'){o.h+=r.worked||0;if(r.late)o.late++}});
@@ -4996,7 +5056,7 @@ const dmy=d=>{if(!d)return '';return d.split('-').reverse().join('/')};
  Date.prototype.toLocaleString=function(){return fx(S2.apply(this,arguments))};}catch(e){}})();
 const MONN_AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];const MONN_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const dmyW=d=>{const p=d?String(d).slice(0,10).split('-'):[];if(p.length!==3)return dmy(d);const m=+p[1]-1;return p[2]+' '+L2(MONN_AR[m]||'',MONN_EN[m]||'')+' '+p[0]};
 function invData(){
-  const sup=$('#iSup').value,name=$('#iName').value.trim()||sup,f=$('#iFrom').value,t=$('#iTo').value,pc=parseFloat($('#iVat').value),pct=isNaN(pc)?15:pc,g={},w={},pmix={},dbg={n:0,p:0,s:0,t:0,nx:0,ia:0};
+  const sup=$('#iSup').value,name=$('#iName').value.trim()||sup||((typeof EGM!=='undefined'&&EGM)?'All suppliers':''),f=$('#iFrom').value,t=$('#iTo').value,pc=parseFloat($('#iVat').value),pct=isNaN(pc)?((typeof EGM!=='undefined'&&EGM)?14:15):pc,g={},w={},pmix={},dbg={n:0,p:0,s:0,t:0,nx:0,ia:0};
   const tg=S.emps.filter(e=>e.sup&&(!sup||String(e.sup).trim()===sup));dbg.t=tg.length;dbg.nx=tg.filter(e=>e.kind!=='ext').length;dbg.ia=tg.filter(e=>e.kind==='ext'&&e.active===false).length;
   if(f&&t&&f<=t){
     const emps=activeEmps().filter(e=>e.kind==='ext'&&(!sup||String(e.sup||'').trim()===sup)),d=parseYmd(f),end=parseYmd(t);let n=0;dbg.n=emps.length;
@@ -5006,12 +5066,17 @@ function invData(){
       d.setDate(d.getDate()+1);n++;
     }
   }
-  const lines=Object.keys(g).map(k=>{const o=g[k],h=Math.round(o.m/60*100)/100;return{job:o.job,h:h,rate:o.rate,tot:Math.round(h*o.rate*100)/100}}).sort((a,b)=>a.job.localeCompare(b.job));
+  let lines=Object.keys(g).map(k=>{const o=g[k],h=Math.round(o.m/60*100)/100;return{job:o.job,h:h,rate:o.rate,tot:Math.round(h*o.rate*100)/100}}).sort((a,b)=>a.job.localeCompare(b.job));
+  if(typeof EGM!=='undefined'&&EGM&&f&&t&&f<=t){const acc={};egInvLines(sup,f,t).forEach(function(o){
+    if(o.days){const k=o.job+'|'+o.rate,a=acc[k]=acc[k]||{job:o.job,h:0,rate:o.rate,tot:0};a.h+=o.days;a.tot+=o.dayAmt}
+    if(o.namt>0){const k=o.job+' (night)|'+(o.nrate||0),b=acc[k]=acc[k]||{job:o.job+' (night)',h:0,rate:o.nrate||0,tot:0};b.h+=o.nh;b.tot+=o.namt}
+  });lines=Object.keys(acc).map(function(k){const a=acc[k];return{job:a.job,h:a.h,rate:a.rate,tot:Math.round(a.tot*100)/100}}).sort(function(a,b){return String(a.job).localeCompare(String(b.job),'en')})}
   let meal=null;const mm=$('#iMeals').value;
   if(mm&&f&&t&&f<=t){const em=activeEmps().filter(e=>e.kind==='ext'&&(!sup||String(e.sup||'').trim()===sup)),mc=mealCalc(em,f,t),sg=mm==='ded'?-1:1;if(mc.amt>0)meal={label:(sg<0?'Meals Deduction':'Meals Charge')+' (Breakfast/Lunch/Dinner)',val:sg*mc.amt}}
   const ded=dedCalc(lines);const dedT=ded.reduce((a,x)=>a+x.val,0);
   const sub=Math.round((lines.reduce((a,l)=>a+l.tot,0)+(meal?meal.val:0)-dedT)*100)/100,vat=Math.round(sub*pct)/100;
-  return{pmix:pmix,ws:Object.keys(w).map(k=>w[k]),dbg:dbg,sup:sup,name:name,from:f,to:t,pct:pct,lines:lines,meal:meal,ded:ded,sub:sub,vat:vat,total:Math.round((sub+vat)*100)/100};
+  return Object.assign({pmix:pmix,ws:Object.keys(w).map(k=>w[k]),dbg:dbg,sup:sup,name:name,from:f,to:t,pct:pct,lines:lines,meal:meal,ded:ded,sub:sub,vat:vat,total:Math.round((sub+vat)*100)/100},
+    (typeof EGM!=='undefined'&&EGM)?(function(){const sc=egSupCfg(sup),cp=sc.cit?egCitPct():0,ct=Math.round(sub*cp)/100,si=Math.round(sc.si*100)/100,tt=Math.round((sub+vat)*100)/100,net=tt-ct+(sc.siMode==='add'?si:-si);return{lh:'Days / Night hrs',lr:'Rate',fmtH:x=>String(Math.round(x*100)/100),citP:cp,cit:ct,si:si,siMode:sc.siMode,net:Math.round(net*100)/100}})():{});
 }
 function invWhy(d){
   if(!d.from||!d.to||d.from>d.to)return 'حدد تاريخ البداية والنهاية (من ≤ إلى).';
@@ -5335,7 +5400,7 @@ async function issueInv(type,d,btn,label){
     setTimeout(()=>{if(issueArm===key){issueArm='';btn.textContent=label}},9000);return;
   }
   issueArm='';btn.textContent=label;
-  const n=nextNo(type),rec={id:n.no,no:n.no,seq:n.seq,year:n.year,type:type,name:name,proj:(type==='contractor'&&$('#iProj')?$('#iProj').value:''),from:d.from,to:d.to,pct:d.pct,sub:d.sub,vat:d.vat,total:d.total,lines:d.lines.map(l=>({job:l.job,h:l.h,rate:l.rate,tot:l.tot})),issuedAt:new Date().toISOString(),by:AUTH.user?AUTH.user.u:''};
+  const n=nextNo(type),rec={id:n.no,no:n.no,seq:n.seq,year:n.year,type:type,name:name,proj:(type==='contractor'&&$('#iProj')?$('#iProj').value:''),from:d.from,to:d.to,pct:d.pct,sub:d.sub,vat:d.vat,total:d.total,lines:d.lines.map(l=>({job:l.job,h:l.h,rate:l.rate,tot:l.tot})),cit:d.cit,citP:d.citP,net:d.net,issuedAt:new Date().toISOString(),by:AUTH.user?AUTH.user.u:''};
   if(d.meal)rec.meal=d.meal;if(d.ded&&d.ded.length)rec.ded=d.ded;if(d.lo)rec.lbl={lo:d.lo,lh:d.lh,lr:d.lr};if(d.daily)rec.daily=d.daily;if(d.noPM)rec.noPM=true;if(d.src)rec.src=d.src;
   if(!await safe(()=>DB.collection('invoices').doc(rec.id).set(rec)))return;
   S.invs=(S.invs||[]).filter(x=>x.id!==rec.id).concat([rec]);
@@ -5345,7 +5410,7 @@ async function issueInv(type,d,btn,label){
 function recToD(r){
   const d={name:r.name==='—'?'':r.name,from:r.from,to:r.to,pct:r.pct,lines:r.lines,sub:r.sub,vat:r.vat,total:r.total,no:r.no,issued:String(r.issuedAt).slice(0,10)};
   if(r.type==='meals')Object.assign(d,{noVat:!r.pct,lh:'Total Days',lr:'Day Rate',lt:'Total Meals Invoice',sl:'Restaurant Name :',fmtH:x=>String(x)});
-  d.apv=r.apv||'';d.st=invSt(r);d.apvBy=r.apvBy||'';d.apvAt=r.apvAt||'';if(r.ded)d.ded=Array.isArray(r.ded)?r.ded:[r.ded];if(r.meal)d.meal=r.meal;if(r.lbl)Object.assign(d,r.lbl);if(r.daily)d.daily=r.daily;if(r.noPM)d.noPM=true;
+  d.apv=r.apv||'';d.st=invSt(r);if(r.cit!=null){d.cit=r.cit;d.citP=r.citP;d.net=r.net}d.apvBy=r.apvBy||'';d.apvAt=r.apvAt||'';if(r.ded)d.ded=Array.isArray(r.ded)?r.ded:[r.ded];if(r.meal)d.meal=r.meal;if(r.lbl)Object.assign(d,r.lbl);if(r.daily)d.daily=r.daily;if(r.noPM)d.noPM=true;
   return d;
 }
 function invPdfRec(r){sendPdf(invWrap(invHtml(recToD(r))),'invoice-'+r.no+'.pdf',false,true)}
@@ -7869,7 +7934,7 @@ $('#eBadge').addEventListener('click',()=>{
 /* ---------- v8: redesigned invoice (contractor + meals) ---------- */
 /* v8c: English occupation names on invoice (user's own list) */
 function jobNorm(j){return String(j==null?'':j).trim().toLowerCase().replace(/ئ/g,'ء').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/فتي/g,'فني').replace(/[()]/g,' ').replace(/\s*\+\s*/g,' + ').replace(/تكييف/g,'تكيف').replace(/جبس بورد/g,'جبسن بورد').replace(/سيمينت|سمنت/g,'سيمنت').replace(/\s+/g,' ').trim()}
-const JOB_EN_RAW={'حجار':'Gelander','حجارين':'Gelander','براد':'Assembly Fabrication','برادين':'Assembly Fabrication','مساعد براد':'Assistant Assembly Fabrication','مساعدين براد':'Assistant Assembly Fabrication','لحام co2':'Welder CO2','لحامين co2':'Welder CO2','عمال تشغيل ماكينه':'Operations Worker','فني دهان':'Painting','فني دهانات':'Painting','عامل دهانات':'Painting Worker','عامل':'Worker','عمال':'Worker','عمال تركيب صوف عزل':'Worker','فني سيمنت بورد':'Cement board technician','عمال سيمنت بورد':'Cement board Worker','فني جبسن بورد':'Gypsum board technician','فني سيمنت بورد + جبسن بورد':'Cement board & Gypsum board technician','فني كهرباء':'Electrician','كهربائي':'Electrician','مساعد كهرباء':'Electrical Assistant','مساعد كهربائي':'Electrical Assistant','فني سباكه':'Plumbing','سباك':'Plumbing','مساعد سباكه':'Plumbing Assistant','مساعد سباك':'Plumbing Assistant','فني تكيف':'Air conditioning technician','فني تبريد وتكيف':'Air conditioning technician','مساعد فني تكيف':'Assistant','مساعد فني تبريد وتكيف':'Assistant','فني سقف خارجي':'Exterior ceiling technician'};
+const JOB_EN_RAW={'حجار':'Gelander','حجارين':'Gelander','براد':'Assembly Fabrication','برادين':'Assembly Fabrication','مساعد براد':'Assistant Assembly Fabrication','مساعدين براد':'Assistant Assembly Fabrication','لحام co2':'Welder CO2','لحامين co2':'Welder CO2','عمال تشغيل ماكينه':'Operations Worker','فني دهان':'Painting','فني دهانات':'Painting','عامل دهانات':'Painting Worker','عامل':'Worker','عمال':'Worker','عمال تركيب صوف عزل':'Worker','فني سيمنت بورد':'Cement board technician','عمال سيمنت بورد':'Cement board Worker','فني جبسن بورد':'Gypsum board technician','فني سيمنت بورد + جبسن بورد':'Cement board & Gypsum board technician','فني كهرباء':'Electrician','كهربائي':'Electrician','مساعد كهرباء':'Electrical Assistant','مساعد كهربائي':'Electrical Assistant','فني سباكه':'Plumbing','سباك':'Plumbing','مساعد سباكه':'Plumbing Assistant','مساعد سباك':'Plumbing Assistant','فني تكيف':'Air conditioning technician','فني تبريد وتكيف':'Air conditioning technician','مساعد فني تكيف':'Assistant','مساعد فني تبريد وتكيف':'Assistant','فني سقف خارجي':'Exterior ceiling technician','عامل بانلز':'Panels worker','عامل جودة':'Quality worker','عامل شحن':'Loading worker','عامل مخازن':'Stores worker','فني تركيبات':'Installation technician','فنى تركيبات':'Installation technician','فني رمالة':'Sanding technician','فنى رمالة':'Sanding technician','فني صيانة ميكانيكية':'Mechanical maintenance technician','لحام يدوى':'Manual welder','لحام يدوي':'Manual welder','مساعد فنى دهان':'Painting assistant','مساعد فني دهان':'Painting assistant','مساعد فنى دهانات':'Painting assistant','مساعد فني دهانات':'Painting assistant','مساعد فني صيانة ميكانيكية':'Mechanical maintenance assistant','مساعد مصانع':'Factory assistant','موارد بشرية':'Human resources'};
 const JOB_EN={};Object.keys(JOB_EN_RAW).forEach(k=>JOB_EN[jobNorm(k)]=JOB_EN_RAW[k]);
 function jobEn(j){return JOB_EN[jobNorm(j)]||j}
 /* export language layer: every string written into an exported workbook passes through here */
@@ -7878,7 +7943,135 @@ const XLD_SENT='غ = غياب، إ = إجازة، م = مأمورية، س = س�
 const XLD_SENT_EN='A = absent, L = leave, M = mission, T = travel. Daily and external labor: pay = payable hours x hourly rate (Friday x2). Future days are not counted. Colours: absent red, leave blue, more than 10 hours green.';
 function xlLbl(v){if(LANG!=='en'||typeof v!=='string')return v;const t=v.trim();if(!t)return v;if(XLD[t]!=null)return XLD[t];if(t===XLD_SENT)return XLD_SENT_EN;let o=v;Object.keys(XLD).filter(function(k){return k.length>1}).sort(function(a,b){return b.length-a.length}).forEach(function(k){if(o.indexOf(k)>=0)o=o.split(k).join(XLD[k])});if(o!==v)return o;try{const je=JOB_EN[jobNorm(v)];if(je)return je}catch(e){}return v}
 try{window.__XL=xlLbl}catch(e){}
+
+/* ---- مطالبة مصر: عرض ملخص (عربي افتراضي + تبديل إنجليزي) ---- */
+var egClaimLang='ar';
+function egClaimStats(sup,f,t){
+  var out={workers:0,occs:0,days:0};
+  if(!f||!t||f>t)return out;
+  var emps=activeEmps().filter(function(e){return e.kind==='ext'&&(!sup||String(e.sup||'').trim()===sup)});
+  var codes={},seen={},d=parseYmd(f),end=parseYmd(t),n=0;
+  emps.forEach(function(e){codes[String(e.code)]=e});
+  while(d<=end&&n<366){
+    var ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+    var items=((S.punchDocs||{})[ds]||{}).items||[];
+    for(var i=0;i<items.length;i++){
+      var p=String(items[i]).split('@');
+      if(p[2]!=='I')continue;
+      if(!codes[p[0]])continue;
+      seen[p[0]]=1;
+    }
+    d.setDate(d.getDate()+1);n++;
+  }
+  var occ={};
+  (typeof egInvLines==='function'?egInvLines(sup,f,t):[]).forEach(function(o){
+    if(o.days){out.days+=o.days;occ[String(o.job||'')]=1}
+  });
+  out.workers=Object.keys(seen).length;
+  out.occs=Object.keys(occ).length;
+  return out;
+}
+function egClaimFit(){
+  try{var box=document.getElementById('iPrev');if(!box)return;
+    var inner=box.querySelector('[data-egclaim]');if(!inner)return;
+    inner.style.zoom='';
+    var avail=box.clientWidth||0,need=inner.scrollWidth||0;
+    if(avail&&need>avail+2)inner.style.zoom=String(Math.max(0.4,avail/need).toFixed(3));
+  }catch(e){}
+}
+window.addEventListener('resize',function(){egClaimFit()});
+function egClaimHtml(d){
+  var T={
+    ar:{title:'مطالبة',no:'رقم المطالبة',issue:'تاريخ الإصدار',period:'الفترة',due:'تاريخ الاستحقاق',
+        from:'من (المُصدر)',to:'إلى (العميل)',site:'الموقع / المشروع',sum:'الملخص',
+        lab:'توريد عمالة — عمالة بالموقع عن الفترة',wrk:'عامل',occ:'عدد المهن',days:'أيام الحضور',day:'يوم',
+        amt:'إجمالي قيمة العمالة (قبل الضريبة)',cur:'ج.م',
+        note:'قيمة اليومية = أيام الحضور × قيمة اليومية، بالإضافة إلى ساعات السهر بعد 16:30 بسعر ساعة السهر. التفصيل الكامل لكل عامل ولكل مهنة مرفق في شيت إكسل منفصل.',
+        sub:'الإجمالي قبل الضريبة',vat:'ضريبة القيمة المضافة 14%',tot:'الإجمالي شامل الضريبة',
+        cit:'خصم الأرباح التجارية والصناعية 1%',si:'التأمينات الاجتماعية',net:'الصافي المستحق',
+        pay:'طريقة السداد',payv:'تحويل بنكي · خلال 30 يوم من تاريخ الإصدار',ben:'المستفيد',bank:'البنك / IBAN',
+        bankv:'حسب ملف المورد',curk:'العملة',curv:'الجنيه المصري (ج.م)',ref:'المرجع',
+        s1:'اعتماد المورد',s2:'الموارد البشرية',s3:'مدير المشروع',stamp:'ختم الشركة',all:'جميع شركات التوريد'},
+    en:{title:'INVOICE',no:'Claim No.',issue:'Issue date',period:'Period',due:'Due date',
+        from:'From (issuer)',to:'To (client)',site:'Site / project',sum:'SUMMARY',
+        lab:'Labour supply — manpower on site for the period',wrk:'workers',occ:'Occupations covered',days:'Attendance days',day:'days',
+        amt:'Total labour amount (before VAT)',cur:'EGP',
+        note:'Day wages = attendance days x day rate, plus night hours after 16:30 at the night hourly rate. The detailed per-worker and per-occupation breakdown is attached as a separate Excel sheet.',
+        sub:'Subtotal (without VAT)',vat:'VAT 14%',tot:'Total (including VAT)',
+        cit:'C&I withholding 1%',si:'Social Insurance',net:'Net payable',
+        pay:'Payment',payv:'Bank transfer - 30 days from issue',ben:'Beneficiary',bank:'Bank / IBAN',
+        bankv:'as per the supplier file',curk:'Currency',curv:'Egyptian Pound (EGP)',ref:'Reference',
+        s1:'Supplier Approval',s2:'HR & Admin',s3:'Project Manager',stamp:'Company stamp',all:'All suppliers'}
+  }[egClaimLang==='en'?'en':'ar'];
+  var rtl=egClaimLang!=='en';
+  var fm2=function(x){return fm(Math.round((+x||0)*100)/100)};
+  var st=egClaimStats(d.sup,d.from,d.to);
+  var iss=String((S.cfg&&S.cfg.egIss)||'ايكون للمشروعات');
+  var client=String(d.name||'').trim()||T.all;
+  var proj=(function(){try{return String(($('#iProj')||{}).value||'').trim()}catch(e){return ''}})();
+  var no=String(d.no||'').trim();
+  if(!no){try{no=nextNo('contractor').no}catch(e){no='—'}}
+  var dfmt=function(x){var v=String(x||'').trim();var m=v.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?(m[3]+'/'+m[2]+'/'+m[1]):v};
+  var due=(function(){try{var t=parseYmd(TODAY||d.from||d.to);t.setDate(t.getDate()+30);return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())}catch(e){return '—'}})();
+  var issDate=dfmt(TODAY||d.to||d.from);
+  var head='ايكون للمباني سابقة التجهيز والكرفانات';
+  var lg=$('.logo'),logo=lg?lg.src:'';
+  var B='border:1px solid #e6edf4;border-radius:10px;padding:11px 13px;background:#f8fbfd;flex:1';
+  var K='display:block;font-size:9.5px;letter-spacing:.06em;color:#93a1b1;margin-bottom:5px;font-weight:700';
+  var C='background:#f5f8fb;border:1px solid #e6edf4;border-radius:8px;padding:9px 11px;flex:1';
+  var rowS='display:flex;justify-content:space-between;font-size:12px;padding:6px 0;color:#566478;border-bottom:1px dashed #e6edf4';
+  return '<div data-egclaim="1" dir="'+(rtl?'rtl':'ltr')+'" style="font-family:Segoe UI,Arial,sans-serif;color:#16212e;background:#fff;padding:22px 24px 20px;border-top:6px solid #0c4470;position:relative">'
+   +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><button id="egClaimLang" type="button" style="background:#0c4470;color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">'+(rtl?'EN':'عربي')+'</button></div>'
+   +'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap">'
+   +'<div style="display:flex;align-items:center;gap:12px">'+(logo?'<img src="'+logo+'" style="height:48px" alt="">':'')
+   +'<div><div style="font-size:17px;font-weight:800;color:#0c4470;line-height:1.3">'+esc(head)+'</div>'
+   +'<div style="font-size:10.5px;color:#7c8b9c;letter-spacing:.04em;margin-top:3px;direction:ltr">Prefabricated Buildings &amp; Caravans</div></div></div>'
+   +'<div style="text-align:'+(rtl?'left':'right')+'"><div style="font-size:23px;font-weight:800;letter-spacing:.1em;color:#0c4470;line-height:1">'+esc(T.title)+'</div>'
+   +'<div style="font-size:11.5px;color:#7c8b9c;margin-top:6px;letter-spacing:.05em;direction:ltr">'+esc(no)+'</div></div></div>'
+   +'<div style="display:flex;gap:14px;margin-top:16px">'
+   +'<div style="'+B+'"><span style="'+K+'">'+esc(T.from)+'</span><b style="font-size:13px;display:block">'+esc(iss)+'</b><i style="font-style:normal;font-size:11px;color:#7c8b9c;display:block;margin-top:3px">'+esc(head)+'</i></div>'
+   +'<div style="'+B+'"><span style="'+K+'">'+esc(T.to)+'</span><b style="font-size:13px;display:block">'+esc(client)+'</b><i style="font-style:normal;font-size:11px;color:#7c8b9c;display:block;margin-top:3px">'+esc(T.site)+': '+esc(proj||'—')+'</i></div></div>'
+   +'<div style="display:flex;gap:10px;margin-top:12px">'
+   +'<div style="'+C+'"><span style="'+K+'">'+esc(T.no)+'</span><b style="font-size:12px;direction:ltr;display:block">'+esc(no)+'</b></div>'
+   +'<div style="'+C+'"><span style="'+K+'">'+esc(T.issue)+'</span><b style="font-size:12px;direction:ltr;display:block">'+esc(issDate)+'</b></div>'
+   +'<div style="'+C+'"><span style="'+K+'">'+esc(T.period)+'</span><b style="font-size:12px;direction:ltr;display:block">'+esc(dfmt(d.from)+' - '+dfmt(d.to))+'</b></div>'
+   +'<div style="'+C+'"><span style="'+K+'">'+esc(T.due)+'</span><b style="font-size:12px;direction:ltr;display:block">'+esc(dfmt(due))+'</b></div></div>'
+   +'<div style="display:flex;gap:18px;margin-top:18px;align-items:flex-start;flex-wrap:wrap">'
+   +'<div style="flex:1 1 100%;min-width:0">'
+   +'<div style="font-size:10.5px;letter-spacing:.06em;color:#7c8b9c;font-weight:700;margin-bottom:8px">'+esc(T.sum)+'</div>'
+   +'<table style="width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse"><colgroup><col style="width:60%"><col style="width:40%"></colgroup><tbody>'
+   +'<tr><td style="padding:9px 10px;font-size:12.5px;color:#566478;border-bottom:1px solid #eef3f8">'+esc(T.lab)+'</td><td style="padding:9px 10px;font-size:12.5px;border-bottom:1px solid #eef3f8;text-align:left;font-weight:700;white-space:nowrap">'+st.workers+' '+esc(T.wrk)+'</td></tr>'
+   +'<tr><td style="padding:9px 10px;font-size:12.5px;color:#566478;border-bottom:1px solid #eef3f8">'+esc(T.occ)+'</td><td style="padding:9px 10px;font-size:12.5px;border-bottom:1px solid #eef3f8;text-align:left;font-weight:700">'+st.occs+'</td></tr>'
+   +'<tr><td style="padding:9px 10px;font-size:12.5px;color:#566478;border-bottom:1px solid #eef3f8">'+esc(T.days)+'</td><td style="padding:9px 10px;font-size:12.5px;border-bottom:1px solid #eef3f8;text-align:left;font-weight:700;white-space:nowrap">'+st.days+' '+esc(T.day)+'</td></tr>'
+   +'<tr><td style="padding:9px 10px;font-size:13.5px;font-weight:800;color:#0c4470;background:#f5f8fb">'+esc(T.amt)+'</td><td style="padding:9px 10px;font-size:13.5px;font-weight:800;color:#0c4470;background:#f5f8fb;text-align:left;white-space:nowrap">'+fm2(d.sub)+' '+esc(T.cur)+'</td></tr>'
+   +'</tbody></table>'
+   +'<div style="font-size:11px;color:#7c8b9c;line-height:1.7;margin-top:8px">'+esc(T.note)+'</div></div>'
+   +'<div style="flex:1 1 240px;min-width:0;max-width:100%">'
+   +'<div style="'+rowS+'"><span>'+esc(T.sub)+'</span><b style="color:#16212e;direction:ltr">'+fm2(d.sub)+'</b></div>'
+   +'<div style="'+rowS+'"><span>'+esc(T.vat)+'</span><b style="color:#16212e;direction:ltr">'+fm2(d.vat)+'</b></div>'
+   +'<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#0c4470;padding:7px 0;border-bottom:1px solid #dbe4ee"><span>'+esc(T.tot)+'</span><span style="direction:ltr">'+fm2(d.total)+'</span></div>'
+   +(d.cit>0?'<div style="'+rowS+'"><span>'+esc(T.cit)+'</span><b style="color:#16212e;direction:ltr">- '+fm2(d.cit)+'</b></div>':'')
+   +(d.si>0?'<div style="'+rowS+'"><span>'+esc(T.si)+'</span><b style="color:#16212e;direction:ltr">'+(d.siMode==='add'?'+ ':'- ')+fm2(d.si)+'</b></div>':'')
+   +'<div style="display:flex;justify-content:space-between;align-items:center;background:#0c4470;color:#fff;font-weight:800;font-size:15px;padding:12px 14px;border-radius:10px;margin-top:10px"><span>'+esc(T.net)+'</span><b style="direction:ltr">'+fm2(d.net)+' '+esc(T.cur)+'</b></div></div></div>'
+   +'<div style="display:flex;gap:14px;margin-top:18px;border-top:1px solid #eef3f8;padding-top:12px;flex-wrap:wrap">'
+   +'<div style="flex:1;min-width:220px;font-size:10.5px;color:#566478;line-height:1.8"><span style="'+K+'">'+esc(T.pay)+'</span>'+esc(T.payv)+'<br>'+esc(T.ben)+': '+esc(iss)+'<br>'+esc(T.bank)+': '+esc(T.bankv)+'</div>'
+   +'<div style="flex:1;min-width:180px;font-size:10.5px;color:#566478;line-height:1.8"><span style="'+K+'">'+esc(T.curk)+'</span>'+esc(T.curv)+'<br><span style="'+K+';margin-top:8px">'+esc(T.ref)+'</span>'+esc(no)+' · '+esc(dfmt(d.from)+' - '+dfmt(d.to))+'</div></div>'
+   +'<div style="display:flex;gap:14px;margin-top:18px;flex-wrap:wrap">'
+   +'<div style="flex:1;min-width:120px;border:1px dashed #c6d3e0;border-radius:8px;padding:24px 8px 8px;font-size:10.5px;color:#7c8b9c;text-align:center">'+esc(T.s1)+'</div>'
+   +'<div style="flex:1;min-width:120px;border:1px dashed #c6d3e0;border-radius:8px;padding:24px 8px 8px;font-size:10.5px;color:#7c8b9c;text-align:center">'+esc(T.s2)+'</div>'
+   +'<div style="flex:1;min-width:120px;border:1px dashed #c6d3e0;border-radius:8px;padding:24px 8px 8px;font-size:10.5px;color:#7c8b9c;text-align:center">'+esc(T.s3)+'</div>'
+   +'<div style="width:110px;border:1px dashed #c6d3e0;border-radius:8px;padding:24px 8px 8px;font-size:10.5px;color:#7c8b9c;text-align:center">'+esc(T.stamp)+'</div></div>'
+   +'</div>';
+}
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('#egClaimLang');
+  if(!b)return;
+  egClaimLang=(egClaimLang==='en'?'ar':'en');
+  try{renderInv()}catch(x){}
+},true);
+
 function invHtml(d){
+  if(typeof EGM!=='undefined'&&EGM&&typeof egClaimHtml==='function'){try{var h_=egClaimHtml(d);setTimeout(egClaimFit,0);setTimeout(egClaimFit,300);return h_}catch(e){}}
   const lg=$('.logo'),logo=lg?lg.src:'',pc=+d.pct;
   let st=d.st||'',dBy=d.apvBy||'',dAt=String(d.apvAt||'').slice(0,10);
   if(!st||!dBy){try{const r=invFind('contractor',d.name,d.from,d.to)[0];if(r){if(!st)st=invSt(r);if(!dBy)dBy=r.apvBy||'';if(!dAt)dAt=String(r.apvAt||'').slice(0,10)}}catch(e){}}
@@ -7896,7 +8089,7 @@ function invHtml(d){
   const rows=d.lines.map((l,i)=>{
     const bg=i%2?'background:#f6f9fc;':'';
     return '<tr style="'+bg+'">'
-      +'<td style="'+cell+'font-weight:700;color:#0f1c2b;text-align:left;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.35;vertical-align:top"><div style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden">'+esc(jobEn(l.job))+'</div></td>'
+      +'<td style="'+cell+'font-weight:700;color:#0f1c2b;text-align:left;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.35;vertical-align:top"><div style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden">'+esc((typeof EGM!=='undefined'&&EGM)?l.job:jobEn(l.job))+'</div></td>'
       +'<td style="'+cell+'text-align:center;white-space:nowrap;vertical-align:top">'+(d.fmtH||fh)(l.h)+'</td>'
       +'<td style="'+cell+'text-align:center;white-space:nowrap;vertical-align:top">'+fm(l.rate)+'</td>'
       +'<td style="'+cell+'text-align:right;font-weight:700;white-space:nowrap;vertical-align:top">'+fm(l.tot)+'</td></tr>';
@@ -7910,21 +8103,21 @@ function invHtml(d){
   const dtot=d.daily?'<tr style="background:#e8eef5;font-weight:700"><td style="'+cell+'text-align:left">Total</td>'
     +[sumq('b'),fm(sumq('bv')),sumq('l'),fm(sumq('lv')),sumq('d'),fm(sumq('dv')),fm(sumq('tot'))].map(v=>'<td style="'+cell+'text-align:center">'+v+'</td>').join('')+'</tr>':'';
   const head=d.daily
-    ?'<thead><tr><th rowspan="2" style="'+hcell+'text-align:left">Date</th><th colspan="2" style="'+hcell+'">Breakfast</th><th colspan="2" style="'+hcell+'">Lunch</th><th colspan="2" style="'+hcell+'">Dinner</th><th rowspan="2" style="'+hcell+'">Total (SAR)</th></tr>'
-     +'<tr>'+['Qty','Value (SAR)','Qty','Value (SAR)','Qty','Value (SAR)'].map(h=>'<th style="'+hcell+'font-size:12px">'+h+'</th>').join('')+'</tr></thead>'
-    :'<thead><tr><th style="'+hcell+'text-align:left">'+(d.lo||'Occupation')+'</th><th style="'+hcell+'">'+(d.lh||'Total Hrs')+'</th><th style="'+hcell+'">'+(d.lr||'Hourly Rate')+' (SAR)</th><th style="'+hcell+'">Total (SAR)</th></tr></thead>';
+    ?'<thead><tr><th rowspan="2" style="'+hcell+'text-align:left">Date</th><th colspan="2" style="'+hcell+'">Breakfast</th><th colspan="2" style="'+hcell+'">Lunch</th><th colspan="2" style="'+hcell+'">Dinner</th><th rowspan="2" style="'+hcell+'">Total ('+ICU()+')</th></tr>'
+     +'<tr>'+['Qty','Value ('+ICU()+')','Qty','Value ('+ICU()+')','Qty','Value ('+ICU()+')'].map(h=>'<th style="'+hcell+'font-size:12px">'+h+'</th>').join('')+'</tr></thead>'
+    :'<thead><tr><th style="'+hcell+'text-align:left">'+(d.lo||'Occupation')+'</th><th style="'+hcell+'">'+(d.lh||'Total Hrs')+'</th><th style="'+hcell+'">'+(d.lr||'Hourly Rate')+' ('+ICU()+')</th><th style="'+hcell+'">Total ('+ICU()+')</th></tr></thead>';
   const tr=(lab,val,strong)=>'<tr><td style="padding:8px 10px;text-align:left;color:'+(strong?'#0f1c2b':'#566478')+';font-size:'+(strong?'14px':'13px')+';font-weight:'+(strong?'700':'400')+';border-bottom:1px solid #e2e8f0">'+lab+'</td>'
     +'<td style="padding:8px 10px;text-align:right;font-size:'+(strong?'14px':'13px')+';font-weight:'+(strong?'700':'400')+';border-bottom:1px solid #e2e8f0;white-space:nowrap;overflow:hidden">'+val+'</td></tr>';
-  const mealRow=d.meal?tr(esc(d.meal.label),fm(d.meal.val)+' SAR',false):'';
+  const mealRow=d.meal?tr(esc(d.meal.label),fm(d.meal.val)+' '+ICU(),false):'';
   const dedL=d.ded||[],dedT=dedL.reduce((a,x)=>a+x.val,0);
-  const dedTbl=dedL.length?'<div style="margin-top:14px;font-size:12px;font-weight:700;color:#0c4470;letter-spacing:.05em">DEDUCTIONS</div><table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px;border:1px solid #e2e8f0;margin-top:4px"><thead><tr>'+['Reason','Occupation','Workers','Days','Day Rate (8h)','Amount (SAR)'].map((h,i)=>'<th style="background:#8a1f26;color:#fff;padding:7px 8px;text-align:'+(i<2?'left':i==5?'right':'center')+'">'+h+'</th>').join('')+'</tr></thead><tbody>'
-    +dedL.map((x,i)=>'<tr style="'+(i%2?'background:#fbf5f5;':'')+'"><td style="'+cell+'text-align:left">'+(esc(x.label)||'-')+'</td><td style="'+cell+'text-align:left">'+esc(jobEn(x.job))+'</td><td style="'+cell+'text-align:center">'+x.w+'</td><td style="'+cell+'text-align:center">'+x.d+'</td><td style="'+cell+'text-align:center">'+fm(x.rate*8)+'</td><td style="'+cell+'text-align:right;font-weight:700;color:#8a1f26">- '+fm(x.val)+'</td></tr>').join('')+'</tbody></table>':'';
-  const dedRows=dedL.length?tr('Subtotal before Deductions',fm(d.sub+dedT)+' SAR',false)+tr('Total Deductions','- '+fm(dedT)+' SAR',false):'';
+  const dedTbl=dedL.length?'<div style="margin-top:14px;font-size:12px;font-weight:700;color:#0c4470;letter-spacing:.05em">DEDUCTIONS</div><table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px;border:1px solid #e2e8f0;margin-top:4px"><thead><tr>'+['Reason','Occupation','Workers','Days','Day Rate (8h)','Amount ('+ICU()+')'].map((h,i)=>'<th style="background:#8a1f26;color:#fff;padding:7px 8px;text-align:'+(i<2?'left':i==5?'right':'center')+'">'+h+'</th>').join('')+'</tr></thead><tbody>'
+    +dedL.map((x,i)=>'<tr style="'+(i%2?'background:#fbf5f5;':'')+'"><td style="'+cell+'text-align:left">'+(esc(x.label)||'-')+'</td><td style="'+cell+'text-align:left">'+esc((typeof EGM!=='undefined'&&EGM)?x.job:jobEn(x.job))+'</td><td style="'+cell+'text-align:center">'+x.w+'</td><td style="'+cell+'text-align:center">'+x.d+'</td><td style="'+cell+'text-align:center">'+fm(x.rate*8)+'</td><td style="'+cell+'text-align:right;font-weight:700;color:#8a1f26">- '+fm(x.val)+'</td></tr>').join('')+'</tbody></table>':'';
+  const dedRows=dedL.length?tr('Subtotal before Deductions',fm(d.sub+dedT)+' '+ICU(),false)+tr('Total Deductions','- '+fm(dedT)+' '+ICU(),false):'';
   const totals=d.noVat
-    ?'<tr><td style="padding:10px;text-align:left;background:#0c4470;color:#fff;font-weight:700;font-size:15px;border-radius:0 0 0 6px">'+(d.lt||'Total Invoice')+'</td><td style="padding:10px;text-align:right;background:#0c4470;color:#fff;font-weight:700;font-size:16px;border-radius:0 0 6px 0;white-space:nowrap">'+fm(d.total)+' SAR</td></tr>'
-    :tr((d.lt?d.lt+' ':'')+(dedL.length?'Net Subtotal (without VAT)':'Subtotal (without VAT)'),fm(d.sub)+' SAR',false)
-     +tr('VAT '+pc+'%',fm(d.vat)+' SAR',false)
-     +'<tr><td style="padding:10px;text-align:left;background:#0c4470;color:#fff;font-weight:700;font-size:15px">'+(d.lt?d.lt+' ':'')+'Total (including VAT)</td><td style="padding:10px;text-align:right;background:#0c4470;color:#fff;font-weight:700;font-size:16px;white-space:nowrap">'+fm(d.total)+' SAR</td></tr>';
+    ?'<tr><td style="padding:10px;text-align:left;background:#0c4470;color:#fff;font-weight:700;font-size:15px;border-radius:0 0 0 6px">'+(d.lt||'Total Invoice')+'</td><td style="padding:10px;text-align:right;background:#0c4470;color:#fff;font-weight:700;font-size:16px;border-radius:0 0 6px 0;white-space:nowrap">'+fm(d.total)+' '+ICU()+'</td></tr>'
+    :tr((d.lt?d.lt+' ':'')+(dedL.length?'Net Subtotal (without VAT)':'Subtotal (without VAT)'),fm(d.sub)+' '+ICU(),false)
+     +tr('VAT '+pc+'%',fm(d.vat)+' '+ICU(),false)
+     +'<tr><td style="padding:10px;text-align:left;background:#0c4470;color:#fff;font-weight:700;font-size:15px">'+(d.lt?d.lt+' ':'')+'Total (including VAT)</td><td style="padding:10px;text-align:right;background:#0c4470;color:#fff;font-weight:700;font-size:16px;white-space:nowrap">'+fm(d.total)+' '+ICU()+'</td></tr>'+(typeof EGM!=='undefined'&&EGM&&(d.cit>0||d.si>0)?(d.cit>0?tr('Commercial & Industrial Profits Tax Withholding ('+(d.citP||0)+'%)','- '+fm(d.cit)+' '+ICU(),false):'')+(d.si>0?tr('Social Insurance',(d.siMode==='add'?'+ ':'- ')+fm(d.si)+' '+ICU(),false):'')+'<tr><td style="padding:10px;text-align:left;background:#0f1c2b;color:#fff;font-weight:700;font-size:15px">Net payable</td><td style="padding:10px;text-align:right;background:#0f1c2b;color:#fff;font-weight:700;font-size:16px;white-space:nowrap">'+fm(d.net)+' '+ICU()+'</td></tr>':'');
   const sig=lab=>'<td style="width:33%;padding:26px 14px 0;vertical-align:bottom"><div style="border-top:1.5px solid #0f1c2b;padding-top:6px;font-size:12.5px;color:#566478;text-align:center">'+lab+'</div></td>';
   const info=(lab,val)=>'<td style="padding:10px 12px;vertical-align:top"><div style="font-size:10.5px;letter-spacing:.06em;color:#8794a5;text-transform:uppercase">'+lab+'</div><div style="font-size:14px;font-weight:700;color:#0f1c2b;margin-top:3px">'+val+'</div></td>';
   return '<div style="font-family:Arial,Tahoma,\'Segoe UI\',sans-serif;color:#0f1c2b;background:#fff;box-sizing:border-box;direction:ltr;max-width:794px;margin:0 auto;padding:0 0 6px" translate="no">'
@@ -7941,7 +8134,7 @@ function invHtml(d){
    +'</tr></table>'
    +'<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.5px;border:1px solid #e2e8f0">'+head+'<tbody>'+(d.daily?drows+dtot:rows)+'</tbody></table>'+dedTbl
    +'<div style="margin-top:8px;overflow:hidden">'
-   +'<div style="float:left;width:44%;padding:8px 12px 0 0;font-size:11.5px;color:#8794a5;line-height:1.7">Hours are the counted hours for external labour, from the first check-in to the last check-out (Friday uses the multiplier). Amounts in Saudi Riyal.</div>'
+   +'<div style="float:left;width:44%;padding:8px 12px 0 0;font-size:11.5px;color:#8794a5;line-height:1.7">'+(EGM?'Amounts are day wages (attendance days × day rate) plus night hours after 16:30 at the night hourly rate. ':'Hours are the counted hours for external labour, from the first check-in to the last check-out (Friday uses the multiplier). ')+'Amounts in '+ICUN()+'.</div>'
    +'<table style="float:right;width:360px;table-layout:fixed;border-collapse:collapse;border:1px solid #e2e8f0;border-top:0"><colgroup><col style="width:210px"><col style="width:150px"></colgroup>'+mealRow+dedRows+totals+'</table>'
    +'<div style="clear:both"></div></div>'
    +'<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin-top:18px"><tr>'+sig('Supplier Approval')+sig('HR &amp; Admin')+(d.noPM?'<td style="width:33%"></td>':sig('Project Manager'))+'</tr></table>'
@@ -7958,7 +8151,7 @@ function dedCalc(lines){
     return{label:(r.t||'').trim(),job:ln.job,rate:ln.rate,w:w,d:dd,val:Math.round(w*dd*8*ln.rate*100)/100}}).filter(Boolean);
 }
 function dedOpts(){
-  return (LASTL||[]).map(l=>({k:l.job+'|'+l.rate,t:jobEn(l.job)+' ('+fm(l.rate)+' SAR/h)'}));
+  return (LASTL||[]).map(l=>({k:l.job+'|'+l.rate,t:jobEn(l.job)+' ('+fm(l.rate)+' '+ICU()+'/h)'}));
 }
 var dedSig='';
 function dedDraw(force){
@@ -9874,6 +10067,62 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
   try{new MutationObserver(kill).observe(document.getElementById('tabs')||document.body,{childList:true,subtree:true})}catch(e){}
 })();
 </script>
+<script>(function(){try{
+if(typeof EGM==='undefined'||!EGM)return;
+var v=document.getElementById('iVat');if(v&&String(v.value)==='15')v.value='14';
+function addCit(){
+  var rate=document.getElementById('sRate');
+  if(!rate||document.getElementById('sCit'))return;
+  var f=rate.closest('.field')||rate.parentNode;
+  var w=f.cloneNode(true),lb=w.querySelector('label'),inp=w.querySelector('input');
+  if(!lb||!inp)return;
+  lb.textContent='\u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0623\u0631\u0628\u0627\u062d \u0627\u0644\u062a\u062c\u0627\u0631\u064a\u0629 \u0648\u0627\u0644\u0635\u0646\u0627\u0639\u064a\u0629 %';
+  lb.setAttribute('for','sCit');
+  inp.id='sCit';inp.value=(window.S&&S.cfg&&S.cfg.cit!=null)?S.cfg.cit:1;
+  inp.min='0';inp.max='100';inp.step='0.5';
+  f.parentNode.insertBefore(w,f.nextSibling);
+  inp.addEventListener('change',function(){try{if(window.S&&S.cfg)S.cfg.cit=Math.max(0,+inp.value||0)}catch(e){}});
+}
+addCit();
+document.addEventListener('click',function(){setTimeout(addCit,120)},true);
+}catch(e){}})();</script>
+<script>(function(){try{
+if(typeof EGM==='undefined'||!EGM)return;
+function cfgOf(n){try{return window.__egSupCfg?window.__egSupCfg(n):{cit:false,si:0,siMode:'sub'}}catch(e){return {cit:false,si:0,siMode:'sub'}}}
+function curSup(){var e=document.getElementById('iSup');return e?e.value:''}
+function paint(){
+  var sup=curSup(),sc=cfgOf(sup),on=document.getElementById('egCitOn'),si=document.getElementById('egSiAmt'),md=document.getElementById('egSiMode');
+  if(!on||!si||!md)return;
+  on.checked=!!sc.cit;si.value=sc.si?sc.si:'';md.value=sc.siMode;
+  var box=document.getElementById('egSupBox');if(box)box.style.opacity=sup?'1':'.45';
+}
+function save(){
+  var sup=curSup();if(!sup||!window.__egSupSet)return;
+  var on=document.getElementById('egCitOn'),si=document.getElementById('egSiAmt'),md=document.getElementById('egSiMode');
+  window.__egSupSet(sup,{cit:!!(on&&on.checked),si:Math.max(0,+(si&&si.value)||0),siMode:(md&&md.value)==='add'?'add':'sub'});
+  paint();
+}
+function build(){
+  var sel=document.getElementById('iSup');if(!sel||document.getElementById('egSupBox'))return;
+  var host=sel.closest('.field')||sel.parentNode;
+  var box=document.createElement('div');
+  box.id='egSupBox';box.className='';
+  box.style.cssText='grid-column:1/-1;width:100%;display:flex;flex-direction:row;justify-content:flex-start;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0 0;padding:9px 12px;border:1px dashed #b9c7d6;border-radius:8px;background:#f7fafd;box-sizing:border-box';
+  box.innerHTML='<span style="font-size:13px;font-weight:700;color:#0c4470">بيانات المقاول</span>'
+   +'<label style="display:flex;gap:7px;align-items:center;font-size:13px;font-weight:600;margin:0">'
+   +'<input type="checkbox" id="egCitOn" style="width:16px;height:16px;margin:0"> خصم الأرباح التجارية والصناعية (1%)</label>'
+   +'<span style="font-size:13px;font-weight:600">التأمينات الاجتماعية</span>'
+   +'<input type="number" id="egSiAmt" min="0" step="0.01" placeholder="0.00" style="width:120px;height:34px;margin:0">'
+   +'<select id="egSiMode" style="width:100px;height:34px;margin:0"><option value="sub">خصم</option><option value="add">إضافة</option></select>';
+  host.parentNode.insertBefore(box,host.nextSibling);
+  ['egCitOn','egSiAmt','egSiMode'].forEach(function(id){var e=document.getElementById(id);if(e){e.addEventListener('change',save)}});
+  sel.addEventListener('change',paint);
+  paint();
+}
+build();
+document.addEventListener('click',function(){setTimeout(function(){build();paint()},150)},true);
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='iSup')setTimeout(paint,60)},true);
+}catch(e){}})();</script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){

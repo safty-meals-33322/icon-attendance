@@ -731,7 +731,6 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <div class="dfilt mf">
         <div class="field"><label for="iSup">شركة التوريد</label><select id="iSup"></select></div>
         <div class="field"><label for="iProj">المشروع (لربط الفاتورة بتكلفة المشروع)</label><select id="iProj"></select><div id="iProjNote" style="font-size:12.5px;margin-top:4px;font-weight:700"></div></div>
-        <div class="field"><label for="iMeals">بند الوجبات</label><select id="iMeals"><option value="">بدون</option><option value="add">إضافة للفاتورة</option><option value="ded">خصم من الفاتورة</option></select></div>
         <div class="field" style="grid-column:1/-1"><label>الخصومات (اختياري): عدد العمال × الأيام × 8 ساعات × سعر ساعة المهنة</label><div id="iDedBox"></div><button class="btn sm" id="iDedAdd" type="button">+ إضافة خصم</button></div>
         <div class="field"><label for="iName">اسم المقاول (يظهر في الفاتورة)</label><input id="iName" placeholder="اكتب الاسم هنا"></div>
         <div class="field"><label for="iFrom">من تاريخ</label><input type="date" id="iFrom"></div>
@@ -2115,7 +2114,8 @@ function renderDaily0(){
   const _noOext=_noO.filter(r=>r.ext).length;
   const _dk2=dMode();
   const _den=_dk2==='ext'?('عمالة خارجية'):(_dk2==='staff'?'معينين':'موظف');
-  if(_noO.length)$('#dBanner').innerHTML+='<div class="note" style="margin-top:8px;border-color:#f0c9a8;background:#fff5ec;color:#8a4b00">اليوم ناقص انصرافات: <b>'+_noO.length+'</b> '+(_dk2==='all'?'موظف بدون بصمة انصراف':_den+' بدون بصمة انصراف من إجمالي <b>'+rows.length+'</b> '+_den)+(hideId()||_dk2!=='all'?'':' (منهم <b>'+_noOext+'</b> عمالة خارجية)')+' — ساعاتهم وتكلفتهم غير محسوبة.</div>';
+  const _dTot=(_dk2==='ext'?'عمالة خارجية':(_dk2==='staff'?'معين':'موظف'));
+  if(_noO.length)$('#dBanner').innerHTML+='<div class="note" style="margin-top:8px;border-color:#f0c9a8;background:#fff5ec;color:#8a4b00"><b>لا يوجد بصمة انصراف</b><div style="margin-top:2px">'+_noO.length+' عامل من إجمالي '+rows.length+' '+_dTot+' — ساعاتهم وتكلفتهم لسه غير محسوبة</div></div>';
   // unknown codes
   const unk=Object.keys(dayIdx[S.date]||{}).filter(c=>!empByCode[c]);
   $('#dUnknown').innerHTML=(unk.length&&!hideId())?'<div class="note">بصمات لأكواد غير مسجلة كموظفين: <b>'+unk.map(esc).join('، ')+'</b> <button class="btn sm" id="addUnk" style="margin-inline-start:8px">إضافتهم كموظفين</button></div>':'';
@@ -2124,7 +2124,7 @@ function renderDaily0(){
   renderReceipts();
   $('#dDash').innerHTML=dayDash(dailyRows(true));
   try{let _dn=document.getElementById('dNoOut');if(!_dn){_dn=document.createElement('div');_dn.id='dNoOut';$('#dDash').insertAdjacentElement('afterend',_dn)}
-    _dn.innerHTML=_noO.length?'<div class="note" style="margin-top:8px">التكلفة المحسوبة للمكتملين فقط — <b>ناقصة '+(_dk2==='all'?(_noOext||_noO.length):_noO.length)+' '+(_dk2==='ext'?'من إجمالي '+rows.length+' عمالة خارجية':(_dk2==='staff'?'من إجمالي '+rows.length+' معين':'عامل'+(hideId()?'':' عمالة خارجية')))+' بدون بصمة انصراف</b></div>':'';}catch(e){}
+    _dn.innerHTML='';}catch(e){}
   $('#dCost').innerHTML='';
   const f=S.filter;
   const shown=rows.filter(r=>f==='all'||(f==='late'?(r.key==='present'&&r.late>0):r.key===f));
@@ -4105,8 +4105,7 @@ function invData(){
     }
   }
   const lines=Object.keys(g).map(k=>{const o=g[k],h=Math.round(o.m/60*100)/100;return{job:o.job,h:h,rate:o.rate,tot:Math.round(h*o.rate*100)/100}}).sort((a,b)=>a.job.localeCompare(b.job));
-  let meal=null;const mm=$('#iMeals').value;
-  if(mm&&f&&t&&f<=t){const em=activeEmps().filter(e=>e.kind==='ext'&&(!sup||String(e.sup||'').trim()===sup)),mc=mealCalc(em,f,t),sg=mm==='ded'?-1:1;if(mc.amt>0)meal={label:(sg<0?'Meals Deduction':'Meals Charge')+' (Breakfast/Lunch/Dinner)',val:sg*mc.amt}}
+  const meal=null;
   const ded=dedCalc(lines);const dedT=ded.reduce((a,x)=>a+x.val,0);
   const sub=Math.round((lines.reduce((a,l)=>a+l.tot,0)+(meal?meal.val:0)-dedT)*100)/100,vat=Math.round(sub*pct)/100;
   return{pmix:pmix,ws:Object.keys(w).map(k=>w[k]),dbg:dbg,sup:sup,name:name,from:f,to:t,pct:pct,lines:lines,meal:meal,ded:ded,sub:sub,vat:vat,total:Math.round((sub+vat)*100)/100};
@@ -4183,7 +4182,7 @@ function renderInv(){
   try{invApplyLock()}catch(e){}
 }
 $('#iSup').addEventListener('change',()=>{$('#iName').value=$('#iSup').value;renderInv()});
-['#iFrom','#iTo','#iVat','#iName','#iMeals'].forEach(q=>['change','input'].forEach(ev=>$(q).addEventListener(ev,renderInv)));
+['#iFrom','#iTo','#iVat','#iName'].forEach(q=>['change','input'].forEach(ev=>$(q).addEventListener(ev,renderInv)));
 function invPdf(wa){
   const d=invData();if(!d.lines.length){toast(invWhy(d));return}
   sendPdf('<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><style>body{margin:0;background:#fff}</style></head><body>'+invHtml(d)+'</body></html>','invoice-'+(d.name||'all').replace(/[^\w\u0600-\u06FF-]+/g,'_')+'-'+d.to+'.pdf',wa,true);
@@ -4625,10 +4624,8 @@ function renderMgmt(){
   $('#mgKExt').classList.toggle('primary',MG.kind==='ext');$('#mgKAll').classList.toggle('primary',MG.kind==='all');$('#mgKStaff').classList.toggle('primary',MG.kind==='staff');
   const st=mgStats(m,rng),A=mgAgg(st),P=mgAgg(mgStats(pm,rng));
   if(!st.length){['#mgKpi','#mgTrend','#mgJobs','#mgSups','#mgIns','#mgTbl'].forEach(q=>{$(q).innerHTML=''});$('#mgKpi').innerHTML='<div class="empty" style="grid-column:1/-1">لا توجد بيانات لهذه الفلاتر.</div>';return}
-  // meals
-  const mealsAmt=mealCalc(mgEmps().filter(e=>e.kind==='ext'),m+'-01',m+'-'+pad(rng[1])).amt;
   const kp=(l,v,c,d)=>'<div class="mg-k" style="--c:'+c+'"><small>'+l+'</small><b>'+v+'</b>'+(d||'')+'</div>';
-  $('#mgKpi').innerHTML=kp('عدد العمال',A.people,'#0f5fa8','')+kp('نسبة الحضور',A.rate==null?'—':A.rate.toFixed(1)+'%','#17803c',mgDelta(A.rate,P.rate,'pp')+(todayPending()?'<span class="dl" style="color:#64748b">'+pendShort()+'</span>':''))+kp('إجمالي الساعات',hrs(A.h),'#0d9488',mgDelta(A.h,P.h))+kp('تكلفة العمالة (ريال)',money(A.a),'#d99a1c',mgDelta(A.a,P.a))+kp('تكلفة الوجبات (ريال)',money(mealsAmt),'#7c4ab8','')+kp('متوسط التكلفة لكل عامل خارجي (ريال)',A.people?money(A.a/A.people):'—','#d62b34','');
+  $('#mgKpi').innerHTML=kp('عدد العمال',A.people,'#0f5fa8','')+kp('نسبة الحضور',A.rate==null?'—':A.rate.toFixed(1)+'%','#17803c',mgDelta(A.rate,P.rate,'pp')+(todayPending()?'<span class="dl" style="color:#64748b">'+pendShort()+'</span>':''))+kp('إجمالي الساعات',hrs(A.h),'#0d9488',mgDelta(A.h,P.h))+kp('تكلفة العمالة (ريال)',money(A.a),'#d99a1c',mgDelta(A.a,P.a))+kp('متوسط التكلفة لكل عامل خارجي (ريال)',A.people?money(A.a/A.people):'—','#d62b34','');
   // trend
   const days=[];for(let i=rng[0];i<=rng[1];i++){let h=0,w=0;st.forEach(t=>{const x=t.dm[i-1];if(x&&x.m>0){h+=x.m/60;w++}});days.push({i:i,h:h,w:w,f:new Date(ym[0],ym[1]-1,i).getDay()===5})}
   $('#mgTrend').innerHTML=mgTrend(days);
@@ -4647,7 +4644,6 @@ function renderMgmt(){
   if(peak.h)ins.push('أعلى يوم من حيث الساعات: <b>'+dmy(m+'-'+pad(peak.i))+'</b> ('+hrs(Math.round(peak.h*60))+' ساعة، '+peak.w+' عامل).');
   if(A.rate!=null&&P.rate!=null)ins.push('نسبة الحضور '+(A.rate>=P.rate?'ارتفعت':'انخفضت')+' بمقدار '+Math.abs(A.rate-P.rate).toFixed(1)+' نقطة عن نفس الفترة من الشهر السابق.');
   if(gs.length>1&&useA)ins.push('أكبر شركة توريد: <b>'+esc(gs[0].k)+'</b> بنسبة '+Math.round(gs[0].a/tot*100)+'% من التكلفة.');
-  if(mealsAmt)ins.push('تكلفة الوجبات '+Math.round(mealsAmt/Math.max(A.a,1)*100)+'% من تكلفة العمالة ('+money(mealsAmt)+' ريال سعودي).');
   $('#mgIns').innerHTML=ins.map(x=>'<li>'+x+'</li>').join('');
   // table
   const key=MG.sort,dir=MG.dir,row=o=>({k:o.k,n:o.n,h:o.h,avg:o.n?o.h/o.n:0,a:o.a,sh:tot?val(o)/tot*100:0});
@@ -6358,7 +6354,7 @@ function invApplyLock(){
   try{syncInvPerm()}catch(e){}
   const d=invData();let rec=null;try{rec=invFind('contractor',d.name,d.from,d.to)[0]}catch(e){}
   const lock=!!(rec&&invSt(rec)==='approved');
-  ['iSup','iMeals','iName','iFrom','iTo','iVat','iDedAdd','iPdf','iDraft','iSend'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=lock});
+  ['iSup','iName','iFrom','iTo','iVat','iDedAdd','iPdf','iDraft','iSend'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=lock});
   const bx=document.getElementById('iDedBox');
   if(bx)[].forEach.call(bx.querySelectorAll('input,select,button'),el=>{el.disabled=lock});
   const el=document.getElementById('iApv');if(!el||!el.parentNode)return;

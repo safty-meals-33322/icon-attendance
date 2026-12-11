@@ -9354,13 +9354,13 @@ function drawLL(){
   if(info){
     if(!LLROWS.length){info.textContent='';return}
     var tk=llFmt(new Date().toISOString()).k;
-    info.textContent='آخر '+LLROWS.length+' عملية من '+LLN+' · النهاردة '+LLROWS.filter(function(x){return llFmt(x.at).k===tk}).length+' · التوقيت بتوقيت القاهرة';
+    info.textContent='آخر '+LLROWS.length+' عملية دخول · النهاردة '+LLROWS.filter(function(x){return llFmt(x.at).k===tk}).length+' · التوقيت بتوقيت القاهرة';
   }
 }
 function loadLL(){
   if(!window.IK||!IK.token()||IK.role()!=='admin')return Promise.resolve();
   if(LLBUSY)return Promise.resolve();LLBUSY=true;
-  return IK.rpc('att_login_log_list',{p_token:IK.token()}).then(function(r){if(r&&r.ok){LLROWS=r.rows||[];LLN=r.n||0;drawLL()}}).catch(function(){}).then(function(){LLBUSY=false});
+  return IK.rpc('att_login_log_list',{p_token:IK.token()}).then(function(r){if(r&&r.ok){LLROWS=(r.rows||[]).filter(function(x){return String((x&&x.uname)||'').toLowerCase()!=='backup-robot'});LLN=r.n||0;drawLL()}}).catch(function(){}).then(function(){LLBUSY=false});
 }
 window.loadLL=loadLL;
 (function boot(n){if(IK.token()&&IK.role()){IK.pullLocks().then(function(){draw();loadBk();if(isAdmin())loadLL()});return}if(n<120)setTimeout(function(){boot(n+1)},1000)})(0);

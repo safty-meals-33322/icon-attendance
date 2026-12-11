@@ -10880,6 +10880,59 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
   setInterval(function(){try{if(el('pwReqCard')&&!el('pwReqCard').hidden&&tok()){}}catch(e){}},3000);
 })();
 </script>
+<script id="ux82">
+(function(){
+  function dateLang(){
+    var ds=document.querySelectorAll('input[type=date]');
+    for(var i=0;i<ds.length;i++){
+      if(ds[i].getAttribute('lang')!=='ar-EG')ds[i].setAttribute('lang','ar-EG');
+      if(!ds[i].getAttribute('data-dmy')){ds[i].setAttribute('data-dmy','1');ds[i].setAttribute('title','يوم/شهر/سنة')}
+    }
+  }
+  function bulkDate(){
+    var sel=document.getElementById('eBProj'), f=document.getElementById('eBProjDate');
+    if(!sel||!f)return;
+    var box=f.closest('.field')||f;
+    var show=String(sel.value||'')!=='';
+    box.style.display=show?'':'none';
+  }
+  function go(){try{dateLang();bulkDate()}catch(e){}}
+  document.addEventListener('change',function(e){
+    var t=e.target;if(!t)return;
+    if(t.id==='eBProj'){setTimeout(bulkDate,30)}
+  },true);
+  document.addEventListener('click',function(){setTimeout(go,120)},true);
+  setInterval(go,1200);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+</script>
+<style id="dmyCss">input[data-dmy]{direction:ltr;text-align:center;font-variant-numeric:tabular-nums}#p-emps .eform .field>input[data-dmy]{max-width:148px}</style>
+<script id="dmyJs">
+(function(){
+  function isoToDmy(iso){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||''));return m?(m[3]+'/'+m[2]+'/'+m[1]):''}
+  function dmyToIso(t){var m=/^(\d{1,2})[\/\-.]?(\d{1,2})[\/\-.]?(\d{4})$/.exec(String(t||'').replace(/\s+/g,''));if(!m)return '';var d=+m[1],mo=+m[2],y=+m[3];
+    if(mo<1||mo>12||d<1||d>31)return '';
+    var dt=new Date(y,mo-1,d); if(dt.getMonth()!==mo-1||dt.getDate()!==d)return '';
+    return y+'-'+('0'+mo).slice(-2)+'-'+('0'+d).slice(-2)}
+  var ND=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  function convert(inp){
+    if(!inp||inp.__dmy||inp.type!=='date')return;
+    inp.__dmy=1;
+    var iso=inp.value||'';
+    inp.type='text';inp.setAttribute('data-dmy','1');inp.setAttribute('inputmode','numeric');
+    inp.setAttribute('placeholder','يوم/شهر/سنة');inp.setAttribute('autocomplete','off');
+    function show(){ND.set.call(inp,iso?isoToDmy(iso):'')}
+    try{Object.defineProperty(inp,'value',{configurable:true,get:function(){return iso},set:function(v){iso=String(v||'');show()}})}catch(e){}
+    show();
+    inp.addEventListener('input',function(){var t=ND.get.call(inp);var n=dmyToIso(t);if(n)iso=n;else if(!String(t).trim())iso=''});
+    inp.addEventListener('blur',function(){if(iso)show();else ND.set.call(inp,'')});
+  }
+  function scan(){var ds=document.querySelectorAll('input[type=date]');for(var i=0;i<ds.length;i++)convert(ds[i])}
+  setInterval(function(){try{scan()}catch(e){}},800);
+  document.addEventListener('click',function(){setTimeout(scan,150)},true);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
+})();
+</script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){

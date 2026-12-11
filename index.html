@@ -11124,10 +11124,11 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
     try{
       var list=document.getElementById('smList');if(!list||document.getElementById('smActDecide'))return;
       var a=document.createElement('a');a.className='smIt';a.href='#';a.id='smActDecide';a.setAttribute('role','button');
-      a.innerHTML='<span class="smTx">محتاج قرار النهاردة</span>';
+      a.innerHTML='<span class="smIc"><svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M12 2a7 7 0 00-7 7v5.6L3.3 18.3A1 1 0 004 20h16a1 1 0 00.7-1.7L19 14.6V9a7 7 0 00-7-7zm0 20a2.6 2.6 0 002.5-2h-5A2.6 2.6 0 0012 22z"/></svg></span><span class="smTx">محتاج قرار النهاردة</span><span class="smDot">\u25CF</span>';
       a.addEventListener('click',function(ev){ev.preventDefault();
         var sec=panel();if(sec)sec.hidden=false;
         try{Array.prototype.forEach.call(document.querySelectorAll('.panel'),function(p){if(p.id!=='p-decide')p.hidden=true})}catch(e){}
+        try{Array.prototype.forEach.call(list.querySelectorAll('a.smIt'),function(x){x.removeAttribute('aria-current')});a.setAttribute('aria-current','page')}catch(e){}
         try{var dr=document.getElementById('smDrawer');if(dr){dr.classList.remove('open');dr.setAttribute('aria-hidden','true')}}catch(e){}
         render();
       });

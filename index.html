@@ -10796,3 +10796,42 @@ html.egd #coBtn:hover{background:color-mix(in srgb,var(--accent) 10%,transparent
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
 </script>
+<style id="eform36">
+#p-emps .eform .ef-hide{display:none!important}
+#p-emps .eform .ef-note{grid-column:1/-1;font-size:12px;color:var(--muted);margin:2px 0 0}
+</style>
+<script id="eform36js">
+(function(){
+  var STAFF=['eSector','eDept','ePos','eCType','eRc','eProb','eIqx','eIqama','eCtx','ePmx','eScx','eLv'];
+  function fld(id){var el=document.getElementById(id);return el?el.closest('.field'):null}
+  function hasVal(id){var el=document.getElementById(id);if(!el)return false;
+    if(el.type==='checkbox')return !!el.checked;return String(el.value||'').trim()!==''}
+  function type(){var pay=(document.getElementById('ePay')||{}).value||'';var kind=(document.getElementById('eKind')||{}).value||'';
+    if(pay==='monthly')return 'staff';
+    if(pay==='daily'||kind==='ext')return 'daily';
+    return 'all'}
+  var last='';
+  function apply(){
+    try{
+      var f=document.querySelector('#p-emps .eform');if(!f)return;
+      var t=type();
+      var touched=STAFF.some(function(id){return hasVal(id)});
+      var sig=t+'|'+(touched?'1':'0');
+      if(sig===last)return;last=sig;
+      STAFF.forEach(function(id){var el=fld(id);if(!el)return;
+        el.classList.toggle('ef-hide',(t==='daily'&&!hasVal(id)&&!touched))});
+      var note=document.getElementById('efNote36');
+      var want=(t==='daily')?'الحقول الظاهرة دي بس اللي بتتسجل للعمالة اليومية/الخارجية. لو حوّلت النوع لـ«معين» كل الحقول ترجع.':'';
+      if(!note&&want){note=document.createElement('div');note.id='efNote36';note.className='ef-note';var sec=f.querySelector('.esec');if(sec)sec.appendChild(note)}
+      if(note&&note.textContent!==want)note.textContent=want;
+    }catch(e){}
+  }
+  function bind(){
+    ['ePay','eKind'].forEach(function(id){var el=document.getElementById(id);
+      if(el&&!el.__ef36){el.__ef36=1;el.addEventListener('change',function(){setTimeout(apply,0)})}});
+    apply();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
+  setInterval(bind,1200);
+})();
+</script>

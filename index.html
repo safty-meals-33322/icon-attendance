@@ -10055,11 +10055,11 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
   var co=document.createElement('div');co.className='smCo';co.id='smCoBox';
   co.innerHTML='<img id="smCoLogo" alt="" src=""><div><div class="smCoN" id="smCoName">—</div><div class="smCoS">الشركة الحالية</div></div>';
   if(head&&head.nextSibling){dr.insertBefore(co,head.nextSibling)}else{dr.insertBefore(co,dr.firstChild)}
-  var acts=document.createElement('div');acts.className='smActs';
-  acts.innerHTML='<a class="smAct" href="#" id="smActCo"><span class="smAI">\u21C4</span><span>تبديل الشركة</span></a>'
-    +'<a class="smAct" href="#" id="smActLang"><span class="smAI">\u0623</span><span>English / عربي</span></a>'
-    +'<a class="smAct" href="#" id="smActOut"><span class="smAI">\u23FB</span><span>خروج</span></a>';
-  dr.appendChild(acts);
+  /* أزرار الشركة/الخروج اتشالت من القائمة (موجودة في الهيدر). اللغة بتفضل في القائمة لمصر بس،
+   لأن زر اللغة مخفي في هيدر مصر (display:none) فمفيش طريقة تانية للتبديل. */
+  if(typeof COID!=='undefined'&&COID==='eg'){var acts=document.createElement('div');acts.className='smActs';
+    acts.innerHTML='<a class="smAct" href="#" id="smActLang"><span class="smAI">\u0623</span><span>English / \u0639\u0631\u0628\u064a</span></a>';
+    dr.appendChild(acts);}
   /* إعادة بناء عناصر الأقسام من التابات الحقيقية (الأزرار القديمة كانت نسخة قديمة) */
   var list=dr.querySelector('#smList');
   var oldWrap={};
@@ -10130,7 +10130,7 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
     coInfo();
   }
   document.addEventListener('click',function(e){
-    var t=e.target&&e.target.closest?e.target.closest('#smActCo,#smActLang,#smActOut'):null;if(!t)return;
+    var t=e.target&&e.target.closest?e.target.closest('#smActLang'):null;if(!t)return;
     e.preventDefault();
     if(t.id==='smActCo'){var p=document.getElementById('coPick');if(p){p.hidden=false;}close();return}
     if(t.id==='smActLang'){var l=document.getElementById('langBtn');if(l)l.click();return}

@@ -6385,12 +6385,23 @@ const ENX={
 const KEYS=Object.keys(EN).sort((a,b)=>b.length-a.length),ARX=/[\u0600-\u06FF]/;
 const ARL=/[\u0621-\u064A]/;const repw=(o,k,v)=>{let i=o.indexOf(k),g=0;while(i>=0&&g++<40){const b=o[i-1],a=o[i+k.length];if((!b||!ARL.test(b))&&(!a||!ARL.test(a))){o=o.slice(0,i)+v+o.slice(i+k.length);i=o.indexOf(k,i+v.length)}else{i=o.indexOf(k,i+1)}}return o};const trs=t=>{if(LANG!=='en'||!ARX.test(t))return t;const x=ENX[String(t).trim()];if(x!=null)return x;let o=t;for(const k of KEYS)if(o.indexOf(k)>=0)o=repw(o,k,EN[k]);return o};
 const OR=new WeakMap(),AT=new WeakMap();
-function tx(n){const p=n.parentNode;if(p&&(p.id==='langBtn'||/^(SCRIPT|STYLE|TEXTAREA|PRE)$/.test(p.nodeName)))return;if(p&&p.closest&&(p.closest('[data-nt]')||p.closest('[translate="no"]')))return;let r=OR.get(n);const v=n.nodeValue;if(!r||r.t!==v){if(!ARX.test(v)){OR.delete(n);return}r={o:v,t:v};OR.set(n,r)}const t=LANG==='en'?trs(r.o):r.o;r.t=t;if(t!==v)n.nodeValue=t}
+function tx(n){const p=n.parentNode;const de=(p&&p.dataset&&p.dataset.en)||'';if(de){if(LANG==='en'){if(n.nodeValue!==de)n.nodeValue=de;return}}if(p&&(p.id==='langBtn'||/^(SCRIPT|STYLE|TEXTAREA|PRE)$/.test(p.nodeName)))return;if(p&&p.closest&&(p.closest('[data-nt]')||p.closest('[translate="no"]')))return;let r=OR.get(n);const v=n.nodeValue;if(!r||r.t!==v){if(!ARX.test(v)){OR.delete(n);return}r={o:v,t:v};OR.set(n,r)}const t=LANG==='en'?trs(r.o):r.o;r.t=t;if(t!==v)n.nodeValue=t}
 function ta(el){['placeholder','aria-label','title'].forEach(a=>{if(!el.hasAttribute(a))return;const r=AT.get(el)||{},v=el.getAttribute(a);let x=r[a];if(!x||x.t!==v){if(!ARX.test(v))return;x={o:v,t:v}}const t=LANG==='en'?trs(x.o):x.o;x.t=t;r[a]=x;AT.set(el,r);if(t!==v)el.setAttribute(a,t)})}
 function walk(root){if(root.nodeType===3){tx(root);return}if(root.nodeType!==1)return;ta(root);root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(ta);const w=document.createTreeWalker(root,4);let n;while((n=w.nextNode()))tx(n)}
 new MutationObserver(ms=>{if(LANG!=='en')return;ms.forEach(m=>{if(m.type==='characterData')tx(m.target);else m.addedNodes.forEach(walk)})}).observe(document.body,{childList:true,subtree:true,characterData:true});
 const _ph=printHtml;printHtml=(a,b,c)=>{let h=_ph(a,b,c);if(LANG==='en')h=trs(h).replace('lang="ar" dir="rtl"','lang="en" dir="ltr"').replace('</style>','th,td{text-align:left}</style>');return h};
 const _cp=copyText;copyText=t=>_cp(trs(t));const _sf=saveFile;saveFile=(n,t)=>_sf(n,trs(t));
+Object.assign(ENX,{
+ "دخول بدون خروج":"In without out",
+ "بصمة واحدة في اليوم":"Single punch",
+ "بدون أسماء":"No names","الشركة الحالية":"Current company","تبديل الشركة":"Switch company",
+ "الموظف":"Employee","الموظفون":"Employees","الاسم":"Name","الكود":"Code",
+ "الحالة":"Status","المشكلة":"Issue","الوقت":"Time","التاريخ":"Date","النوع":"Type",
+ "كل الحالات":"All cases","بدون بصمة في الماكينة":"No machine punch",
+ "حضور بدون انصراف":"In without out punch","انصراف بدون حضور":"Out without in punch",
+ "إضافي كبير":"Large overtime","مستندات قربت تنتهي":"Documents expiring",
+ "كود مش مسجل":"Unregistered code","مفيش حالات محتاجة قرار في اليوم ده.":"No decisions needed for this day."
+});
 function setLang(l){LANG=l;const w=$('.wrap');w.dir=l==='en'?'ltr':'rtl';w.lang=l;$('#langBtn').textContent=l==='en'?'عربي':'English';walk(document.body);renderAll();try{localStorage.setItem('lang',l)}catch(e){}}
 $('#langBtn').addEventListener('click',()=>setLang(LANG==='en'?'ar':'en'));
 
@@ -11101,16 +11112,17 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
       +'#p-decide .dcCode{display:block;font-size:11px;color:#7189a1;margin-top:2px;font-variant-numeric:tabular-nums}';
     document.head.appendChild(st);
   }
+  function isEN(){try{var w=document.querySelector('.wrap')||document.documentElement;return w.dir==='ltr'}catch(e){return false}}
   function panel(){
     cssOnce();
     var host=document.getElementById('p-dash');
     if(!host||document.getElementById('p-decide'))return document.getElementById('p-decide');
     var sec=document.createElement('section');
     sec.className='panel';sec.id='p-decide';sec.hidden=true;
-    sec.innerHTML='<div class="card"><div class="dhhead"><h2>تنبيهات اليوم</h2><span class="muted" id="dcSub"></span></div>'
-      +'<div class="dhf"><div class="field"><label for="dcDay">التاريخ</label><input type="date" id="dcDay"></div>'
-      +'<div class="field"><label for="dcKind">النوع</label><select id="dcKind" style="min-width:190px;height:40px;padding:0 10px;border:1px solid #cfd8e3;border-radius:10px;background:#fff;font:inherit"><option value="">كل الحالات</option><option value="nopunch">بدون بصمة</option><option value="noout">حضور بدون انصراف</option><option value="noin">انصراف بدون حضور</option><option value="late">تأخير</option><option value="ot">إضافي كبير</option><option value="doc">مستندات قربت تنتهي</option><option value="unknown">كود مش مسجل</option></select></div></div>'
-      +'<div class="muted" id="dcCfg" style="margin:10px 2px 0"></div></div><div id="dcBody"></div>';
+    sec.innerHTML='<div class="card"><div class="dhhead"><h2 data-en="Today\u2019s alerts">تنبيهات اليوم</h2><span class="muted" id="dcSub"></span></div>'
+      +'<div class="dhf"><div class="field"><label for="dcDay" data-en="Date">التاريخ</label><input type="date" id="dcDay"></div>'
+      +'<div class="field"><label for="dcKind" data-en="Type">النوع</label><select id="dcKind" style="min-width:190px;height:40px;padding:0 10px;border:1px solid #cfd8e3;border-radius:10px;background:#fff;font:inherit"><option value="" data-en="All cases">كل الحالات</option><option value="nopunch" data-en="No punch">بدون بصمة</option><option value="noout" data-en="In without out">حضور بدون انصراف</option><option value="noin" data-en="Out without in">انصراف بدون حضور</option><option value="late" data-en="Late">تأخير</option><option value="ot" data-en="Large overtime">إضافي كبير</option><option value="doc" data-en="Documents expiring">مستندات قربت تنتهي</option><option value="unknown" data-en="Unregistered code">كود مش مسجل</option></select></div></div>'
+      +'<div class="muted" id="dcCfg" data-nt="1" style="margin:10px 2px 0"></div></div><div id="dcBody"></div>';
     host.parentNode.insertBefore(sec,host.nextSibling);
     return sec;
   }
@@ -11123,12 +11135,16 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
     var res=build(day);
     var rows=res.rows.filter(function(r){return !kind||r.kind===kind});
     var sub=document.getElementById('dcSub');
-    if(sub)sub.textContent=day+' · '+res.rows.length+' حالة محتاجة قرار'+(kind?' (معروض '+rows.length+')':'');
+    if(sub)sub.textContent=isEN()
+      ? (day+' · '+res.rows.length+' decisions needed'+(kind?' ('+rows.length+' shown)':''))
+      : (day+' · '+res.rows.length+' حالة محتاجة قرار'+(kind?' (معروض '+rows.length+')':''));
     var cf=document.getElementById('dcCfg');
-    if(cf)cf.textContent='قواعد الحساب: الوردية '+res.cfg.start+'–'+res.cfg.end+' · سماح '+res.cfg.grace+' دقيقة · حد الإضافي '+res.cfg.ot+' دقيقة · بصمات اليوم '+res.np+(res.cfg.src==='settings.cfg'?' · من إعدادات الشركة':' · إعدادات البرنامج الافتراضية')+' · وردية 2 تبدأ '+res.cfg.s2start;
+    if(cf)cf.textContent=isEN()
+      ? ('Rules: shift '+res.cfg.start+'–'+res.cfg.end+' · grace '+res.cfg.grace+' min · overtime limit '+res.cfg.ot+' min · punches on this day '+res.np+(res.cfg.src==='settings.cfg'?' · company settings':' · program defaults')+' · shift 2 starts '+res.cfg.s2start)
+      : ('قواعد الحساب: الوردية '+res.cfg.start+'–'+res.cfg.end+' · سماح '+res.cfg.grace+' دقيقة · حد الإضافي '+res.cfg.ot+' دقيقة · بصمات اليوم '+res.np+(res.cfg.src==='settings.cfg'?' · من إعدادات الشركة':' · إعدادات البرنامج الافتراضية')+' · وردية 2 تبدأ '+res.cfg.s2start);
     var b=document.getElementById('dcBody');if(!b)return;
-    if(!rows.length){b.innerHTML='<div class="card"><div class="empty">مفيش حالات محتاجة قرار في اليوم ده.</div></div>';return}
-    b.innerHTML='<div class="card"><div class="tablebox"><table><colgroup><col style="width:47%"><col style="width:36%"><col style="width:17%"></colgroup><thead><tr><th>الاسم</th><th>المشكلة</th><th>الوقت</th></tr></thead><tbody>'
+    if(!rows.length){b.innerHTML='<div class="card"><div class="empty" data-en="No decisions needed for this day.">مفيش حالات محتاجة قرار في اليوم ده.</div></div>';return}
+    b.innerHTML='<div class="card"><div class="tablebox"><table><colgroup><col style="width:47%"><col style="width:36%"><col style="width:17%"></colgroup><thead><tr><th data-en="Name">الاسم</th><th data-en="Issue">المشكلة</th><th data-en="Time">الوقت</th></tr></thead><tbody>'
       +rows.map(function(r){return '<tr><td>'+r.name+'<span class="dcCode">'+r.code+'</span></td><td>'+r.issue+'</td><td>'+(r.when||'—')+'</td></tr>'}).join('')
       +'</tbody></table></div></div>';
   }
@@ -11162,7 +11178,7 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
 </script>
 <script id="menuPlanJs">
 (function(){
-  var C={"IC": {"bell": "M12 2a7 7 0 00-7 7v5.6L3.3 18.3A1 1 0 004 20h16a1 1 0 00.7-1.7L19 14.6V9a7 7 0 00-7-7zm0 20a2.6 2.6 0 002.5-2h-5A2.6 2.6 0 0012 22z", "grid": "M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z", "users": "M9 11a4 4 0 100-8 4 4 0 000 8zm7 0a3 3 0 100-6 3 3 0 000 6zM2 20c0-3.3 3.1-6 7-6s7 2.7 7 6H2zm14.5 0c0-2.2-1-4.1-2.6-5.4 1-.4 2-.6 3.1-.6 3.9 0 7 2.7 7 6h-7.5z", "id": "M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zm2 3v2h4V8H6zm0 4v2h12v-2H6zm0 4v2h8v-2H6z", "calc": "M6 2h12a2 2 0 012 2v16a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zm2 4v3h8V6H8zm0 6h3v3H8v-3zm5 0h3v3h-3v-3zm-5 5h3v3H8v-3zm5 0h3v3h-3v-3z", "invoice": "M6 2h9l5 5v15H6V2zm8 2v4h4l-4-4zM8 12h8v2H8v-2zm0 4h8v2H8v-2z", "doc": "M6 2h8l6 6v14H6V2zm7 2v5h5l-5-5zM9 13h8v2H9v-2zm0 4h8v2H9v-2z", "chart": "M4 20h16v2H2V2h2v18zm3-3V9h3v8H7zm5 0V5h3v12h-3zm5 0v-6h3v6h-3z", "gear": "M12 8a4 4 0 100 8 4 4 0 000-8zm9.4 5.6l-2.1.4c-.2.7-.4 1.3-.8 1.9l1.2 1.8-1.4 1.4-1.8-1.2c-.6.4-1.2.6-1.9.8l-.4 2.1h-2l-.4-2.1c-.7-.2-1.3-.4-1.9-.8l-1.8 1.2-1.4-1.4 1.2-1.8c-.4-.6-.6-1.2-.8-1.9l-2.1-.4v-2l2.1-.4c.2-.7.4-1.3.8-1.9L4.8 6.6 6.2 5.2l1.8 1.2c.6-.4 1.2-.6 1.9-.8l.4-2.1h2l.4 2.1c.7.2 1.3.4 1.9.8l1.8-1.2 1.4 1.4-1.2 1.8c.4.6.6 1.2.8 1.9l2.1.4v2z", "clock": "M12 2a10 10 0 100 20 10 10 0 000-20zm1 11h5v-2h-3V6h-2v7z", "lang": "M12 2a10 10 0 100 20 10 10 0 000-20zm6.9 6h-3a15 15 0 00-1.3-3.4A8 8 0 0118.9 8zM12 4.2c.6.9 1.1 2.1 1.5 3.8h-3c.4-1.7.9-2.9 1.5-3.8zM4.3 14a8 8 0 010-4h3.2a19 19 0 000 4H4.3zm.8 2h3c.3 1.3.7 2.4 1.3 3.4A8 8 0 015.1 16zm3-8h-3a8 8 0 014.3-3.4A15 15 0 005.1 8zM12 19.8c-.6-.9-1.1-2.1-1.5-3.8h3c-.4 1.7-.9 2.9-1.5 3.8zM14 14h-4a17 17 0 010-4h4a17 17 0 010 4zm.6 5.4c.6-1 1-2.1 1.3-3.4h3a8 8 0 01-4.3 3.4zm1.7-5.4a19 19 0 000-4h3.2a8 8 0 010 4h-3.2z"}, "EG": [{"t": "اليومي", "items": [{"k": "decide", "l": "تنبيهات اليوم", "i": "bell"}, {"tab": "dash", "l": "لوحة المعلومات", "i": "grid"}, {"tab": "emps", "l": "الموظفين", "i": "users"}, {"tab": "ext", "l": "عمالة التوريد", "i": "id"}]}, {"t": "الحسابات", "items": [{"tab": "egpay", "l": "حساب اليومية والسهر", "i": "calc"}, {"tab": "inv", "l": "فاتورة المقاول", "i": "invoice"}]}, {"t": "التقارير", "items": [{"tab": "daily", "l": "التقرير اليومي", "i": "doc"}, {"tab": "monthly", "l": "التقرير الشهري", "i": "chart"}, {"k": "cost", "l": "تقرير تكلفة العمالة", "i": "chart"}]}, {"t": "الإعدادات", "items": [{"tab": "setup", "l": "الإعدادات", "i": "gear"}, {"tab": "egimp", "l": "البصمات", "i": "clock"}, {"k": "lang", "l": "عربي / English", "i": "lang"}]}], "KSA": [{"t": "اليومي", "items": [{"k": "decide", "l": "تنبيهات اليوم", "i": "bell"}, {"tab": "center", "l": "لوحة التحكم", "i": "grid"}, {"tab": "emps", "l": "الموظفون", "i": "users"}, {"tab": "events", "l": "الإجازات والمأموريات", "i": "doc"}, {"tab": "ext", "l": "عمالة خارجية", "i": "id"}]}, {"t": "الحسابات", "items": [{"tab": "slip", "l": "قسيمة الراتب", "i": "doc"}, {"tab": "inv", "l": "فواتير المقاولين", "i": "invoice", "subs": [{"tab": "invlog", "l": "سجل الفواتير"}]}, {"tab": "meal", "l": "الوجبات", "i": "invoice"}]}, {"t": "التقارير", "items": [{"tab": "exec", "l": "لوحة المتابعة", "i": "chart"}, {"tab": "daily", "l": "التقرير اليومي", "i": "doc"}, {"tab": "monthly", "l": "التقرير الشهري", "i": "chart"}]}, {"t": "الإدارة", "items": [{"tab": "setup", "l": "الإعدادات", "i": "gear", "subs": [{"tab": "alerts", "l": "التنبيهات"}]}, {"tab": "import", "l": "البصمات", "i": "clock"}, {"k": "lang", "l": "عربي / English", "i": "lang"}]}]};
+  var C={"IC": {"bell": "M12 2a7 7 0 00-7 7v5.6L3.3 18.3A1 1 0 004 20h16a1 1 0 00.7-1.7L19 14.6V9a7 7 0 00-7-7zm0 20a2.6 2.6 0 002.5-2h-5A2.6 2.6 0 0012 22z", "grid": "M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z", "users": "M9 11a4 4 0 100-8 4 4 0 000 8zm7 0a3 3 0 100-6 3 3 0 000 6zM2 20c0-3.3 3.1-6 7-6s7 2.7 7 6H2zm14.5 0c0-2.2-1-4.1-2.6-5.4 1-.4 2-.6 3.1-.6 3.9 0 7 2.7 7 6h-7.5z", "id": "M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zm2 3v2h4V8H6zm0 4v2h12v-2H6zm0 4v2h8v-2H6z", "calc": "M6 2h12a2 2 0 012 2v16a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zm2 4v3h8V6H8zm0 6h3v3H8v-3zm5 0h3v3h-3v-3zm-5 5h3v3H8v-3zm5 0h3v3h-3v-3z", "invoice": "M6 2h9l5 5v15H6V2zm8 2v4h4l-4-4zM8 12h8v2H8v-2zm0 4h8v2H8v-2z", "doc": "M6 2h8l6 6v14H6V2zm7 2v5h5l-5-5zM9 13h8v2H9v-2zm0 4h8v2H9v-2z", "chart": "M4 20h16v2H2V2h2v18zm3-3V9h3v8H7zm5 0V5h3v12h-3zm5 0v-6h3v6h-3z", "gear": "M12 8a4 4 0 100 8 4 4 0 000-8zm9.4 5.6l-2.1.4c-.2.7-.4 1.3-.8 1.9l1.2 1.8-1.4 1.4-1.8-1.2c-.6.4-1.2.6-1.9.8l-.4 2.1h-2l-.4-2.1c-.7-.2-1.3-.4-1.9-.8l-1.8 1.2-1.4-1.4 1.2-1.8c-.4-.6-.6-1.2-.8-1.9l-2.1-.4v-2l2.1-.4c.2-.7.4-1.3.8-1.9L4.8 6.6 6.2 5.2l1.8 1.2c.6-.4 1.2-.6 1.9-.8l.4-2.1h2l.4 2.1c.7.2 1.3.4 1.9.8l1.8-1.2 1.4 1.4-1.2 1.8c.4.6.6 1.2.8 1.9l2.1.4v2z", "clock": "M12 3a9 9 0 100 18 9 9 0 000-18zm0 2a7 7 0 110 14 7 7 0 010-14zm-1 3v5.4l4 2.3 1-1.7-3-1.7V8h-2z", "lang": "M12 2a10 10 0 100 20 10 10 0 000-20zm6.9 6h-3a15 15 0 00-1.3-3.4A8 8 0 0118.9 8zM12 4.2c.6.9 1.1 2.1 1.5 3.8h-3c.4-1.7.9-2.9 1.5-3.8zM4.3 14a8 8 0 010-4h3.2a19 19 0 000 4H4.3zm.8 2h3c.3 1.3.7 2.4 1.3 3.4A8 8 0 015.1 16zm3-8h-3a8 8 0 014.3-3.4A15 15 0 005.1 8zM12 19.8c-.6-.9-1.1-2.1-1.5-3.8h3c-.4 1.7-.9 2.9-1.5 3.8zM14 14h-4a17 17 0 010-4h4a17 17 0 010 4zm.6 5.4c.6-1 1-2.1 1.3-3.4h3a8 8 0 01-4.3 3.4zm1.7-5.4a19 19 0 000-4h3.2a8 8 0 010 4h-3.2z"}, "EG": [{"t": "اليومي", "e": "Daily", "items": [{"k": "decide", "l": "تنبيهات اليوم", "e": "Today's alerts", "i": "bell"}, {"tab": "dash", "l": "لوحة المعلومات", "e": "Information board", "i": "grid"}, {"tab": "emps", "l": "الموظفين", "e": "Employees", "i": "users"}, {"tab": "ext", "l": "عمالة التوريد", "e": "Supply labor", "i": "id"}]}, {"t": "الحسابات", "e": "Accounts", "items": [{"tab": "egpay", "l": "حساب اليومية والسهر", "e": "Daily & night pay", "i": "calc"}, {"tab": "inv", "l": "فاتورة المقاول", "e": "Contractor invoice", "i": "invoice"}]}, {"t": "التقارير", "e": "Reports", "items": [{"tab": "daily", "l": "التقرير اليومي", "e": "Daily report", "i": "doc"}, {"tab": "monthly", "l": "التقرير الشهري", "e": "Monthly report", "i": "chart"}, {"k": "cost", "l": "تقرير تكلفة العمالة", "e": "Labor cost report", "i": "chart"}]}, {"t": "الإعدادات", "e": "Settings", "items": [{"tab": "setup", "l": "الإعدادات", "e": "Settings", "i": "gear"}, {"tab": "egimp", "l": "البصمات", "e": "Punches", "i": "clock"}, {"k": "lang", "l": "عربي / English", "e": "Arabic / English", "i": "lang"}]}], "KSA": [{"t": "اليومي", "e": "Daily", "items": [{"k": "decide", "l": "تنبيهات اليوم", "e": "Today's alerts", "i": "bell"}, {"tab": "center", "l": "لوحة التحكم", "e": "Control board", "i": "grid"}, {"tab": "emps", "l": "الموظفون", "e": "Employees", "i": "users"}, {"tab": "events", "l": "الإجازات والمأموريات", "e": "Leaves & missions", "i": "doc"}, {"tab": "ext", "l": "عمالة خارجية", "e": "External labor", "i": "id"}]}, {"t": "الحسابات", "e": "Accounts", "items": [{"tab": "slip", "l": "قسيمة الراتب", "e": "Payslip", "i": "doc"}, {"tab": "inv", "l": "فواتير المقاولين", "e": "Contractor invoices", "i": "invoice", "subs": [{"tab": "invlog", "l": "سجل الفواتير", "e": "Invoice log"}]}, {"tab": "meal", "l": "الوجبات", "e": "Meals", "i": "invoice"}]}, {"t": "التقارير", "e": "Reports", "items": [{"tab": "exec", "l": "لوحة المتابعة", "e": "Monitoring board", "i": "chart"}, {"tab": "daily", "l": "التقرير اليومي", "e": "Daily report", "i": "doc"}, {"tab": "monthly", "l": "التقرير الشهري", "e": "Monthly report", "i": "chart"}]}, {"t": "الإدارة", "e": "Admin", "items": [{"tab": "setup", "l": "الإعدادات", "e": "Settings", "i": "gear", "subs": [{"tab": "alerts", "l": "التنبيهات", "e": "Alerts"}]}, {"tab": "import", "l": "البصمات", "e": "Punches", "i": "clock"}, {"k": "lang", "l": "عربي / English", "e": "Arabic / English", "i": "lang"}]}]};
   var VER='plan1';
   function isEG(){return (document.documentElement.className||'').indexOf('egd')>=0}
   function groupOf(t){
@@ -11205,24 +11221,29 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
      +'#smDrawer a.smIt[aria-current="page"] .smIc{color:#fff}';
     document.head.appendChild(st);
   }
+  function hideApp(){
+    var list=document.getElementById('smList');if(!list)return;
+    [].slice.call(list.querySelectorAll('a.smIt:not([data-plan]),.smSubWrap:not([data-plan])')).forEach(function(n){if(n.parentNode)n.parentNode.removeChild(n)});
+    ['smActDash','smActDecide'].forEach(function(id){
+      if(!document.getElementById(id)){var ph=document.createElement('a');ph.id=id;ph.style.display='none';ph.setAttribute('aria-hidden','true');list.appendChild(ph)}
+    });
+    var acts=document.querySelector('#smDrawer .smActs');if(acts)acts.style.display='none';
+  }
   function build(){
     var list=document.getElementById('smList');if(!list)return;
     css();
+    hideApp();
     if(!list.querySelector('a.smIt[data-plan]'))list.dataset.plan='';
-    if(list.dataset.plan===VER){
-      [].slice.call(list.querySelectorAll('a.smIt:not([data-plan]),.smSubWrap:not([data-plan])')).forEach(function(n){n.style.display='none'});
-      var acts0=document.querySelector('#smDrawer .smActs');if(acts0)acts0.style.display='none';
-      return;
-    }
+    if(list.dataset.plan===VER){hideApp();return;}
     [].slice.call(list.querySelectorAll('a.smIt,.smSubWrap,.smSec')).forEach(function(n){n.remove()});
     var plan=isEG()?C.EG:C.KSA;
     var frag=document.createDocumentFragment();
     plan.forEach(function(sec){
-      var h=document.createElement('div');h.className='smSec';h.textContent=sec.t;frag.appendChild(h);
+      var h=document.createElement('div');h.className='smSec';h.textContent=sec.t;if(sec.e)h.setAttribute('data-en',sec.e);frag.appendChild(h);
       sec.items.forEach(function(it){
         var a=document.createElement('a');a.className='smIt';a.href='#';a.setAttribute('role','button');a.dataset.plan=VER;
         a.innerHTML='<span class="smIc"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="'+C.IC[it.i]+'"/></svg></span>'
-          +'<span class="smTx">'+it.l+'</span><span class="smDot">\u25CF</span>'+(it.subs?'<span class="smCare">\u25BE</span>':'');
+          +'<span class="smTx"'+(it.e?' data-en="'+it.e+'"':'')+'>'+it.l+'</span><span class="smDot">\u25CF</span>'+(it.subs?'<span class="smCare">\u25BE</span>':'');
         a.addEventListener('click',function(e){
           e.preventDefault();
           if(it.k==='decide'){try{window.__decideOpen&&window.__decideOpen()}catch(x){}}

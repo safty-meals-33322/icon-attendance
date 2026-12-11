@@ -11130,6 +11130,12 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
   }
   document.addEventListener('change',function(e){if(e.target&&(e.target.id==='dcDay'||e.target.id==='dcKind'))setTimeout(render,50)},true);
   setInterval(function(){try{addNav();var s=document.getElementById('p-decide');if(s&&!s.hidden)render()}catch(e){}},1500);
+  window.__decideList=function(day){
+    var d=day||today();var r=build(d);
+    return {date:d,company:(document.documentElement.className||'').trim(),count:r.rows.length,
+      cfg:{start:r.cfg.start,end:r.cfg.end,grace:r.cfg.grace,ot:r.cfg.ot,weekend:r.cfg.weekend,expDays:r.cfg.expDays},
+      rows:r.rows};
+  };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){addNav()});else addNav();
 })();
 </script>

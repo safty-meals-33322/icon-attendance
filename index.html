@@ -10713,8 +10713,13 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
   function el(id){return document.getElementById(id)}
   function dev(){try{return (navigator.userAgent||'').slice(0,120)}catch(e){return ''}}
   function rpc(fn,args){
-    try{ if(window.IK&&window.IK.rpc) return window.IK.rpc(fn,args); }catch(e){}
-    return Promise.reject(new Error('no-rpc'));
+    args=args||{};
+    try{ if(window.DB&&typeof window.DB.rpc==='function') return window.DB.rpc(fn,args); }catch(e){}
+    try{
+      var sb=(window.CO&&CO.sb)||'', key=(window.CO&&CO.key)||'';
+      if(!sb||!key) return Promise.reject(new Error('no-db'));
+      return fetch(sb+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':key,'Authorization':'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(args)}).then(function(r){return r.json()});
+    }catch(e){ return Promise.reject(e) }
   }
   function tok(){try{return (window.IK&&window.IK.token&&window.IK.token())||''}catch(e){return ''}}
   function msg(t,ok){var m=el('pwReqMsg');if(!m)return;m.textContent=t;m.style.color=ok?'#1f7a45':'#c2332b'}

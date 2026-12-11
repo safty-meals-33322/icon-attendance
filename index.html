@@ -2648,8 +2648,8 @@ function missRows(st){
 }
 function missBlock(st){
   const days=missRows(st),tot=days.reduce((a,o)=>a+o.n,0);
-  const head='<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:6px"><h2 style="margin:0;font-size:17px">عدد البصمات الناقصة</h2><span class="pill" style="--c:var(--accent)">'+tot+' بصمة في '+days.length+(days.length===1?' يوم':' أيام')+'</span></div>';
-  const note='<p class="muted" style="font-size:12.5px;margin:0 0 10px">البصمة الناقصة = يوم فيه بصمة حضور بدون انصراف أو بصمة انصراف بدون حضور. الأيام المعدّلة يدوياً لا تُحتسب هنا.</p>';
+  const head='<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:6px"><h2 style="margin:0;font-size:17px">عدد البصمات الناقصة</h2><span class="pill" style="--c:var(--accent)">'+tot+' حالة في '+days.length+(days.length===1?' يوم':' أيام')+'</span></div>';
+  const note='<p class="muted" style="font-size:12.5px;margin:0 0 10px"><b>ده الرقم الرسمي:</b> حالة = يوم لعامل واحد فيه بصمة حضور بدون انصراف أو بصمة انصراف بدون حضور، بعد استبعاد الأيام المعدّلة يدوياً. أرقام «محتاجة مراجعة» في صفحة الاستيراد أعلى من كده لأنها بتعدّ البصمات الخام قبل التعديل اليدوي وقبل استبعاد الحالات المشروعة زي الخروج بعد منتصف الليل.</p>';
   if(!days.length)return head+note+'<div class="empty">لا توجد بصمات ناقصة في هذه الفترة.</div>';
   const rows=days.map(o=>{
     const wd=parseYmd(o.d).toLocaleDateString('ar-EG',{weekday:'long'});
@@ -2859,7 +2859,7 @@ function renderEgPay(){
     +chip('ساعات السهر',(Math.round(T.nh*100)/100).toFixed(2))
     +chip('إجمالي السهر',money(T.namt)+' ج')
     +chip('الإجمالي العام',money(T.tot)+' ج')
-    +(T.miss||T.oo?chip('بصمات ناقصة',(T.miss+T.oo)+' يوم',1):'')
+    +(T.miss||T.oo?chip('أيام ناقصة بصمة (خام)',(T.miss+T.oo)+' يوم',1):'')
     +'</div>';
   var body=rows.map(function(r,i){
     var note='';
@@ -2995,7 +2995,7 @@ function renderDash(){
     kp+=card('غياب اليوم',Math.max(0,n-td.p),'بدون بصمة');
     kp+=card('ساعات العمل',(Math.round(tot.hrs*100)/100).toFixed(1),'ساعة');
     kp+=card('متوسط الساعات',n?(tot.hrs/n).toFixed(1):'0','ساعة/عامل');
-    kp+=card('بصمات ناقصة',tot.miss+tot.oo,'يوم',(tot.miss+tot.oo)?'':'');
+    kp+=card('أيام ناقصة بصمة (خام)',tot.miss+tot.oo,'قبل التعديل اليدوي',(tot.miss+tot.oo)?'':'');
     kp+=card('عدد العمال',n,'في الفلتر');
     kp+=card('أيام الفترة',D.days.length,'يوم');
   }
@@ -3452,7 +3452,7 @@ function egReviewRender(){
       mini.hidden=false;
       mini.innerHTML='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
         +'<div style="font-weight:800;font-size:14.5px;color:#b42318">'+rows.length+' حالة محتاجة مراجعة</div>'
-        +'<div class="muted" style="font-size:12.5px">خروج بعد منتصف الليل: '+C.mid+' · بصمة واحدة: '+C.one+' · خروج بدون دخول: '+C.oo+(C.multi?' · أكثر من بصمتين: '+C.multi:'')+'</div>'
+        +'<div class="muted" style="font-size:12.5px">بصمات خام قبل التعديل اليدوي — خروج بعد منتصف الليل: '+C.mid+' · بصمة واحدة: '+C.one+' · خروج بدون دخول: '+C.oo+(C.multi?' · أكثر من بصمتين: '+C.multi:'')+'</div>'
         +'<button class="btn sm" type="button" id="egRevGo">اعرض القائمة</button></div>';
     }
   }

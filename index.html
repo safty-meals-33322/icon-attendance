@@ -10533,3 +10533,37 @@ html.egd #egCoSeg button.on img{background:#fff}
   else setTimeout(build,0);
 })();
 </script>
+<style id="egcard29">
+/* one identity inside the card: the switch names the company, the logo is the mark */
+html.egd #egLgLock .eg-nm{display:none!important}
+html.egd #egLgLock{gap:9px;margin:0 0 14px}
+/* thin violet edge + soft halo so the card sits in the photo instead of floating on it */
+html.egd #login .card{
+  border:1px solid color-mix(in srgb, var(--accent) 52%, transparent);
+  box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 9%, transparent),
+             0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent),
+             0 28px 70px rgba(40,20,80,.42), 0 2px 6px rgba(40,20,80,.20);
+}
+@media (prefers-color-scheme: dark){
+  html.egd:not([data-theme="light"]) #login .card{
+    border-color:color-mix(in srgb, var(--accent) 42%, transparent);
+    box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 7%, transparent),
+               0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent),
+               0 28px 70px rgba(0,0,0,.62);
+  }
+}
+html.egd[data-theme="dark"] #login .card{
+  border-color:color-mix(in srgb, var(--accent) 42%, transparent);
+  box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 7%, transparent),
+             0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent),
+             0 28px 70px rgba(0,0,0,.62);
+}
+@media (max-width:520px){
+  html.egd #egLgLock{margin:0 0 12px}
+}
+</style>
+<script id="egfoot29">(function(){if(typeof COID==='undefined'||COID!=='eg')return;
+function fix(){var f=document.getElementById('egLgFoot');if(!f)return false;var sp=f.querySelector('span');
+if(sp&&sp.textContent.replace(/\s+/g,' ').trim()!=='الموارد البشرية')sp.textContent='الموارد البشرية';return true;}
+if(!fix()){document.addEventListener('DOMContentLoaded',function(){if(!fix()){var n=0,iv=setInterval(function(){if(fix()||++n>40)clearInterval(iv)},100)}});}
+})();</script>

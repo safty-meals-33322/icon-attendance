@@ -5011,7 +5011,7 @@ function dayDash(rows,print){
   const kp=(l,v,col)=>'<div class="kpi" style="border-inline-start:4px solid '+col+'"><small>'+l+'</small><b>'+v+'</b></div>';
   const pc=tot?pres/tot*100:0;
   const _opn=dayOpenRows(rows);
-  const kpis='<div class="kpis">'+kp('الحضور من داخل اليوم',pres+'<small class="muted" style="font-size:14px"> / '+tot+' · '+p1(pc)+'%</small>','#17803c')+kp('الغياب',abs,'#d62b34')+kp('ساعات العمل',_opn?hrs(0):hrs(T.h),'#0c6fb4')+kp('تكلفة اليوم ('+CURLBL+')',_opn?money(0):money(T.a),'#d99a1c')+'</div>';
+  const kpis='<div class="kpis">'+kp('الحضور من داخل اليوم',pres+'<small class="muted" style="font-size:14px"> / '+tot+' · '+p1(pc)+'%</small>','#17803c')+kp('الغياب',abs,'#d62b34')+kp('ساعات العمل',_opn?hrs(0):hrs(T.h),'#0c6fb4')+kp('تكلفة اليوم ('+CURLBL+')',_opn?money(0):(T.a?money(T.a):(rows.filter(function(r){return r.key==='present'&&!r.ext}).length?'<span style="font-size:15px">'+L2('غير محتسبة','not counted')+'</span>':money(0))),'#d99a1c')+'</div>';
   const G2={st:{p:0,a:0,h:0},ex:{p:0,a:0,h:0}};
   rows.forEach(r=>{const gk=r.ext?'ex':'st';if(r.key==='present'){G2[gk].p++;G2[gk].h+=r.worked||0}else if(r.key==='absent'){G2[gk].a++}if(r.ext&&r.key==='present')G2.ex.h+=0});
   if(print)return kpis+(list.length?'<h2>الحضور حسب الوظيفة</h2>':'')+list.map(o=>pbar(o,cost[o.k],true)).join('');
@@ -6254,7 +6254,7 @@ const ENX={
 "لا توجد مأموريات أو إجازات مسجلة. ما تسجله هنا يظهر تلقائياً في التقرير اليومي بدل «غياب».":"No missions or leaves recorded yet. Anything you log here shows in the daily report instead of \"absent\"."
 };
 const KEYS=Object.keys(EN).sort((a,b)=>b.length-a.length),ARX=/[\u0600-\u06FF]/;
-const trs=t=>{if(LANG!=='en'||!ARX.test(t))return t;const x=ENX[String(t).trim()];if(x!=null)return x;let o=t;for(const k of KEYS)if(o.indexOf(k)>=0)o=o.split(k).join(EN[k]);return o};
+const ARL=/[\u0621-\u064A]/;const repw=(o,k,v)=>{let i=o.indexOf(k),g=0;while(i>=0&&g++<40){const b=o[i-1],a=o[i+k.length];if((!b||!ARL.test(b))&&(!a||!ARL.test(a))){o=o.slice(0,i)+v+o.slice(i+k.length);i=o.indexOf(k,i+v.length)}else{i=o.indexOf(k,i+1)}}return o};const trs=t=>{if(LANG!=='en'||!ARX.test(t))return t;const x=ENX[String(t).trim()];if(x!=null)return x;let o=t;for(const k of KEYS)if(o.indexOf(k)>=0)o=repw(o,k,EN[k]);return o};
 const OR=new WeakMap(),AT=new WeakMap();
 function tx(n){const p=n.parentNode;if(p&&(p.id==='langBtn'||/^(SCRIPT|STYLE|TEXTAREA|PRE)$/.test(p.nodeName)))return;if(p&&p.closest&&(p.closest('[data-nt]')||p.closest('[translate="no"]')))return;let r=OR.get(n);const v=n.nodeValue;if(!r||r.t!==v){if(!ARX.test(v)){OR.delete(n);return}r={o:v,t:v};OR.set(n,r)}const t=LANG==='en'?trs(r.o):r.o;r.t=t;if(t!==v)n.nodeValue=t}
 function ta(el){['placeholder','aria-label','title'].forEach(a=>{if(!el.hasAttribute(a))return;const r=AT.get(el)||{},v=el.getAttribute(a);let x=r[a];if(!x||x.t!==v){if(!ARX.test(v))return;x={o:v,t:v}}const t=LANG==='en'?trs(x.o):x.o;x.t=t;r[a]=x;AT.set(el,r);if(t!==v)el.setAttribute(a,t)})}
@@ -8243,9 +8243,10 @@ function syncToday(){
   if(S.tkDate!==TODAY)S.tkDate=TODAY;
 }
 function initDayDefaults(){
-  const ks=Object.keys(S.punchDocs||{}).filter(k=>k<=TODAY).sort();if(!ks.length)return;
+  const hasP=k=>{const p=S.punchDocs&&S.punchDocs[k];return !!(p&&p.items&&p.items.length)};
+  const ks=Object.keys(S.punchDocs||{}).filter(k=>k<=TODAY&&hasP(k)).sort();if(!ks.length)return;
   const last=ks[ks.length-1];
-  if(!S.punchDocs[TODAY]){if(S.date===TODAY)S.date=last;if(!S.tkDate)S.tkDate=last}
+  if(!hasP(TODAY)){if(S.date===TODAY||!hasP(S.date))S.date=last;if(!S.tkDate||!hasP(S.tkDate))S.tkDate=last}
   else{if(S.dateAuto)S.date=TODAY;if(!S.tkDate)S.tkDate=TODAY}
   if(__dayInit)return;__dayInit=true;
   const cur=TODAY.slice(0,7),cnt={};ks.forEach(k=>{const m=k.slice(0,7);cnt[m]=(cnt[m]||0)+1});
@@ -10700,5 +10701,98 @@ html.slg[data-theme="dark"] #login input{background:#16202e;border-color:#2e3f56
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(build,0)});
   else setTimeout(build,0);
+})();
+</script>
+<style id="fix31">
+/* 1) company switch: one labeled control in the header, never over the content */
+#coSwitch{display:none!important}
+#coBtn{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;height:34px;padding:0 12px;border-radius:10px;
+  border:1px solid #cbd7e6;background:#fff;color:#0c4470;font:700 12.5px Tahoma,Arial,sans-serif;cursor:pointer;
+  box-shadow:0 1px 2px rgba(15,28,43,.06);margin-inline-start:8px;white-space:nowrap}
+#coBtn:hover{background:#f2f7fd}
+#coBtn .coIco{font-size:14px;line-height:1}
+body.locked #coBtn{display:none!important}
+@media(max-width:640px){#coBtn{height:30px;padding:0 9px;font-size:11.5px;margin-inline-start:6px}#coBtn .coTxt{display:none}}
+html.egd #coBtn{border-color:var(--line);color:var(--accent)}
+html.egd #coBtn:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+/* 3) monthly report actions: two columns on small screens (same as the daily actions) */
+@media(max-width:640px){
+  .mact .dnav{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;align-items:stretch!important;width:100%!important}
+  .mact .dnav .btn{width:100%!important;margin:0!important;min-height:40px;white-space:normal;line-height:1.25;text-align:center;justify-content:center}
+  .mact .dnav .noname{grid-column:1/-1;justify-content:center;min-height:34px}
+}
+</style>
+<script id="fix31js">
+(function(){
+  function go(){
+    try{
+      var h=document.querySelector('header.brand');if(!h)return;
+      var old=document.getElementById('coSwitch');
+      if(old){old.setAttribute('hidden','');old.style.display='none';}
+      if(document.getElementById('coBtn'))return;
+      var b=document.createElement('button');
+      b.type='button';b.id='coBtn';b.className='btn';
+      b.setAttribute('aria-label','تبديل الشركة');
+      b.innerHTML='<span class="coIco" aria-hidden="true">\u21C4</span><span class="coTxt">تبديل الشركة</span>';
+      b.addEventListener('click',function(e){
+        e.preventDefault();
+        var p=document.getElementById('coPick');if(p){p.hidden=false;return}
+        try{location.reload()}catch(err){}
+      });
+      var logos=document.getElementById('brandLogos');
+      if(logos&&logos.parentNode===h)h.insertBefore(b,logos.nextSibling);
+      else h.insertBefore(b,h.firstChild);
+    }catch(e){}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+</script>
+<style id="fix32">
+@media(max-width:560px){
+  #ticker{flex-wrap:nowrap!important;align-items:stretch!important;overflow:hidden!important}
+  #ticker .tk-lbl{order:0!important;flex:0 0 auto!important;max-width:none!important;overflow:visible!important;white-space:nowrap!important}
+  #ticker .tk-ar{order:1!important;flex:0 0 auto!important;padding:0 7px!important}
+  #ticker .tk-view{order:2!important;flex:1 1 0!important;min-width:0!important;overflow:hidden!important;border-top:0!important}
+  #ticker #tkTrack{display:inline-flex!important;white-space:nowrap!important;width:auto!important;max-width:100%!important;
+    animation:none!important;transform:none!important;padding:6px 6px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  #ticker #tkTrack>div{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  #ticker #tkTrack>div:nth-child(2){display:none!important}
+  #ticker #tkTrack .tk2{display:inline!important}
+  #ticker #tkTrack .tk2 span{display:inline!important;white-space:nowrap!important;font-size:12px!important;line-height:1.5!important;padding:0 6px!important}
+}
+</style>
+<script id="fix33js">
+(function(){
+  try{
+    if(typeof EN!=='object'||typeof ENX!=='object'||typeof KEYS==='undefined')return;
+    var M={'يناير':'January','فبراير':'February','مارس':'March','أبريل':'April','ابريل':'April','مايو':'May','يونيو':'June',
+      'يوليو':'July','أغسطس':'August','اغسطس':'August','سبتمبر':'September','أكتوبر':'October','اكتوبر':'October',
+      'نوفمبر':'November','ديسمبر':'December'};
+    var X={'حساب اليومية والسهر':'Daily wage & night-hours calc','شركة التوريد':'Supplier company',
+      'القائمة':'Menu','البصمات الناقصة':'Missing punches','عدد البصمات الناقصة':'Missing punches count'};
+    for(var k in M){EN[k]=M[k]}
+    for(var k2 in X){ENX[k2]=X[k2]}
+    var keys=Object.keys(EN).sort(function(a,b){return b.length-a.length});
+    KEYS.length=0;for(var i=0;i<keys.length;i++)KEYS.push(keys[i]);
+  }catch(e){}
+})();
+</script>
+<script id="fix34js">
+(function(){
+  function en(){try{return document.documentElement.getAttribute('lang')==='en'||document.body.getAttribute('dir')==='ltr'||(document.querySelector('.wrap')||{}).dir==='ltr'}catch(e){return false}}
+  var MAP={'coBtn':'Switch company','smBtn':'Menu','exPres':'Presentation','exWa':'Send WhatsApp','exMail':'Send email'};
+  var TXT={'تبديل الشركة':'Switch company','القائمة':'Menu','عرض تقديمي':'Presentation','الفلاتر والفترة':'Filters & period','فلاتر مطبقة':'filters applied','فلاتر':'filters'};
+  function go(){
+    try{
+      if(!en())return;
+      var b=document.getElementById('coBtn');if(b){var t=b.querySelector('.coTxt');if(t&&t.textContent.trim()!=='Switch company')t.textContent='Switch company'}
+      var m=document.getElementById('smBtn');if(m&&m.textContent.trim()!=='Menu')m.textContent='Menu';
+      var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n,list=[];
+      while((n=w.nextNode())){var v=n.nodeValue;if(!v)continue;var t=v.trim();if(TXT[t])list.push([n,v.split(t).join(TXT[t])])}
+      for(var i=0;i<list.length;i++){try{list[i][0].nodeValue=list[i][1]}catch(e){}}
+    }catch(e){}
+  }
+  setInterval(go,900);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
 </script>

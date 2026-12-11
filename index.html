@@ -11150,6 +11150,7 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
   }
   document.addEventListener('change',function(e){if(e.target&&(e.target.id==='dcDay'||e.target.id==='dcKind'))setTimeout(render,50)},true);
   setInterval(function(){try{addNav();var s=document.getElementById('p-decide');if(s&&!s.hidden)render()}catch(e){}},1500);
+  window.__decideOpen=function(){var s=panel();if(s){s.hidden=false;try{Array.prototype.forEach.call(document.querySelectorAll('.panel'),function(p){if(p.id!=='p-decide')p.hidden=true})}catch(e){}render();}return !!(s&&!s.hidden)};
   window.__decideList=function(day){
     var d=norm(day||today());var r=build(d);
     return {date:d,company:(document.documentElement.className||'').trim(),count:r.rows.length,
@@ -11157,6 +11158,100 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
       rows:r.rows};
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){addNav()});else addNav();
+})();
+</script>
+<script id="menuPlanJs">
+(function(){
+  var C={"IC": {"bell": "M12 2a7 7 0 00-7 7v5.6L3.3 18.3A1 1 0 004 20h16a1 1 0 00.7-1.7L19 14.6V9a7 7 0 00-7-7zm0 20a2.6 2.6 0 002.5-2h-5A2.6 2.6 0 0012 22z", "grid": "M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z", "users": "M9 11a4 4 0 100-8 4 4 0 000 8zm7 0a3 3 0 100-6 3 3 0 000 6zM2 20c0-3.3 3.1-6 7-6s7 2.7 7 6H2zm14.5 0c0-2.2-1-4.1-2.6-5.4 1-.4 2-.6 3.1-.6 3.9 0 7 2.7 7 6h-7.5z", "id": "M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zm2 3v2h4V8H6zm0 4v2h12v-2H6zm0 4v2h8v-2H6z", "calc": "M6 2h12a2 2 0 012 2v16a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zm2 4v3h8V6H8zm0 6h3v3H8v-3zm5 0h3v3h-3v-3zm-5 5h3v3H8v-3zm5 0h3v3h-3v-3z", "invoice": "M6 2h9l5 5v15H6V2zm8 2v4h4l-4-4zM8 12h8v2H8v-2zm0 4h8v2H8v-2z", "doc": "M6 2h8l6 6v14H6V2zm7 2v5h5l-5-5zM9 13h8v2H9v-2zm0 4h8v2H9v-2z", "chart": "M4 20h16v2H2V2h2v18zm3-3V9h3v8H7zm5 0V5h3v12h-3zm5 0v-6h3v6h-3z", "gear": "M12 8a4 4 0 100 8 4 4 0 000-8zm9.4 5.6l-2.1.4c-.2.7-.4 1.3-.8 1.9l1.2 1.8-1.4 1.4-1.8-1.2c-.6.4-1.2.6-1.9.8l-.4 2.1h-2l-.4-2.1c-.7-.2-1.3-.4-1.9-.8l-1.8 1.2-1.4-1.4 1.2-1.8c-.4-.6-.6-1.2-.8-1.9l-2.1-.4v-2l2.1-.4c.2-.7.4-1.3.8-1.9L4.8 6.6 6.2 5.2l1.8 1.2c.6-.4 1.2-.6 1.9-.8l.4-2.1h2l.4 2.1c.7.2 1.3.4 1.9.8l1.8-1.2 1.4 1.4-1.2 1.8c.4.6.6 1.2.8 1.9l2.1.4v2z", "clock": "M12 2a10 10 0 100 20 10 10 0 000-20zm1 11h5v-2h-3V6h-2v7z", "lang": "M12 2a10 10 0 100 20 10 10 0 000-20zm6.9 6h-3a15 15 0 00-1.3-3.4A8 8 0 0118.9 8zM12 4.2c.6.9 1.1 2.1 1.5 3.8h-3c.4-1.7.9-2.9 1.5-3.8zM4.3 14a8 8 0 010-4h3.2a19 19 0 000 4H4.3zm.8 2h3c.3 1.3.7 2.4 1.3 3.4A8 8 0 015.1 16zm3-8h-3a8 8 0 014.3-3.4A15 15 0 005.1 8zM12 19.8c-.6-.9-1.1-2.1-1.5-3.8h3c-.4 1.7-.9 2.9-1.5 3.8zM14 14h-4a17 17 0 010-4h4a17 17 0 010 4zm.6 5.4c.6-1 1-2.1 1.3-3.4h3a8 8 0 01-4.3 3.4zm1.7-5.4a19 19 0 000-4h3.2a8 8 0 010 4h-3.2z"}, "EG": [{"t": "اليومي", "items": [{"k": "decide", "l": "تنبيهات اليوم", "i": "bell"}, {"tab": "dash", "l": "لوحة المعلومات", "i": "grid"}, {"tab": "emps", "l": "الموظفين", "i": "users"}, {"tab": "ext", "l": "عمالة التوريد", "i": "id"}]}, {"t": "الحسابات", "items": [{"tab": "egpay", "l": "حساب اليومية والسهر", "i": "calc"}, {"tab": "inv", "l": "فاتورة المقاول", "i": "invoice"}]}, {"t": "التقارير", "items": [{"tab": "daily", "l": "التقرير اليومي", "i": "doc"}, {"tab": "monthly", "l": "التقرير الشهري", "i": "chart"}, {"k": "cost", "l": "تقرير تكلفة العمالة", "i": "chart"}]}, {"t": "الإعدادات", "items": [{"tab": "setup", "l": "الإعدادات", "i": "gear"}, {"tab": "egimp", "l": "البصمات", "i": "clock"}, {"k": "lang", "l": "عربي / English", "i": "lang"}]}], "KSA": [{"t": "اليومي", "items": [{"k": "decide", "l": "تنبيهات اليوم", "i": "bell"}, {"tab": "center", "l": "لوحة التحكم", "i": "grid"}, {"tab": "emps", "l": "الموظفون", "i": "users"}, {"tab": "events", "l": "الإجازات والمأموريات", "i": "doc"}, {"tab": "ext", "l": "عمالة خارجية", "i": "id"}]}, {"t": "الحسابات", "items": [{"tab": "slip", "l": "قسيمة الراتب", "i": "doc"}, {"tab": "inv", "l": "فواتير المقاولين", "i": "invoice", "subs": [{"tab": "invlog", "l": "سجل الفواتير"}]}, {"tab": "meal", "l": "الوجبات", "i": "invoice"}]}, {"t": "التقارير", "items": [{"tab": "exec", "l": "لوحة المتابعة", "i": "chart"}, {"tab": "daily", "l": "التقرير اليومي", "i": "doc"}, {"tab": "monthly", "l": "التقرير الشهري", "i": "chart"}]}, {"t": "الإدارة", "items": [{"tab": "setup", "l": "الإعدادات", "i": "gear", "subs": [{"tab": "alerts", "l": "التنبيهات"}]}, {"tab": "import", "l": "البصمات", "i": "clock"}, {"k": "lang", "l": "عربي / English", "i": "lang"}]}]};
+  var VER='plan1';
+  function isEG(){return (document.documentElement.className||'').indexOf('egd')>=0}
+  function groupOf(t){
+    var n=window.__nav2||[];
+    for(var i=0;i<n.length;i++){
+      if(n[i][0]===t)return n[i][0];
+      var subs=n[i][2]||[];
+      for(var j=0;j<subs.length;j++){
+        var id=Array.isArray(subs[j])?subs[j][0]:subs[j];
+        if(id===t)return n[i][0];
+      }
+    }
+    return null;
+  }
+  function clickTab(t){
+    var b=document.querySelector('#tabs button[data-tab="'+t+'"]')||document.querySelector('button[data-tab="'+t+'"]');
+    if(b){b.click();return true}
+    return false;
+  }
+  function goTab(t){
+    var g=groupOf(t);
+    if(g){
+      var gb=document.querySelector('#tabs button[data-grp="'+g+'"]')||document.querySelector('#tabs button[data-tab="'+g+'"]');
+      if(gb)gb.click();
+      if(g!==t){setTimeout(function(){clickTab(t)},120);}
+      return true;
+    }
+    return clickTab(t);
+  }
+  function closeDrawer(){try{var d=document.getElementById('smDrawer');if(d){d.classList.remove('open');d.setAttribute('aria-hidden','true')}var b=document.getElementById('smBtn');if(b)b.setAttribute('aria-expanded','false')}catch(e){}}
+  function mark(a){try{[].slice.call(document.querySelectorAll('#smList a.smIt')).forEach(function(x){x.removeAttribute('aria-current')});if(a)a.setAttribute('aria-current','page')}catch(e){}}
+  function css(){
+    if(document.getElementById('mpCss'))return;
+    var st=document.createElement('style');st.id='mpCss';
+    st.textContent='#smList .smSec{display:flex;align-items:center;gap:9px;margin:13px 2px 2px;font-size:11.5px;font-weight:800;color:#5b7086}'
+     +'#smList .smSec:first-child{margin-top:0}'
+     +'#smList .smSec:after{content:"";flex:1;height:1px;background:#dbe4ef}'
+     +'#smList .smSec:before{content:"";width:4px;height:14px;border-radius:2px;background:#0c4470;opacity:.8}'
+     +'#smDrawer a.smIt .smIc{background:#eef3fa;border:1px solid #dbe4f0;border-radius:9px;width:32px;height:32px;display:grid;place-items:center;color:#0c4470}'
+     +'#smDrawer a.smIt[aria-current="page"] .smIc{color:#fff}';
+    document.head.appendChild(st);
+  }
+  function build(){
+    var list=document.getElementById('smList');if(!list)return;
+    css();
+    if(!list.querySelector('a.smIt[data-plan]'))list.dataset.plan='';
+    if(list.dataset.plan===VER){
+      [].slice.call(list.querySelectorAll('a.smIt:not([data-plan]),.smSubWrap:not([data-plan])')).forEach(function(n){n.style.display='none'});
+      var acts0=document.querySelector('#smDrawer .smActs');if(acts0)acts0.style.display='none';
+      return;
+    }
+    [].slice.call(list.querySelectorAll('a.smIt,.smSubWrap,.smSec')).forEach(function(n){n.remove()});
+    var plan=isEG()?C.EG:C.KSA;
+    var frag=document.createDocumentFragment();
+    plan.forEach(function(sec){
+      var h=document.createElement('div');h.className='smSec';h.textContent=sec.t;frag.appendChild(h);
+      sec.items.forEach(function(it){
+        var a=document.createElement('a');a.className='smIt';a.href='#';a.setAttribute('role','button');a.dataset.plan=VER;
+        a.innerHTML='<span class="smIc"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="'+C.IC[it.i]+'"/></svg></span>'
+          +'<span class="smTx">'+it.l+'</span><span class="smDot">\u25CF</span>'+(it.subs?'<span class="smCare">\u25BE</span>':'');
+        a.addEventListener('click',function(e){
+          e.preventDefault();
+          if(it.k==='decide'){try{window.__decideOpen&&window.__decideOpen()}catch(x){}}
+          else if(it.k==='cost'){goTab('dash');setTimeout(function(){var b=document.querySelector('#dhReps button[data-rep="csv"]');if(b)b.click()},150);}
+          else if(it.k==='lang'){var lb=document.getElementById('langBtn');if(lb)lb.click();}
+          else if(it.subs){goTab(it.tab);var w=a.nextElementSibling;if(w&&w.classList.contains('smSubWrap'))w.hidden=!w.hidden;}
+          else {goTab(it.tab);}
+          mark(a);closeDrawer();
+        });
+        frag.appendChild(a);
+        if(it.subs){
+          var w=document.createElement('div');w.className='smSubWrap';w.hidden=true;w.dataset.plan=VER;
+          it.subs.forEach(function(sb){
+            var sa=document.createElement('a');sa.className='smSub';sa.href='#';
+            sa.innerHTML='<span class="smSubB">\u2022</span><span>'+sb.l+'</span>';
+            sa.addEventListener('click',function(e){e.preventDefault();goTab(sb.tab);closeDrawer();});
+            w.appendChild(sa);
+          });
+          frag.appendChild(w);
+        }
+      });
+    });
+    list.appendChild(frag);
+    list.dataset.plan=VER;
+    var acts=document.querySelector('#smDrawer .smActs');if(acts)acts.style.display='none';
+  }
+  setInterval(function(){try{build()}catch(e){}},800);
+  document.addEventListener('click',function(){setTimeout(build,120)},true);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 })();
 </script>
 </body></html>

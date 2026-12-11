@@ -3112,10 +3112,11 @@ window.__dash={renderDash:renderDash,data:dhData};
         }
       }
       var lb=document.querySelector('label[for="eProj"]');if(lb)lb.textContent='الشركة';
-      ['eBProj','eBProjDate','eProjDate','eProjDateHint','eFProj','dProj','mProj'].forEach(function(id){
+      ['eBProj','eBProjDate','eProjDate','eProjDateHint','eFProj','dProj','mProj','iProj'].forEach(function(id){
         var el=document.getElementById(id);if(!el)return;var f=el.closest('.field');if(f)f.style.display='none';
       });
       Array.prototype.slice.call(document.querySelectorAll('#p-emps th')).forEach(function(th){if(/^المشروع$/.test(th.textContent.trim()))th.textContent='الشركة'});
+      try{var _pv=document.getElementById('pvaBox');if(_pv){var _pc=_pv.closest('.card');if(_pc)_pc.style.display='none'}}catch(e){}
       Array.prototype.slice.call(document.querySelectorAll('#p-setup h2,#p-setup h3')).forEach(function(h){if(/المشاريع/.test(h.textContent)){var c=h.closest('.card')||h.parentNode;if(c)c.style.display='none'}});
     }catch(e){}
   }
@@ -5197,7 +5198,7 @@ function renderInv(){
   const box=$('#iPrev');
   const d=invData();try{dedDraw()}catch(e){}
   try{const ps=$('#iProj');if(ps){pjFill('#iProj',L2('بدون مشروع','No project'));const mk=Object.keys(d.pmix||{});if(iProjAuto&&!ps.value&&mk.length===1)ps.value=mk[0]}}catch(e){}
-  try{const nt=$('#iProjNote'),ps=$('#iProj');if(nt&&ps){const v=String(ps.value||'').trim();
+  try{const nt=$('#iProjNote'),ps=$('#iProj');if(nt&&ps&&!((typeof COID!=='undefined')&&COID==='eg')){const v=String(ps.value||'').trim();
     nt.innerHTML=v?'<span style="color:#1f7a45">✓ '+esc(L2('الفاتورة هتتحسب على مشروع: ','This invoice will be charged to project: '))+esc(v)+'</span>'
       :'<span style="color:#c2332b">⚠ '+esc(L2('لازم تحدد المشروع قبل الإصدار','Choose the project before issuing'))+'</span>'}
     const mk=Object.keys(d.pmix||{});
@@ -5446,7 +5447,7 @@ const dupTxt=l=>l.length?'⚠ صدرت فاتورة لنفس الاسم والف
 let issueArm='';
 async function issueInv(type,d,btn,label){
   if(!d.lines.length){toast(type==='meals'?'لا توجد أيام حضور لإنشاء الفاتورة':invWhy(d));return}
-  if(type==='contractor'){
+  if(type==='contractor'&&!((typeof COID!=='undefined')&&COID==='eg')){
     const pv=$('#iProj')?String($('#iProj').value||'').trim():'';
     if(!pv){toast(L2('حدد المشروع اللى الفاتورة هتتحسب عليه قبل الإصدار','Choose the project this invoice is charged to before issuing'));try{$('#iProj').focus()}catch(e){};return}
   }
@@ -5475,6 +5476,7 @@ function recToD(r){
 function invPdfRec(r){sendPdf(invWrap(invHtml(recToD(r))),'invoice-'+r.no+'.pdf',false,true)}
 function invPjCell(x){
   if(x.type!=='contractor')return '';
+  if((typeof COID!=='undefined')&&COID==='eg')return '';
   const cur=String(x.proj||'').trim();
   if(isAdminUser())return '<div style="font-size:11px;margin-top:3px"><select data-iproj="'+esc(x.id)+'" data-nt style="font-size:11px;max-width:150px">'+pjOpts(cur,L2('بدون مشروع','No project'))+'</select></div>';
   return '<div class="muted" style="font-size:11px;margin-top:3px">'+esc(cur||L2('بدون مشروع','No project'))+'</div>';
@@ -10326,6 +10328,8 @@ html.egd[data-theme="dark"]{
 html.egd .brand h1{color:var(--accent)}
 html.egd .stripe{background:linear-gradient(90deg,var(--accent) 50%,var(--eg-coral) 50%)}
 html.egd .ticker{background:#13324d;border-block-color:#2f6f96}
+        html.egd #pestCard{display:none!important}
+        html.egd #lgGo{background:#0c4470;border-color:#0c4470}
 html.egd .tk-lbl{background:var(--eg-coral);color:var(--eg-coral-ink)}
 html.egd .tk-ar{background:#0b2236;color:#4FA3D1}
 html.egd .tk-ar:hover{background:#163a58}

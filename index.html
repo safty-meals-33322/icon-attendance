@@ -11017,6 +11017,122 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",pass);else pass();
 })();
 </script>
+<script id="decideJs">
+(function(){
+  var DEF={start:'08:00',end:'16:00',grace:10,ot:30,weekend:[5],expDays:60};
+  function ST(){try{return window.__ik.ST}catch(e){return null}}
+  function settings(){var st=ST();return (st&&st.c&&st.c.settings)||{}}
+  function cfg(){
+    var s=settings();var c=(s.cfg&&typeof s.cfg==='object')?s.cfg:s;
+    var r={start:c.start||DEF.start,end:c.end||DEF.end,grace:(c.grace!=null?+c.grace:DEF.grace),
+      ot:(c.ot!=null?+c.ot:DEF.ot),s2start:(c.s2start||'16:00'),s2end:(c.s2end||'23:59'),weekend:(Array.isArray(c.weekend)?c.weekend:DEF.weekend),
+      expDays:(c.expDays!=null?+c.expDays:DEF.expDays),src:(s.cfg?'settings.cfg':'default')};
+    return r;
+  }
+  function emps(){var st=ST();var e=(st&&st.c&&st.c.employees)||{};var out=[];if(Array.isArray(e))return e;
+    Object.keys(e).forEach(function(k){var v=e[k];if(v&&typeof v==='object'){if(!v.code)v.code=k;out.push(v)}});return out}
+  function punches(day){var st=ST();var p=(st&&st.c&&st.c.punches)||{};var doc=p[day];return (doc&&doc.items)||[]}
+  function toMin(t){var m=/^(\d{1,2}):(\d{2})/.exec(String(t||''));return m?(+m[1])*60+(+m[2]):null}
+  function hhmm(m){if(m==null||isNaN(m))return '';m=((m%1440)+1440)%1440;var h=Math.floor(m/60),mm=m%60;return ('0'+h).slice(-2)+':'+('0'+mm).slice(-2)}
+  function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+  function dnum(x){if(!x)return null;var t=Date.parse(String(x));return isNaN(t)?null:t}
+  function build(day){
+    var C=cfg(),E=emps(),P=punches(day),byCode={},per={},unknown={};
+    E.forEach(function(e){var c=String(e.code||'').trim();if(c)byCode[c]=e});
+    P.forEach(function(it){
+      var a=String(it).split('@');var c=String(a[0]||'').trim();if(!c)return;
+      var t=toMin(a[1]),dir=(a[2]==='I'||a[2]==='O')?a[2]:'';
+      if(!byCode[c]){unknown[c]=unknown[c]||[];if(t!=null)unknown[c].push(t);return}
+      per[c]=per[c]||{ins:[],outs:[]};
+      if(dir==='O')per[c].outs.push(t); else per[c].ins.push(t);
+    });
+    var rows=[],dow=-1;
+    try{dow=new Date(day+'T00:00:00').getDay()}catch(e){}
+    var isWeekend=C.weekend.indexOf(dow)>=0;
+    E.forEach(function(e){
+      var c=String(e.code||'').trim();if(!c)return;
+      if(e.active===false)return;
+      if(e.excl&&String(e.excl).slice(0,10)<=day)return;
+      var p=per[c]||{ins:[],outs:[]};
+      var all=p.ins.concat(p.outs).filter(function(x){return x!=null}).sort(function(a,b){return a-b});
+      var name=e.name||'—';
+      if(!all.length){
+        if(!isWeekend)rows.push({name:name,code:c,issue:'بدون بصمة في الماكينة',when:'—',kind:'nopunch'});
+        return;
+      }
+      var hasIn=p.ins.filter(function(x){return x!=null}).length>0,hasOut=p.outs.filter(function(x){return x!=null}).length>0;
+      if(!hasOut)rows.push({name:name,code:c,issue:'حضور بدون انصراف',when:hhmm(p.ins[0]),kind:'noout'});
+      else if(!hasIn)rows.push({name:name,code:c,issue:'انصراف بدون حضور',when:hhmm(p.outs[0]),kind:'noin'});
+      var sh=String(e.shift||'1');
+      var s0=toMin(sh==='2'?(C.s2start||C.start):C.start),e0=toMin(sh==='2'?(C.s2end||C.end):C.end);
+      if(hasIn&&s0!=null&&p.ins[0]>s0+C.grace)rows.push({name:name,code:c,issue:'تأخير '+(p.ins[0]-s0-C.grace)+' دقيقة',when:hhmm(p.ins[0]),kind:'late'});
+      if(hasIn&&hasOut&&s0!=null&&e0!=null){
+        var shift=(e0>s0?e0-s0:1440-s0+e0),worked=all[all.length-1]-all[0];
+        if(worked<0)worked+=1440;
+        if(worked>shift+C.ot)rows.push({name:name,code:c,issue:'إضافي كبير ('+hhmm(worked-shift)+' فوق الوردية)',when:hhmm(all[0])+' → '+hhmm(all[all.length-1]),kind:'ot'});
+      }
+      var t0=dnum(today());
+      [['iqx','انتهاء الإقامة'],['ctx','انتهاء العقد'],['pmx','انتهاء رخصة العمل']].forEach(function(k){
+        var v=e[k[0]];var t1=dnum(v);if(t1==null||t0==null)return;
+        var d=Math.round((t1-t0)/86400000);
+        if(d<=C.expDays)rows.push({name:name,code:c,issue:k[1]+(d<0?' (منتهي)':' بعد '+d+' يوم'),when:String(v).slice(0,10),kind:'doc'});
+      });
+    });
+    Object.keys(unknown).forEach(function(c){
+      rows.push({name:'— كود مش مسجل في الموظفين —',code:c,issue:'بصمة بكود غير موجود في البرنامج',when:unknown[c].length?hhmm(Math.min.apply(null,unknown[c])):'—',kind:'unknown'});
+    });
+    return {rows:rows,cfg:C,np:P.length};
+  }
+  function panel(){
+    var host=document.getElementById('p-dash');
+    if(!host||document.getElementById('p-decide'))return document.getElementById('p-decide');
+    var sec=document.createElement('section');
+    sec.className='panel';sec.id='p-decide';sec.hidden=true;
+    sec.innerHTML='<div class="card"><div class="dhhead"><h2>محتاج قرار النهاردة</h2><span class="muted" id="dcSub"></span></div>'
+      +'<div class="dhf"><div class="field"><label for="dcDay">التاريخ</label><input type="date" id="dcDay"></div>'
+      +'<div class="field"><label for="dcKind">النوع</label><select id="dcKind" style="min-width:190px;height:40px;padding:0 10px;border:1px solid #cfd8e3;border-radius:10px;background:#fff;font:inherit"><option value="">كل الحالات</option><option value="nopunch">بدون بصمة</option><option value="noout">حضور بدون انصراف</option><option value="noin">انصراف بدون حضور</option><option value="late">تأخير</option><option value="ot">إضافي كبير</option><option value="doc">مستندات قربت تنتهي</option><option value="unknown">كود مش مسجل</option></select></div></div>'
+      +'<div class="muted" id="dcCfg" style="margin:10px 2px 0"></div></div><div id="dcBody"></div>';
+    host.parentNode.insertBefore(sec,host.nextSibling);
+    return sec;
+  }
+  function render(){
+    var sec=panel();if(!sec)return;
+    var dEl=document.getElementById('dcDay');
+    if(dEl&&!dEl.value)dEl.value=today();
+    var day=(dEl&&dEl.value)||today();
+    var kind=(document.getElementById('dcKind')||{}).value||'';
+    var res=build(day);
+    var rows=res.rows.filter(function(r){return !kind||r.kind===kind});
+    var sub=document.getElementById('dcSub');
+    if(sub)sub.textContent=day+' · '+res.rows.length+' حالة محتاجة قرار'+(kind?' (معروض '+rows.length+')':'');
+    var cf=document.getElementById('dcCfg');
+    if(cf)cf.textContent='قواعد الحساب: الوردية '+res.cfg.start+'–'+res.cfg.end+' · سماح '+res.cfg.grace+' دقيقة · حد الإضافي '+res.cfg.ot+' دقيقة · بصمات اليوم '+res.np+(res.cfg.src==='settings.cfg'?' · من إعدادات الشركة':' · إعدادات البرنامج الافتراضية')+' · وردية 2 تبدأ '+res.cfg.s2start;
+    var b=document.getElementById('dcBody');if(!b)return;
+    if(!rows.length){b.innerHTML='<div class="card"><div class="empty">مفيش حالات محتاجة قرار في اليوم ده.</div></div>';return}
+    b.innerHTML='<div class="card"><div class="tablebox"><table><thead><tr><th>الاسم</th><th>الكود</th><th>المشكلة</th><th>الوقت / التاريخ</th></tr></thead><tbody>'
+      +rows.map(function(r){return '<tr><td>'+r.name+'</td><td>'+r.code+'</td><td>'+r.issue+'</td><td>'+r.when+'</td></tr>'}).join('')
+      +'</tbody></table></div></div>';
+  }
+  function addNav(){
+    try{
+      var list=document.getElementById('smList');if(!list||document.getElementById('smActDecide'))return;
+      var a=document.createElement('a');a.className='smIt';a.href='#';a.id='smActDecide';a.setAttribute('role','button');
+      a.innerHTML='<span class="smTx">محتاج قرار النهاردة</span>';
+      a.addEventListener('click',function(ev){ev.preventDefault();
+        var sec=panel();if(sec)sec.hidden=false;
+        try{Array.prototype.forEach.call(document.querySelectorAll('.panel'),function(p){if(p.id!=='p-decide')p.hidden=true})}catch(e){}
+        try{var dr=document.getElementById('smDrawer');if(dr){dr.classList.remove('open');dr.setAttribute('aria-hidden','true')}}catch(e){}
+        render();
+      });
+      var dash=document.getElementById('smActDash');
+      if(dash&&dash.parentNode===list)list.insertBefore(a,dash.nextSibling);else list.insertBefore(a,list.firstChild);
+    }catch(e){}
+  }
+  document.addEventListener('change',function(e){if(e.target&&(e.target.id==='dcDay'||e.target.id==='dcKind'))setTimeout(render,50)},true);
+  setInterval(function(){try{addNav();var s=document.getElementById('p-decide');if(s&&!s.hidden)render()}catch(e){}},1500);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){addNav()});else addNav();
+})();
+</script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){

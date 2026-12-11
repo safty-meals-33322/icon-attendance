@@ -11036,7 +11036,14 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
   function hhmm(m){if(m==null||isNaN(m))return '';m=((m%1440)+1440)%1440;var h=Math.floor(m/60),mm=m%60;return ('0'+h).slice(-2)+':'+('0'+mm).slice(-2)}
   function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
   function dnum(x){if(!x)return null;var t=Date.parse(String(x));return isNaN(t)?null:t}
-  function build(day){
+  function norm(v){v=String(v||'').trim();
+    var m=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/.exec(v);
+    if(m){var y=+m[3];if(y<100)y+=2000;return y+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2)}
+    var m2=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(v);
+    if(m2)return m2[1]+'-'+('0'+m2[2]).slice(-2)+'-'+('0'+m2[3]).slice(-2);
+    return v}
+  function build(day0){
+    var day=norm(day0);
     var C=cfg(),E=emps(),P=punches(day),byCode={},per={},unknown={};
     E.forEach(function(e){var c=String(e.code||'').trim();if(c)byCode[c]=e});
     P.forEach(function(it){
@@ -11099,7 +11106,7 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
     var sec=panel();if(!sec)return;
     var dEl=document.getElementById('dcDay');
     if(dEl&&!dEl.value)dEl.value=today();
-    var day=(dEl&&dEl.value)||today();
+    var day=norm((dEl&&dEl.value)||today());
     var kind=(document.getElementById('dcKind')||{}).value||'';
     var res=build(day);
     var rows=res.rows.filter(function(r){return !kind||r.kind===kind});
@@ -11131,7 +11138,7 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
   document.addEventListener('change',function(e){if(e.target&&(e.target.id==='dcDay'||e.target.id==='dcKind'))setTimeout(render,50)},true);
   setInterval(function(){try{addNav();var s=document.getElementById('p-decide');if(s&&!s.hidden)render()}catch(e){}},1500);
   window.__decideList=function(day){
-    var d=day||today();var r=build(d);
+    var d=norm(day||today());var r=build(d);
     return {date:d,company:(document.documentElement.className||'').trim(),count:r.rows.length,
       cfg:{start:r.cfg.start,end:r.cfg.end,grace:r.cfg.grace,ot:r.cfg.ot,weekend:r.cfg.weekend,expDays:r.cfg.expDays},
       rows:r.rows};

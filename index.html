@@ -4780,15 +4780,7 @@ function egRenderTicker(tr){
   if(_ld&&!(_td.punched>0))it.push(line(_lbl,_ld));
   else{it.push(line(day===TODAY?L2('النهاردة','today'):dmy(day),_td));if(_ld)it.push(line(_lbl,_ld))}
   if(!it.length)it.push('<span data-nt="1">'+L2('لسه مفيش بصمات','No punches yet')+'</span>');
-  var narrow=(window.innerWidth||1200)<=560;
-  if(narrow){
-    it=[];
-    if(_ld&&!(_td.punched>0))it.push(lineN(_lbl,_ld));
-    else{it.push(lineN(day===TODAY?L2('النهاردة','today'):dmy(day),_td));if(_ld)it.push(lineN(_lbl,_ld))}
-    var two='<div class="tk2">'+it.join('')+'</div>';
-    if(tr.__egTwo!==two){tr.__egTwo=two;tr.__egOne='';tr.innerHTML=two;tr.style.animation='none'}
-    return;
-  }
+  /* الموبايل بيلف بنفس شريط الديسكتوب: نفس النص مكرر مرتين = لف سلس بدون فجوة */
   tr.__egTwo='';tr.style.animation='';
   var _vw2=(tr.parentNode&&tr.parentNode.clientWidth)||1200;
   var _hw2=(tr.scrollWidth/2)||_vw2;
@@ -10295,35 +10287,35 @@ html.egd #p-daily .dbar .field input,html.egd #p-daily .dbar .field select{width
 /* ===== Egypt identity: violet + logo coral, violet-tinted neutrals. Scoped to html.egd, so KSA keeps the blue theme. ===== */
 html.egd{
   --bg:#f7f5fb; --surface:#ffffff; --ink:#1b1526; --muted:#635c72;
-  --line:#e4e0ee; --line-strong:#d3cde2;
-  --accent:#5b21b6; --accent-ink:#ffffff; --brand-blue:#5b21b6; --brand-red:#e8796a;
+  --line:#e4e0ee; --line-strong:#ccd9e6;
+  --accent:#0c4470; --accent-ink:#ffffff; --brand-blue:#0c4470; --brand-red:#e8796a;
   --eg-coral:#e8796a; --eg-coral-ink:#2b1a14; --eg-coral-soft:#fdeeeb;
   --eg-steel:#4a7fa3;
-  --eg-th-bg:#f1edfa; --eg-th-ink:#3b1e6e; --eg-hover:#faf7fe;
-  --eg-btnhover:#f3effb; --eg-btnhover-line:#d3cde2;
-  --eg-banner:#5b21b6; --eg-banner2:#4c1d95; --eg-banner-line:#431a85; --eg-banner-ink:#e9d5ff;
+  --eg-th-bg:#eef3f9; --eg-th-ink:#13324d; --eg-hover:#f4f9fd;
+  --eg-btnhover:#eef4fa; --eg-btnhover-line:#ccd9e6;
+  --eg-banner:#13324d; --eg-banner2:#0b2236; --eg-banner-line:#0a1c2c; --eg-banner-ink:#dbe9f5;
   --shadow:0 1px 2px rgba(48,26,88,.10),0 1px 1px rgba(48,26,88,.06);
 }
 @media (prefers-color-scheme: dark){html.egd:not([data-theme="light"]){
   --bg:#0e0b14; --surface:#171226; --ink:#efeaf7; --muted:#a9a1bc;
-  --line:#2a2340; --line-strong:#3a3155;
-  --accent:#a78bfa; --accent-ink:#1b1526; --brand-blue:#a78bfa; --brand-red:#e8796a;
+  --line:#2a2340; --line-strong:#2a3a48;
+  --accent:#7fb3d5; --accent-ink:#0a1520; --brand-blue:#7fb3d5; --brand-red:#e8796a;
   --eg-coral:#e8796a; --eg-coral-ink:#2b1a14; --eg-coral-soft:#33202a;
   --eg-steel:#7fa6be;
-  --eg-th-bg:#221b36; --eg-th-ink:#d8ccf5; --eg-hover:#1c162e;
-  --eg-btnhover:#221b36; --eg-btnhover-line:#3a3155;
-  --eg-banner:#4c1d95; --eg-banner2:#3b1678; --eg-banner-line:#331466; --eg-banner-ink:#e9d5ff;
+  --eg-th-bg:#16222e; --eg-th-ink:#dbe9f5; --eg-hover:#132030;
+  --eg-btnhover:#16222e; --eg-btnhover-line:#2a3a48;
+  --eg-banner:#12202e; --eg-banner2:#0b1620; --eg-banner-line:#0a1620; --eg-banner-ink:#dbe9f5;
   --shadow:0 1px 2px rgba(0,0,0,.45);
 }}
 html.egd[data-theme="dark"]{
   --bg:#0e0b14; --surface:#171226; --ink:#efeaf7; --muted:#a9a1bc;
-  --line:#2a2340; --line-strong:#3a3155;
-  --accent:#a78bfa; --accent-ink:#1b1526; --brand-blue:#a78bfa; --brand-red:#e8796a;
+  --line:#2a2340; --line-strong:#2a3a48;
+  --accent:#7fb3d5; --accent-ink:#0a1520; --brand-blue:#7fb3d5; --brand-red:#e8796a;
   --eg-coral:#e8796a; --eg-coral-ink:#2b1a14; --eg-coral-soft:#33202a;
   --eg-steel:#7fa6be;
-  --eg-th-bg:#221b36; --eg-th-ink:#d8ccf5; --eg-hover:#1c162e;
-  --eg-btnhover:#221b36; --eg-btnhover-line:#3a3155;
-  --eg-banner:#4c1d95; --eg-banner2:#3b1678; --eg-banner-line:#331466; --eg-banner-ink:#e9d5ff;
+  --eg-th-bg:#16222e; --eg-th-ink:#dbe9f5; --eg-hover:#132030;
+  --eg-btnhover:#16222e; --eg-btnhover-line:#2a3a48;
+  --eg-banner:#12202e; --eg-banner2:#0b1620; --eg-banner-line:#0a1620; --eg-banner-ink:#dbe9f5;
 }
 html.egd .brand h1{color:var(--accent)}
 html.egd .stripe{background:linear-gradient(90deg,var(--accent) 50%,var(--eg-coral) 50%)}
@@ -10971,6 +10963,7 @@ html.egd #coBtn:hover{background:color-mix(in srgb,var(--accent) 10%,transparent
 <style id="eform36">
 #p-emps .eform .ef-hide{display:none!important}
 #p-emps .eform .ef-note{grid-column:1/-1;font-size:12px;color:var(--muted);margin:2px 0 0}
+@media (max-width:560px){#ticker{flex-wrap:wrap!important}#ticker .tk-view{order:3!important;flex:1 1 100%!important;max-width:none!important;min-width:0!important;overflow:hidden!important;border-top:1px solid rgba(255,255,255,.14)!important}#ticker #tkTrack{display:inline-flex!important;white-space:nowrap!important;max-width:none!important;width:auto!important;animation-name:tk!important;animation-duration:9s!important;animation-timing-function:linear!important;animation-iteration-count:infinite!important;transform:none!important;padding:6px 6px!important;overflow:visible!important}html.egd #ticker #tkTrack{animation-name:tkeg!important}#ticker #tkTrack>div{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}#ticker #tkTrack .tk2{display:none!important}#ticker #tkTrack>div:nth-child(2){display:block!important}}
 </style>
 <script id="eform36js">
 (function(){

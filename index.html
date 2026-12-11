@@ -11090,12 +11090,24 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
     });
     return {rows:rows,cfg:C,np:P.length};
   }
+  function cssOnce(){
+    if(document.getElementById('dcCss'))return;
+    var st=document.createElement('style');st.id='dcCss';
+    st.textContent='#p-decide .tablebox{overflow-x:auto!important;-webkit-overflow-scrolling:touch;width:100%!important;max-width:100%!important}'
+      +'#p-decide table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse}'
+      +'#p-decide th,#p-decide td{white-space:normal!important;word-break:break-word;overflow-wrap:anywhere;padding:9px 5px;font-size:13px;line-height:1.45;vertical-align:middle}'
+      +'#p-decide th{font-size:12px}'
+      +'#p-decide td:nth-child(3){text-align:center;font-variant-numeric:tabular-nums;font-size:12px}'
+      +'#p-decide .dcCode{display:block;font-size:11px;color:#7189a1;margin-top:2px;font-variant-numeric:tabular-nums}';
+    document.head.appendChild(st);
+  }
   function panel(){
+    cssOnce();
     var host=document.getElementById('p-dash');
     if(!host||document.getElementById('p-decide'))return document.getElementById('p-decide');
     var sec=document.createElement('section');
     sec.className='panel';sec.id='p-decide';sec.hidden=true;
-    sec.innerHTML='<div class="card"><div class="dhhead"><h2>محتاج قرار النهاردة</h2><span class="muted" id="dcSub"></span></div>'
+    sec.innerHTML='<div class="card"><div class="dhhead"><h2>تنبيهات اليوم</h2><span class="muted" id="dcSub"></span></div>'
       +'<div class="dhf"><div class="field"><label for="dcDay">التاريخ</label><input type="date" id="dcDay"></div>'
       +'<div class="field"><label for="dcKind">النوع</label><select id="dcKind" style="min-width:190px;height:40px;padding:0 10px;border:1px solid #cfd8e3;border-radius:10px;background:#fff;font:inherit"><option value="">كل الحالات</option><option value="nopunch">بدون بصمة</option><option value="noout">حضور بدون انصراف</option><option value="noin">انصراف بدون حضور</option><option value="late">تأخير</option><option value="ot">إضافي كبير</option><option value="doc">مستندات قربت تنتهي</option><option value="unknown">كود مش مسجل</option></select></div></div>'
       +'<div class="muted" id="dcCfg" style="margin:10px 2px 0"></div></div><div id="dcBody"></div>';
@@ -11116,15 +11128,15 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
     if(cf)cf.textContent='قواعد الحساب: الوردية '+res.cfg.start+'–'+res.cfg.end+' · سماح '+res.cfg.grace+' دقيقة · حد الإضافي '+res.cfg.ot+' دقيقة · بصمات اليوم '+res.np+(res.cfg.src==='settings.cfg'?' · من إعدادات الشركة':' · إعدادات البرنامج الافتراضية')+' · وردية 2 تبدأ '+res.cfg.s2start;
     var b=document.getElementById('dcBody');if(!b)return;
     if(!rows.length){b.innerHTML='<div class="card"><div class="empty">مفيش حالات محتاجة قرار في اليوم ده.</div></div>';return}
-    b.innerHTML='<div class="card"><div class="tablebox"><table><thead><tr><th>الاسم</th><th>الكود</th><th>المشكلة</th><th>الوقت / التاريخ</th></tr></thead><tbody>'
-      +rows.map(function(r){return '<tr><td>'+r.name+'</td><td>'+r.code+'</td><td>'+r.issue+'</td><td>'+r.when+'</td></tr>'}).join('')
+    b.innerHTML='<div class="card"><div class="tablebox"><table><colgroup><col style="width:47%"><col style="width:36%"><col style="width:17%"></colgroup><thead><tr><th>الاسم</th><th>المشكلة</th><th>الوقت</th></tr></thead><tbody>'
+      +rows.map(function(r){return '<tr><td>'+r.name+'<span class="dcCode">'+r.code+'</span></td><td>'+r.issue+'</td><td>'+(r.when||'—')+'</td></tr>'}).join('')
       +'</tbody></table></div></div>';
   }
   function addNav(){
     try{
       var list=document.getElementById('smList');if(!list||document.getElementById('smActDecide'))return;
       var a=document.createElement('a');a.className='smIt';a.href='#';a.id='smActDecide';a.setAttribute('role','button');
-      a.innerHTML='<span class="smIc"><svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M12 2a7 7 0 00-7 7v5.6L3.3 18.3A1 1 0 004 20h16a1 1 0 00.7-1.7L19 14.6V9a7 7 0 00-7-7zm0 20a2.6 2.6 0 002.5-2h-5A2.6 2.6 0 0012 22z"/></svg></span><span class="smTx">محتاج قرار النهاردة</span><span class="smDot">\u25CF</span>';
+      a.innerHTML='<span class="smIc"><svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M12 2a7 7 0 00-7 7v5.6L3.3 18.3A1 1 0 004 20h16a1 1 0 00.7-1.7L19 14.6V9a7 7 0 00-7-7zm0 20a2.6 2.6 0 002.5-2h-5A2.6 2.6 0 0012 22z"/></svg></span><span class="smTx">تنبيهات اليوم</span><span class="smDot">\u25CF</span>';
       a.addEventListener('click',function(ev){ev.preventDefault();
         var sec=panel();if(sec)sec.hidden=false;
         try{Array.prototype.forEach.call(document.querySelectorAll('.panel'),function(p){if(p.id!=='p-decide')p.hidden=true})}catch(e){}

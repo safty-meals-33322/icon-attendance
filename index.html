@@ -9951,7 +9951,7 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
     try{
       if(document.title.indexOf('ICON KSA')>=0) document.title=document.title.split('ICON KSA').join(BR);
       var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n,list=[];
-      var SKIP={coPick:1,lgCos:1,coSwitch:1,brandLogos:1};
+      var SKIP={coPick:1,lgCos:1,coSwitch:1,brandLogos:1,egCoSeg:1};
       function skipNode(x){var p=x.parentNode;while(p&&p.nodeType===1){if(SKIP[p.id])return true;p=p.parentNode}return false}
       while((n=w.nextNode())){ if(n.nodeValue&&n.nodeValue.indexOf('ICON KSA')>=0&&!skipNode(n)) list.push(n); }
       for(var i=0;i<list.length;i++) list[i].nodeValue=list[i].nodeValue.split('ICON KSA').join(BR);
@@ -10483,3 +10483,53 @@ document.addEventListener('click',function(){setTimeout(go,60)});
   #dTbl td:nth-child(4) .pill,#dTbl td:nth-child(1) .pill{font-size:10.5px;padding:1px 5px}
 }
 </style>
+<style id="egco2">
+html.egd #lgCos{display:none!important}
+html.egd #egCoSeg{display:flex;align-items:center;gap:2px;width:max-content;max-width:100%;margin:0 auto 15px;
+  padding:3px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+html.egd #egCoSeg button{display:inline-flex;align-items:center;gap:6px;border:0;cursor:pointer;background:transparent;
+  padding:6px 11px;border-radius:999px;font:700 11.5px/1 Tahoma,Arial,sans-serif;color:var(--muted);white-space:nowrap;
+  transition:background .15s,color .15s}
+html.egd #egCoSeg button img{width:16px;height:16px;border-radius:4px;object-fit:cover;display:block}
+html.egd #egCoSeg button:hover{color:var(--accent)}
+html.egd #egCoSeg button.on{background:var(--accent);color:var(--accent-ink);box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 30%,transparent)}
+html.egd #egCoSeg button.on:hover{color:var(--accent-ink)}
+html.egd #egCoSeg button.on img{background:#fff}
+@media (max-width:520px){html.egd #egCoSeg{margin-bottom:12px}html.egd #egCoSeg button{padding:5px 9px;font-size:11px}
+  html.egd #egCoSeg button img{width:15px;height:15px}}
+</style>
+<script>
+(function(){
+  function build(){
+    try{
+      if(!document.documentElement.classList.contains('egd'))return;
+      var card=document.querySelector('#login .card');if(!card)return;
+      if(document.getElementById('egCoSeg'))return;
+      var eg=document.querySelector('#lgCos .lgco[data-co="eg"] img');
+      var sa=document.querySelector('#lgCos .lgco[data-co="sa"] img');
+      var cur='sa';try{cur=localStorage.getItem('icon_co')||'sa'}catch(e){}
+      var seg=document.createElement('div');
+      seg.id='egCoSeg';seg.setAttribute('role','group');seg.setAttribute('aria-label','اختيار الشركة');
+      function mk(co,src,label){
+        var b=document.createElement('button');b.type='button';b.setAttribute('data-co',co);
+        if(src){var i=document.createElement('img');i.src=src;i.alt='';b.appendChild(i);}
+        var t=document.createElement('span');t.textContent=label;b.appendChild(t);
+        var on=(co===cur);if(on)b.className='on';b.setAttribute('aria-pressed',on?'true':'false');
+        b.addEventListener('click',function(){
+          if(co===cur)return;
+          try{localStorage.setItem('icon_co',co)}catch(e){}
+          try{location.reload()}catch(e){}
+        });
+        return b;
+      }
+      seg.appendChild(mk('eg',eg?eg.src:'','ICON Egypt'));
+      seg.appendChild(mk('sa',sa?sa.src:'','ICON KSA'));
+      var lock=document.getElementById('egLgLock');
+      if(lock&&lock.parentNode===card)card.insertBefore(seg,lock);else card.insertBefore(seg,card.firstChild);
+      var l=document.getElementById('egCoSwitch');if(l)l.remove();
+    }catch(e){}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(build,0)});
+  else setTimeout(build,0);
+})();
+</script>

@@ -846,7 +846,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div class="card dbar"><div class="dfilt mf"><div class="field"><label for="lType">النوع</label><select id="lType"><option value="">الكل</option><option value="contractor">فاتورة مقاول</option><option value="meals">فاتورة وجبات</option></select></div></div></div>
     <div id="lKpi"></div>
     <div class="tablebox"><table><thead><tr><th>الرقم</th><th>النوع</th><th>الاسم</th><th>الفترة</th><th>قبل الضريبة</th><th>الضريبة</th><th>الإجمالي</th><th>تاريخ الإصدار</th><th>بواسطة</th><th>الاعتماد</th><th></th></tr></thead><tbody id="lBody"></tbody></table></div>
-    <p class="muted" style="font-size:13px">رقم الفاتورة تلقائي لكل نوع وسنة (CON للمقاول، MEAL للوجبات). علامة ⚠ تعني أن لنفس الاسم والفترة أكثر من فاتورة. حذف آخر فاتورة يعيد استخدام رقمها.</p>
+    <p class="muted" style="font-size:13px">رقم الفاتورة تلقائي لكل نوع وسنة (ICON للمقاول، MEAL للوجبات). علامة ⚠ تعني أن لنفس الاسم والفترة أكثر من فاتورة. حذف آخر فاتورة يعيد استخدام رقمها.</p>
   </section>
 
   <!-- CONTROL PANEL (step 1: 5 cards) -->
@@ -5419,7 +5419,7 @@ S.invs=S.invs||[];
 const invWrap=h=>'<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><style>body{margin:0;background:#fff}</style></head><body>'+h+'</body></html>';
 const invFind=(type,name,f,t)=>(S.invs||[]).filter(x=>x.type===type&&(x.name||'')===(name||'')&&x.from===f&&x.to===t).sort((a,b)=>String(b.issuedAt).localeCompare(String(a.issuedAt)));
 function nextNo(type){
-  const pre=type==='meals'?'MEAL':'CON',y=new Date().getFullYear();let mx=0;
+  const pre=type==='meals'?'MEAL':'ICON',y=new Date().getFullYear();let mx=0;
   (S.invs||[]).forEach(x=>{if(x.type===type&&x.year===y)mx=Math.max(mx,+x.seq||0)});
   const n=mx+1;return{no:pre+'-'+y+'-'+String(n).padStart(3,'0'),seq:n,year:y};
 }

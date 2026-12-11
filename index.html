@@ -771,6 +771,11 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <div class="tablebox"><table><thead><tr><th>م</th><th>المستخدم</th><th>الصلاحية</th><th>التاريخ</th><th>الوقت</th><th>الجهاز</th></tr></thead><tbody id="llBody"><tr><td colspan="6" class="empty">جاري التحميل…</td></tr></tbody></table></div>
       <div id="llInfo" class="muted" style="font-size:12.5px;margin-top:8px"></div>
     </div>
+    <div class="card" id="pwReqCard" style="margin-top:16px">
+      <h2>طلبات استعادة كلمة المرور</h2>
+      <div class="tablebox"><table><thead><tr><th>المستخدم</th><th>الوقت</th><th>الجهاز</th><th>باسورد جديد</th><th></th></tr></thead><tbody id="pwReqBody"><tr><td colspan="5" class="empty">اضغط «تحديث» لعرض الطلبات</td></tr></tbody></table></div>
+      <div class="row" style="gap:8px;margin-top:8px"><button class="btn" id="pwReqRefresh" type="button">تحديث الطلبات</button><span id="pwReqInfo" class="muted" style="font-size:12.5px"></span></div>
+    </div>
     <div class="card" id="accCard" style="margin-top:16px">
       <h2>طلبات الدخول والأجهزة</h2>
       <div class="tablebox"><table><thead><tr><th>الاسم</th><th>الجهاز</th><th>الحالة</th><th></th></tr></thead><tbody id="accBody"></tbody></table></div>
@@ -1100,6 +1105,12 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div class="field" id="lgConf" hidden><label for="lgConf2">تأكيد كلمة المرور</label><input id="lgConf2" type="password" autocomplete="new-password"></div>
     <div class="field" id="setupCodeWrap" hidden><label for="setupCode">رمز التهيئة</label><input id="setupCode" autocomplete="off" placeholder="رمز التهيئة الذي وصلك"></div>
 <button class="btn primary" id="lgGo" style="width:100%">دخول</button>
+    <div style="text-align:center;margin-top:9px"><a href="#" id="pwReqLink" style="color:#0c4470;font-weight:700;font-size:12.5px;text-decoration:underline">نسيت كلمة المرور؟</a></div>
+    <div id="pwReqBox" hidden style="margin-top:10px;border-top:1px solid #dbe3ef;padding-top:10px">
+      <div class="field"><label for="pwReqU">اسم المستخدم</label><input id="pwReqU" autocomplete="username"></div>
+      <div class="row" style="gap:8px"><button class="btn primary" id="pwReqGo" type="button" style="flex:1">إرسال الطلب للأدمن</button><button class="btn" id="pwReqCancel" type="button">إلغاء</button></div>
+      <p class="muted" id="pwReqMsg" style="font-size:12px;margin:8px 0 0"></p>
+    </div>
   </div>
   <p class="muted" id="lgMsg" style="margin:10px 0 0;font-size:13px"></p>
 </div></div>
@@ -10695,6 +10706,80 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
   }
   setInterval(function(){try{draw();addNav()}catch(e){}},900);
   document.addEventListener('click',function(){setTimeout(addNav,80)},true);
+})();
+</script>
+<script id="pwReqJs">
+(function(){
+  function el(id){return document.getElementById(id)}
+  function dev(){try{return (navigator.userAgent||'').slice(0,120)}catch(e){return ''}}
+  function rpc(fn,args){
+    try{ if(window.IK&&window.IK.rpc) return window.IK.rpc(fn,args); }catch(e){}
+    return Promise.reject(new Error('no-rpc'));
+  }
+  function tok(){try{return (window.IK&&window.IK.token&&window.IK.token())||''}catch(e){return ''}}
+  function msg(t,ok){var m=el('pwReqMsg');if(!m)return;m.textContent=t;m.style.color=ok?'#1f7a45':'#c2332b'}
+  function open(show){
+    var b=el('pwReqBox');if(!b)return;b.hidden=!show;
+    if(show){var u=el('lgUser');if(u&&u.value&&el('pwReqU'))el('pwReqU').value=u.value;try{el('pwReqU').focus()}catch(e){}}
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target.closest('#pwReqLink,#pwReqCancel,#pwReqGo,#pwReqRefresh,[data-pwact]'):null;
+    if(!t)return; e.preventDefault();
+    if(t.id==='pwReqLink'){open(true);return}
+    if(t.id==='pwReqCancel'){open(false);msg('');return}
+    if(t.id==='pwReqGo'){
+      var u=(el('pwReqU')||{}).value||'';
+      if(!u.trim()){msg('اكتب اسم المستخدم',false);return}
+      msg('جاري الإرسال...',true);
+      rpc('att_pwreq_create',{p_u:u.trim(),p_dev:dev()}).then(function(r){
+        msg('لو الاسم صحيح، الطلب وصل للأدمن. هيتواصل معاك لتحديد باسورد جديد.',true);
+        try{el('pwReqU').value=''}catch(e){}
+      }).catch(function(){msg('تعذر إرسال الطلب — تأكد من الاتصال وحاول تاني',false)});
+      return;
+    }
+    if(t.id==='pwReqRefresh'){load();return}
+    var act=t.getAttribute('data-pwact');
+    if(act){
+      var row=t.closest('tr');if(!row)return;
+      var id=row.getAttribute('data-id'),uname=row.getAttribute('data-u');
+      if(act==='rej'){
+        rpc('att_pwreq_reject',{p_token:tok(),p_id:id,p_dev:dev()}).then(function(r){
+          if(r&&r.ok){try{toast('تم رفض الطلب')}catch(e){}load()}else{try{toast('تعذر الرفض')}catch(e){}}
+        }).catch(function(){try{toast('تعذر الاتصال')}catch(e){}});
+      }
+      if(act==='set'){
+        var inp=row.querySelector('[data-pwnew]'),v=inp?String(inp.value||''):'';
+        if(v.length<6){try{toast('الباسورد 6 أحرف على الأقل')}catch(e){};return}
+        if(!confirm('تعيين باسورد جديد للمستخدم «'+uname+'»؟'))return;
+        rpc('att_pwreset',{p_token:tok(),p_u:uname,p_new:v,p_dev:dev()}).then(function(r){
+          if(r&&r.ok){try{toast('تم تعيين الباسورد')}catch(e){}load()}else{try{toast('تعذر التعيين: '+((r&&r.err)||''))}catch(e){}}
+        }).catch(function(){try{toast('تعذر الاتصال')}catch(e){}});
+      }
+    }
+  },true);
+  function load(){
+    var b=el('pwReqBody');if(!b)return;
+    if(!tok()){b.innerHTML='<tr><td colspan="5" class="empty">سجّل دخول كأدمن الأول</td></tr>';return}
+    b.innerHTML='<tr><td colspan="5" class="empty">جاري التحميل…</td></tr>';
+    rpc('att_pwreq_list',{p_token:tok(),p_dev:dev()}).then(function(r){
+      if(!r||!r.ok){b.innerHTML='<tr><td colspan="5" class="empty">تعذر التحميل (صلاحية أو اتصال)</td></tr>';return}
+      var items=r.items||[];
+      var info=el('pwReqInfo');if(info)info.textContent=items.length?('عدد الطلبات: '+items.length):'';
+      if(!items.length){b.innerHTML='<tr><td colspan="5" class="empty">مفيش طلبات جديدة</td></tr>';return}
+      b.innerHTML=items.map(function(x){
+        var when='';try{when=new Date(x.created_at).toLocaleString('ar-EG')}catch(e){when=x.created_at||''}
+        return '<tr data-id="'+x.id+'" data-u="'+(x.username||'').replace(/"/g,'&quot;')+'">'
+          +'<td><b>'+x.username+'</b></td><td style="font-size:12px">'+when+'</td>'
+          +'<td style="font-size:11px;color:#566478;max-width:180px;overflow:hidden;text-overflow:ellipsis">'+(x.device||'')+'</td>'
+          +'<td><input data-pwnew type="password" placeholder="6 أحرف أو أكثر" style="height:30px;font-size:12px;max-width:150px" autocomplete="new-password"></td>'
+          +'<td style="white-space:nowrap"><button class="btn sm primary" data-pwact="set" type="button">تعيين</button> <button class="btn sm" data-pwact="rej" type="button">رفض</button></td>'
+          +'</tr>';
+      }).join('');
+    }).catch(function(){b.innerHTML='<tr><td colspan="5" class="empty">تعذر الاتصال</td></tr>'});
+  }
+  window.__pwReqLoad=load;
+  document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#tabs [data-tab="setup"]'):null;if(t)setTimeout(load,400)},true);
+  setInterval(function(){try{if(el('pwReqCard')&&!el('pwReqCard').hidden&&tok()){}}catch(e){}},3000);
 })();
 </script>
 </body></html>

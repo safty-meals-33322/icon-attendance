@@ -8799,7 +8799,7 @@ function hsRender(){
   if(!code||!m){box.innerHTML='<div class="empty">'+SL('اختر العامل والشهر.','Pick a worker and a month.')+'</div>';if(note)note.textContent='';return}
   var d=slipData(code,m);
   if(!d){box.innerHTML='<div class="empty">'+SL('لا توجد بيانات لهذا العامل في هذا الشهر.','No data for this worker in this month.')+'</div>';if(note)note.textContent='';return}
-  if(note)note.textContent=SL('الساعات المحتسبة ','Counted hours ')+hrs(d.cntH)+SL(' · الصافي ',' · Net ')+(d.hasRate?money2(d.net)+(LANG==='en'?' SAR':' '+curTxt()):SL('غير محسوب (سعر الساعة ناقص)','not calculated (hourly rate missing)'));
+  if(note)note.textContent=SL('الساعات المحتسبة ','Counted hours ')+hrs(d.cntH)+SL(' · الصافي ',' · Net ')+(d.hasRate?money2(d.net)+(LANG==='en'?' SAR':' '+curTxt()):SL(d.sal?'غير محسوب (الراتب الشهري غير مسجل)':'غير محسوب (سعر الساعة ناقص)',d.sal?'not calculated (monthly salary missing)':'not calculated (hourly rate missing)'));
   box.innerHTML='<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><div style="background:#f6f8fb;border:1px solid #d7dee8;border-radius:10px;padding:10px;min-width:640px">'+slipSheet(d)+'</div></div>';
 }
 function slipData(code,m){
@@ -8809,11 +8809,13 @@ function slipData(code,m){
   var gross=ext?t.amt:0,aj=adjSum(t,m,gross),net=gross+aj.bonus-aj.adv-aj.ded;
   var actH=ext?t.hrs:t.worked,otM=ext?0:t.ot,cntH=t.pm;
   var miss=[];
-  if(!hasRate)miss.push(SL('سعر الساعة غير مسجل للعامل، فالمستحق والصافي مش محسوبين.','Hourly rate is not set for this worker, so gross and net are not calculated.'));
+  if(!hasRate)miss.push(payOf(e)!=='daily'
+    ?SL('الراتب الشهري غير مسجل للعامل، فالمستحق والصافي مش محسوبين.','Monthly salary is not set for this worker, so gross and net are not calculated.')
+    :SL('سعر الساعة غير مسجل للعامل، فالمستحق والصافي مش محسوبين.','Hourly rate is not set for this worker, so gross and net are not calculated.'));
   if(ext)miss.push(SL('الإضافي غير محتسب للعمالة الخارجية: الساعات من أول بصمة لآخر بصمة.','Overtime is not counted for external labor: hours run from the first punch to the last.'));
   if(!aj.rows.length&&!aj.bonus)miss.push(SL('لا مكافآت ولا سلف ولا خصومات مسجلة لهذا الشهر.','No bonus, advances or deductions recorded for this month.'));
   if(isExcl(e))miss.push(SL('العامل مستبعد من '+dmy(e.excl)+'، فالأيام بعد الاستبعاد غير محسوبة.','The worker is excluded from '+dmy(e.excl)+', so days after that are not counted.'));
-  return {t:t,e:e,m:m,ext:ext,rate:rate,hasRate:hasRate,gross:gross,aj:aj,net:net,actH:actH,otM:otM,cntH:cntH,miss:miss};
+  return {t:t,e:e,m:m,ext:ext,rate:rate,hasRate:hasRate,sal:(payOf(e)!=='daily'),gross:gross,aj:aj,net:net,actH:actH,otM:otM,cntH:cntH,miss:miss};
 }
 function slipSheet(d){
   var e=d.e,lg=document.querySelector('.logo'),logo=lg?lg.src:'';
@@ -8867,7 +8869,7 @@ function renderSlip(){
   if(!code||!m){box.innerHTML='<div class="empty">'+SL('اختر العامل والشهر.','Pick a worker and a month.')+'</div>';note.textContent='';return}
   var d=slipData(code,m);
   if(!d){box.innerHTML='<div class="empty">'+SL('لا توجد بيانات لهذا العامل في هذا الشهر.','No data for this worker in this month.')+'</div>';note.textContent='';return}
-  note.textContent='الساعات المحتسبة '+hrs(d.cntH)+' · الصافي '+(d.hasRate?money2(d.net)+' '+curTxt():'غير محسوب (سعر الساعة ناقص)');
+  note.textContent='الساعات المحتسبة '+hrs(d.cntH)+' · الصافي '+(d.hasRate?money2(d.net)+' '+curTxt():(d.sal?'غير محسوب (الراتب الشهري غير مسجل)':'غير محسوب (سعر الساعة ناقص)'));
   box.innerHTML='<div style="background:#f6f8fb;border:1px solid #d7dee8;border-radius:10px;padding:10px">'+slipSheet(d)+'</div>';
 }
 function printSlipDoc(d){
@@ -10146,7 +10148,6 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
    '#tabs{position:absolute!important;top:-9999px!important;left:-9999px!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}',
    '#coSwitch{display:none!important}',
    '#smCur{display:none!important}',
-   'header.brand #langBtn{display:none!important}',
    'header.brand #smBtn{margin-inline-start:0;margin-inline-end:2px;order:-1;padding:9px 13px;font-size:13.5px;border:1.5px solid #0c4470;color:#0c4470;font-weight:700;background:#fff;border-radius:11px;box-shadow:0 1px 2px rgba(15,28,43,.08);flex:0 0 auto}',
    'header.brand #smBtn:hover{background:#f2f7fd}',
    'header.brand #smBtn .bars i{background:#0c4470;height:2.5px}',

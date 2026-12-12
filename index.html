@@ -3663,6 +3663,7 @@ $('#eSave').addEventListener('click',async()=>{
   if($('#eEnd').value)doc.end=$('#eEnd').value;
   if($('#eKind').value)doc.kind=$('#eKind').value;
   if($('#eHouse')){doc.house=!!$('#eHouse').checked;doc.houseFrom=(doc.house&&$('#eHouseFrom'))?($('#eHouseFrom').value||''):'';}
+  if(doc.house&&!doc.houseFrom){toast(L2('الحضور الدائم لازم يكون له تاريخ بداية — حدد تاريخ البداية قبل الحفظ','Permanent attendance needs a start date - set it before saving'));var _hf=$('#eHouseFrom');if(_hf){_hf.focus();try{if(_hf.showPicker)_hf.showPicker()}catch(e){}}return}
   if($('#eShift').value)doc.shift=$('#eShift').value;
   if($('#ePay').value)doc.pay=$('#ePay').value;
   if($('#eRate').value!==''&&+$('#eRate').value>=0)doc.rate=+$('#eRate').value;

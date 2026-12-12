@@ -10946,6 +10946,19 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
     var dt=new Date(y,mo-1,d); if(dt.getMonth()!==mo-1||dt.getDate()!==d)return '';
     return y+'-'+('0'+mo).slice(-2)+'-'+('0'+d).slice(-2)}
   var ND=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  /* فتح تقويم الجهاز عند الضغط على خانة نصية (dd/mm/yyyy) من غير ما تتغير الصيغة */
+  window.__pickFor=function(inp,kind,apply){
+    try{
+      var h=document.getElementById('__pickHidden');
+      if(!h){h=document.createElement('input');h.id='__pickHidden';h.style.cssText='position:fixed;opacity:0;width:1px;height:1px;border:0;padding:0;margin:0;pointer-events:none;z-index:99999';document.body.appendChild(h);}
+      h.type=kind;
+      var r=inp.getBoundingClientRect();
+      h.style.left=(r.left||0)+'px';h.style.top=(r.top||0)+'px';h.style.width=(r.width||1)+'px';h.style.height=(r.height||1)+'px';
+      h.value=inp.value||'';
+      h.onchange=function(){var v=h.value;if(v){apply(v);try{inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){}}};
+      if(h.showPicker){h.showPicker()}else{h.focus();h.click()}
+    }catch(e){}
+  };
   function convert(inp){
     if(!inp||inp.__dmy||inp.type!=='date')return;
     inp.__dmy=1;
@@ -10955,6 +10968,7 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
     function show(){ND.set.call(inp,iso?isoToDmy(iso):'')}
     try{Object.defineProperty(inp,'value',{configurable:true,get:function(){return iso},set:function(v){iso=String(v||'');show()}})}catch(e){}
     show();
+    inp.addEventListener('click',function(){window.__pickFor(inp,'date',function(v){iso=v;show()})});
     inp.addEventListener('input',function(){var t=ND.get.call(inp);var n=dmyToIso(t);if(n)iso=n;else if(!String(t).trim())iso=''});
     inp.addEventListener('blur',function(){if(iso)show();else ND.set.call(inp,'')});
   }
@@ -10978,6 +10992,7 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
     function show(){ND.set.call(inp,iso?isoToMy(iso):'')}
     try{Object.defineProperty(inp,'value',{configurable:true,get:function(){return iso},set:function(v){iso=String(v||'');show()}})}catch(e){}
     show();
+    inp.addEventListener('click',function(){window.__pickFor(inp,'month',function(v){iso=v;show()})});
     inp.addEventListener('input',function(){var t=ND.get.call(inp);var n=myToIso(t);if(n)iso=n;else if(!String(t).trim())iso=''});
     inp.addEventListener('blur',function(){if(iso)show();else ND.set.call(inp,'')});
   }

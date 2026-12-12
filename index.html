@@ -11303,6 +11303,17 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
   setInterval(wire,1500);
 })();
 </script>
+<script>/* فتح تقويم الجهاز عند الضغط على أي خانة تاريخ/شهر/وقت */
+(function(){
+  if(window.__pickOpen)return; window.__pickOpen=true;
+  var SEL='input[type="date"],input[type="month"],input[type="time"]';
+  document.addEventListener('click',function(ev){
+    var t=ev.target;
+    if(!t||typeof t.matches!=='function'||!t.matches(SEL))return;
+    try{ if(t.showPicker) t.showPicker(); }catch(e){}
+  },true);
+})();
+</script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){

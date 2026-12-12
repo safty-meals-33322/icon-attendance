@@ -10960,7 +10960,7 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
     }catch(e){}
   };
   function convert(inp){
-    if(!inp||inp.__dmy||inp.type!=='date')return;
+    if(!inp||inp.__dmy||inp.type!=='date'||inp.id==='__pickHidden')return;
     inp.__dmy=1;
     var iso=inp.value||'';
     inp.type='text';inp.setAttribute('data-dmy','1');inp.setAttribute('inputmode','numeric');
@@ -10985,7 +10985,7 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
   function myToIso(t){var m=/^(\d{1,2})[\/\-.]?(\d{4})$/.exec(String(t||'').replace(/\s+/g,''));if(!m)return '';var mo=+m[1],y=+m[2];if(mo<1||mo>12)return '';return y+'-'+('0'+mo).slice(-2)}
   var ND=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
   function conv(inp){
-    if(!inp||inp.__dmy2||inp.type!=='month')return;
+    if(!inp||inp.__dmy2||inp.type!=='month'||inp.id==='__pickHidden')return;
     inp.__dmy2=1;var iso=inp.value||'';
     inp.type='text';inp.setAttribute('data-dmy','1');inp.setAttribute('inputmode','numeric');
     inp.setAttribute('placeholder','شهر/سنة');inp.setAttribute('autocomplete','off');

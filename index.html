@@ -97,7 +97,7 @@ function egIssOk(e){var f=egIssF();if(!f)return true;if(typeof COID==='undefined
 #p-dash .warn{color:#b42318;font-weight:800}
 @media(max-width:900px){#p-dash .dhk{grid-template-columns:repeat(2,1fr)}#p-dash .dhg{grid-template-columns:1fr}}
 @media(max-width:640px){#p-dash table,#p-dash thead,#p-dash tbody,#p-dash tr,#p-dash td{display:block}#p-dash thead{display:none}#p-dash tbody tr{border:1px solid #dbe3ef;border-radius:10px;margin-bottom:7px;padding:8px;background:#fff}#p-dash td{border:0;display:flex;justify-content:space-between;padding:2px 0}#p-dash td::before{content:attr(data-l);color:#6b7a8d;font-size:10.5px;font-weight:700}}
-</style></head><body class="locked">
+</style><style id="egMealsHide">html.egm #iMealsF{display:none!important}</style></head><body class="locked">
 <title>ICON KSA</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
@@ -813,7 +813,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <div class="dfilt mf">
         <div class="field"><label for="iSup">شركة التوريد</label><select id="iSup"></select></div>
         <div class="field"><label for="iProj">المشروع (لربط الفاتورة بتكلفة المشروع)</label><select id="iProj"></select><div id="iProjNote" style="font-size:12.5px;margin-top:4px;font-weight:700"></div></div>
-        <div class="field"><label for="iMeals">بند الوجبات</label><select id="iMeals"><option value="">بدون</option><option value="add">إضافة للفاتورة</option><option value="ded">خصم من الفاتورة</option></select></div>
+        <div class="field" id="iMealsF"><label for="iMeals">بند الوجبات</label><select id="iMeals"><option value="">بدون</option><option value="add">إضافة للفاتورة</option><option value="ded">خصم من الفاتورة</option></select></div>
         <div class="field" style="grid-column:1/-1"><label>الخصومات (اختياري): عدد العمال × الأيام × 8 ساعات × سعر ساعة المهنة</label><div id="iDedBox"></div><button class="btn sm" id="iDedAdd" type="button">+ إضافة خصم</button></div>
         <div class="field"><label for="iName">اسم المقاول (يظهر في الفاتورة)</label><input id="iName" placeholder="اكتب الاسم هنا"></div>
         <div class="field"><label for="iFrom">من تاريخ</label><input type="date" id="iFrom"></div>
@@ -5136,7 +5136,7 @@ function invData(){
     if(o.days){const k=o.job+'|'+o.rate,a=acc[k]=acc[k]||{job:o.job,h:0,rate:o.rate,tot:0};a.h+=o.days;a.tot+=o.dayAmt}
     if(o.namt>0){const k=o.job+' (night)|'+(o.nrate||0),b=acc[k]=acc[k]||{job:o.job+' (night)',h:0,rate:o.nrate||0,tot:0};b.h+=o.nh;b.tot+=o.namt}
   });lines=Object.keys(acc).map(function(k){const a=acc[k];return{job:a.job,h:a.h,rate:a.rate,tot:Math.round(a.tot*100)/100}}).sort(function(a,b){return String(a.job).localeCompare(String(b.job),'en')})}
-  let meal=null;const mm=$('#iMeals').value;
+  let meal=null;const mm=(typeof EGM!=='undefined'&&EGM)?'':$('#iMeals').value;
   if(mm&&f&&t&&f<=t){const em=activeEmps().filter(e=>e.kind==='ext'&&(!sup||String(e.sup||'').trim()===sup)),mc=mealCalc(em,f,t),sg=mm==='ded'?-1:1;if(mc.amt>0)meal={label:(sg<0?'Meals Deduction':'Meals Charge')+' (Breakfast/Lunch/Dinner)',val:sg*mc.amt}}
   const ded=dedCalc(lines);const dedT=ded.reduce((a,x)=>a+x.val,0);
   const sub=Math.round((lines.reduce((a,l)=>a+l.tot,0)+(meal?meal.val:0)-dedT)*100)/100,vat=Math.round(sub*pct)/100;
@@ -11330,6 +11330,14 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
   },true);
 })();
 </script>
+<script id="egMealsSync">(function(){
+function isEG(){try{return (localStorage.getItem('icon_co')||'sa')==='eg'}catch(e){return false}}
+function sync(){var eg=isEG();document.documentElement.classList.toggle('egm',eg);
+var f=document.getElementById('iMealsF');if(f)f.style.display=eg?'none':'';
+var mb=document.querySelectorAll('[data-tab="meal"]');for(var i=0;i<mb.length;i++){mb[i].style.display=eg?'none':''}}
+sync();document.addEventListener('DOMContentLoaded',sync);window.addEventListener('load',sync);
+document.addEventListener('click',function(){setTimeout(sync,40)},true);
+setInterval(sync,2000);})();</script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){

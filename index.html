@@ -5175,7 +5175,7 @@ function schedFor(iss){var o=invSet();return (String(iss||'').indexOf('بانل�
 function toMin(t){var p=String(t||'').split(':');return p.length===2?(+p[0]*60+ +p[1]):null}
 function ccForDept(dept){return ccList().filter(function(c){return (c.depts||[]).indexOf(dept)>=0})}
 function compOfDept(dept){var l=ccForDept(dept);if(!l.length)return '';var c=l[0].company;for(var i=1;i<l.length;i++){if(l[i].company!==c)return 'both'}return c}
-function curIss(sup){try{var o=document.getElementById('egIssSel');if(o&&o.value)return String(o.value);var e=document.getElementById('egIssSel2');if(e&&e.value)return String(e.value)}catch(x){}return (cfgX(sup)||{}).iss}
+function curIss(sup){try{var g=(store()||{})['__iss'];if(g)return String(g)}catch(e){}try{var o=document.getElementById('egIssSel');if(o&&o.value)return String(o.value);var e=document.getElementById('egIssSel2');if(e&&e.value)return String(e.value)}catch(x){}return (cfgX(sup)||{}).iss}
 function ccLabel(dept){var l=ccForDept(dept);return l.length?l.map(function(c){return c.code+' '+c.name+' '+c.pct+'%'}).join(' · '):'— غير محدد'}
 function money(n){var v=+n||0;return v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function dm(iso){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||''));return m?(m[3]+'/'+m[2]+'/'+m[1]):String(iso||'')}
@@ -5247,7 +5247,7 @@ function buildBox(){
   host.parentNode.insertBefore(b,host.nextSibling);
   ['egCommP','egTaxP','egSiMode','egSiVal','egCitOn2','egIssSel2'].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener('change',saveBox)});
   var _is2=document.getElementById('egIssSel2');if(_is2)_is2.addEventListener('change',function(){try{renderInv()}catch(e){}});
-  var _is1=document.getElementById('egIssSel');if(_is1&&!_is1.__egBound){_is1.__egBound=1;_is1.addEventListener('change',function(){try{var t=document.getElementById('egIssSel2');if(t)t.value=_is1.value;var c=cfgX(curSup());setX(curSup(),{cit:c.cit,comm:c.comm,tax:c.tax,siMode:c.siMode,siVal:c.siVal,iss:_is1.value});renderInv()}catch(e){}});}
+  var _is1=document.getElementById('egIssSel');if(_is1&&!_is1.__egBound){_is1.__egBound=1;_is1.addEventListener('change',function(){try{var m=store();m['__iss']=_is1.value;var t=document.getElementById('egIssSel2');if(t)t.value=_is1.value;var iu=document.getElementById('iSup');var sp=iu?iu.value:'';if(sp&&window.__egSupSet){var sc=(window.__egSupCfg?window.__egSupCfg(sp):null)||{};window.__egSupSet(sp,{cit:!!sc.cit,si:Math.max(0,+sc.si||0),iss:_is1.value})}renderInv();var s1=document.getElementById('egIssSel');if(s1&&s1.value!==_is1.value)s1.value=_is1.value}catch(e){}});}
   sel.addEventListener('change',paintBox);
   paintBox();
 }
@@ -5341,6 +5341,7 @@ function egWorkerRows(sup,f,t){
 
 /* ---------- the statement layout (Arabic RTL, print clean, 2 pages) ---------- */
 function egStmtHtml(d){
+  try{var _s1=document.getElementById('egIssSel'),_cv=curIss(d&&d.sup);if(_s1&&_cv&&_s1.value!==_cv)_s1.value=_cv}catch(e){}
   var logo='';try{var lg=document.querySelector('.logo');logo=lg?lg.src:''}catch(e){}
   var c=cfgX(d.sup);
   var no=egNoPeek(d);
@@ -5407,7 +5408,7 @@ function egStmtHtml(d){
    +'<div class="sub">كشف حساب عمالة المقاول عن الفترة من '+dm(d.from)+' إلى '+dm(d.to)+' — بيانات من نظام الحضور والانصراف</div>'
    +'<div class="facts">'
    +'<div>المقاول<b>'+esc(d.name||d.sup||'—')+'</b></div>'
-   +'<div>الشركة المُصدرة<b>'+esc(c.iss)+'</b></div>'
+   +'<div>الشركة المُصدرة<b>'+esc(curIss(d.sup)||c.iss)+'</b></div>'
    +'<div>الفترة<b>'+dm(d.from)+' — '+dm(d.to)+'</b></div>'
    +'<div>عدد العمال<b>'+tn+'</b></div>'
    +'<div>المشروع<b>'+esc(proj||'—')+'</b></div>'

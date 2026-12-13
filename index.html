@@ -6357,7 +6357,7 @@ async function pjAddTransfers(recs){
   }
   return conf;
 }
-function pjTrBlockHtml(){return '<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"><h3 style="margin:0 0 6px;font-size:15px">'+L2('نقل عامل بين المشاريع','Move a worker between projects')+'</h3>'
+function pjTrBlockHtml(){if(typeof EGM!=='undefined'&&EGM)return '';return '<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"><h3 style="margin:0 0 6px;font-size:15px">'+L2('نقل عامل بين المشاريع','Move a worker between projects')+'</h3>'
     +'<p class="muted" style="margin:0 0 8px;font-size:12.5px">'+L2('اختار العامل وتاريخ النقل والمشروع الجديد. العامل يقدر ينقل أكتر من مرة، وكل نقل بيتسجل بالتاريخ.','Pick the worker, the move date and the new project. A worker can move more than once and every move is kept with its date.')+'</p>'
     +'<div class="tr-add"><div class="field" style="flex:1 1 100%"><label for="pjTrQ">'+L2('بحث عن العامل: الاسم أو الكود أو رقم الإقامة','Search the worker: name, code or iqama')+'</label><input id="pjTrQ" type="search" autocomplete="off" placeholder="'+L2('اكتب للتصفية','Type to narrow')+'"></div>'
     +'<div class="field"><label for="pjTrEmp">'+L2('العامل','Worker')+'</label><select id="pjTrEmp"></select></div>'

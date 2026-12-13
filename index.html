@@ -5175,6 +5175,7 @@ function schedFor(iss){var o=invSet();return (String(iss||'').indexOf('بانل�
 function toMin(t){var p=String(t||'').split(':');return p.length===2?(+p[0]*60+ +p[1]):null}
 function ccForDept(dept){return ccList().filter(function(c){return (c.depts||[]).indexOf(dept)>=0})}
 function compOfDept(dept){var l=ccForDept(dept);if(!l.length)return '';var c=l[0].company;for(var i=1;i<l.length;i++){if(l[i].company!==c)return 'both'}return c}
+function curIss(sup){try{var e=document.getElementById('egIssSel2');if(e&&e.value)return String(e.value);var o=document.getElementById('egIssSel');if(o&&o.value)return String(o.value)}catch(x){}return (cfgX(sup)||{}).iss}
 function ccLabel(dept){var l=ccForDept(dept);return l.length?l.map(function(c){return c.code+' '+c.name+' '+c.pct+'%'}).join(' · '):'— غير محدد'}
 function money(n){var v=+n||0;return v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function dm(iso){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||''));return m?(m[3]+'/'+m[2]+'/'+m[1]):String(iso||'')}
@@ -5211,7 +5212,7 @@ function paintBox(){
   if(md)md.value=c.siMode;
   if(sv&&document.activeElement!==sv)sv.value=c.siVal;
   if(on)on.checked=!!c.cit;
-  if(iss)iss.value=c.iss;
+  if(iss&&!iss.value)iss.value=c.iss;
   var sup=curSup();
   if(sup&&sup!==_lastSup){
     _lastSup=sup;
@@ -5245,6 +5246,7 @@ function buildBox(){
    +'<span id="egRateHint" style="font-size:11.5px;color:#5b6b7c"></span>';
   host.parentNode.insertBefore(b,host.nextSibling);
   ['egCommP','egTaxP','egSiMode','egSiVal','egCitOn2','egIssSel2'].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener('change',saveBox)});
+  var _is2=document.getElementById('egIssSel2');if(_is2)_is2.addEventListener('change',function(){try{renderInv()}catch(e){}});
   sel.addEventListener('change',paintBox);
   paintBox();
 }
@@ -5312,7 +5314,7 @@ function egWorkerRows(sup,f,t){
     }
     d.setDate(d.getDate()+1);n++;
   }
-  var _tgt=(String(cfgX(sup).iss||'').indexOf('بانلز')>=0)?'panels':'projects';
+  var _tgt=(String(curIss(sup)||'').indexOf('بانلز')>=0)?'panels':'projects';
   return Object.keys(acc).map(function(k){
     var o=acc[k],e=o.e,dr=+e.drate||0,nr=+e.nrate||0,days=0,nh=0;
     Object.keys(o._ins||{}).forEach(function(ds){

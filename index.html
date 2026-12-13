@@ -5175,7 +5175,7 @@ function schedFor(iss){var o=invSet();return (String(iss||'').indexOf('بانل�
 function toMin(t){var p=String(t||'').split(':');return p.length===2?(+p[0]*60+ +p[1]):null}
 function ccForDept(dept){return ccList().filter(function(c){return (c.depts||[]).indexOf(dept)>=0})}
 function compOfDept(dept){var l=ccForDept(dept);if(!l.length)return '';var c=l[0].company;for(var i=1;i<l.length;i++){if(l[i].company!==c)return 'both'}return c}
-function curIss(sup){try{var e=document.getElementById('egIssSel2');if(e&&e.value)return String(e.value);var o=document.getElementById('egIssSel');if(o&&o.value)return String(o.value)}catch(x){}return (cfgX(sup)||{}).iss}
+function curIss(sup){try{var o=document.getElementById('egIssSel');if(o&&o.value)return String(o.value);var e=document.getElementById('egIssSel2');if(e&&e.value)return String(e.value)}catch(x){}return (cfgX(sup)||{}).iss}
 function ccLabel(dept){var l=ccForDept(dept);return l.length?l.map(function(c){return c.code+' '+c.name+' '+c.pct+'%'}).join(' · '):'— غير محدد'}
 function money(n){var v=+n||0;return v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function dm(iso){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||''));return m?(m[3]+'/'+m[2]+'/'+m[1]):String(iso||'')}
@@ -5242,11 +5242,12 @@ function buildBox(){
    +'<span id="egSiLbl" style="font-size:13px;font-weight:600">نسبة التأمينات %</span><input type="number" id="egSiVal" min="0" step="0.01" style="width:110px;height:34px;margin:0">'
    +'<span style="font-size:13px;font-weight:600">ضريبة %</span><input type="number" id="egTaxP" min="0" max="100" step="0.0001" style="width:90px;height:34px;margin:0">'
    +'<label style="display:flex;gap:7px;align-items:center;font-size:13px;font-weight:600;margin:0"><input type="checkbox" id="egCitOn2" style="width:16px;height:16px;margin:0"> خصم الأرباح التجارية والصناعية (1%)</label>'
-   +'<span style="font-size:13px;font-weight:600">الشركة المُصدرة</span><select id="egIssSel2" style="width:150px;height:34px;margin:0"><option>ايكون للمشروعات</option><option>ايكون بانلز</option></select>'
+   +''
    +'<span id="egRateHint" style="font-size:11.5px;color:#5b6b7c"></span>';
   host.parentNode.insertBefore(b,host.nextSibling);
   ['egCommP','egTaxP','egSiMode','egSiVal','egCitOn2','egIssSel2'].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener('change',saveBox)});
   var _is2=document.getElementById('egIssSel2');if(_is2)_is2.addEventListener('change',function(){try{renderInv()}catch(e){}});
+  var _is1=document.getElementById('egIssSel');if(_is1&&!_is1.__egBound){_is1.__egBound=1;_is1.addEventListener('change',function(){try{var t=document.getElementById('egIssSel2');if(t)t.value=_is1.value;renderInv()}catch(e){}});}
   sel.addEventListener('change',paintBox);
   paintBox();
 }

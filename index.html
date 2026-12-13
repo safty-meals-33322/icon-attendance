@@ -9,7 +9,7 @@ function ICU(){return (typeof EGM!=='undefined'&&EGM)?'EGP':'SAR'}
 function ICUN(){return (typeof EGM!=='undefined'&&EGM)?'Egyptian Pound':'Saudi Riyal'}
 function egCitPct(){var v=(typeof S!=='undefined'&&S.cfg)?+S.cfg.cit:NaN;return (isFinite(v)&&v>=0)?v:1}
 var EGS=null;function egSupStore(){try{if(typeof S!=='undefined'&&S.cfg){if(!S.cfg.egSup)S.cfg.egSup={};return S.cfg.egSup}}catch(e){}if(!EGS)EGS={};return EGS}
-function egSupCfg(n){var m=egSupStore(),o=m[String(n||'')]||{};return{cit:!!o.cit,si:Math.max(0,+o.si||0),siMode:'add',iss:o.iss==='ايكون بانلز'?'ايكون بانلز':'ايكون للمشروعات'}}
+function egSupCfg(n){var m=egSupStore(),o=m[String(n||'')]||{};return{cit:!!o.cit,si:Math.max(0,+o.si||0),siMode:'add',iss:(String(o.iss||'').indexOf('بانلز')>=0?'ايكون بانلز':'ايكون للمشروعات')}}
 function egIssF(){try{return localStorage.getItem('eg_issf')||''}catch(e){return ''}}
 function egIssOk(e){var f=egIssF();if(!f)return true;if(typeof COID==='undefined'||COID!=='eg')return true;return egSupCfg(e&&e.sup?String(e.sup).trim():'').iss===f}
 </script>
@@ -5185,14 +5185,14 @@ function cfgX(n){
   if(o.siVal!=null){val=+o.siVal||0;mode=(o.siMode==='fixed')?'fixed':'rate'}
   else if(+o.si>0){val=+o.si;mode='fixed'}
   else {val=dR.ins;mode='rate'}
-  return {cit:!!o.cit,iss:(o.iss==='ايكون بانلز')?'ايكون بانلز':'ايكون للمشروعات',
+  return {cit:!!o.cit,iss:(String(o.iss||'').indexOf('بانلز')>=0?'ايكون بانلز':'ايكون للمشروعات'),
           comm:(o.comm==null?dR.comm:+o.comm||0),tax:(o.tax==null?dR.tax:+o.tax||0),siMode:mode,siVal:val};
 }
 function setX(n,o){
   if(!n)return;
   var m=store();
   m[n]={cit:!!o.cit,comm:+o.comm||0,tax:+o.tax||0,siMode:(o.siMode==='fixed'?'fixed':'rate'),siVal:+o.siVal||0,
-        si:(o.siMode==='fixed'?(+o.siVal||0):0),iss:(o.iss==='ايكون بانلز')?'ايكون بانلز':'ايكون للمشروعات'};
+        si:(o.siMode==='fixed'?(+o.siVal||0):0),iss:(String(o.iss||'').indexOf('بانلز')>=0?'ايكون بانلز':'ايكون للمشروعات')};
   try{if(typeof S!=='undefined'&&S.cfg&&typeof needDb==='function'&&needDb()&&typeof DB!=='undefined')safe(function(){return DB.doc('settings/main').set(Object.assign({},S.cfg,{egSup:m}))})}catch(e){}
   try{renderInv()}catch(e){}
   return m[n];

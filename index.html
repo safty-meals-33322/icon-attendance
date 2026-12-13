@@ -97,7 +97,7 @@ function egIssOk(e){var f=egIssF();if(!f)return true;if(typeof COID==='undefined
 #p-dash .warn{color:#b42318;font-weight:800}
 @media(max-width:900px){#p-dash .dhk{grid-template-columns:repeat(2,1fr)}#p-dash .dhg{grid-template-columns:1fr}}
 @media(max-width:640px){#p-dash table,#p-dash thead,#p-dash tbody,#p-dash tr,#p-dash td{display:block}#p-dash thead{display:none}#p-dash tbody tr{border:1px solid #dbe3ef;border-radius:10px;margin-bottom:7px;padding:8px;background:#fff}#p-dash td{border:0;display:flex;justify-content:space-between;padding:2px 0}#p-dash td::before{content:attr(data-l);color:#6b7a8d;font-size:10.5px;font-weight:700}}
-</style><style id="egMealsHide">html.egm #iMealsF{display:none!important}</style></head><body class="locked">
+</style><style id="egMealsHide">html.egm #iMealsF{display:none!important}</style><style id="egHideSauSet">html.egd #sBrRow,html.egd #sSauXRow{display:none!important}</style></head><body class="locked">
 <title>ICON KSA</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
@@ -724,8 +724,8 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
           <div class="muted" style="font-size:12.5px">العمالة الخارجية تُحسب من أول بصمة لآخر بصمة بدون إضافي. الإعدادات هنا للمعينين فقط.</div>
         </div>
 
-        <div class="row" style="margin-top:10px"><div class="field" style="flex:1 1 100%"><label>البصمة مفعلة لكل فرع</label><div style="display:flex;gap:18px;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink)"><input type="checkbox" id="sBrTabuk"> تبوك</label><label style="display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink)"><input type="checkbox" id="sBrRiyadh"> الرياض</label></div><div class="muted" style="font-size:12px;margin-top:4px">الفرع اللي البصمة فيه مقفولة مش بيتحسب غياب: بيظهر في العدد بس.</div></div></div>
-        <div class="row" style="margin-top:10px"><div class="field" style="flex:1 1 100%"><label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);cursor:pointer"><input type="checkbox" id="sSauX"> استبعاد السعوديين من الحضور والغياب</label><div class="muted" style="font-size:12px;margin-top:4px">لما يكون مفعّل: الموظف السعودي مش بيتحسب حاضر ولا غايب، وبيخرج من أصل العدد. اقفل الاختيار لو عايزهم يرجعوا.</div></div></div>
+        <div class="row" id="sBrRow" style="margin-top:10px"><div class="field" style="flex:1 1 100%"><label>البصمة مفعلة لكل فرع</label><div style="display:flex;gap:18px;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink)"><input type="checkbox" id="sBrTabuk"> تبوك</label><label style="display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink)"><input type="checkbox" id="sBrRiyadh"> الرياض</label></div><div class="muted" style="font-size:12px;margin-top:4px">الفرع اللي البصمة فيه مقفولة مش بيتحسب غياب: بيظهر في العدد بس.</div></div></div>
+        <div class="row" id="sSauXRow" style="margin-top:10px"><div class="field" style="flex:1 1 100%"><label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);cursor:pointer"><input type="checkbox" id="sSauX"> استبعاد السعوديين من الحضور والغياب</label><div class="muted" style="font-size:12px;margin-top:4px">لما يكون مفعّل: الموظف السعودي مش بيتحسب حاضر ولا غايب، وبيخرج من أصل العدد. اقفل الاختيار لو عايزهم يرجعوا.</div></div></div>
         <button class="btn primary" id="sSave">حفظ الإعدادات</button>
       </div>
     </div>

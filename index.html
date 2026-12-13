@@ -5174,7 +5174,8 @@ function ccList(){return invSet().cc||CC_DEF}
 function schedFor(iss){var o=invSet();return (String(iss||'').indexOf('بانلز')>=0)?o.sched.panels:o.sched.projects}
 function toMin(t){var p=String(t||'').split(':');return p.length===2?(+p[0]*60+ +p[1]):null}
 function ccForDept(dept){return ccList().filter(function(c){return (c.depts||[]).indexOf(dept)>=0})}
-function ccLabel(dept){var l=ccForDept(dept);return l.length?l.map(function(c){return c.code+' '+c.name+' '+c.pct+'%'}).join(' · '):'—'}
+function compOfDept(dept){var l=ccForDept(dept);if(!l.length)return '';var c=l[0].company;for(var i=1;i<l.length;i++){if(l[i].company!==c)return 'both'}return c}
+function ccLabel(dept){var l=ccForDept(dept);return l.length?l.map(function(c){return c.code+' '+c.name+' '+c.pct+'%'}).join(' · '):'— غير محدد'}
 function money(n){var v=+n||0;return v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function dm(iso){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||''));return m?(m[3]+'/'+m[2]+'/'+m[1]):String(iso||'')}
 function store(){try{if(typeof S!=='undefined'&&S.cfg){S.cfg.egSup=S.cfg.egSup||{};return S.cfg.egSup}}catch(e){}return {}}
@@ -5311,6 +5312,7 @@ function egWorkerRows(sup,f,t){
     }
     d.setDate(d.getDate()+1);n++;
   }
+  var _tgt=(String(cfgX(sup).iss||'').indexOf('بانلز')>=0)?'panels':'projects';
   return Object.keys(acc).map(function(k){
     var o=acc[k],e=o.e,dr=+e.drate||0,nr=+e.nrate||0,days=0,nh=0;
     Object.keys(o._ins||{}).forEach(function(ds){
@@ -5330,8 +5332,8 @@ function egWorkerRows(sup,f,t){
     var shiftMin=(s0!=null&&s1!=null&&s1>s0)?(s1-s0):480;
     var dedMin=lateMin+earlyMin;
     var dedAmt=Math.round(dedMin*(dr/shiftMin)*(+_set.lateFactor||0)*100)/100;
-    return {code:String(e.code),name:e.name,job:e.job||'—',dept:e.dept||'—',drate:dr,days:days,dayAmt:dayAmt,nh:nh,namt:namt,lateMin:lateMin,earlyMin:earlyMin,dedMin:dedMin,dedAmt:dedAmt,total:Math.round((dayAmt+namt-dedAmt)*100)/100};
-  });
+    return {code:String(e.code),name:e.name,job:e.job||'—',dept:e.dept||'—',drate:dr,days:days,dayAmt:dayAmt,nh:nh,namt:namt,lateMin:lateMin,earlyMin:earlyMin,dedMin:dedMin,dedAmt:dedAmt,total:Math.round((dayAmt+namt-dedAmt)*100)/100,cmp:compOfDept(e.dept||'—')};
+  }).filter(function(r){return !r.cmp||r.cmp==='both'||r.cmp===_tgt});
 }
 
 /* ---------- the statement layout (Arabic RTL, print clean, 2 pages) ---------- */

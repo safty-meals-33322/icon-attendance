@@ -1,5 +1,5 @@
 /* ICON attendance — service worker (network-first for the app, cache as fallback) */
-const VERSION = 'p2346paste';
+const VERSION = 'p2347lay';
 const CACHE = 'icon-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './i-entry.png', './i-approval.png', './i-assign.png', './i-sites.png'];
 

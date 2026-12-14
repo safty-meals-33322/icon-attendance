@@ -1,5 +1,5 @@
 /* ICON attendance — service worker (network-first for the app, cache as fallback) */
-const VERSION = 'p2337sup2';
+const VERSION = 'p2337sup3';
 const CACHE = 'icon-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './i-entry.png', './i-approval.png', './i-assign.png', './i-sites.png'];
 
@@ -24,7 +24,7 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== self.location.origin) return;            /* never touch Supabase or other hosts */
   if (req.mode === 'navigate' || req.destination === 'document') {
     e.respondWith(
-      fetch(req).then(function (r) {
+      fetch(req, { cache: 'no-store' }).then(function (r) {
         const cp = r.clone();
         caches.open(CACHE).then(function (c) { c.put('./index.html', cp); });
         return r;

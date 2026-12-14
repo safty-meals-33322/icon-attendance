@@ -12110,7 +12110,7 @@ setInterval(sync,2000);})();</script>
     var el=document.getElementById('auOv');
     if(!el){el=document.createElement('div');el.id='auOv';el.style.cssText='position:fixed;inset:0;background:rgba(15,28,43,.55);z-index:9999;overflow:auto;padding:18px';document.body.appendChild(el)}
     el.style.display='block';
-    el.innerHTML='<div style="background:#fff;border-radius:14px;max-width:1150px;margin:0 auto;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:16px">سجل التعديلات</b><button class="btn" id="auX">إغلاق</button></div><div id="auBody" style="max-height:70vh;overflow:auto"><div class="muted">جاري التحميل…</div></div></div>';
+    el.innerHTML='<div style="background:#fff;border-radius:14px;max-width:1150px;margin:0 auto;padding:14px"><style id="auCss">#auBody table{min-width:0!important;width:100%;table-layout:fixed}#auBody th,#auBody td{white-space:normal!important;word-break:break-word;font-size:12px;padding:7px 8px;vertical-align:top}#auBody th:nth-child(1),#auBody td:nth-child(1){width:112px}#auBody th:nth-child(2),#auBody td:nth-child(2){width:74px}#auBody th:nth-child(3),#auBody td:nth-child(3){width:118px}#auBody th:nth-child(4),#auBody td:nth-child(4){width:58px}#auBody th:nth-child(6),#auBody td:nth-child(6){width:150px}#auBody td:nth-child(5){line-height:1.5}#auBody .auCh{font-weight:600;color:#0c4470}#auBody .auAr{color:#8a97a8}</style><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:16px">سجل التعديلات</b><button class="btn" id="auX">إغلاق</button></div><div id="auBody" style="max-height:70vh;overflow:auto"><div class="muted">جاري التحميل…</div></div></div>';
     document.getElementById('auX').onclick=function(){el.style.display='none'};
     try{
       api('att_audit_list',{p_token:token(),p_limit:300}).then(function(r){
@@ -12119,7 +12119,25 @@ setInterval(sync,2000);})();</script>
         var rows=r.rows||[];
         var acts={};rows.forEach(function(x){acts[x.action]=(acts[x.action]||0)+1});
         var opts='<option value="">كل العمليات ('+rows.length+')</option>'+Object.keys(acts).sort().map(function(a){return '<option value="'+esc2(a)+'">'+esc2(a)+' ('+acts[a]+')</option>'}).join('');
-        b.innerHTML='<div style="margin-bottom:8px"><select id="auF" style="border:1px solid #cfdae5;border-radius:9px;padding:7px 10px;font-size:13px">'+opts+'</select></div><div class="tablebox"><table><thead><tr><th>التاريخ</th><th>المستخدم</th><th>العملية</th><th>المرجع</th><th>التغيير (قبل → بعد)</th><th>تفاصيل</th></tr></thead><tbody>'+(rows.length?rows.map(function(x){return '<tr><td>'+esc2(fmt(x.at))+'</td><td>'+esc2(x.actor||'')+'</td><td>'+esc2(x.action||'')+'</td><td>'+esc2(x.ref||'')+'</td><td>'+esc2((function(){var ch=x.changes||{},ks=Object.keys(ch);if(!ks.length)return '—';var f=function(v){return v==null?'—':String(typeof v==='object'?JSON.stringify(v):v).slice(0,22)};var t=ks.slice(0,3).map(function(k){return k+': '+f(ch[k].old)+' → '+f(ch[k].new)}).join(' · ');return t+(ks.length>3?' (+'+(ks.length-3)+')':'')})())+'</td><td>'+esc2(x.detail?String(x.detail).slice(0,90):'—')+'</td></tr>'}).join(''):'<tr><td colspan="6" class="empty">لا توجد سجلات.</td></tr>')+'</tbody></table></div><div class="muted" style="margin-top:8px;font-size:12.5px">آخر '+rows.length+' عملية · من جدول att_audit</div>';
+        b.innerHTML='<div style="margin-bottom:8px"><select id="auF" style="border:1px solid #cfdae5;border-radius:9px;padding:7px 10px;font-size:13px">'+opts+'</select></div><div class="tablebox"><table><colgroup><col style="width:112px"><col style="width:74px"><col style="width:118px"><col style="width:58px"><col><col style="width:150px"></colgroup><thead><tr><th>التاريخ</th><th>المستخدم</th><th>العملية</th><th>المرجع</th><th>التغيير (قبل / بعد)</th><th>تفاصيل</th></tr></thead><tbody>'+(rows.length?rows.map(function(x){return '<tr><td>'+esc2(fmt(x.at))+'</td><td>'+esc2(x.actor||'')+'</td><td>'+esc2(x.action||'')+'</td><td>'+esc2(x.ref||'')+'</td><td>'+esc2((function(){
+  var ch=x.changes||{},ks=Object.keys(ch);if(!ks.length)return '—';
+  var isO=function(v){return v&&typeof v==='object'};
+  var fv=function(v){if(v===undefined||v===null||v==='')return '—';if(isO(v))return JSON.stringify(v);var t=String(v);return t.length>44?t.slice(0,44)+'…':t};
+  var out=[];
+  var walk=function(a,b,pfx){
+    if(out.length>=4)return;
+    if(isO(a)&&isO(b)&&!Array.isArray(a)&&!Array.isArray(b)){
+      var seen={};Object.keys(a).forEach(function(k){seen[k]=1});Object.keys(b).forEach(function(k){seen[k]=1});
+      Object.keys(seen).forEach(function(k){if(out.length>=4)return;if(JSON.stringify(a[k])===JSON.stringify(b[k]))return;walk(a[k],b[k],pfx?pfx+'.'+k:k)});
+      return;
+    }
+    if(JSON.stringify(a)===JSON.stringify(b))return;
+    out.push((pfx||'—')+': من '+fv(a)+' إلى '+fv(b));
+  };
+  ks.forEach(function(k){walk(ch[k].old,ch[k].new,k)});
+  if(!out.length)return '—';
+  return out.join(' · ')+(out.length>=4?' (+)':'');
+})())+'</td><td>'+esc2(x.detail?String(x.detail).slice(0,90):'—')+'</td></tr>'}).join(''):'<tr><td colspan="6" class="empty">لا توجد سجلات.</td></tr>')+'</tbody></table></div><div class="muted" style="margin-top:8px;font-size:12.5px">آخر '+rows.length+' عملية · من جدول att_audit</div>';
         var f=document.getElementById('auF');
         if(f)f.onchange=function(){var v=this.value,trs=b.querySelectorAll('tbody tr');for(var i=0;i<trs.length;i++){var td=trs[i].cells[2];trs[i].style.display=(!v||(td&&td.textContent.trim()===v))?'':'none'}};
       }).catch(function(e){var b=document.getElementById('auBody');if(b)b.innerHTML='<div class="muted">تعذر تحميل السجل: '+esc2(String(e&&e.message||e))+'</div>'});

@@ -12542,6 +12542,9 @@ setInterval(ensure,5000);
       '.hln .openb{color:#b45309;font-weight:700}',
       '.opnb{color:#b45309}',
       'body.sup [data-tab="exec"],body.sup [data-tab="ext"],body.sup [data-tab="slip"],body.sup #slipNavBtn,body.sup.viewer [data-tab="inv"],body.sup.viewer [data-tab="invlog"],body.sup #lvBox,body.sup #p-events>.card:first-child{display:none!important}',
+      '.saInst{position:fixed;bottom:14px;left:14px;z-index:8600;background:#0f2f4f;color:#fff;border:0;border-radius:999px;padding:11px 16px;font-family:inherit;font-size:13.5px;font-weight:800;box-shadow:0 8px 20px rgba(15,47,79,.32);display:inline-flex;align-items:center;gap:8px;cursor:pointer}',
+      '.saInst[hidden]{display:none!important}',
+      '.saInst svg{width:16px;height:16px;flex:0 0 16px}',
       'body.sup #wrap,body.sup #saFab,body.sup #saBarTop,body.sup #saAlert,body.sup #saSheet{display:none!important}',
       'body.sup #saHome [data-close]{display:none!important}',
       'body.sup #dPdf,body.sup #dCopy,body.sup #exPdf,body.sup #exXls,body.sup #exWa,body.sup #exMail,body.sup #exPres,body.sup #mXls,body.sup #mCopy,body.sup #egXls,body.sup #egMonth,body.sup #iXls{display:none!important}',
@@ -12795,6 +12798,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
           +'<div class="acts"><button type="button" class="ok" id="saDueSave">حفظ إعداد المواقع</button></div></div>';
         el.innerHTML=html;el.hidden=false;
         var cl=$('[data-close]',el);if(cl)cl.onclick=function(){el.hidden=true};
+        var hi=$('#saHubInst',el);if(hi)hi.onclick=function(){doInstall()};
         var so=$('#saSupOut',el);if(so)so.onclick=function(){try{window.IK.logout()}catch(e){}setTimeout(function(){location.reload()},200)};
         $$('[data-myloc]',el).forEach(function(b){b.onclick=function(){
           var nm=b.getAttribute('data-myloc');b.disabled=true;b.textContent='جاري القراءة...';
@@ -12925,7 +12929,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       return loadCfg(c.db).then(function(){
         var el=ov('saHome'),r=role(),site=window.__supSite()||'',pend=pendingCount();
         var sites=siteList(c),noSup=sites.filter(function(x){return !(((CFG.sites||{})[x.name]||{}).sup)});
-        el.innerHTML='<div class="saHd"><b>حضور المواقع</b><span class="sp"></span>'+(r==='supervisor'?'<button type="button" class="x" id="saSupOut">خروج</button> ':'')+'<button type="button" class="x" data-close="1">إغلاق</button></div>'
+        el.innerHTML='<div class="saHd"><b>حضور المواقع</b><span class="sp"></span><button type="button" class="x" id="saHubInst">تثبيت التطبيق</button> '+(r==='supervisor'?'<button type="button" class="x" id="saSupOut">خروج</button> ':'')+'<button type="button" class="x" data-close="1">إغلاق</button></div>'
           +'<div class="saHome">'
           +(r==='supervisor'
             ?'<button type="button" class="big green" id="saH1"><img class="i3" src="i-entry.png" alt=""><span class="tx">تسجيل حضور موقع'+(site?'<small>'+esc(site)+'</small>':'')+'</span></button>'
@@ -12938,6 +12942,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
           +'</div>';
         el.hidden=false;
         var cl=$('[data-close]',el);if(cl)cl.onclick=function(){el.hidden=true};
+        var hi=$('#saHubInst',el);if(hi)hi.onclick=function(){doInstall()};
         var so=$('#saSupOut',el);if(so)so.onclick=function(){try{window.IK.logout()}catch(e){}setTimeout(function(){location.reload()},200)};
         var h1=$('#saH1',el);if(h1)h1.onclick=function(){
           el.hidden=true;
@@ -13125,6 +13130,42 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       if(!h||h.hidden)openHome();
     }catch(e){}
   }
+  /* ---------- install (PWA) ---------- */
+  var IP=null,IPDONE=false;
+  try{
+    window.addEventListener('beforeinstallprompt',function(e){try{e.preventDefault()}catch(_){}IP=e;try{updInst()}catch(_){}});
+    window.addEventListener('appinstalled',function(){IP=null;IPDONE=true;try{updInst()}catch(_){}});
+  }catch(e){}
+  function isStandalone(){try{return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true}catch(e){return false}}
+  function buildInst(){
+    var b=document.getElementById('saInstBtn');
+    if(!b){b=document.createElement('button');b.type='button';b.id='saInstBtn';document.body.appendChild(b)}
+    b.className='saInst';
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg><span>تثبيت التطبيق</span>';
+    b.onclick=function(){doInstall()};
+    return b;
+  }
+  function updInst(){
+    var hide=isStandalone()||IPDONE;
+    var b=buildInst();b.hidden=hide;
+    var hb=document.getElementById('saHubInst');if(hb)hb.hidden=hide;
+  }
+  function doInstall(){
+    if(IP){var p=IP;IP=null;try{p.prompt()}catch(e){}try{p.userChoice.then(function(){updInst()})}catch(e){}return}
+    helpInst();
+  }
+  function helpInst(){
+    var el=ov('saInstHelp'),ua=navigator.userAgent||'';
+    var ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&('ontouchend' in document));
+    var txt=ios
+      ?'التثبيت على الآيفون: افتح الرابط في سفاري، اضغط زر المشاركة (المربع اللي فيه سهم لفوق)، وبعدين «إضافة إلى الشاشة الرئيسية».'
+      :'التثبيت على أندرويد: افتح الرابط في كروم نفسه (مش من جوه تطبيق تاني زي فيسبوك أو واتساب)، اضغط ⋮ فوق على اليمين، وبعدين «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+    el.innerHTML='<div class="saHd"><b>تثبيت التطبيق</b><span class="sp"></span><button type="button" class="x" data-close="1">إغلاق</button></div>'
+      +'<div class="saCard" style="margin:14px;padding:14px;line-height:1.95;font-size:14px;background:#fff;border-radius:12px;border:1px solid #dbe4ef">'+esc(txt)
+      +'<div style="margin-top:12px;font-size:12.5px;color:#5b7086;word-break:break-all">'+esc(location.href)+'</div></div>';
+    el.hidden=false;
+    var c=el.querySelector('[data-close]');if(c)c.onclick=function(){el.hidden=true};
+  }
   function boot(){
     try{css()}catch(e){}
     setInterval(function(){
@@ -13135,6 +13176,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       try{mountAlert()}catch(e){}
       try{supHideMoney()}catch(e){}
       try{supLock()}catch(e){}
+      try{updInst()}catch(e){}
     },1800);
     document.addEventListener('click',function(ev){
       setTimeout(function(){try{menuItems()}catch(e){}},300);

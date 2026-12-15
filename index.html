@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2459sup";
+ var VER="p2458sup";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -14374,11 +14374,11 @@ setInterval(ensure,5000);
   function hadjOf(c,code,date){return (c.hadj||[]).filter(function(h){return String(h.code)===String(code)&&String(h.date)===String(date)})[0]||null}
 
   /* ---------- config (due time per site) ---------- */
-  var CFG={on:true,due:{},sites:{}};
+  var CFG={on:true,due:{},sites:{},self:{}};
   function loadCfg(db){
     return db.doc('settings/supatt').get().then(function(d){
       var v=(d&&d.exists&&d.data)?d.data():null;
-      if(v&&typeof v==='object')CFG={on:v.on!==false,due:v.due||{},sites:v.sites||{},defS:CFG.defS,defE:CFG.defE};
+      if(v&&typeof v==='object')CFG={on:v.on!==false,due:v.due||{},sites:v.sites||{},self:v.self||{},defS:CFG.defS,defE:CFG.defE};
       return appShift(db).then(function(){return CFG});
     }).catch(function(){return CFG});
   }
@@ -14660,7 +14660,6 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     return Math.round((b-a)/6)/10;
   }
   function openEntry(site){
-    if(role()==='supervisor'&&!(site||window.__supSite())){alert('حسابك مش مربوط بموقع. كلّم الإدارة تربطه بموقعك الأول.');return}
     css();
     loadCtx(true).then(function(c){
       E.site=site||window.__supSite()||'';E.date=today();E.rows={};
@@ -14669,7 +14668,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
   }
   function renderEntry(c){
     var el=ov('saEntry'),site=E.site;
-    var mine=empsOf(c,site),nop=[],list=mine;
+    var mine=empsOf(c,site),nop=[],list=mine;var selfCode=(role()==='supervisor'&&CFG.self&&CFG.self[me()])?String(CFG.self[me()]):'';if(selfCode&&!list.some(function(x){return String(x.code)===selfCode})){var _se=(c.emps||[]).filter(function(x){return String(x.code)===selfCode})[0];if(_se)list=[_se].concat(list)}
     var sh=shiftOf(site);
     list.forEach(function(e){
       if(E.rows[e.code])return;
@@ -14698,7 +14697,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
         btns='<div class="hln abn">غياب — بدون أوقات</div>';
       }
       return '<div class="saR'+(r.p?'':' ab')+'" data-c="'+esc(e.code)+'">'
-        +'<div class="nm"><b>'+esc(e.name)+'</b><small>'+esc(e.code)+(e.job?' · '+esc(e.job):'')+(noPj?' · بدون مشروع':'')+(locked?' · <span class="lock">معتمد مسبقاً</span>':'')+'</small>'+btns+'</div>'
+        +'<div class="nm"><b>'+esc(e.name)+'</b><small>'+esc(e.code)+(e.job?' · '+esc(e.job):'')+(noPj?' · بدون مشروع':'')+((selfCode&&String(e.code)===selfCode)?' · <span class="lock" style="color:#0f766e">أنا (المشرف)</span>':'')+(locked?' · <span class="lock">معتمد مسبقاً</span>':'')+'</small>'+btns+'</div>'
         +'<div class="saT"><button type="button" data-p="1" class="'+(r.p?'onP':'')+'">حضور</button><button type="button" data-p="0" class="'+(r.p?'':'onA')+'">غياب</button></div>'
         +'</div>';
     }
@@ -14760,7 +14759,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
           return db.collection('hadj').doc(String(e.code)+'_'+date).set({
             code:String(e.code),date:date,mins:_mins,abs:r.p?0:1,open:_open,
             tin:r.p?(r.tin||''):'',tout:r.p?(r.tout||''):'',
-            status:'pending',src:'sup',site:site,noProj:pjOf(e)?0:1,by:me(),at:at,batch:batch,loc:loc,geo:geo
+            status:'pending',src:'sup',site:site,noProj:pjOf(e)?0:1,by:me(),at:at,batch:batch,loc:loc,geo:geo,self:((role()==='supervisor'&&CFG.self&&String(CFG.self[me()]||'')===String(e.code))?1:0)
           }).then(function(){n++});
         });
       });
@@ -14800,6 +14799,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     return out;
   }
   function openAppr(){
+    if(role()!=='admin'){alert('الاعتماد للإدارة بس.');return}
     css();
     loadCtx(true).then(function(c){
       return loadCfg(c.db).then(function(cfg){
@@ -14822,7 +14822,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
             +'الموقع المسجل: '+(lt.url?'<a href="'+esc(lt.url)+'" target="_blank" rel="noopener">'+esc(lt.t)+'</a>':'<b style="color:#b31e2b">'+esc(lt.t)+'</b>')
             +(lt.bad?' <span class="saPill w">قراءة غير موثوقة</span>':' <span class="saPill g">قراءة جيدة</span>')+'</div>'
             +'<details class="saDtl" open><summary>الغياب ('+a.length+')</summary><ul>'+(a.length?a.map(function(x){return '<li>'+esc(x.code)+'</li>'}).join(''):'<li>لا أحد</li>')+'</ul></details>'
-            +'<details class="saDtl"><summary>الحضور ('+p.length+')</summary><ul>'+p.map(function(x){return '<li>'+esc(x.code)+' — '+(x.tin?(esc(x.tin)+(x.tout?' إلى '+esc(x.tout):' <b class="opnb">مفتوح</b>')):'—')+' · '+((Math.round((+x.mins||0)/6)/10)+' س')+'</li>'}).join('')+'</ul></details>'
+            +'<details class="saDtl"><summary>الحضور ('+p.length+')</summary><ul>'+p.map(function(x){return '<li>'+esc(x.code)+(x.self?' <span class="saPill g">المشرف نفسه</span>':'')+' — '+(x.tin?(esc(x.tin)+(x.tout?' إلى '+esc(x.tout):' <b class="opnb">مفتوح</b>')):'—')+' · '+((Math.round((+x.mins||0)/6)/10)+' س')+'</li>'}).join('')+'</ul></details>'
             +'<div class="acts"><button type="button" class="ok" data-do="1">اعتماد</button><button type="button" class="no" data-do="0">رفض</button></div></div>';
         }).join('');
         html+='<div class="saCard"><h4>إعداد المواقع</h4><div class="meta">موعد التسليم + موقع الموقع ونطاقه. لو المشرف ما سلّمش قبل الموعد، التنبيه يظهر لأحمد في «تنبيهات اليوم».</div>'
@@ -14983,7 +14983,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     var c=el.querySelector('#saShClose');if(c)c.onclick=function(){el.hidden=true};
     var e1=el.querySelector('#saShEntry');if(e1)e1.onclick=function(){
       el.hidden=true;
-      if(r==='supervisor'){if(!site){alert('حسابك مش مربوط بموقع. كلّم الإدارة تربطه بموقعك الأول.');return}openEntry(site)}
+      if(r==='supervisor')openEntry(site);
       else loadCtx(true).then(function(c2){
         var ss=siteList(c2);
         if(!ss.length){alert('لا توجد مشاريع مسجلة على الموظفين.');return}
@@ -15037,11 +15037,13 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     var us=(function(){try{var a=(window.__authUsers&&window.__authUsers())||[];if(a&&a.length)return a}catch(e){}return (c.users||[])})();
     var sups=us.filter(function(u){return u&&u.role==='supervisor'});
     function siteOf(name){var hit='';Object.keys(CFG.sites||{}).forEach(function(k){if(String(((CFG.sites||{})[k]||{}).sup||'')===String(name))hit=k});return hit}
+    var empOpts=function(sel){return '<option value="">— مش موظف —</option>'+(c.emps||[]).filter(function(e){return e.active!==false}).sort(function(a,b){return String(a.name).localeCompare(String(b.name),'ar')}).map(function(e){return '<option value="'+esc(e.code)+'"'+(String(sel||'')===String(e.code)?' selected':'')+'>'+esc(e.name)+' ('+esc(e.code)+')</option>'}).join('')};
     el.innerHTML='<div class="saHd"><b>المشرفون</b><span class="sp"></span><button type="button" class="x" data-close="1">إغلاق</button></div>'
       +'<div class="saStep">كل مشرف بيدخل باسمه والباسورد ويشوف موقعه بس:</div>'
       +'<div class="saLst">'+(sups.length?sups.map(function(u){
           var site=siteOf(u.u)||(u.scope_val||'');
           return '<div class="saSiteRow saSupRow"><div class="nm"><b>'+esc(u.u)+'</b><small>'+(site?('موقع: '+esc(site)):'<span style="color:#b31e2b">لسه مش مربوط بموقع</span>')+'</small></div>'
+            +'<select class="saSelfSel" data-self="'+esc(u.u)+'" title="ملف الموظف اللي بيتسجل بيه حضوره">'+empOpts((CFG.self||{})[u.u])+'</select>'
             +'<input type="text" class="saPw" data-pw="'+esc(u.u)+'" placeholder="باسورد جديد" autocomplete="new-password">'
             +'<button type="button" class="saMapBtn" data-pwset="'+esc(u.u)+'">حفظ الباسورد</button></div>';
         }).join(''):'<div class="saEmpty">مفيش مشرفين لسه.</div>')+'</div>'
@@ -15053,6 +15055,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       +'<div class="saMore">بعد الإنشاء، اربط المشرف بموقعه من شاشة «المواقع» (اختر المشرف جنب الموقع واحفظ).</div>';
     el.hidden=false;
     var cl=$('[data-close]',el);if(cl)cl.onclick=function(){el.hidden=true};
+    $$('[data-self]',el).forEach(function(s){s.onchange=function(){var nm=s.getAttribute('data-self');CFG.self=CFG.self||{};if(s.value)CFG.self[nm]=String(s.value);else delete CFG.self[nm];saveCfg(c.db,CFG).then(function(){toast('تم ربط حضور المشرف')}).catch(function(e){alert('تعذر الحفظ: '+((e&&e.message)||e))})}});
     $$('[data-pwset]',el).forEach(function(b){b.onclick=function(){
       var nm=b.getAttribute('data-pwset'),inp=$('[data-pw="'+nm+'"]',el),v=inp?String(inp.value||''):'';
       if(v.length<6){alert('الباسورد 6 أحرف على الأقل');return}
@@ -15197,7 +15200,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
         var so=$('#saSupOut',el);if(so)so.onclick=function(){try{window.IK.logout()}catch(e){}setTimeout(function(){location.reload()},200)};
         var h1=$('#saH1',el);if(h1)h1.onclick=function(){
           el.hidden=true;
-          if(r==='supervisor'){if(!site){alert('حسابك مش مربوط بموقع. كلّم الإدارة تربطه بموقعك الأول.');return}openEntry(site)}
+          if(r==='supervisor')openEntry(site);
           else{if(!sites.length){alert('لا توجد مشاريع مسجلة.');return}
             sitePicker(el,sites,openHome)}
         };

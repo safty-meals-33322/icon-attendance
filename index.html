@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2470log";
+ var VER="p2471sup";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -3778,6 +3778,7 @@ function refreshTabs(){
   document.querySelectorAll('#tabs button[data-grp]').forEach(b=>b.setAttribute('aria-selected',String(!!cg&&b.dataset.grp===cg[0])));
 }
 function setTab(t){
+  try{if(document.body.classList.contains('sup')&&t!=='__hub'){window.__supHome&&window.__supHome();return}}catch(e){}
   S.tab=t;
   $$('#tabs button[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
   $$('.panel').forEach(p=>{p.hidden=p.id!=='p-'+t});
@@ -13822,6 +13823,11 @@ html:not([data-theme="dark"]) #p-inv #iPrev table td{border-bottom:1px solid #ee
 #p-invlog td.acts .btn:first-child{margin-inline-start:0}
 @media(max-width:1250px){#p-invlog td.who .nm{max-width:120px}#p-invlog thead th,#p-invlog tbody td{padding:7px 4px}}
 </style>
+<style id="supOnlyCss">
+body.sup #tabs,body.sup #subTabs,body.sup #coSwitch,body.sup #brandLogos,body.sup #saFab,body.sup #saBarTop,body.sup #wrap{display:none!important}
+body.sup .panel{display:none!important}
+body.sup #p-daily,body.sup #p-emps,body.sup #p-setup,body.sup #p-inv,body.sup #p-invlog,body.sup #p-monthly,body.sup #p-ext,body.sup #p-meal,body.sup #p-exec,body.sup #p-center,body.sup #p-dash,body.sup #p-alerts,body.sup #p-events,body.sup #p-slip,body.sup #p-import,body.sup #p-egimp,body.sup #p-egpay{display:none!important}
+</style>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){
@@ -14462,6 +14468,7 @@ setInterval(ensure,5000);
       return hit;
     }catch(e){return ''}
   }
+  window.__supHome=function(){try{openHome()}catch(e){}};
   window.__supSite=function(){try{if(role()!=='supervisor')return '';var m=mappedSite(me());if(m)return m;var s=myScope();return s?s.site:''}catch(e){return ''}};
   function pjOf(e){return String((e&&e.proj)||'').trim()}
   function siteList(c){

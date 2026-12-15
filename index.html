@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2461sup";
+ var VER="p2462sup";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -1374,7 +1374,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 <div id="toast" class="toast" hidden></div>
 <textarea id="copyFallback" hidden style="position:fixed;inset-inline:16px;bottom:16px;height:140px;z-index:15;direction:rtl;text-align:right" aria-label="انسخ النص من هنا"></textarea>
 
-<script>window.profOf=function(e){if(!e)return '';return String((e.kind==='ext'?e.job:e.pos)||'').trim()};</script>
+<script>window.profOf=function(e){if(!e)return '';return String((e.kind==='ext'?e.job:e.pos)||'').trim()};window.__supSelf=function(c){try{var a=window.__supSelfCodes||[];return a.indexOf(String(c))>=0}catch(e){return false}};</script>
 <script type="text/plain" id="pyscript">
 # -*- coding: utf-8 -*-
 # ICON attendance - ZKTeco pusher
@@ -2930,7 +2930,7 @@ function egPayRows(m,rng){
 function egInvLines(sup,f,t){
   if(!f||!t||f>t)return [];
   var _issI=(window.__egCurIss?window.__egCurIss(sup):'');
-  var emps=activeEmps().filter(function(e){return e.kind==='ext'&&(!sup||String(e.sup||'').trim()===sup)&&(window.__egWorkerIssOk?window.__egWorkerIssOk(e,_issI):true)});
+  var emps=activeEmps().filter(function(e){return e.kind==='ext'&&!(window.__supSelf&&window.__supSelf(e.code))&&(!sup||String(e.sup||'').trim()===sup)&&(window.__egWorkerIssOk?window.__egWorkerIssOk(e,_issI):true)});
   var g={},d=parseYmd(f),end=parseYmd(t),n=0;
   while(d<=end&&n<366){
     var ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -5312,7 +5312,7 @@ function invData(){
   const sup=$('#iSup').value,name=$('#iName').value.trim()||sup||((typeof EGM!=='undefined'&&EGM)?'All suppliers':''),f=$('#iFrom').value,t=$('#iTo').value,pc=parseFloat($('#iVat').value),pct=isNaN(pc)?((typeof EGM!=='undefined'&&EGM)?14:15):pc,g={},w={},pmix={},dbg={n:0,p:0,s:0,t:0,nx:0,ia:0};
   const tg=S.emps.filter(e=>e.sup&&(!sup||String(e.sup).trim()===sup));dbg.t=tg.length;dbg.nx=tg.filter(e=>e.kind!=='ext').length;dbg.ia=tg.filter(e=>e.kind==='ext'&&e.active===false).length;
   if(f&&t&&f<=t){
-    const emps=activeEmps().filter(e=>e.kind==='ext'&&(!sup||String(e.sup||'').trim()===sup)&&egIssOk(e)),d=parseYmd(f),end=parseYmd(t);let n=0;dbg.n=emps.length;
+    const emps=activeEmps().filter(e=>e.kind==='ext'&&!(window.__supSelf&&window.__supSelf(e.code))&&(!sup||String(e.sup||'').trim()===sup)&&egIssOk(e)),d=parseYmd(f),end=parseYmd(t);let n=0;dbg.n=emps.length;
     while(d<=end&&n<93){
       const ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
       emps.forEach(e=>{const r=dayStatus(e,ds);if(r.key==='present'){dbg.p++;if(!(r.wh>0))dbg.s++}if(r.ext&&r.wh>0){const wk=e.id||e.code,ww=w[wk]=w[wk]||{e:e,m:0,d:0};ww.m+=r.wh;ww.d++;const pj=pjAt(e,ds);const pm=pmix[pj]=pmix[pj]||{pj:pj,m:0,d:0};pm.m+=r.wh;pm.d++;const job=e.job||'غير محدد',rt=rateOf(e),k=job+'|'+rt,o=g[k]=g[k]||{job:job,rate:rt,m:0};o.m+=r.wh}});
@@ -5325,7 +5325,7 @@ function invData(){
     if(o.namt>0){const k=o.job+' (night)|'+(o.nrate||0),b=acc[k]=acc[k]||{job:o.job+' (night)',h:0,rate:o.nrate||0,tot:0};b.h+=o.nh;b.tot+=o.namt}
   });lines=Object.keys(acc).map(function(k){const a=acc[k];return{job:a.job,h:a.h,rate:a.rate,tot:Math.round(a.tot*100)/100}}).sort(function(a,b){return String(a.job).localeCompare(String(b.job),'en')})}
   let meal=null;const mm=(typeof EGM!=='undefined'&&EGM)?'':$('#iMeals').value;
-  if(mm&&f&&t&&f<=t){const em=activeEmps().filter(e=>e.kind==='ext'&&(!sup||String(e.sup||'').trim()===sup)),mc=mealCalc(em,f,t),sg=mm==='ded'?-1:1;if(mc.amt>0)meal={label:(sg<0?'Meals Deduction':'Meals Charge')+' (Breakfast/Lunch/Dinner)',val:sg*mc.amt}}
+  if(mm&&f&&t&&f<=t){const em=activeEmps().filter(e=>e.kind==='ext'&&!(window.__supSelf&&window.__supSelf(e.code))&&(!sup||String(e.sup||'').trim()===sup)),mc=mealCalc(em,f,t),sg=mm==='ded'?-1:1;if(mc.amt>0)meal={label:(sg<0?'Meals Deduction':'Meals Charge')+' (Breakfast/Lunch/Dinner)',val:sg*mc.amt}}
   const ded=dedCalc(lines);const dedT=ded.reduce((a,x)=>a+x.val,0);
   const sub=Math.round((lines.reduce((a,l)=>a+l.tot,0)+(meal?meal.val:0)-dedT)*100)/100,vat=Math.round(sub*pct)/100;
   return Object.assign({pmix:pmix,ws:Object.keys(w).map(k=>w[k]),dbg:dbg,sup:sup,name:name,from:f,to:t,pct:pct,lines:lines,meal:meal,ded:ded,sub:sub,vat:vat,total:Math.round((sub+vat)*100)/100},
@@ -5521,7 +5521,7 @@ try{window.__egWorkerIssOk=egWorkerIssOk;window.__egCurIss=curIss}catch(e){}
 function egWorkerRows(sup,f,t){
   if(!f||!t||f>t)return [];
   var _iss=curIss(sup);
-  var emps=activeEmps().filter(function(e){return e.kind==='ext'&&(!sup||String(e.sup||'').trim()===sup)&&egWorkerIssOk(e,_iss)});
+  var emps=activeEmps().filter(function(e){return e.kind==='ext'&&!(window.__supSelf&&window.__supSelf(e.code))&&(!sup||String(e.sup||'').trim()===sup)&&egWorkerIssOk(e,_iss)});
   var byCode={};emps.forEach(function(e){byCode[String(e.code)]=e});
   var acc={};emps.forEach(function(e){acc[String(e.code)]={e:e,days:0,dayAmt:0,nh:0,namt:0}});
   var d=parseYmd(f),end=parseYmd(t),n=0;
@@ -14379,6 +14379,7 @@ setInterval(ensure,5000);
     return db.doc('settings/supatt').get().then(function(d){
       var v=(d&&d.exists&&d.data)?d.data():null;
       if(v&&typeof v==='object')CFG={on:v.on!==false,due:v.due||{},sites:v.sites||{},self:v.self||{},defS:CFG.defS,defE:CFG.defE};
+      syncSelfCodes();
       return appShift(db).then(function(){return CFG});
     }).catch(function(){return CFG});
   }
@@ -14407,7 +14408,8 @@ setInterval(ensure,5000);
     if(d==null)return {k:'unverified',t:'موقع غير موثوق',d:null,rad:g.rad};
     return d<=g.rad?{k:'in',t:'داخل النطاق — '+d+' م من الموقع',d:d,rad:g.rad}:{k:'out',t:'خارج النطاق بـ '+(d-g.rad)+' م (المسافة '+d+' م)',d:d,rad:g.rad};
   }
-  function saveCfg(db,cfg){return db.doc('settings/supatt').set(cfg)}
+  function syncSelfCodes(){try{window.__supSelfCodes=Object.keys(CFG.self||{}).map(function(k){return String(CFG.self[k])})}catch(e){}}
+  function saveCfg(db,cfg){try{window.__supSelfCodes=Object.keys((cfg&&cfg.self)||{}).map(function(k){return String(cfg.self[k])})}catch(e){};return db.doc('settings/supatt').set(cfg)}
   function readCfg(db){
     return db.doc('settings/supatt').get().then(function(d){return (d&&d.exists&&d.data)?d.data():null});
   }

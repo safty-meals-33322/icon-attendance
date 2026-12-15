@@ -12912,9 +12912,10 @@ html.sa-nav-mini #tabs::after{content:"";}
     inp=D.createElement('input');inp.id='saSearch';inp.type='search';inp.autocomplete='off';inp.placeholder='بحث شامل: شاشة، تقرير، موظف...';
     box=D.createElement('div');box.id='saRes';
     wrap.appendChild(inp);wrap.appendChild(box);
-    if(lang){host.insertBefore(navBtn,lang);host.insertBefore(wrap,lang)}
+    if(lang){host.insertBefore(navBtn,lang);host.insertBefore(themeBtn,lang);host.insertBefore(wrap,lang)}
     else{host.appendChild(navBtn);host.appendChild(themeBtn);host.appendChild(wrap)}
     paintThemeBtn(themeBtn);
+    themeBtn.onclick=function(){var nx=isDark()?'light':'dark';root.dataset.theme=nx;LS.set('sa_theme',nx);paintThemeBtn(themeBtn)};
     navBtn.onclick=function(){root.classList.toggle('sa-nav-mini');LS.set('sa_nav',root.classList.contains('sa-nav-mini')?'mini':'full')};
     if(LS.get('sa_nav')==='mini')root.classList.add('sa-nav-mini');
   }
@@ -13422,17 +13423,6 @@ html[data-theme="dark"] [style*="color:#c2332b"]{color:#ff9b9b!important}
 /* scrollbars */
 :root[data-theme="dark"] *{scrollbar-color:#2b425c #0e1826}
 </style>
-<script>
-(function(){
-  var saved=null;try{saved=localStorage.getItem('sa_theme')}catch(e){}
-  if(saved==='dark'||saved==='light')document.documentElement.setAttribute('data-theme',saved);
-  function isDark(){var t=document.documentElement.getAttribute('data-theme');if(t)return t==='dark';try{return matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}}
-  var b=document.createElement('button');b.id='saThemeBtn';b.type='button';b.className='btn';b.style.marginInlineStart='8px';b.style.display='none';
-  function paint(){b.textContent=isDark()?'☀ نهاري':'☾ ليلي';b.title=isDark()?'التبديل للوضع النهاري':'التبديل للوضع الليلي'}
-  b.onclick=function(){var nx=isDark()?'light':'dark';document.documentElement.setAttribute('data-theme',nx);try{localStorage.setItem('sa_theme',nx)}catch(e){};paint()};
-  function place(){var l=document.getElementById('langBtn');if(l&&l.parentNode&&!b.parentNode){l.parentNode.insertBefore(b,l);b.style.display='';paint();return true}return false}
-  if(!place()){var n=0,t=setInterval(function(){n++;if(place()||n>240)clearInterval(t)},500)}
-</script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){

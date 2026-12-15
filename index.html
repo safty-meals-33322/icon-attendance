@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2439sup";
+ var VER="p2440sup";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -1355,7 +1355,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div class="field"><label for="lgName">اسمك (اختياري)</label><input id="lgName"></div>
     <div class="row"><button class="btn" id="lgNameGo">إرسال الاسم</button><button class="btn" id="lgAdminBtn">دخول المدير</button></div>
   </div>
-  <div id="lgForm" hidden>
+  <div id="lgForm">
     <div class="field"><label for="lgUser">اسم المستخدم</label><input id="lgUser" autocomplete="username"></div>
     <div class="field"><label for="lgPass">كلمة المرور</label><input id="lgPass" type="password" autocomplete="current-password"></div>
     <div class="field" id="lgConf" hidden><label for="lgConf2">تأكيد كلمة المرور</label><input id="lgConf2" type="password" autocomplete="new-password"></div>
@@ -1368,7 +1368,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <p class="muted" id="pwReqMsg" style="font-size:12px;margin:8px 0 0"></p>
     </div>
   </div>
-  <p class="muted" id="lgMsg" style="margin:10px 0 0;font-size:13px"></p>
+  <div style="display:flex;gap:8px;align-items:center;margin:10px 0 0"><p class="muted" id="lgMsg" style="margin:0;font-size:13px;flex:1"></p><button class="btn sm" id="lgRetry" type="button" hidden>إعادة المحاولة</button></div>
 </div></div>
 <div id="slipSheetHost"></div>
 <div id="toast" class="toast" hidden></div>
@@ -5161,7 +5161,7 @@ document.addEventListener('change',async e=>{
   toast(on?'تم منح «اعتماد فواتير» لـ '+u:'تم سحب «اعتماد فواتير» من '+u);
 });
 $('#lgMsg').textContent='جاري تحميل المستخدمين...';
-setTimeout(()=>{if(!AUTH.users||(AUTH.users.length&&!AUTH.access))$('#lgMsg').textContent='تعذر تحميل المستخدمين. افتح الصفحة من حسابك وتأكد من الاتصال.'},30000);
+setTimeout(()=>{if(!AUTH.users||(AUTH.users.length&&!AUTH.access))lgFail('تعذر تحميل المستخدمين. افتح الصفحة من حسابك وتأكد من الاتصال.')},30000);
 $('#lgGo').addEventListener('click',async()=>{
   const u=$('#lgUser').value.trim(),p=$('#lgPass').value,msg=$('#lgMsg');
   if(!DB){msg.textContent='جاري التحميل، حاول بعد لحظات';return}
@@ -5173,13 +5173,13 @@ $('#lgGo').addEventListener('click',async()=>{
       if(p.length<6){msg.textContent='كلمة المرور 6 أحرف على الأقل';return}
       if(p!==$('#lgConf2').value){msg.textContent='كلمة المرور غير متطابقة';return}
       const r0=await withTimeout(IK.setup(u,p,($('#setupCode')||{}).value||''),20000);
-      if(!r0){msg.textContent='تعذر الاتصال بالخادم (انتهت المهلة). تحقق من الإنترنت وحاول مرة أخرى.';return}
+      if(!r0){msg.textContent='تعذر الاتصال بالخادم (انتهت المهلة). تحقق من الإنترنت وحاول مرة أخرى.';lgRetryOn();return}
       if(!r0.ok){msg.textContent=(r0.err==='exists')?'يوجد حساب مدير بالفعل':(r0.err==='code'?'رمز التهيئة غير صحيح':(r0.err==='net'?'تعذر الاتصال بالخادم، حاول بعد لحظات':'تعذر إنشاء الحساب ('+r0.err+')'));return}
       AUTH.user={u:u,role:'admin'};
     }else{
       const r1=await withTimeout(IK.login(u,p),20000);
-      if(!r1){msg.textContent='تعذر الاتصال بالخادم (انتهت المهلة). تحقق من الإنترنت وحاول مرة أخرى.';return}
-      if(!r1.ok){try{sessionStorage.removeItem('sess');localStorage.removeItem('iktok');AUTH.user=null;if(window.__ik&&window.__ik.ST){window.__ik.ST.c={};window.__ik.ST.d={}}}catch(e){}try{renderLogin();applyAuth()}catch(e){}msg.textContent=(r1.err==='net')?'تعذر الاتصال بالخادم، حاول بعد لحظات':'اسم المستخدم أو كلمة المرور غير صحيحة';return}
+      if(!r1){msg.textContent='تعذر الاتصال بالخادم (انتهت المهلة). تحقق من الإنترنت وحاول مرة أخرى.';lgRetryOn();return}
+      if(!r1.ok){try{sessionStorage.removeItem('sess');localStorage.removeItem('iktok');AUTH.user=null;if(window.__ik&&window.__ik.ST){window.__ik.ST.c={};window.__ik.ST.d={}}}catch(e){}try{renderLogin();applyAuth()}catch(e){}msg.textContent=(r1.err==='net')?'تعذر الاتصال بالخادم، حاول بعد لحظات':'اسم المستخدم أو كلمة المرور غير صحيحة';(r1.err==='net')?lgRetryOn():lgRetryOff();return}
       AUTH.user={u:u,role:r1.role};
       if(window.__dvGate){var _dvg=false;try{_dvg=await window.__dvGate(u,r1.role)}catch(e){_dvg=true}if(!_dvg){go.disabled=false;return}}
     }
@@ -5189,9 +5189,9 @@ $('#lgGo').addEventListener('click',async()=>{
       try{Notification.requestPermission()}catch(e){}
     }
     try{sessionStorage.setItem('sess',AUTH.user.u)}catch(e){}
-    msg.textContent='';$('#lgPass').value='';$('#lgConf2').value='';
+    msg.textContent='';lgRetryOff();$('#lgPass').value='';$('#lgConf2').value='';
     renderLogin();applyAuth();renderAll();
-  }catch(e){msg.textContent='تعذر تسجيل الدخول. تحقق من الإنترنت وحاول مرة أخرى.'}
+  }catch(e){msg.textContent='تعذر تسجيل الدخول. تحقق من الإنترنت وحاول مرة أخرى.';lgRetryOn()}
   finally{go.disabled=false}
 });
 ['#lgUser','#lgPass','#lgConf2'].forEach(q=>$(q).addEventListener('keydown',e=>{if(e.key==='Enter')$('#lgGo').click()}));
@@ -9236,11 +9236,16 @@ function initDayDefaults(){
   const cur=TODAY.slice(0,7),cnt={};ks.forEach(k=>{const m=k.slice(0,7);cnt[m]=(cnt[m]||0)+1});
   if((cnt[cur]||0)<5){const ms=Object.keys(cnt).filter(m=>m<=cur&&cnt[m]>=5).sort();if(ms.length){const el=document.getElementById('mMonth');if(el&&el.value===cur)el.value=ms[ms.length-1]}}
 }
+function lgShowForm(){var f=$('#lgForm');if(f)f.hidden=false}
+function lgRetryOn(){var r=$('#lgRetry');if(r)r.hidden=false;lgShowForm()}
+function lgRetryOff(){var r=$('#lgRetry');if(r)r.hidden=true}
+function lgFail(msg){var m=$('#lgMsg');if(m)m.textContent=msg;lgRetryOn()}
+try{var _lr=$('#lgRetry');if(_lr)_lr.addEventListener('click',function(){location.reload()})}catch(e){}
 function startDb(){
   const note=$('#netNote');
   const timer=setTimeout(()=>{note.textContent='تعذر الوصول للبيانات حتى الآن. قد تكون البيانات المعروضة غير محدثة.';note.hidden=false},10000);
   const ok=snap=>{if(!snap.metadata.fromCache){clearTimeout(timer);note.hidden=true}};
-  const err=e=>{clearTimeout(timer);note.textContent=(e&&e.code==='revoked')?'لا تملك صلاحية عرض هذه البيانات.':'تعذر تحميل البيانات.';note.hidden=false};
+  const err=e=>{clearTimeout(timer);var m1=(e&&e.code==='revoked')?'لا تملك صلاحية عرض هذه البيانات.':'تعذر تحميل البيانات.';note.textContent=m1;note.hidden=false;try{lgFail(m1)}catch(_e){}};
   DB.collection('users').onSnapshot(s=>{AUTH.users=s.docs.map(d=>d.data());ok(s);renderLogin()},err);
   DB.collection('access').onSnapshot(s=>{AUTH.access=s.docs.map(d=>d.data());ok(s);renderLogin()},err);
   window.__dbRest=function(){if(window.__dbRestDone)return;window.__dbRestDone=1;
@@ -9264,14 +9269,14 @@ function startDb(){
 }
 (async function(){
   try{
-    if(!window.claude||!window.claude.use){$('#netNote').textContent='التخزين غير متاح في هذا العرض، افتح الصفحة من حسابك لحفظ البيانات.';$('#netNote').hidden=false;return}
+    if(!window.claude||!window.claude.use){$('#netNote').textContent='التخزين غير متاح في هذا العرض، افتح الصفحة من حسابك لحفظ البيانات.';$('#netNote').hidden=false;lgFail('التخزين غير متاح في هذا العرض، افتح الصفحة من حسابك.');return}
     const r=await Promise.all([window.claude.use('db'),window.claude.use('downloads'),window.claude.use('user')]);
     DB=r[0];DL=r[1];U=r[2];
-    if(!DB){$('#netNote').textContent='حفظ البيانات يحتاج تسجيل الدخول لحسابك.';$('#netNote').hidden=false;return}
+    if(!DB){$('#netNote').textContent='حفظ البيانات يحتاج تسجيل الدخول لحسابك.';$('#netNote').hidden=false;lgFail('تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت ثم أعد المحاولة.');return}
     startDb();
     /* a saved session loads the state before these subscriptions exist, so push the loaded state to them once */
     try{if(window.__ik&&window.__ik.notifyAll)window.__ik.notifyAll()}catch(e){}
-  }catch(e){$('#netNote').textContent='تعذر تشغيل التخزين.';$('#netNote').hidden=false}
+  }catch(e){$('#netNote').textContent='تعذر تشغيل التخزين.';$('#netNote').hidden=false;lgFail('تعذر تشغيل التخزين. تحقق من الإنترنت ثم أعد المحاولة.')}
 })();
 (function(){
   setTimeout(async function(){

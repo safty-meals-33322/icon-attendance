@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2483hr";
+ var VER="p2484hr";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -14064,11 +14064,11 @@ html:not([data-theme="dark"]) #p-hr .hrsite .rv{color:#8a5a00}
     var sites={},totMin=0,ratedMin=0,cost=0,punchers=0,ratedEmps=0;
     Object.keys(per).forEach(function(code){var o=per[code];punchers++;totMin+=o.mins;
       var s=sites[o.site]=sites[o.site]||{mins:0,cost:0,emps:0,rated:0}; s.mins+=o.mins; s.emps++;
-      if(o.rate>0){ratedMin+=o.mins; cost+=o.mins/60*o.rate; ratedEmps++; s.rated++; s.cost+=o.mins/60*o.rate;}});
+      if(o.rate>0){ratedMin+=o.mins; cost+=o.mins/60*o.rate; ratedEmps++; s.rated++; s.ratedMin=(s.ratedMin||0)+o.mins; s.cost+=o.mins/60*o.rate;}});
     var empCount=Object.keys(emps).length, inactive=0, withHire=0, withRate=0;
     Object.keys(emps).forEach(function(k){var e=emps[k]||{}; if(e.active===false)inactive++; if(e.hire)withHire++; if(num(e.rate)>0)withRate++;});
     var perHour=ratedMin>0?cost/(ratedMin/60):0;
-    var siteList=Object.keys(sites).map(function(k){return {name:k,mins:sites[k].mins,cost:sites[k].cost,emps:sites[k].emps,rated:sites[k].rated,perHour:sites[k].mins>0&&sites[k].cost>0?sites[k].cost/(sites[k].mins/60):0}}).sort(function(a,b){return b.mins-a.mins});
+    var siteList=Object.keys(sites).map(function(k){var rm=sites[k].ratedMin||0;return {name:k,mins:sites[k].mins,ratedMins:rm,cost:sites[k].cost,emps:sites[k].emps,rated:sites[k].rated,perHour:rm>0&&sites[k].cost>0?sites[k].cost/(rm/60):0}}).sort(function(a,b){return b.mins-a.mins});
     return {ym:ym,days:days.length,perHour:perHour,cost:cost,ratedHours:ratedMin/60,totHours:totMin/60,punchers:punchers,ratedEmps:ratedEmps,siteList:siteList,empCount:empCount,inactive:inactive,withHire:withHire,withRate:withRate};
   }
   function render(){
@@ -14076,7 +14076,7 @@ html:not([data-theme="dark"]) #p-hr .hrsite .rv{color:#8a5a00}
     var d=compute();
     var siteHtml=d.siteList.map(function(s){
       return '<div class="hrsite"><span><span class="dot"></span>'+s.name+'</span><span class="rv">'+(s.perHour>0?fmt(s.perHour,2):'—')+' <small>ر.س/س</small></span></div>'+
-        '<div class="hrrow"><div class="hrmini"><div class="k">ساعات الفترة</div><b>'+fmt(s.mins/60,1)+'</b></div>'+
+        '<div class="hrrow"><div class="hrmini"><div class="k">ساعات بسعر ساعة</div><b>'+fmt((s.ratedMins||0)/60,1)+'</b></div>'+
         '<div class="hrmini"><div class="k">تكلفة الفترة (ر.س)</div><b>'+fmt(s.cost,0)+'</b></div></div>';
     }).join('') || '<div class="hrfoot">لا توجد بصمات هذا الشهر بعد.</div>';
     var siteCount=d.siteList.length;

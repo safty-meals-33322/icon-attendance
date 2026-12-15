@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2460sup";
+ var VER="p2461sup";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -14707,7 +14707,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       +'<button type="button" class="bt" data-all="1">الكل حضور</button><button type="button" class="bt" data-all="0">الكل غياب</button>'
       +'<button type="button" class="bt" data-stampall="in">حضور للكل الآن</button><button type="button" class="bt" data-stampall="out">انصراف للكل الآن</button></div>'
       +'<div class="saSum">الموقع: <b>'+esc(site||'—')+'</b> · العمال: <b>'+list.length+'</b> · حضور: <b>'+sum.p+'</b> · <span style="color:#b31e2b">غياب: <b style="color:#b31e2b">'+sum.a+'</b></span> · مفتوح: <b>'+sum.open+'</b> · ساعات: <b>'+(Math.round(sum.h*10)/10)+'</b></div>'
-      +'<div class="saSec">عمال الموقع ('+mine.length+')</div><div class="saLst">'+(mine.length?mine.map(function(e){return rowHtml(e,0)}).join(''):'<div class="saEmpty">لا يوجد عمال مسجلون على هذا الموقع.</div>')+'</div>'
+      +'<div class="saSec">عمال الموقع ('+list.length+')</div><div class="saLst">'+(list.length?list.map(function(e){return rowHtml(e,0)}).join(''):'<div class="saEmpty">لا يوجد عمال مسجلون على هذا الموقع.</div>')+'</div>'
       +(nop.length?('<div class="saSec">بدون مشروع ('+nop.length+') <small>— لو اشتغلوا في موقعك سجّلهم، والاعتماد بيحدد الموقع</small></div><div class="saLst" style="padding-top:0">'+nop.map(function(e){return rowHtml(e,1)}).join('')+'</div>'):'')
       +'<div class="saFt"><button type="button" class="go" id="saGo"'+(list.length?'':' disabled')+'>إرسال للاعتماد</button><div class="hint">مش هيتحسب غير بعد اعتماد الإدارة. الغياب بيتسجل كمان.</div></div>';
     var d=$('#saDate',el);if(d)d.onchange=function(){E.date=this.value;E.rows={};renderEntry(c)};

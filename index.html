@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2464co";
+ var VER="p2465sup";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -5109,8 +5109,8 @@ function renderLogin(){
   $('#lgGo').textContent=first?'إنشاء الحساب':'دخول';
   if($('#lgMsg').textContent==='جاري تحميل المستخدمين...'&&(!us||!us.length))$('#lgMsg').textContent='';
   if(us&&us.length){
-    if(!AUTH.user){let n=null;try{n=sessionStorage.getItem('sess')}catch(e){}const u=us.find(x=>x.u===n);if(u)AUTH.user=u}
-    else{const u=us.find(x=>x.u===AUTH.user.u);AUTH.user=u||null}
+    if(!AUTH.user){let n=null;try{n=sessionStorage.getItem('sess')}catch(e){}const u=us.find(x=>x.u===n);if(u){AUTH.user=u;window.__authUser=u;try{sessionStorage.setItem('sess',u.u)}catch(e){}}}
+    else{const u=us.find(x=>x.u===AUTH.user.u);AUTH.user=u||null;window.__authUser=AUTH.user;if(AUTH.user){try{sessionStorage.setItem('sess',AUTH.user.u)}catch(e){}}}
     if($('#lgMsg').textContent==='جاري تحميل المستخدمين...')$('#lgMsg').textContent='';
   }
   applyAuth();renderUsers();renderAccess();adminAlert();
@@ -5204,12 +5204,12 @@ $('#lgGo').addEventListener('click',async()=>{
       const r0=await withTimeout(IK.setup(u,p,($('#setupCode')||{}).value||''),20000);
       if(!r0){msg.textContent='تعذر الاتصال بالخادم (انتهت المهلة). تحقق من الإنترنت وحاول مرة أخرى.';lgRetryOn();return}
       if(!r0.ok){msg.textContent=(r0.err==='exists')?'يوجد حساب مدير بالفعل':(r0.err==='code'?'رمز التهيئة غير صحيح':(r0.err==='net'?'تعذر الاتصال بالخادم، حاول بعد لحظات':'تعذر إنشاء الحساب ('+r0.err+')'));return}
-      AUTH.user={u:u,role:'admin'};
+      AUTH.user={u:u,role:'admin'};window.__authUser=AUTH.user;
     }else{
       const r1=await withTimeout(IK.login(u,p),20000);
       if(!r1){msg.textContent='تعذر الاتصال بالخادم (انتهت المهلة). تحقق من الإنترنت وحاول مرة أخرى.';lgRetryOn();return}
       if(!r1.ok){try{sessionStorage.removeItem('sess');localStorage.removeItem('iktok');AUTH.user=null;if(window.__ik&&window.__ik.ST){window.__ik.ST.c={};window.__ik.ST.d={}}}catch(e){}try{renderLogin();applyAuth()}catch(e){}msg.textContent=(r1.err==='net')?'تعذر الاتصال بالخادم، حاول بعد لحظات':'اسم المستخدم أو كلمة المرور غير صحيحة';(r1.err==='net')?lgRetryOn():lgRetryOff();return}
-      AUTH.user={u:u,role:r1.role};
+      AUTH.user={u:u,role:r1.role};window.__authUser=AUTH.user;
       try{const _cm=await loadCoMap();const _co=String((_cm&&_cm[u])||'');if(_co==='eg'||_co==='sa'){try{localStorage.setItem('icon_co_lock',_co)}catch(e){}}else{try{localStorage.removeItem('icon_co_lock')}catch(e){}}}catch(e){}
       if(window.__dvGate){var _dvg=false;try{_dvg=await window.__dvGate(u,r1.role)}catch(e){_dvg=true}if(!_dvg){go.disabled=false;return}}
     }
@@ -5226,7 +5226,7 @@ $('#lgGo').addEventListener('click',async()=>{
   finally{go.disabled=false}
 });
 ['#lgUser','#lgPass','#lgConf2'].forEach(q=>$(q).addEventListener('keydown',e=>{if(e.key==='Enter')$('#lgGo').click()}));
-$('#outBtn').addEventListener('click',()=>{try{IK.logout()}catch(e){}AUTH.user=null;try{sessionStorage.removeItem('sess');localStorage.removeItem('iktok')}catch(e){}try{localStorage.removeItem('icon_co_lock')}catch(e){}try{if(window.__ik&&window.__ik.ST){window.__ik.ST.c={};window.__ik.ST.d={}}}catch(e){}try{location.reload()}catch(e){applyAuth()}});
+$('#outBtn').addEventListener('click',()=>{try{IK.logout()}catch(e){}AUTH.user=null;window.__authUser=null;try{sessionStorage.removeItem('sess');localStorage.removeItem('iktok')}catch(e){}try{localStorage.removeItem('icon_co_lock')}catch(e){}try{if(window.__ik&&window.__ik.ST){window.__ik.ST.c={};window.__ik.ST.d={}}}catch(e){}try{location.reload()}catch(e){applyAuth()}});
 $('#uAdd').addEventListener('click',async()=>{
   const u=$('#uName').value.trim(),p=$('#uPass').value;
   if(!AUTH.user||AUTH.user.role!=='admin')return;
@@ -14365,8 +14365,8 @@ setInterval(ensure,5000);
   var $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
   function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function st(){try{return window.__ik&&window.__ik.ST}catch(e){return null}}
-  function role(){try{var r=(window.__supRole&&window.__supRole());if(r)return r;return (window.IK&&window.IK.role&&window.IK.role())||''}catch(e){return ''}}
-  function me(){try{return sessionStorage.getItem('sess')||''}catch(e){return ''}}
+  function role(){try{var r=(window.__supRole&&window.__supRole());if(r)return r;var k=(window.IK&&window.IK.role&&window.IK.role())||'';if(k)return k;var a=window.__authUser;return (a&&a.role)||''}catch(e){return ''}}
+  function me(){try{var s=sessionStorage.getItem('sess')||'';if(s)return s;var a=window.__authUser;if(a&&a.u){try{sessionStorage.setItem('sess',a.u)}catch(e){}return String(a.u)}return ''}catch(e){return ''}}
   function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   function dmy(d){return d?String(d).split('-').reverse().join('/'):''}
   function hm(m){m=Math.round(+m||0);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}

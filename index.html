@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2462sup";
+ var VER="p2463co";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -1003,7 +1003,8 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     </div>
     <div class="card" id="usersCard" style="margin-top:16px">
       <h2>المستخدمون</h2>
-      <div class="tablebox"><table><thead><tr><th>اسم المستخدم</th><th>الصلاحية</th><th>اعتماد فواتير</th><th></th></tr></thead><tbody id="uBody"></tbody></table></div>
+      <div class="tablebox"><table><thead><tr><th>اسم المستخدم</th><th>الصلاحية</th><th>الشركة</th><th>اعتماد فواتير</th><th></th></tr></thead><tbody id="uBody"></tbody></table></div>
+      <p class="muted" style="margin:6px 0 0;font-size:12.5px">الشركة: لو حدّدت شركة لمستخدم، بيدخل عليها مباشرة من غير شاشة اختيار، ومش بيقدر يبدّلها. «⚠ غير محدد» = السلوك القديم (بيختار الشركة بنفسه عند الدخول). المدير بيشوف الشركتين دايماً.</p>
       <div class="row" style="margin-top:10px">
         <div class="field"><label for="uName">اسم المستخدم</label><input id="uName" autocomplete="off"></div>
         <div class="field"><label for="uPass">كلمة المرور</label><input id="uPass" type="password" autocomplete="new-password"></div>
@@ -5143,11 +5144,23 @@ $('#lgNameGo').addEventListener('click',async()=>{
   const n=$('#lgName').value.trim(),x=AUTH.access&&AUTH.access.find(y=>y.id===DEV);if(!n||!x)return;
   try{await DB.collection('access').doc(DEV).set(Object.assign({},x,{name:n}));$('#lgMsg').textContent='تم إرسال اسمك'}catch(e){$('#lgMsg').textContent='تعذر الإرسال'}
 });
+var CO_MAP=null;
+function loadCoMap(){return window.claude.use('db').then(function(db){return db.doc('settings/company').get()}).then(function(d){var v=(d&&d.exists&&d.data)?d.data():null;CO_MAP=(v&&v.users)||{};return CO_MAP}).catch(function(){CO_MAP=CO_MAP||{};return CO_MAP})}
+function coCell(x){
+  if(x.role==='admin')return '<span class="muted" style="font-size:12px">الشركتين (مدير)</span>';
+  var co=String((CO_MAP||{})[String(x.u)]||'');
+  var dis=isAdminUser()?'':' disabled';
+  return '<select data-uco="'+esc(x.u)+'"'+dis+' style="font-size:12.5px;padding:4px 6px;border-radius:8px;border:1px solid '+(co?'#cfdae5':'#d97706')+';background:'+(co?'#fff':'#fffbeb')+'">'
+    +'<option value=""'+(!co?' selected':'')+'>\u26a0 غير محدد</option>'
+    +'<option value="eg"'+(co==='eg'?' selected':'')+'>ICON مصر</option>'
+    +'<option value="sa"'+(co==='sa'?' selected':'')+'>ICON السعودية</option></select>';
+}
 function renderUsers(){
   const b=$('#uBody');if(!b||!AUTH.users)return;
+  if(CO_MAP===null){loadCoMap().then(function(){try{renderUsers()}catch(e){}});}
   const adm=AUTH.users.filter(x=>x.role==='admin').length;
   try{syncInvPerm()}catch(e){}
-  b.innerHTML=AUTH.users.map(x=>'<tr><td>'+esc(x.u)+'</td><td>'+(x.role==='admin'?'مدير':x.role==='full'?'مشاهدة كاملة':x.role==='supervisor'?'مشرف ('+(x.scope_kind==='proj'?'مشروع':'مهنة')+': '+esc(x.scope_val||'')+')':'مستخدم')+'</td><td>'+(x.role==='admin'?'<span class="muted" style="font-size:12px">دائم</span>':'<label style="display:flex;align-items:center;gap:6px;font-size:12.5px"><input type="checkbox" data-pmv="'+esc(x.u)+'"'+(invApvList().indexOf(x.u)>=0?' checked':'')+(isAdminUser()?'':' disabled')+'> اعتماد فواتير</label>')+'</td><td>'+((AUTH.user&&x.u===AUTH.user.u)||(x.role==='admin'&&adm<2)?'':'<button class="btn sm" data-udel="'+esc(x.u)+'">حذف</button>')+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">لا يوجد</td></tr>';
+  b.innerHTML=AUTH.users.map(x=>'<tr><td>'+esc(x.u)+'</td><td>'+(x.role==='admin'?'مدير':x.role==='full'?'مشاهدة كاملة':x.role==='supervisor'?'مشرف ('+(x.scope_kind==='proj'?'مشروع':'مهنة')+': '+esc(x.scope_val||'')+')':'مستخدم')+'</td><td>'+coCell(x)+'</td><td>'+(x.role==='admin'?'<span class="muted" style="font-size:12px">دائم</span>':'<label style="display:flex;align-items:center;gap:6px;font-size:12.5px"><input type="checkbox" data-pmv="'+esc(x.u)+'"'+(invApvList().indexOf(x.u)>=0?' checked':'')+(isAdminUser()?'':' disabled')+'> اعتماد فواتير</label>')+'</td><td>'+((AUTH.user&&x.u===AUTH.user.u)||(x.role==='admin'&&adm<2)?'':'<button class="btn sm" data-udel="'+esc(x.u)+'">حذف</button>')+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">لا يوجد</td></tr>';
 }
 document.addEventListener('change',async e=>{
   const c=e.target.closest('[data-pmv]');if(!c)return;
@@ -5159,6 +5172,22 @@ document.addEventListener('change',async e=>{
   if(!await safe(()=>DB.doc('settings/perms').set(doc))){c.checked=!on;return}
   S.pm=doc;renderUsers();
   toast(on?'تم منح «اعتماد فواتير» لـ '+u:'تم سحب «اعتماد فواتير» من '+u);
+});
+document.addEventListener('change',async e=>{
+  const s0=e.target&&e.target.closest?e.target.closest('[data-uco]'):null;if(!s0)return;
+  if(!isAdminUser()){toast('تعديل شركة المستخدم من صلاحية المدير فقط');renderUsers();return}
+  const u=s0.dataset.uco,v=s0.value;
+  try{
+    const db=await window.claude.use('db');
+    const d=await db.doc('settings/company').get();
+    const cur=(d&&d.exists&&d.data)?(d.data()||{}):{};
+    const map=Object.assign({},cur.users||{});
+    if(v)map[u]=v;else delete map[u];
+    await db.doc('settings/company').set({users:map});
+    CO_MAP=map;
+    toast(v?(v==='eg'?'تم ضبط الشركة: ICON مصر':'تم ضبط الشركة: ICON السعودية'):'تم إلغاء تقييد الشركة — هيشوف شاشة اختيار الشركة عند الدخول');
+  }catch(err){toast('تعذر حفظ شركة المستخدم')}
+  renderUsers();
 });
 $('#lgMsg').textContent='جاري تحميل المستخدمين...';
 setTimeout(()=>{if(!AUTH.users||(AUTH.users.length&&!AUTH.access))lgFail('تعذر تحميل المستخدمين. افتح الصفحة من حسابك وتأكد من الاتصال.')},30000);
@@ -5181,6 +5210,7 @@ $('#lgGo').addEventListener('click',async()=>{
       if(!r1){msg.textContent='تعذر الاتصال بالخادم (انتهت المهلة). تحقق من الإنترنت وحاول مرة أخرى.';lgRetryOn();return}
       if(!r1.ok){try{sessionStorage.removeItem('sess');localStorage.removeItem('iktok');AUTH.user=null;if(window.__ik&&window.__ik.ST){window.__ik.ST.c={};window.__ik.ST.d={}}}catch(e){}try{renderLogin();applyAuth()}catch(e){}msg.textContent=(r1.err==='net')?'تعذر الاتصال بالخادم، حاول بعد لحظات':'اسم المستخدم أو كلمة المرور غير صحيحة';(r1.err==='net')?lgRetryOn():lgRetryOff();return}
       AUTH.user={u:u,role:r1.role};
+      try{const _cm=await loadCoMap();const _co=String((_cm&&_cm[u])||'');if(_co==='eg'||_co==='sa'){try{localStorage.setItem('icon_co_lock',_co)}catch(e){}}else{try{localStorage.removeItem('icon_co_lock')}catch(e){}}}catch(e){}
       if(window.__dvGate){var _dvg=false;try{_dvg=await window.__dvGate(u,r1.role)}catch(e){_dvg=true}if(!_dvg){go.disabled=false;return}}
     }
     if(AUTH.user.role==='admin'||wasFirst){
@@ -5189,13 +5219,14 @@ $('#lgGo').addEventListener('click',async()=>{
       try{Notification.requestPermission()}catch(e){}
     }
     try{sessionStorage.setItem('sess',AUTH.user.u)}catch(e){}
+    try{const _lk=localStorage.getItem('icon_co_lock')||'';if(_lk&&_lk!==(localStorage.getItem('icon_co')||'sa')){localStorage.setItem('icon_co',_lk);location.reload();return}}catch(e){}
     msg.textContent='';lgRetryOff();$('#lgPass').value='';$('#lgConf2').value='';
     renderLogin();applyAuth();renderAll();
   }catch(e){msg.textContent='تعذر تسجيل الدخول. تحقق من الإنترنت وحاول مرة أخرى.';lgRetryOn()}
   finally{go.disabled=false}
 });
 ['#lgUser','#lgPass','#lgConf2'].forEach(q=>$(q).addEventListener('keydown',e=>{if(e.key==='Enter')$('#lgGo').click()}));
-$('#outBtn').addEventListener('click',()=>{try{IK.logout()}catch(e){}AUTH.user=null;try{sessionStorage.removeItem('sess');localStorage.removeItem('iktok')}catch(e){}try{if(window.__ik&&window.__ik.ST){window.__ik.ST.c={};window.__ik.ST.d={}}}catch(e){}try{location.reload()}catch(e){applyAuth()}});
+$('#outBtn').addEventListener('click',()=>{try{IK.logout()}catch(e){}AUTH.user=null;try{sessionStorage.removeItem('sess');localStorage.removeItem('iktok')}catch(e){}try{localStorage.removeItem('icon_co_lock')}catch(e){}try{if(window.__ik&&window.__ik.ST){window.__ik.ST.c={};window.__ik.ST.d={}}}catch(e){}try{location.reload()}catch(e){applyAuth()}});
 $('#uAdd').addEventListener('click',async()=>{
   const u=$('#uName').value.trim(),p=$('#uPass').value;
   if(!AUTH.user||AUTH.user.role!=='admin')return;
@@ -10674,6 +10705,7 @@ document.addEventListener('change',function(e){if(e.target&&e.target.id==='mMont
   try{new MutationObserver(kick).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
   document.querySelectorAll('#lgCos .lgco').forEach(function(el){
     el.addEventListener('click',function(){
+      try{if(localStorage.getItem('icon_co_lock'))return}catch(e0){}
       var id=el.getAttribute('data-co');
       var cur='';try{cur=localStorage.getItem(K)||''}catch(e){}
       if(id===cur){return}
@@ -10848,6 +10880,7 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
   }
   document.querySelectorAll('#lgCos .lgco').forEach(function(el){
     el.addEventListener('click',function(){
+      try{if(localStorage.getItem('icon_co_lock'))return}catch(e0){}
       var id=el.getAttribute('data-co');
       var cur='';try{cur=localStorage.getItem(K)||''}catch(e){}
       if(id===cur){return}
@@ -10986,8 +11019,10 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
   var K='icon_co';
   var el=document.getElementById('coPick'),btn=document.getElementById('coSwitch');
   function chosen(){try{return localStorage.getItem(K)||''}catch(e){return ''}}
+  function locked(){try{return !!localStorage.getItem('icon_co_lock')}catch(e){return false}}
   function open(){el.hidden=false}
   function pick(id){
+    if(locked())return;
     var cur='';try{cur=localStorage.getItem(K)||''}catch(e){}
     try{localStorage.setItem(K,id)}catch(e){}
     if(id!==cur){location.reload();return;}
@@ -10997,6 +11032,7 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
   document.getElementById('coEg').addEventListener('click',function(){pick('eg')});
   document.querySelectorAll('#lgCos .lgco').forEach(function(el){
     el.addEventListener('click',function(){
+      try{if(localStorage.getItem('icon_co_lock'))return}catch(e0){}
       var id=el.getAttribute('data-co');
       var cur='';try{cur=localStorage.getItem(K)||''}catch(e){}
       if(id===cur){return}
@@ -11010,8 +11046,8 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
   setInterval(function(){
     var t=document.querySelector('#tabs');
     var vis=!!(t&&t.getClientRects().length>0);
-    if(vis&&!chosen()&&el.hidden)open();
-    btn.hidden=!(vis&&chosen());
+    if(vis&&!chosen()&&!locked()&&el.hidden)open();
+    btn.hidden=!(vis&&chosen()&&!locked());
   },600);
 })();
 </script>
@@ -11040,6 +11076,7 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
   document.addEventListener('click',function(e){
     var t=e.target&&e.target.closest?e.target.closest('#brandLogos img'):null;
     if(!t)return;
+    try{if(localStorage.getItem('icon_co_lock'))return}catch(e0){}
     var id=t.getAttribute('data-co');var cur='sa';
     try{cur=localStorage.getItem('icon_co')||'sa'}catch(e2){}
     if(id===cur)return;
@@ -13723,6 +13760,29 @@ html:not([data-theme="dark"]) #p-inv #iPrev table td{border-bottom:1px solid #ee
 .saOv .saCard h4 .saPill{margin-inline-start:0!important}
 
 </style>
+<script id="coLockJs">
+(function(){
+  function g(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+  var n=0;
+  function apply(){
+    var u='';try{u=sessionStorage.getItem('sess')||''}catch(e){}
+    if(!u){if(++n<30)setTimeout(apply,500);return}
+    if(!window.claude||!window.claude.use){if(++n<40)setTimeout(apply,500);return}
+    Promise.resolve(window.claude.use('db')).then(function(db){return db.doc('settings/company').get()}).then(function(d){
+      var v=(d&&d.exists&&d.data)?d.data():null,map=(v&&v.users)||{},co=String(map[u]||'');
+      if(co==='eg'||co==='sa'){
+        try{localStorage.setItem('icon_co_lock',co)}catch(e){}
+        var cur=g('icon_co')||'sa';
+        if(cur!==co){try{localStorage.setItem('icon_co',co)}catch(e){}try{var done=sessionStorage.getItem('__coApp')||'';if(done!==co){sessionStorage.setItem('__coApp',co);location.reload();return}}catch(e){}}
+        else{try{sessionStorage.removeItem('__coApp')}catch(e){}}
+        var b=document.getElementById('coSwitch');if(b)b.hidden=true;
+        var p=document.getElementById('coPick');if(p)p.hidden=true;
+      }else{try{localStorage.removeItem('icon_co_lock')}catch(e){}}
+    }).catch(function(){if(++n<40)setTimeout(apply,700)});
+  }
+  apply();
+})();
+</script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){

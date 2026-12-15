@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2458sup";
+ var VER="p2459sup";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -14660,6 +14660,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     return Math.round((b-a)/6)/10;
   }
   function openEntry(site){
+    if(role()==='supervisor'&&!(site||window.__supSite())){alert('حسابك مش مربوط بموقع. كلّم الإدارة تربطه بموقعك الأول.');return}
     css();
     loadCtx(true).then(function(c){
       E.site=site||window.__supSite()||'';E.date=today();E.rows={};
@@ -14982,7 +14983,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     var c=el.querySelector('#saShClose');if(c)c.onclick=function(){el.hidden=true};
     var e1=el.querySelector('#saShEntry');if(e1)e1.onclick=function(){
       el.hidden=true;
-      if(r==='supervisor')openEntry(site);
+      if(r==='supervisor'){if(!site){alert('حسابك مش مربوط بموقع. كلّم الإدارة تربطه بموقعك الأول.');return}openEntry(site)}
       else loadCtx(true).then(function(c2){
         var ss=siteList(c2);
         if(!ss.length){alert('لا توجد مشاريع مسجلة على الموظفين.');return}
@@ -15196,7 +15197,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
         var so=$('#saSupOut',el);if(so)so.onclick=function(){try{window.IK.logout()}catch(e){}setTimeout(function(){location.reload()},200)};
         var h1=$('#saH1',el);if(h1)h1.onclick=function(){
           el.hidden=true;
-          if(r==='supervisor')openEntry(site);
+          if(r==='supervisor'){if(!site){alert('حسابك مش مربوط بموقع. كلّم الإدارة تربطه بموقعك الأول.');return}openEntry(site)}
           else{if(!sites.length){alert('لا توجد مشاريع مسجلة.');return}
             sitePicker(el,sites,openHome)}
         };

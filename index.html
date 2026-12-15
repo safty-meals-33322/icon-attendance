@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2445sup";
+ var VER="p2446sup";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -13453,6 +13453,85 @@ html[data-theme="dark"] [style*="color:#c2332b"]{color:#ff9b9b!important}
   setTimeout(run,400);
   setInterval(run,2500);
 })();
+</script>
+<style id="egdesign2">
+html.egd #dTiles.tiles{display:flex!important;flex-wrap:nowrap;gap:10px;align-items:stretch;margin:0 0 14px}
+html.egd #dTiles .tile{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;border-radius:12px;border:1px solid #dbe7f5;background:#fff;box-shadow:0 1px 2px rgba(12,68,112,.06);text-align:right}
+html.egd #dTiles .tile b{font-size:21px;line-height:1.1;color:#0c4470;font-weight:800}
+html.egd #dTiles .tile span{font-size:11.5px;color:#5b7291;font-weight:600}
+html.egd #dBanner .note{position:relative;display:block;background:#fff8e8!important;border:1px solid #f0d9a8!important;border-right:4px solid #d99a1f!important;border-radius:12px;padding:11px 14px 11px 14px!important;margin:0 0 12px!important;color:#6b4a05}
+html.egd #dBanner .note b{display:block;font-size:13.5px;color:#8a5a00;margin:0 0 3px}
+html.egd #dBanner .note div{font-size:12.5px;color:#7a5a14}
+html.egd #dReceipt .rcpt{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:#f4f8fc;border:1px solid #dbe7f5;border-radius:12px;padding:9px 14px;margin:0 0 12px}
+html.egd #dReceipt .rcpt>div{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+html.egd #dCapGo.btn{background:#0c4470!important;border-color:#0c4470!important;color:#fff!important;font-weight:700;border-radius:9px;padding:0 16px;height:34px}
+html.egd #dCapGo.btn:hover{background:#0a3860!important}
+html.egd #eCount{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:800;color:#0c4470;margin:0 0 8px}
+html.egd #eCount:before{content:"";width:4px;height:16px;border-radius:2px;background:#0c4470;display:inline-block}
+html.egd #eTabs{display:flex;flex-wrap:wrap;gap:8px}
+html.egd #ePager .muted{background:#f4f8fc;border:1px solid #dbe7f5;border-radius:999px;padding:4px 12px;font-weight:600;color:#3d5673}
+html.egd #eTbl thead th{background:#eef4fb!important;color:#0c4470!important;font-weight:700;border-bottom:1px solid #d7e3f1!important;position:sticky;top:0;z-index:2}
+html.egd #eTbl tbody tr:nth-child(even){background:#f8fbfe}
+html.egd #eTbl tbody tr:hover{background:#eef6ff}
+html.egd #eTbl td,html.egd #eTbl th{padding-top:6px!important;padding-bottom:6px!important}
+html.egd #p-setup summary{list-style:none}
+html.egd #p-setup summary::-webkit-details-marker{display:none}
+html.egd #p-setup summary:before{content:none!important}
+html.egd #p-setup .collhdr{background:#fff!important;background-image:none!important;border-bottom:1px solid #e2e8f0!important;box-shadow:none!important}
+html.egd #p-setup .collhdr:before{content:"\25B8";color:#0c4470;font-size:12px;font-weight:700;margin-inline-end:7px;display:inline-block;transition:transform .15s}
+html.egd #p-setup .card:not(.collapsed)>.collhdr:before{content:"\25BE"}
+html.egd #p-setup .tablebox table thead th{background:#eef4fb!important;color:#0c4470!important;font-weight:700;border-bottom:1px solid #d7e3f1!important}
+html.egd #p-setup .tablebox table tbody tr:nth-child(even){background:#f8fbfe}
+html.egd #iDet table thead th{background:#eef4fb!important;color:#0c4470!important;font-weight:700;border-bottom:1px solid #d7e3f1!important}
+html.egd #iDet table tbody tr:nth-child(even){background:#f8fbfe}
+html.egd #iRec .card{border:1px solid #dbe7f5!important;border-radius:12px;background:#fff}
+html.egd #p-setup .collhdr:after{content:none!important}
+html.egd #p-egpay .egDayKpis{display:flex!important;flex-wrap:wrap;gap:8px;align-items:stretch;justify-content:flex-start}
+html.egd #p-egpay .egDayKpis>*{background:#fff;border:1px solid #dbe7f5;border-radius:10px;padding:7px 12px;min-width:92px;box-shadow:0 1px 2px rgba(12,68,112,.05)}
+html.egd #p-egpay .egDayKpis>* b,html.egd #p-egpay .egDayKpis>* strong{color:#0c4470;font-weight:800;font-size:15px}
+html.egd #p-egpay .note{background:#fff8e8!important;border:1px solid #f0d9a8!important;border-right:4px solid #d99a1f!important;border-radius:12px;padding:10px 14px;color:#6b4a05}
+html.egd .s3nums{display:flex!important;flex-wrap:wrap;gap:6px 18px;align-items:center;background:#f4f8fc!important;border:1px solid #dbe7f5;border-radius:10px;padding:8px 14px;margin:8px 0 0;font-size:12.5px;color:#3d5673!important;font-weight:600}
+html.egd .s3nums b{color:#0c4470;font-weight:800}
+html.egd #egRevMini{background:#fff8e8!important;border:1px solid #f0d9a8!important;border-right:4px solid #d99a1f!important;border-radius:12px!important;box-shadow:none!important}
+html.egd #egRateHint{display:inline-flex!important;flex-wrap:wrap;gap:4px 14px;align-items:center;background:#f4f8fc!important;border:1px solid #dbe7f5!important;border-radius:10px!important;padding:6px 12px!important;color:#3d5673!important;font-weight:600!important;font-size:12.5px!important}
+html.egd #egSupBox,html.egd #egAcctBox{border:1px solid #dbe7f5!important;border-style:solid!important;background:#fff!important;border-radius:12px!important;padding:10px 14px!important}
+html.egd #s3InvNums{display:flex!important;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+html.egd #s3InvNums .s3t{flex:1 1 0;min-width:118px;background:#fff;border:1px solid #dbe7f5;border-radius:12px;padding:9px 14px;box-shadow:0 1px 2px rgba(12,68,112,.06);display:flex;flex-direction:column;gap:2px}
+html.egd #s3InvNums .s3t span{font-size:11.5px;color:#5b7291;font-weight:600}
+html.egd #s3InvNums .s3t b{font-size:18px;color:#0c4470;font-weight:800}
+html.egd #egSupBox,html.egd #egAcctBox{display:flex!important;flex-flow:wrap!important;align-items:center;gap:10px 14px!important;background:#fff!important;border:1px solid #dbe7f5!important;border-radius:12px!important;padding:0 14px 12px!important;margin:12px 0 0!important}
+html.egd #egSupBox>span:first-child,html.egd #egAcctBox>span:first-child{flex:0 0 auto;width:calc(100% + 28px);box-sizing:border-box;margin:0 -14px 10px;padding:8px 14px;background:#eef4fb;color:#0c4470!important;font-weight:800!important;font-size:12.5px!important;border-radius:12px 12px 0 0;border-bottom:1px solid #d7e3f1;display:block}
+html.egd #egRateHint{display:none!important}
+
+</style>
+<script>
+
+(function(){
+ function build(){try{
+   var p=document.getElementById('p-inv'); if(!p||document.getElementById('s3InvNums'))return;
+   var hint=document.getElementById('egRateHint'); if(!hint)return;
+   var txt=(hint.textContent||'').replace(/\s+/g,' ').trim();
+   var parts=txt.split('·').map(function(s){return s.trim()}).filter(Boolean);
+   if(parts.length<4)return;
+   var row=document.createElement('div'); row.id='s3InvNums';
+   parts.slice(0,4).forEach(function(seg){
+     var m=seg.match(/^(.*?)([\d,]+(?:\.\d+)?)\s*(ج\.م)?$/);
+     var lab=m?m[1].replace(/[\s:·-]+$/,'').trim():seg;
+     var val=m?m[2]:'';
+     var d=document.createElement('div'); d.className='s3t';
+     var s=document.createElement('span'); s.textContent=lab;
+     var b=document.createElement('b'); b.textContent=val+' ج.م';
+     d.appendChild(s); d.appendChild(b); row.appendChild(d);
+   });
+   var card=p.querySelector('.card.dbar');
+   if(card&&card.parentNode)card.parentNode.insertBefore(row,card);
+ }catch(e){}}
+ var tries=0,iv=setInterval(function(){build();if(++tries>60)clearInterval(iv)},1000);
+ document.addEventListener('DOMContentLoaded',build); build();
+ var p=document.getElementById('p-inv');
+ if(p&&!p.__s3obs){p.__s3obs=1;new MutationObserver(function(){if(!document.getElementById('s3InvNums'))setTimeout(build,60)}).observe(p,{childList:true,subtree:true});}
+})();
+
 </script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */

@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2450sup";
+ var VER="p2451sup";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -3151,9 +3151,9 @@ function renderDash(){
     kp+=card('غياب اليوم',Math.max(0,n-td.p),'بدون بصمة');
     kp+=card('ساعات السهر',tot.night,'ساعة');
     kp+=card('تكلفة اليوم',money(td.c||0),CURLBL?'':'');
-    kp+=card('تكلفة الفترة',money(tot.cost),'ج');
-    kp+=card('تكلفة السهر',money(rows.reduce(function(a,r){return a+r.night*(+r.e.nrate||0)},0)),'ج');
-    kp+=card('متوسط العامل',money(n?tot.cost/n:0),'ج');
+    kp+=card('تكلفة الفترة',money(tot.cost),curTxt());
+    kp+=card('تكلفة السهر',money(rows.reduce(function(a,r){return a+r.night*(+r.e.nrate||0)},0)),curTxt());
+    kp+=card('متوسط العامل',money(n?tot.cost/n:0),curTxt());
   }else{
     kp+=card('حضور اليوم',td.p,'من '+n+' · '+(n?Math.round(td.p/n*100):0)+'%','hi');
     kp+=card('غياب اليوم',Math.max(0,n-td.p),'بدون بصمة');
@@ -13650,6 +13650,12 @@ html:not([data-theme="dark"]) #p-center .mg-card select,#p-center .mg-card input
 html:not([data-theme="dark"]) #p-center .dcard.exp{background:#fff6f6!important;border-color:#f6d5d5!important}
 html:not([data-theme="dark"]) #p-center .dcard.d7{background:#fffbf0!important;border-color:#f3e3bd!important}
 html:not([data-theme="dark"]) #p-center .dgrid{gap:10px!important}
+
+</style>
+<style id="egdesign6">
+html:not([data-theme="dark"]) #dTbl tbody tr{height:auto!important}
+html:not([data-theme="dark"]) #dTbl tbody td.empty{height:auto!important;min-height:0!important;line-height:1.7!important;padding:22px 12px!important;text-align:center!important;color:#7b8ea6!important;font-size:12.5px!important;overflow:visible!important;white-space:normal!important;display:table-cell!important}
+html:not([data-theme="dark"]) #dTbl tbody td[colspan]{white-space:normal!important}
 
 </style>
 </body></html>

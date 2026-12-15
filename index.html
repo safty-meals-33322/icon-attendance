@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2468log";
+ var VER="p2469log";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -1121,8 +1121,9 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <div class="field"><label for="lSt">الحالة</label><select id="lSt"><option value="">الكل</option><option value="draft">مسودة</option><option value="reviewed">مراجعة</option><option value="approved">معتمدة</option></select></div>
       <div class="field"><label>&nbsp;</label><button class="btn sm" id="lClear" type="button">مسح الفلاتر</button></div>
     </div></div>
+    <h2 style="margin:6px 0 10px;font-size:17px">سجل الفواتير</h2>
     <div id="lKpi"></div>
-    <div class="tablebox"><table id="invLogTbl"><thead><tr><th>الرقم</th><th>الاسم</th><th>الفترة</th><th>قبل الضريبة</th><th>الضريبة</th><th>الإجمالي</th><th>تاريخ الإصدار / بواسطة</th><th>الاعتماد</th><th>الدفع</th><th></th></tr></thead><tbody id="lBody"></tbody></table></div>
+    <div class="tablebox"><table id="invLogTbl"><thead><tr><th>رقم الفاتورة</th><th>المورد / المقاول</th><th>فترة الفاتورة</th><th>قبل الضريبة</th><th>الضريبة</th><th>الإجمالي</th><th>تاريخ الإصدار / بواسطة</th><th>حالة الاعتماد</th><th>حالة الدفع</th><th>إجراءات</th></tr></thead><tbody id="lBody"></tbody></table></div>
     <p class="muted" style="font-size:13px">رقم الفاتورة تلقائي لكل نوع ولكل سنة: ICON للمقاول وMEAL للوجبات. وعلامة ⚠ تعني أن لنفس الاسم والفترة أكثر من فاتورة واحدة. الرقم لا يُعاد استخدامه أبدًا بعد الإصدار، حتى لو حُذفت الفاتورة.</p>
   </section>
 
@@ -6305,7 +6306,7 @@ function renderInvLog(){
      +'<td class="num">'+money(x.vat)+'</td>'
      +'<td class="num tot">'+money(x.total)+'</td>'
      +'<td class="dt">'+dmy(String(x.issuedAt).slice(0,10))+'<div class="sub">'+esc(x.by||'')+'</div></td>'
-     +'<td class="st"><div class="stbox">'+(x.type==='contractor'?apvPill(x)+(st==='approved'&&apvStamp(x)?'<span class="stamp">'+apvStamp(x)+'</span>':'')+(st==='draft'?'<button class="btn sm" data-ist="reviewed|'+esc(x.id)+'">مراجعة</button>':(st==='reviewed'?(canApvInv()?'<button class="btn sm primary" data-ist="approved|'+esc(x.id)+'">اعتماد</button>':'<span class="muted">بانتظار الاعتماد</span>'):(isAdminUser()?'<button class="btn sm danger" data-ist="draft|'+esc(x.id)+'" data-rev="1">إلغاء الاعتماد</button>':''))):'—')+'</div></td>'
+     +'<td class="st"><div class="stbox">'+(x.type==='contractor'?apvPill(x)+(st==='approved'&&apvStamp(x)?'<span class="stamp">'+apvStamp(x)+'</span>':'')+(st==='draft'?'<button class="btn sm" data-ist="reviewed|'+esc(x.id)+'">إرسال للمراجعة</button>':(st==='reviewed'?(canApvInv()?'<button class="btn sm primary" data-ist="approved|'+esc(x.id)+'">اعتماد</button>':'<span class="muted">بانتظار الاعتماد</span>'):(isAdminUser()?'<button class="btn sm danger" data-ist="draft|'+esc(x.id)+'" data-rev="1">إلغاء الاعتماد</button>':''))):'—')+'</div></td>'
      +'<td class="pay"><div class="paybox"></div></td>'
      +'<td class="acts"><button class="btn sm" data-ipdf="'+esc(x.id)+'">PDF</button><button class="btn sm" data-idel="'+esc(x.id)+'">حذف</button>'+(canApvInv()?'<button class="btn sm" data-ifiles="'+esc(x.id)+'">\ud83d\udcce مرفقات</button>':'')+'</td>'
      +'</tr>';
@@ -8405,7 +8406,7 @@ const invApvList=()=>{try{const T=window.__ik&&window.__ik.ST;const a=T&&T.d&&T.
 const canApvInv=()=>isAdminUser()||invApvList().indexOf((AUTH.user&&AUTH.user.u)||'')>=0;
 function syncInvPerm(){try{document.body.classList.toggle('invapv',canApvInv())}catch(e){}}
 const invSt=x=>x&&(x.st==='approved'||x.apv==='approved')?'approved':(x&&x.st==='reviewed'?'reviewed':'draft');
-const invStLbl=s=>s==='approved'?'معتمدة':(s==='reviewed'?'مراجعة':'مسودة');
+const invStLbl=s=>s==='approved'?'معتمدة':(s==='reviewed'?'للمراجعة':'مسودة');
 const invStColor=s=>s==='approved'?'#1f7a45':(s==='reviewed'?'#0c4470':'#8a6d00');
 const invStOf=x=>typeof x==='string'?(x==='approved'||x==='reviewed'||x==='draft'?x:invSt({apv:x})):invSt(x);
 const apvLabel=x=>invStLbl(invStOf(x));
@@ -9349,7 +9350,7 @@ renderInvLog=function(){
     Array.from(b.querySelectorAll('tr')).forEach((tr,i)=>{
       const x=vis[i];if(!x)return;const pc=tr.querySelector('td.pay');if(!pc)return;
       const rem=Math.max(0,(+x.total||0)-invPaid(x));
-      pc.innerHTML='<div class="paybox">'+invPill(x)+(rem>0.005?'<small class="muted">متبقي '+money(rem)+'</small>':'')+'<button class="btn sm" data-ipay="'+esc(x.id)+'">دفعة</button></div>';
+      pc.innerHTML='<div class="paybox">'+invPill(x)+(rem>0.005?'<small class="muted">متبقي '+money(rem)+'</small>':'')+'<button class="btn sm" data-ipay="'+esc(x.id)+'">تسجيل دفعة</button></div>';
     });
     renderPaySum();renderLogs();
   }catch(e){}
@@ -9382,7 +9383,7 @@ function renderLogs(){
   const L={rate:'سعر ساعة',hours:'ساعات',invoice:'فاتورة',punch:'تصحيح بصمة',lock:'إغلاق/فتح شهر',restore:'استرجاع نسخة'};
   const cl='padding:3px 8px;font-size:12px;line-height:1.35';
   box.innerHTML='<div class="card" style="margin-top:10px;padding:8px 12px"><details id="logsDet"'+(logsOpen?' open':'')+'>'
-    +'<summary style="cursor:pointer;font-weight:700;font-size:15px;color:var(--ink);list-style:none;display:flex;align-items:center;gap:8px"><span>سجل التعديلات</span><span class="muted" style="font-weight:400;font-size:13px">('+n+')</span><span class="muted" style="margin-inline-start:auto;font-size:12px;font-weight:400">'+(logsOpen?'إخفاء':'عرض')+'</span></summary>'
+    +'<summary style="cursor:pointer;font-weight:700;font-size:15px;color:var(--ink);list-style:none;display:flex;align-items:center;gap:8px"><span>سجل التعديلات على البيانات (ليس الفواتير)</span><span class="muted" style="font-weight:400;font-size:13px">('+n+')</span><span class="muted" style="margin-inline-start:auto;font-size:12px;font-weight:400">'+(logsOpen?'إخفاء':'عرض')+'</span></summary>'
     +(n?'<div class="tablebox" style="margin-top:8px"><table style="font-size:12px"><thead><tr><th style="'+cl+'">الوقت</th><th style="'+cl+'">بواسطة</th><th style="'+cl+'">النوع</th><th style="'+cl+'">التفاصيل</th></tr></thead><tbody>'
       +list.map(r=>'<tr><td style="'+cl+';white-space:nowrap">'+dmy(String(r.at).slice(0,10))+' '+String(r.at).slice(11,16)+'</td><td style="'+cl+'">'+esc(r.by||'—')+'</td><td style="'+cl+';white-space:nowrap">'+esc(L[r.kind]||r.kind)+'</td><td style="'+cl+'">'+esc(r.txt)+'</td></tr>').join('')
       +'</tbody></table></div>'

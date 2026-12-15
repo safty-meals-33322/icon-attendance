@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2463co";
+ var VER="p2464co";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -5219,7 +5219,7 @@ $('#lgGo').addEventListener('click',async()=>{
       try{Notification.requestPermission()}catch(e){}
     }
     try{sessionStorage.setItem('sess',AUTH.user.u)}catch(e){}
-    try{const _lk=localStorage.getItem('icon_co_lock')||'';if(_lk&&_lk!==(localStorage.getItem('icon_co')||'sa')){localStorage.setItem('icon_co',_lk);location.reload();return}}catch(e){}
+    try{const _lk=localStorage.getItem('icon_co_lock')||'';const _cur=(localStorage.getItem('icon_co')==='eg')?'eg':'sa';if(_lk&&_lk!==_cur){localStorage.setItem('icon_co',_lk);location.reload();return}}catch(e){}
     msg.textContent='';lgRetryOff();$('#lgPass').value='';$('#lgConf2').value='';
     renderLogin();applyAuth();renderAll();
   }catch(e){msg.textContent='تعذر تسجيل الدخول. تحقق من الإنترنت وحاول مرة أخرى.';lgRetryOn()}
@@ -13772,7 +13772,7 @@ html:not([data-theme="dark"]) #p-inv #iPrev table td{border-bottom:1px solid #ee
       var v=(d&&d.exists&&d.data)?d.data():null,map=(v&&v.users)||{},co=String(map[u]||'');
       if(co==='eg'||co==='sa'){
         try{localStorage.setItem('icon_co_lock',co)}catch(e){}
-        var cur=g('icon_co')||'sa';
+        var cur=(g('icon_co')==='eg')?'eg':'sa';
         if(cur!==co){try{localStorage.setItem('icon_co',co)}catch(e){}try{var done=sessionStorage.getItem('__coApp')||'';if(done!==co){sessionStorage.setItem('__coApp',co);location.reload();return}}catch(e){}}
         else{try{sessionStorage.removeItem('__coApp')}catch(e){}}
         var b=document.getElementById('coSwitch');if(b)b.hidden=true;

@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2474sup";
+ var VER="p2475sup";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -15299,7 +15299,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
             ?'<button type="button" class="big navy" id="saH2"><img class="i3" src="i-approval.png" alt=""><span class="tx">اعتماد الحضور<small>'+(pend?pend+' يوم بانتظار الاعتماد':'لا يوجد شيء بانتظار الاعتماد')+'</small></span></button>'
              +'<button type="button" class="big amber sec" id="saH3"><img class="i3" src="i-assign.png" alt=""><span class="tx">توزيع العمال على المواقع<small>'+sites.length+' موقع · '+(noSup.length?noSup.length+' بدون مشرف':'كل المواقع لها مشرف')+'</small></span></button>'
             :'')
-          +'<button type="button" class="big gray sec" id="saH5">'+EG_DEV_ICON+'<span class="tx">أجهزة الدخول<small>اعتماد الأجهزة الجديدة وإلغاء القديمة</small></span></button>'
+          +(r==='supervisor'?'':'<button type="button" class="big gray sec" id="saH5">'+EG_DEV_ICON+'<span class="tx">أجهزة الدخول<small>اعتماد الأجهزة الجديدة وإلغاء القديمة</small></span></button>')
           +(r==='admin'?'<button type="button" class="big gray sec" id="saH4"><img class="i3" src="i-sites.png" alt=""><span class="tx">عرض قائمة المواقع<small>'+sites.map(function(x){return esc(x.name)+' ('+x.n+')'}).join(' · ')+'</small></span></button>':'')
           +'</div>';
         el.hidden=false;

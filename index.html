@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2465sup";
+ var VER="p2466log";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -1122,7 +1122,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <div class="field"><label>&nbsp;</label><button class="btn sm" id="lClear" type="button">مسح الفلاتر</button></div>
     </div></div>
     <div id="lKpi"></div>
-    <div class="tablebox"><table><thead><tr><th>الرقم</th><th>الشركة المُصدرة</th><th>النوع</th><th>الاسم</th><th>الفترة</th><th>قبل الضريبة</th><th>الضريبة</th><th>الإجمالي</th><th>تاريخ الإصدار</th><th>بواسطة</th><th>الاعتماد</th><th></th></tr></thead><tbody id="lBody"></tbody></table></div>
+    <div class="tablebox"><table id="invLogTbl"><thead><tr><th>الرقم</th><th>الاسم</th><th>الفترة</th><th>قبل الضريبة</th><th>الضريبة</th><th>الإجمالي</th><th>تاريخ الإصدار</th><th>بواسطة</th><th>الاعتماد</th><th></th></tr></thead><tbody id="lBody"></tbody></table></div>
     <p class="muted" style="font-size:13px">رقم الفاتورة تلقائي لكل نوع ولكل سنة: ICON للمقاول وMEAL للوجبات. وعلامة ⚠ تعني أن لنفس الاسم والفترة أكثر من فاتورة واحدة. الرقم لا يُعاد استخدامه أبدًا بعد الإصدار، حتى لو حُذفت الفاتورة.</p>
   </section>
 
@@ -6295,7 +6295,21 @@ function renderInvLog(){
   const dk=x=>x.type+'|'+x.name+'|'+x.from+'|'+x.to,cnt={};all.forEach(x=>{cnt[dk(x)]=(cnt[dk(x)]||0)+1});
   const tot=list.reduce((a,x)=>a+(+x.total||0),0),kp=(l,v)=>'<div class="kpi"><small>'+l+'</small><b>'+v+'</b></div>';
   $('#lKpi').innerHTML='<div class="kpis">'+kp('عدد الفواتير',list.length)+kp('إجمالي الفواتير ('+CURLBL+')',money(tot))+'</div>';
-  b.innerHTML=list.map(x=>'<tr data-invid="'+esc(x.id||'')+'" style="cursor:pointer"><td><b>'+esc(x.no)+'</b>'+(cnt[dk(x)]>1?' <span title="أكثر من فاتورة لنفس الفترة">⚠</span>':'')+'</td><td>'+esc(x.iss||'—')+'</td><td>'+(x.type==='meals'?'وجبات'+(x.src==='meals'?' <small>(برنامج الوجبات)</small>':''):'مقاول')+'</td><td>'+esc(x.name)+invPjCell(x)+'</td><td>'+dmy(x.from)+' ← '+dmy(x.to)+'</td><td>'+money(x.sub)+'</td><td>'+money(x.vat)+'</td><td><b>'+money(x.total)+'</b></td><td>'+dmy(String(x.issuedAt).slice(0,10))+'</td><td>'+esc(x.by||'')+'</td><td>'+(x.type==='contractor'?apvPill(x)+(invSt(x)==='approved'&&apvStamp(x)?'<div style="font-size:11px;color:#566478;margin-top:3px">'+apvStamp(x)+'</div>':'')+' '+(invSt(x)==='draft'?'<button class="btn sm" data-ist="reviewed|'+esc(x.id)+'">مراجعة</button>':(invSt(x)==='reviewed'?(canApvInv()?'<button class="btn sm primary" data-ist="approved|'+esc(x.id)+'">اعتماد</button>':'<span class="muted" style="font-size:11px">بانتظار الاعتماد</span>'):(isAdminUser()?'<button class="btn sm danger" data-ist="draft|'+esc(x.id)+'" data-rev="1">إلغاء الاعتماد</button>':''))):'—')+'</td><td><button class="btn sm" data-ipdf="'+esc(x.id)+'">PDF</button> <button class="btn sm" data-idel="'+esc(x.id)+'">حذف</button>'+(canApvInv()?' <button class="btn sm" data-ifiles="'+esc(x.id)+'">📎 مرفقات</button>':'')+'</td></tr>').join('')||'<tr><td colspan="12" class="empty">لا توجد فواتير مطابقة للفلاتر.</td></tr>';
+  b.innerHTML=list.map(x=>{
+    const st=invSt(x),pj=invPjCell(x);
+    return '<tr data-invid="'+esc(x.id||'')+'">'
+     +'<td class="no"><b>'+esc(x.no)+'</b>'+(cnt[dk(x)]>1?' <span title="أكثر من فاتورة لنفس الفترة">\u26a0</span>':'')+'<div class="sub">'+(x.type==='meals'?'وجبات':'مقاول')+'</div></td>'
+     +'<td class="who"><div class="nm">'+esc(x.name)+'</div><div class="sub">'+esc(x.iss||'—')+'</div>'+pj+'</td>'
+     +'<td class="per"><span dir="ltr">'+dmy(x.from)+' \u2190 '+dmy(x.to)+'</span></td>'
+     +'<td class="num">'+money(x.sub)+'</td>'
+     +'<td class="num">'+money(x.vat)+'</td>'
+     +'<td class="num tot">'+money(x.total)+'</td>'
+     +'<td class="dt">'+dmy(String(x.issuedAt).slice(0,10))+'</td>'
+     +'<td class="by">'+esc(x.by||'')+'</td>'
+     +'<td class="st"><div class="stbox">'+(x.type==='contractor'?apvPill(x)+(st==='approved'&&apvStamp(x)?'<span class="stamp">'+apvStamp(x)+'</span>':'')+(st==='draft'?'<button class="btn sm" data-ist="reviewed|'+esc(x.id)+'">مراجعة</button>':(st==='reviewed'?(canApvInv()?'<button class="btn sm primary" data-ist="approved|'+esc(x.id)+'">اعتماد</button>':'<span class="muted">بانتظار الاعتماد</span>'):(isAdminUser()?'<button class="btn sm danger" data-ist="draft|'+esc(x.id)+'" data-rev="1">إلغاء الاعتماد</button>':''))):'—')+'</div></td>'
+     +'<td class="acts"><button class="btn sm" data-ipdf="'+esc(x.id)+'">PDF</button><button class="btn sm" data-idel="'+esc(x.id)+'">حذف</button>'+(canApvInv()?'<button class="btn sm" data-ifiles="'+esc(x.id)+'">\ud83d\udcce مرفقات</button>':'')+'</td>'
+     +'</tr>';
+  }).join('')||'<tr><td colspan="10" class="empty">لا توجد فواتير مطابقة للفلاتر.</td></tr>';
 }
 
 /* ---------- invoice attachments (scans) : separate table, token-checked on the server ---------- */
@@ -13783,6 +13797,27 @@ html:not([data-theme="dark"]) #p-inv #iPrev table td{border-bottom:1px solid #ee
   apply();
 })();
 </script>
+<style id="invlogCss">
+#p-invlog .tablebox{overflow-x:auto}
+#p-invlog table{width:100%;table-layout:auto;font-size:12.5px}
+#p-invlog thead th{font-size:11.5px;padding:8px 6px;white-space:nowrap;vertical-align:bottom}
+#p-invlog tbody td{padding:8px 6px;vertical-align:middle;white-space:nowrap;border-top:1px solid #eef2f7}
+#p-invlog tbody tr{cursor:pointer}
+#p-invlog td .sub{font-size:10.5px;color:#7b8a99;margin-top:2px;font-weight:400}
+#p-invlog td.who .nm{font-weight:600;max-width:165px;overflow:hidden;text-overflow:ellipsis}
+#p-invlog td.who select{max-width:130px;font-size:10.5px;padding:2px 4px;margin-top:3px;border-radius:6px}
+#p-invlog td.per span{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px}
+#p-invlog td.num{direction:ltr;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#p-invlog td.num.tot{font-weight:700}
+#p-invlog td.st{white-space:normal;min-width:118px}
+#p-invlog .stbox{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+#p-invlog .stbox .pill{white-space:nowrap}
+#p-invlog .stbox .stamp{font-size:10.5px;color:#566478;white-space:nowrap}
+#p-invlog td.acts{white-space:nowrap;text-align:end}
+#p-invlog td.acts .btn{margin-inline-start:4px;padding:4px 8px;font-size:11.5px;border-radius:8px}
+#p-invlog td.acts .btn:first-child{margin-inline-start:0}
+@media(max-width:1250px){#p-invlog td.who .nm{max-width:120px}#p-invlog thead th,#p-invlog tbody td{padding:7px 4px}}
+</style>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){

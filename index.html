@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2455sup";
+ var VER="p2456sup";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -13684,22 +13684,24 @@ html:not([data-theme="dark"]) #p-ext .pill{border-radius:999px!important;font-si
 
 </style>
 <style id="egdesign9">
-/* ICON attendance - ticker readability (both companies, both themes). CSS only. */
-#ticker.ticker{background:#fff!important;border:1px solid #e5eaf1!important;border-radius:12px!important;color:#243b53!important;padding:8px 12px!important;overflow:hidden!important}
-#ticker.ticker,#ticker.ticker *{text-shadow:none!important}
-#ticker.ticker .tk-track,#ticker.ticker .tk-track *,#ticker.ticker .tk2 span{white-space:nowrap!important;line-height:1.6!important;overflow:hidden!important;text-overflow:ellipsis!important}
-#ticker.ticker .tk-track>div,#ticker.ticker .tk2 span{display:inline!important}
-#ticker.ticker .tk-track span,#ticker.ticker .tk-track div,#ticker.ticker .tk-track i{color:#243b53!important;font-size:13px!important}
-#ticker.ticker .tk-track b{color:#0c4470!important}
-#ticker.ticker .tk-track .bad{color:#b4232c!important}
-#ticker.ticker .tk-track .warn{color:#8a5a00!important}
-#ticker.ticker .tk-lbl{background:#f4f7fb!important;color:#41546b!important;border-radius:8px!important;padding:4px 10px!important}
-#ticker.ticker .tk-ar{color:#41546b!important;background:transparent!important;border:0!important}
-html[data-theme="dark"] #ticker.ticker{background:#0f2233!important;border-color:#1e3a52!important;color:#e8f1fa!important}
-html[data-theme="dark"] #ticker.ticker .tk-track span,html[data-theme="dark"] #ticker.ticker .tk-track div,html[data-theme="dark"] #ticker.ticker .tk-track i{color:#dce9f5!important}
-html[data-theme="dark"] #ticker.ticker .tk-track b{color:#9fd0f5!important}
-html[data-theme="dark"] #ticker.ticker .tk-lbl{background:#16324a!important;color:#cfe2f3!important}
-@media(max-width:560px){#ticker.ticker{flex-wrap:nowrap!important}#ticker.ticker .tk-view{flex:1 1 auto!important;border-top:0!important;min-width:0!important}}
+/* ICON attendance - ticker readability. Beats the app's own #ticker rules and its runtime mobile sheet. CSS only. */
+html body #ticker.ticker{background:#fff!important;border:1px solid #e5eaf1!important;border-radius:12px!important;color:#243b53!important;padding:8px 12px!important;overflow:hidden!important;height:auto!important;max-height:none!important}
+html body #ticker.ticker,html body #ticker.ticker *{text-shadow:none!important}
+html body #ticker.ticker .tk-track{background:transparent!important;height:auto!important}
+html body #ticker.ticker #tkTrack>.tk-sum{display:inline!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.6!important;color:#243b53!important;font-size:13px!important;font-weight:600!important}
+html body #ticker.ticker #tkTrack>.tk-sum .dot{color:#9aa8b8!important;margin:0 6px!important}
+html body #ticker.ticker #tkTrack>.tk-sum .bad{color:#b4232c!important}
+html body #ticker.ticker #tkTrack>.tk-sum .warn{color:#8a5a00!important}
+html body #ticker.ticker #tkTrack>.tk2{display:none!important}
+html body #ticker.ticker .tk-lbl{background:#f4f7fb!important;color:#41546b!important;border-radius:8px!important;padding:4px 10px!important;font-size:12.5px!important}
+html body #ticker.ticker .tk-ar{color:#41546b!important;background:transparent!important;border:0!important}
+html[data-theme="dark"] body #ticker.ticker{background:#0f2233!important;border-color:#1e3a52!important;color:#e8f1fa!important}
+html[data-theme="dark"] body #ticker.ticker #tkTrack>.tk-sum{color:#dce9f5!important}
+html[data-theme="dark"] body #ticker.ticker #tkTrack>.tk-sum .bad{color:#ff9c9c!important}
+html[data-theme="dark"] body #ticker.ticker #tkTrack>.tk-sum .warn{color:#ffd28a!important}
+html[data-theme="dark"] body #ticker.ticker .tk-lbl{background:#16324a!important;color:#cfe2f3!important}
+html[data-theme="dark"] body #ticker.ticker .tk-ar{color:#cfe2f3!important}
+@media(max-width:560px){html body #ticker.ticker{flex-wrap:nowrap!important}html body #ticker.ticker .tk-view{flex:1 1 auto!important;border-top:0!important;min-width:0!important}}
 
 </style>
 </body></html>

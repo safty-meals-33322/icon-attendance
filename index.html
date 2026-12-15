@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2480d3d";
+ var VER="p2481d3d";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -14104,6 +14104,8 @@ html:not([data-theme="dark"]) #d3dSheet button{color:#0f2f52;background:linear-g
     var t=tabsEl(); if(!t)return;
     var sel=null; Array.prototype.forEach.call(t.querySelectorAll('button[data-grp]'),function(b){if(b.getAttribute('aria-selected')==='true')sel=b.dataset.grp});
     var bar=document.getElementById('d3dBar'); if(!bar)return;
+    var lg=document.getElementById('login'); var onLogin=!!(lg&&!lg.hidden);
+    bar.style.display=onLogin?'none':'';
     Array.prototype.forEach.call(bar.querySelectorAll('a[data-grp]'),function(a){a.classList.toggle('on',a.dataset.grp===sel)});
     var more=document.getElementById('d3dMore');
     if(more)more.classList.toggle('on',!!sel&&MAIN.map(function(m){return m[0]}).indexOf(sel)<0);

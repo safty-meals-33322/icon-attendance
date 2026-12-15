@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2482d3d";
+ var VER="p2478dark";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -13996,126 +13996,6 @@ html body #ticker.ticker #tkTrack>div,html body #ticker.ticker #tkTrack>span{dis
 html body #ticker.ticker #tkTrack>.tk-sum{display:inline-block!important}
 }
 </style>
-
-<style id="d3d2">
-/* ===== 3D shell (approved dark direction) : CSS only ===== */
-html body{background:#07131f!important}
-html:not([data-theme="dark"]) body{background:#e9eff7!important}
-html[data-theme="dark"] body{background:radial-gradient(120% 55% at 50% -8%,#17395f 0%,#0d2340 42%,#07131f 100%) fixed!important}
-/* header */
-html[data-theme="dark"] body header.brand{background:linear-gradient(180deg,#16324f,#0c1a2a)!important;border-bottom:1px solid rgba(255,255,255,.1)!important;box-shadow:0 2px 0 rgba(255,255,255,.08) inset,0 10px 24px rgba(3,10,20,.55)!important}
-html[data-theme="dark"] body header.brand h1{color:#fff!important}
-html[data-theme="dark"] body header.brand p{color:#9db6cd!important}
-/* segmented section tabs (desktop/tablet keep them; phones use the bottom bar) */
-html body #tabs{gap:8px!important;padding:10px 12px!important}
-html[data-theme="dark"] body #tabs>button{border-radius:999px!important;font-weight:700!important;color:#9db6cd!important;background:linear-gradient(180deg,#1d2c3c,#121d29)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 8px 16px rgba(3,10,20,.5)!important}
-html[data-theme="dark"] body #tabs>button[aria-selected="true"]{background:linear-gradient(180deg,#f7b833,#e09300)!important;color:#2a1c00!important;border-color:#f7b833!important;font-weight:900!important;box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 10px 22px rgba(240,165,0,.4)!important}
-html:not([data-theme="dark"]) body #tabs>button{border-radius:999px!important;font-weight:700!important;color:#456078!important;background:linear-gradient(180deg,#ffffff,#f2f7fc)!important;border:1px solid rgba(15,47,82,.10)!important;box-shadow:0 1px 0 #fff inset,0 8px 18px rgba(15,47,82,.10)!important}
-html:not([data-theme="dark"]) body #tabs>button[aria-selected="true"]{background:linear-gradient(180deg,#f7b833,#e09300)!important;color:#2a1c00!important;border-color:#f7b833!important;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 22px rgba(240,165,0,.35)!important}
-/* raised surfaces inside the home screen */
-html[data-theme="dark"] body #p-center .cc-nav .btn{border-radius:999px!important;font-weight:700!important;color:#9db6cd!important;background:linear-gradient(180deg,#1d2c3c,#121d29)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 8px 16px rgba(3,10,20,.5)!important}
-html[data-theme="dark"] body #p-center .cc-nav .btn.primary{background:linear-gradient(180deg,#f7b833,#e09300)!important;color:#2a1c00!important;border-color:#f7b833!important;box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 -2px 4px rgba(0,0,0,.18) inset,0 10px 22px rgba(240,165,0,.4)!important}
-html[data-theme="dark"] body #p-center .cc-sec>summary{background:linear-gradient(180deg,#1a2b3d,#0f1b28)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:0 2px 0 rgba(255,255,255,.14) inset,0 -2px 6px rgba(0,0,0,.4) inset,0 14px 30px rgba(3,10,20,.6)!important;border-radius:16px!important;color:#eaf2fa!important}
-html[data-theme="dark"] body #p-center .cc-sec>summary span{color:#eaf2fa!important;font-weight:800!important}
-html[data-theme="dark"] body #p-ctl .ctl-head{background:linear-gradient(180deg,#25394e,#16232f)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:0 2px 0 rgba(255,255,255,.14) inset,0 10px 20px rgba(3,10,20,.45)!important;border-radius:14px!important}
-html[data-theme="dark"] body #p-ctl .ctl-head h2{color:#fff!important}
-html[data-theme="dark"] body #p-ctl .ctl-date{background:linear-gradient(180deg,#f7b833,#e09300)!important;color:#2a1c00!important;border-radius:999px!important;box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 6px 14px rgba(240,165,0,.35)!important;font-weight:800!important}
-html[data-theme="dark"] body #p-ctl .ctl-sub{color:#bfd4e6!important}
-html[data-theme="dark"] body #p-ctl .ctl-card{background:linear-gradient(180deg,#213448,#13202d)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:0 2px 0 rgba(255,255,255,.14) inset,0 14px 28px rgba(3,10,20,.55)!important;border-radius:14px!important;color:#eaf2fa!important}
-html[data-theme="dark"] body #p-ctl .ctl-l{color:#a9c2d6!important}
-html[data-theme="dark"] body #p-ctl .ctl-v{color:#fff!important}
-html[data-theme="dark"] body #p-center .kpi{background:linear-gradient(180deg,#1b2b3c,#131f2b)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:0 1px 0 rgba(255,255,255,.1) inset,0 8px 18px rgba(3,10,20,.45)!important;border-radius:12px!important;color:#eaf2fa!important}
-html[data-theme="dark"] body #p-center .kpi .kt,html[data-theme="dark"] body #p-center .kpi small{color:#a9c2d6!important}
-html[data-theme="dark"] body #p-center .kpi .kv,html[data-theme="dark"] body #p-center .kpi b{color:#fff!important}
-html[data-theme="dark"] body #p-center .kpi .ks{color:#93aec5!important}
-/* bottom tab bar */
-#d3dBar{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:none;align-items:stretch;gap:2px;padding:8px 8px calc(10px + env(safe-area-inset-bottom))}
-#d3dBar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;font-size:10px;font-weight:700;padding:6px 0;border-radius:14px;cursor:pointer}
-#d3dBar svg{width:21px;height:21px}
-html[data-theme="dark"] #d3dBar{background:linear-gradient(180deg,#16324f,#0b1c2e);border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -12px 30px rgba(3,10,20,.55)}
-html[data-theme="dark"] #d3dBar a{color:#9db6cd}
-html[data-theme="dark"] #d3dBar a.on{color:#2a1c00;background:linear-gradient(180deg,#f7b833,#e09300);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 22px rgba(240,165,0,.45)}
-html:not([data-theme="dark"]) #d3dBar{background:linear-gradient(180deg,#ffffff,#eef4fb);border-top:1px solid rgba(15,47,82,.10);box-shadow:0 -10px 26px rgba(15,47,82,.12)}
-html:not([data-theme="dark"]) #d3dBar a{color:#456078}
-html:not([data-theme="dark"]) #d3dBar a.on{color:#2a1c00;background:linear-gradient(180deg,#f7b833,#e09300);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 22px rgba(240,165,0,.35)}
-@media(max-width:560px){
-  html body #tabs{display:none!important}
-  #d3dBar{display:flex!important}
-  html body .wrap,html body main{padding-bottom:78px!important}
-}
-/* more sheet */
-#d3dSheet{position:fixed;inset:0;z-index:9500;display:none;align-items:flex-end;background:rgba(3,10,20,.55);backdrop-filter:blur(3px)}
-#d3dSheet.open{display:flex}
-#d3dSheet .panel2{width:100%;border-radius:20px 20px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));max-height:70vh;overflow:auto}
-html[data-theme="dark"] #d3dSheet .panel2{background:linear-gradient(180deg,#16324f,#0b1c2e);border-top:1px solid rgba(255,255,255,.12);box-shadow:0 -14px 40px rgba(0,0,0,.6)}
-html:not([data-theme="dark"]) #d3dSheet .panel2{background:#fff;border-top:1px solid rgba(15,47,82,.1)}
-#d3dSheet h4{margin:2px 4px 10px;font-size:13px;font-weight:800}
-html[data-theme="dark"] #d3dSheet h4{color:#eaf2fa}
-html:not([data-theme="dark"]) #d3dSheet h4{color:#0f2f52}
-#d3dSheet .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#d3dSheet button{font-family:inherit;font-size:12.5px;font-weight:700;padding:12px 10px;border-radius:12px;cursor:pointer}
-html[data-theme="dark"] #d3dSheet button{color:#eaf2fa;background:linear-gradient(180deg,#1d3348,#12263c);border:1px solid rgba(255,255,255,.12);box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 8px 18px rgba(3,10,20,.45)}
-html:not([data-theme="dark"]) #d3dSheet button{color:#0f2f52;background:linear-gradient(180deg,#ffffff,#eef4fb);border:1px solid rgba(15,47,82,.1);box-shadow:0 1px 0 #fff inset,0 8px 18px rgba(15,47,82,.10)}
-#d3dSheet button.on{background:linear-gradient(180deg,#f7b833,#e09300)!important;color:#2a1c00!important;border-color:#f7b833!important}
-</style>
-
-<script id="d3dShellJs">
-(function(){
-  try{ if(!localStorage.getItem('sa_theme')) document.documentElement.setAttribute('data-theme','dark'); }catch(e){}
-  var IC={home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg>',
-   emps:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.7-3.6 3.3-5.5 6.5-5.5s5.8 1.9 6.5 5.5"/><path d="M17 5.2a3 3 0 0 1 0 5.6"/></svg>',
-   reports:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
-   inv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',
-   more:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'};
-  var MAIN=[['home','الرئيسية'],['emps','الموظفين'],['reports','التقارير'],['inv','الفواتير']];
-  function tabsEl(){return document.getElementById('tabs')}
-  function realBtn(grp){var t=tabsEl();return t?t.querySelector('button[data-grp="'+grp+'"]'):null}
-  function labelOf(grp){var b=realBtn(grp);return b?(b.textContent||'').trim():grp}
-  function go(grp){var b=realBtn(grp);if(b){b.click();}closeSheet();sync();}
-  function build(){
-    var t=tabsEl(); if(!t||document.getElementById('d3dBar'))return;
-    var bar=document.createElement('div'); bar.id='d3dBar';
-    MAIN.forEach(function(m){
-      var a=document.createElement('a'); a.href='#'; a.dataset.grp=m[0];
-      a.innerHTML=IC[m[0]]+'<span>'+m[1]+'</span>';
-      a.addEventListener('click',function(e){e.preventDefault();go(m[0])});
-      bar.appendChild(a);
-    });
-    var a2=document.createElement('a'); a2.href='#'; a2.id='d3dMore'; a2.innerHTML=IC.more+'<span>المزيد</span>';
-    a2.addEventListener('click',function(e){e.preventDefault();openSheet()});
-    bar.appendChild(a2);
-    document.body.appendChild(bar);
-    var sh=document.createElement('div'); sh.id='d3dSheet';
-    sh.innerHTML='<div class="panel2"><h4>كل الأقسام</h4><div class="grid" id="d3dGrid"></div></div>';
-    sh.addEventListener('click',function(e){if(e.target===sh)closeSheet()});
-    document.body.appendChild(sh);
-    var g=sh.querySelector('#d3dGrid');
-    Array.prototype.forEach.call(t.querySelectorAll('button[data-grp]'),function(b){
-      var x=document.createElement('button'); x.type='button'; x.dataset.grp=b.dataset.grp;
-      x.textContent=(b.textContent||'').trim();
-      x.addEventListener('click',function(){go(b.dataset.grp)});
-      g.appendChild(x);
-    });
-    sync(); setInterval(sync,600);
-  }
-  function openSheet(){var sh=document.getElementById('d3dSheet');if(sh){sh.classList.add('open');sync()}}
-  function closeSheet(){var sh=document.getElementById('d3dSheet');if(sh)sh.classList.remove('open')}
-  function sync(){
-    var t=tabsEl(); if(!t)return;
-    var sel=null; Array.prototype.forEach.call(t.querySelectorAll('button[data-grp]'),function(b){if(b.getAttribute('aria-selected')==='true')sel=b.dataset.grp});
-    var bar=document.getElementById('d3dBar'); if(!bar)return;
-    var lg=document.getElementById('login'); var onLogin=!!(lg&&!lg.hidden);
-    if(onLogin){bar.style.setProperty('display','none','important');}else{bar.style.removeProperty('display');}
-    Array.prototype.forEach.call(bar.querySelectorAll('a[data-grp]'),function(a){a.classList.toggle('on',a.dataset.grp===sel)});
-    var more=document.getElementById('d3dMore');
-    if(more)more.classList.toggle('on',!!sel&&MAIN.map(function(m){return m[0]}).indexOf(sel)<0);
-    var sh=document.getElementById('d3dSheet');
-    if(sh&&sh.classList.contains('open'))Array.prototype.forEach.call(sh.querySelectorAll('button[data-grp]'),function(b){b.classList.toggle('on',b.dataset.grp===sel)});
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
-  setInterval(function(){if(!document.getElementById('d3dBar'))build()},1200);
-})();
-</script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){

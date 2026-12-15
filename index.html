@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2478dark";
+ var VER="p2483hr";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -13996,6 +13996,118 @@ html body #ticker.ticker #tkTrack>div,html body #ticker.ticker #tkTrack>span{dis
 html body #ticker.ticker #tkTrack>.tk-sum{display:inline-block!important}
 }
 </style>
+
+<style id="hrdash">
+#p-hr{padding:0 0 12px}
+#p-hr .hrwrap{width:100%;max-width:520px;margin:0 auto;padding:6px 14px 10px;font-family:inherit;color:#eaf2fa}
+#p-hr h2.hrt{margin:2px 2px 4px;font-size:18px;font-weight:900;color:#eaf2fa}
+#p-hr .hrsub{margin:0 2px 10px;font-size:11.5px;color:#9db6cd}
+#p-hr .hrperiod{display:inline-flex;align-items:center;gap:6px;margin:0 2px 12px;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:800;background:linear-gradient(180deg,#f7b833,#e09300);color:#2a1c00;box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 8px 18px rgba(240,165,0,.35)}
+#p-hr .hrcard{margin:0 2px 12px;padding:15px;border-radius:20px;background:linear-gradient(180deg,#1a2b3d,#0f1b28);border:1px solid rgba(255,255,255,.12);box-shadow:0 2px 0 rgba(255,255,255,.14) inset,0 -2px 6px rgba(0,0,0,.4) inset,0 16px 34px rgba(3,10,20,.6)}
+#p-hr .hrhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#p-hr .hrhd h3{margin:0;font-size:13px;font-weight:800;color:#eaf2fa}
+#p-hr .hrtag{font-size:10px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(240,165,0,.16);border:1px solid rgba(240,165,0,.45);color:#ffca4d;white-space:nowrap}
+#p-hr .hrtag.na{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);color:#b9cddd}
+#p-hr .hrbig{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#p-hr .hrbig b{font-size:42px;line-height:1;font-weight:900;letter-spacing:-1.5px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+#p-hr .hrbig i{font-style:normal;font-size:12.5px;font-weight:700;color:#9db6cd}
+#p-hr .hrsite{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:11px 12px;border-radius:14px;background:linear-gradient(180deg,#213448,#13202d);border:1px solid rgba(255,255,255,.12);box-shadow:0 2px 0 rgba(255,255,255,.14) inset,0 14px 28px rgba(3,10,20,.55);font-size:12.5px;font-weight:800}
+#p-hr .hrsite .dot{width:8px;height:8px;border-radius:50%;background:#f0a500;display:inline-block;margin-inline-end:8px;box-shadow:0 0 10px rgba(240,165,0,.8)}
+#p-hr .hrsite .rv{font-size:15px;font-weight:900;color:#ffca4d}
+#p-hr .hrsite .rv small{font-size:10px;color:#9db6cd;font-weight:700}
+#p-hr .hrrow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
+#p-hr .hrmini{padding:10px;border-radius:12px;background:linear-gradient(180deg,#1b2b3c,#131f2b);border:1px solid rgba(255,255,255,.1);box-shadow:0 1px 0 rgba(255,255,255,.1) inset,0 8px 18px rgba(3,10,20,.45)}
+#p-hr .hrmini .k{font-size:10.5px;font-weight:700;color:#9db6cd}
+#p-hr .hrmini b{display:block;font-size:19px;font-weight:900;color:#fff;margin-top:3px}
+#p-hr .hrfoot{margin-top:10px;font-size:10.5px;line-height:1.65;color:#93aec5}
+#p-hr .hrna{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;background:linear-gradient(180deg,#1b2b3c,#131f2b);border:1px dashed rgba(255,255,255,.22)}
+#p-hr .hrna .ic{width:26px;height:26px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;background:rgba(255,255,255,.08);color:#c7d7e5;font-size:13px;font-weight:900}
+#p-hr .hrna b{display:block;font-size:13px;color:#fff;margin-bottom:3px}
+#p-hr .hrna span{font-size:11px;line-height:1.7;color:#a9c2d6}
+html:not([data-theme="dark"]) #p-hr .hrwrap{color:#0f2f52}
+html:not([data-theme="dark"]) #p-hr h2.hrt{color:#0f2f52}
+html:not([data-theme="dark"]) #p-hr .hrcard{background:linear-gradient(180deg,#ffffff,#f2f7fc);border-color:rgba(15,47,82,.1);box-shadow:0 1px 0 #fff inset,0 12px 26px rgba(15,47,82,.12)}
+html:not([data-theme="dark"]) #p-hr .hrhd h3{color:#0f2f52}
+html:not([data-theme="dark"]) #p-hr .hrbig b{color:#0f2f52;text-shadow:none}
+html:not([data-theme="dark"]) #p-hr .hrsite,html:not([data-theme="dark"]) #p-hr .hrmini,html:not([data-theme="dark"]) #p-hr .hrna{background:linear-gradient(180deg,#ffffff,#eef4fb);border-color:rgba(15,47,82,.1)}
+html:not([data-theme="dark"]) #p-hr .hrmini b{color:#0f2f52}
+html:not([data-theme="dark"]) #p-hr .hrfoot,html:not([data-theme="dark"]) #p-hr .hrsub{color:#456078}
+html:not([data-theme="dark"]) #p-hr .hrna span{color:#456078}
+html:not([data-theme="dark"]) #p-hr .hrna b{color:#0f2f52}
+html:not([data-theme="dark"]) #p-hr .hrsite .rv{color:#8a5a00}
+</style>
+
+<script id="hrDashJs">
+(function(){
+  function num(x){var v=+x;return isFinite(v)?v:0}
+  function pad(n){return n<10?'0'+n:''+n}
+  function fmt(n,d){try{return n.toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}catch(e){return ''+n}}
+  function state(){return (window.__ik&&window.__ik.ST&&window.__ik.ST.c)||{}}
+  function compute(){
+    var c=state(), emps=c.employees||{}, pun=c.punches||{};
+    var now=new Date(), ym=now.getFullYear()+'-'+pad(now.getMonth()+1);
+    var byCode={}; Object.keys(emps).forEach(function(k){var e=emps[k]||{}; if(e.code!=null)byCode[String(e.code)]=e;});
+    var days=Object.keys(pun).filter(function(d){return String(d).slice(0,7)===ym}).sort();
+    var per={};
+    days.forEach(function(d){
+      var items=(pun[d]&&pun[d].items)||[]; var m={};
+      items.forEach(function(s){var p=String(s).split('@'); if(p.length<3)return;
+        var code=p[0],t=p[1],dir=p[2]; var mm=parseInt(t.slice(0,2),10)*60+parseInt(t.slice(3,5),10);
+        if(!isFinite(mm))return; (m[code]=m[code]||{i:[],o:[]}); if(dir==='I')m[code].i.push(mm); else if(dir==='O')m[code].o.push(mm);});
+      Object.keys(m).forEach(function(code){
+        var r=m[code]; if(!r.i.length||!r.o.length)return;
+        var ins=Math.min.apply(null,r.i), outs=Math.max.apply(null,r.o); if(outs<=ins)return;
+        var e=byCode[code]||{}; var rate=num(e.rate); var site=String(e.br||'').trim()||'بدون موقع';
+        var o=per[code]=per[code]||{mins:0,rate:rate,site:site}; o.mins+=outs-ins;
+      });
+    });
+    var sites={},totMin=0,ratedMin=0,cost=0,punchers=0,ratedEmps=0;
+    Object.keys(per).forEach(function(code){var o=per[code];punchers++;totMin+=o.mins;
+      var s=sites[o.site]=sites[o.site]||{mins:0,cost:0,emps:0,rated:0}; s.mins+=o.mins; s.emps++;
+      if(o.rate>0){ratedMin+=o.mins; cost+=o.mins/60*o.rate; ratedEmps++; s.rated++; s.cost+=o.mins/60*o.rate;}});
+    var empCount=Object.keys(emps).length, inactive=0, withHire=0, withRate=0;
+    Object.keys(emps).forEach(function(k){var e=emps[k]||{}; if(e.active===false)inactive++; if(e.hire)withHire++; if(num(e.rate)>0)withRate++;});
+    var perHour=ratedMin>0?cost/(ratedMin/60):0;
+    var siteList=Object.keys(sites).map(function(k){return {name:k,mins:sites[k].mins,cost:sites[k].cost,emps:sites[k].emps,rated:sites[k].rated,perHour:sites[k].mins>0&&sites[k].cost>0?sites[k].cost/(sites[k].mins/60):0}}).sort(function(a,b){return b.mins-a.mins});
+    return {ym:ym,days:days.length,perHour:perHour,cost:cost,ratedHours:ratedMin/60,totHours:totMin/60,punchers:punchers,ratedEmps:ratedEmps,siteList:siteList,empCount:empCount,inactive:inactive,withHire:withHire,withRate:withRate};
+  }
+  function render(){
+    var el=document.getElementById('hrBody'); if(!el)return;
+    var d=compute();
+    var siteHtml=d.siteList.map(function(s){
+      return '<div class="hrsite"><span><span class="dot"></span>'+s.name+'</span><span class="rv">'+(s.perHour>0?fmt(s.perHour,2):'—')+' <small>ر.س/س</small></span></div>'+
+        '<div class="hrrow"><div class="hrmini"><div class="k">ساعات الفترة</div><b>'+fmt(s.mins/60,1)+'</b></div>'+
+        '<div class="hrmini"><div class="k">تكلفة الفترة (ر.س)</div><b>'+fmt(s.cost,0)+'</b></div></div>';
+    }).join('') || '<div class="hrfoot">لا توجد بصمات هذا الشهر بعد.</div>';
+    var siteCount=d.siteList.length;
+    var missing=d.punchers-d.ratedEmps;
+    el.innerHTML=
+      '<h2 class="hrt">لوحة الموارد البشرية</h2>'+
+      '<div class="hrsub">مؤشرات محسوبة من بصمات البرنامج — بدون أي إدخال يدوي</div>'+
+      '<div class="hrperiod">الفترة: '+d.ym.replace('-','/')+' — حتى '+fmt(d.days,0)+' يوم ببصمات</div>'+
+      '<div class="hrcard"><div class="hrhd"><h3>تكلفة الساعة الفعلية لكل موقع</h3><span class="hrtag">محسوب</span></div>'+
+      '<div class="hrbig"><b>'+(d.perHour>0?fmt(d.perHour,2):'—')+'</b><i>ر.س / ساعة — متوسط مرجّح</i></div>'+
+      siteHtml+
+      '<div class="hrfoot">من '+fmt(d.ratedEmps,0)+' موظف عندهم سعر ساعة. إجمالي البصمات '+fmt(d.totHours,1)+' ساعة لـ'+fmt(d.punchers,0)+' موظف — '+fmt(missing,0)+' منهم بلا سعر ساعة مسجّل، فمش داخلين في الرقم. عدد المواقع في البيانات: '+fmt(siteCount,0)+'.</div></div>'+
+      '<div class="hrcard"><div class="hrhd"><h3>دوران الموظفين ونسبة الاحتفاظ شهريًا</h3><span class="hrtag na">غير متاح</span></div>'+
+      '<div class="hrna"><span class="ic">!</span><span><b>مش ممكن يتحسب من البيانات الحالية</b>مفيش تاريخ انتهاء خدمة مسجّل لأي موظف — الموجود: '+fmt(d.empCount,0)+' موظف، منهم '+fmt(d.inactive,0)+' غير نشط، و'+fmt(d.withHire,0)+' عندهم تاريخ تعيين بس. من غير تاريخ خروج مفيش دوران ولا احتفاظ شهري.</span></div>'+
+      '<div class="hrfoot">المطلوب: خانة «تاريخ الخروج / آخر يوم» في بطاقة الموظف، وبعدها المؤشر يتحسب تلقائي شهريًا.</div></div>';
+  }
+  function build(){
+    var t=document.getElementById('tabs'); if(!t||document.getElementById('p-hr'))return;
+    var b=document.createElement('button'); b.type='button'; b.setAttribute('role','tab'); b.dataset.grp='hr'; b.setAttribute('aria-selected','false'); b.textContent='لوحة الموارد البشرية';
+    b.addEventListener('click',function(){ if(typeof setTab==='function'){setTab('hr');} else {Array.prototype.forEach.call(document.querySelectorAll('.panel'),function(p){p.hidden=p.id!=='p-hr'});} b.setAttribute('aria-selected','true'); render(); });
+    t.insertBefore(b,t.firstChild);
+    var sec=document.createElement('section'); sec.className='panel'; sec.id='p-hr'; sec.hidden=true;
+    sec.innerHTML='<div class="hrwrap" id="hrBody"></div>';
+    var anchor=document.getElementById('p-center')||document.getElementById('p-reports');
+    if(anchor&&anchor.parentNode){anchor.parentNode.insertBefore(sec,anchor.nextSibling);} else {document.body.appendChild(sec);}
+    setInterval(function(){ if(!document.getElementById('p-hr').hidden) render(); },1200);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+  setInterval(function(){ if(!document.getElementById('p-hr')) build(); },1500);
+})();
+</script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){

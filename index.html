@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2442sup";
+ var VER="p2443sup";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -13423,6 +13423,34 @@ html[data-theme="dark"] [style*="color:#c2332b"]{color:#ff9b9b!important}
 /* scrollbars */
 :root[data-theme="dark"] *{scrollbar-color:#2b425c #0e1826}
 </style>
+<style id="saContrastFix">
+:root[data-theme="dark"] #pwReqLink{color:#8ec5ff!important}
+:root[data-theme="dark"] #egSupBox{background:#1b2b3f!important}
+</style>
+<script id="saContrastFixJs">
+(function(){
+  function lum(c){var m=(c||'').match(/[\d.]+/g);if(!m)return 1;var r=+m[0]/255,g=+m[1]/255,b=+m[2]/255;function f(v){return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b)}
+  function own(el){var b=getComputedStyle(el).backgroundColor;if(!b||b==='rgba(0, 0, 0, 0)'||b==='transparent')return null;return b}
+  function eff(el){var e=el;while(e&&e.nodeType===1){var b=own(e);if(b)return b;e=e.parentElement}return 'rgb(255,255,255)'}
+  function paper(el){return !!(el.closest&&el.closest('#iPrev,.egs'))}
+  function run(){
+    if(document.documentElement.getAttribute('data-theme')!=='dark')return 0;
+    var root=document.body,n=0,i,els;
+    els=root.querySelectorAll('*');
+    for(i=0;i<els.length;i++){var el=els[i];if(paper(el))continue;var b=own(el);if(b&&lum(b)>0.42){el.style.setProperty('background-color','#1b2b3f','important');n++}}
+    els=root.querySelectorAll('*');
+    for(i=0;i<els.length;i++){var e2=els[i];if(paper(e2))continue;if(e2.children.length>2)continue;var st=getComputedStyle(e2);if(lum(st.color)<0.30&&lum(eff(e2))<0.25){e2.style.setProperty('color','#dbe7f5','important');n++}}
+    return n;
+  }
+  window.__saFix=run;
+  var t=null;
+  function soon(){if(t)return;t=setTimeout(function(){t=null;run()},120)}
+  if(document.body){new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}
+  document.addEventListener('click',function(){setTimeout(run,300)},true);
+  setTimeout(run,400);
+  setInterval(run,2500);
+})();
+</script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){

@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2477dark";
+ var VER="p2478dark";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -13968,6 +13968,33 @@ html[data-theme="dark"] #p-inv .tablebox{border:1px solid #26313d!important;bord
 html[data-theme="dark"] #p-inv .muted{color:#9db0c3!important;font-size:12px}
 html[data-theme="dark"] #p-inv #iPrev table thead th{background:#1b2836!important;color:#dbeafe!important;font-weight:700!important;border-bottom:1px solid #33475b!important;font-size:12px;padding:9px 10px!important}
 html[data-theme="dark"] #p-inv #iPrev table td{border-bottom:1px solid #1b2836!important;padding:8px 10px!important;font-size:12.5px}
+</style>
+
+<style id="tkfix2">
+/* ticker: one readable line, both themes, all widths. CSS only. */
+html body #ticker.ticker{background:#fff!important;color:#243b53!important;border:1px solid #e5eaf1!important;border-radius:12px!important;padding:6px 10px!important;overflow:hidden!important;height:auto!important;max-height:none!important;flex-wrap:nowrap!important;align-items:center!important;text-shadow:none!important}
+html[data-theme="dark"] body #ticker.ticker{background:#0f2233!important;border-color:#1e3a52!important;color:#e8f1fa!important}
+html body #ticker.ticker .tk-view{flex:1 1 0!important;min-width:0!important;max-width:none!important;overflow:hidden!important;border-top:0!important;order:2!important;display:block!important}
+html body #ticker.ticker #tkTrack{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;animation:none!important;transform:none!important;width:auto!important;max-width:100%!important;height:auto!important;max-height:1.55em!important;line-height:1.55!important;padding:2px 0!important;font-size:13px!important}
+html body #ticker.ticker #tkTrack>div,html body #ticker.ticker #tkTrack>span{display:block!important;float:none!important;position:static!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;line-height:1.55!important;max-height:1.55em!important;animation:none!important;transform:none!important;padding:0!important;margin:0!important}
+html body #ticker.ticker #tkTrack>.tk-sum{display:inline-block!important;max-width:100%!important;vertical-align:middle!important;color:#243b53!important;font-size:13px!important;font-weight:600!important}
+html[data-theme="dark"] body #ticker.ticker #tkTrack>.tk-sum{color:#dce9f5!important}
+html body #ticker.ticker #tkTrack>.tk-sum .dot{color:#9aa8b8!important;margin:0 6px!important}
+html body #ticker.ticker #tkTrack>.tk-sum .bad{color:#b4232c!important}
+html body #ticker.ticker #tkTrack>.tk-sum .warn{color:#8a5a00!important}
+html[data-theme="dark"] body #ticker.ticker #tkTrack>.tk-sum .bad{color:#ff9c9c!important}
+html[data-theme="dark"] body #ticker.ticker #tkTrack>.tk-sum .warn{color:#ffd28a!important}
+html body #ticker.ticker .tk-lbl{order:0!important;flex:0 0 auto!important;background:#f4f7fb!important;color:#41546b!important;border-radius:8px!important;padding:3px 8px!important;font-size:12px!important;white-space:nowrap!important}
+html[data-theme="dark"] body #ticker.ticker .tk-lbl{background:#16324a!important;color:#cfe2f3!important}
+html body #ticker.ticker .tk-ar{order:1!important;flex:0 0 auto!important;background:transparent!important;border:0!important;color:#41546b!important;padding:0 6px!important}
+html[data-theme="dark"] body #ticker.ticker .tk-ar{color:#cfe2f3!important}
+@media(max-width:560px){
+html body #ticker.ticker{flex-wrap:nowrap!important;overflow:hidden!important}
+html body #ticker.ticker .tk-view{order:2!important;flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important;border-top:0!important;overflow:hidden!important}
+html body #ticker.ticker #tkTrack{display:block!important;white-space:nowrap!important;animation:none!important;transform:none!important;max-height:1.55em!important;overflow:hidden!important;text-overflow:ellipsis!important;width:auto!important;max-width:100%!important;padding:2px 0!important}
+html body #ticker.ticker #tkTrack>div,html body #ticker.ticker #tkTrack>span{display:block!important;white-space:nowrap!important;max-height:1.55em!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #ticker.ticker #tkTrack>.tk-sum{display:inline-block!important}
+}
 </style>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */

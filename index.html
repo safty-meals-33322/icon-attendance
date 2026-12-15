@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2438sup";
+ var VER="p2439sup";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -1553,7 +1553,7 @@ if __name__ == '__main__':
 
 var LOCKS=[],ST={c:{},d:{}},USERS=[],TOKEN=null,ROLE=null,SCOPE=null,subs={},dirty=false,pushing=false,tm=null,lastVer=0,FIRST=false,STALE=false;
 var PENDING={};
-var RO_READ={att_get:1,att_public:1,att_locks_get:1,att_backup_list:1,att_login_log_list:1,att_inv_file_list:1,att_inv_file_get:1,att_meals_src:1,att_login2:1,att_logout:1,att_audit_list:1};
+var RO_READ={att_get:1,att_public:1,att_locks_get:1,att_backup_list:1,att_login_log_list:1,att_inv_file_list:1,att_inv_file_get:1,att_meals_src:1,att_login2:1,att_logout:1};
 function roDeny(fn){try{var _r=(typeof ROLE!=='undefined'&&ROLE)||null;if(!_r){try{_r=(AUTH&&AUTH.user&&AUTH.user.role)||null}catch(e2){}}return _r==='full'&&!RO_READ[fn]}catch(e){return false}}
 try{window.__roDeny=roDeny}catch(e){}
 function rpc(fn,args){
@@ -12309,6 +12309,7 @@ setInterval(sync,2000);})();</script>
   function esc2(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function fmt(x){return String(x||'').replace('T',' ').slice(0,16)}
   function openAudit(){
+    if(!isAdminRole()){return}
     var el=document.getElementById('auOv');
     if(!el){el=document.createElement('div');el.id='auOv';el.style.cssText='position:fixed;inset:0;background:rgba(15,28,43,.55);z-index:9999;overflow:auto;padding:18px';document.body.appendChild(el)}
     el.style.display='block';
@@ -12346,8 +12347,16 @@ setInterval(sync,2000);})();</script>
     }catch(e){}
   }
   window.__openAudit=openAudit;
+  function isAdminRole(){
+    try{
+      var r=(typeof ROLE!=='undefined'&&ROLE)||null;
+      if(!r){try{r=(AUTH&&AUTH.user&&AUTH.user.role)||null}catch(e3){}}
+      return r==='admin';
+    }catch(e){return false}
+  }
   function addBtn(){
     try{
+      if(!isAdminRole())return;
       var p=document.getElementById('p-setup');if(!p||p.querySelector('#auBtn'))return;
       var card=document.createElement('div');card.className='card';card.style.marginTop='14px';
       card.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b>سجل التعديلات</b><div class="muted" style="font-size:12.5px">مين عدّل إيه وإمتى — من جدول att_audit على السيرفر</div></div><button class="btn primary" id="auBtn">فتح السجل</button></div>';
@@ -12730,8 +12739,7 @@ setInterval(sync,2000);})();</script>
     if(document.getElementById('newsBarCss'))return;
     var s=document.createElement('style');s.id='newsBarCss';
     s.textContent=''
-      +'#newsBar{display:flex;flex-wrap:nowrap;align-items:center;overflow:hidden;background:#0f2f5c;color:#fff;border-radius:10px;height:34px;max-height:34px;margin:6px 0 12px;position:relative;min-width:0;flex:0 0 auto;direction:rtl;white-space:nowrap}'
-      +'#newsBar *{white-space:nowrap!important;flex:0 0 auto}'
+      +'#newsBar{display:flex;align-items:center;overflow:hidden;background:#0f2f5c;color:#fff;border-radius:10px;height:34px;margin:6px 0 12px;position:relative;min-width:0;flex:0 0 auto;direction:rtl}'
       +'#newsBar .nt{display:inline-flex;align-items:center;gap:0;white-space:nowrap;will-change:transform;animation:newsScroll 60s linear infinite;padding-inline-start:100%}'
       +'#newsBar.paused .nt{animation-play-state:paused}'
       +'#newsBar a.ni{color:#fff;text-decoration:none;font-size:12.5px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;height:34px}'
@@ -12841,7 +12849,6 @@ setInterval(sync,2000);})();</script>
   }
   function tick(){
     if(!isAdmin()||co()==='eg')return;
-    try{style()}catch(e){}
     load().then(function(d){render(items(d))}).catch(function(){});
   }
   setInterval(tick,5000);

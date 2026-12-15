@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2443sup";
+ var VER="p2444sup";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -13434,7 +13434,7 @@ html[data-theme="dark"] [style*="color:#c2332b"]{color:#ff9b9b!important}
   function eff(el){var e=el;while(e&&e.nodeType===1){var b=own(e);if(b)return b;e=e.parentElement}return 'rgb(255,255,255)'}
   function paper(el){return !!(el.closest&&el.closest('#iPrev,.egs'))}
   function run(){
-    if(document.documentElement.getAttribute('data-theme')!=='dark')return 0;
+    var _t=document.documentElement.getAttribute('data-theme');var _dark=(_t==='dark')||(!_t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(!_dark)return 0;
     var root=document.body,n=0,i,els;
     els=root.querySelectorAll('*');
     for(i=0;i<els.length;i++){var el=els[i];if(paper(el))continue;var b=own(el);if(b&&lum(b)>0.42){el.style.setProperty('background-color','#1b2b3f','important');n++}}

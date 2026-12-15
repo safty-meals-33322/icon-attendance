@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2444sup";
+ var VER="p2445sup";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -13424,11 +13424,14 @@ html[data-theme="dark"] [style*="color:#c2332b"]{color:#ff9b9b!important}
 :root[data-theme="dark"] *{scrollbar-color:#2b425c #0e1826}
 </style>
 <style id="saContrastFix">
+:root[data-theme="dark"] #saInstCard{background-image:none!important;background-color:#1b2b3f!important}
+:root[data-theme="dark"] #saInstCard .tx,:root[data-theme="dark"] #saInstCard .tx b{color:#e8eef7!important}
 :root[data-theme="dark"] #pwReqLink{color:#8ec5ff!important}
 :root[data-theme="dark"] #egSupBox{background:#1b2b3f!important}
 </style>
 <script id="saContrastFixJs">
 (function(){
+  try{if(!localStorage.getItem('sa_theme')&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.setAttribute('data-theme','dark')}catch(e){}
   function lum(c){var m=(c||'').match(/[\d.]+/g);if(!m)return 1;var r=+m[0]/255,g=+m[1]/255,b=+m[2]/255;function f(v){return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b)}
   function own(el){var b=getComputedStyle(el).backgroundColor;if(!b||b==='rgba(0, 0, 0, 0)'||b==='transparent')return null;return b}
   function eff(el){var e=el;while(e&&e.nodeType===1){var b=own(e);if(b)return b;e=e.parentElement}return 'rgb(255,255,255)'}

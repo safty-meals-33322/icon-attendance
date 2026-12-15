@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2454sup";
+ var VER="p2455sup";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -13681,6 +13681,25 @@ html:not([data-theme="dark"]) #p-ext .tablebox table tbody tr:nth-child(even){ba
 html:not([data-theme="dark"]) #p-ext .tablebox table tbody tr:hover{background:#eef6ff}
 html:not([data-theme="dark"]) #p-ext .tablebox table td{border-bottom:1px solid #eef3f9!important;padding:8px 10px!important;font-size:12.5px}
 html:not([data-theme="dark"]) #p-ext .pill{border-radius:999px!important;font-size:11.5px!important;font-weight:700!important}
+
+</style>
+<style id="egdesign9">
+/* ICON attendance - ticker readability (both companies, both themes). CSS only. */
+#ticker.ticker{background:#fff!important;border:1px solid #e5eaf1!important;border-radius:12px!important;color:#243b53!important;padding:8px 12px!important;overflow:hidden!important}
+#ticker.ticker,#ticker.ticker *{text-shadow:none!important}
+#ticker.ticker .tk-track,#ticker.ticker .tk-track *,#ticker.ticker .tk2 span{white-space:nowrap!important;line-height:1.6!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#ticker.ticker .tk-track>div,#ticker.ticker .tk2 span{display:inline!important}
+#ticker.ticker .tk-track span,#ticker.ticker .tk-track div,#ticker.ticker .tk-track i{color:#243b53!important;font-size:13px!important}
+#ticker.ticker .tk-track b{color:#0c4470!important}
+#ticker.ticker .tk-track .bad{color:#b4232c!important}
+#ticker.ticker .tk-track .warn{color:#8a5a00!important}
+#ticker.ticker .tk-lbl{background:#f4f7fb!important;color:#41546b!important;border-radius:8px!important;padding:4px 10px!important}
+#ticker.ticker .tk-ar{color:#41546b!important;background:transparent!important;border:0!important}
+html[data-theme="dark"] #ticker.ticker{background:#0f2233!important;border-color:#1e3a52!important;color:#e8f1fa!important}
+html[data-theme="dark"] #ticker.ticker .tk-track span,html[data-theme="dark"] #ticker.ticker .tk-track div,html[data-theme="dark"] #ticker.ticker .tk-track i{color:#dce9f5!important}
+html[data-theme="dark"] #ticker.ticker .tk-track b{color:#9fd0f5!important}
+html[data-theme="dark"] #ticker.ticker .tk-lbl{background:#16324a!important;color:#cfe2f3!important}
+@media(max-width:560px){#ticker.ticker{flex-wrap:nowrap!important}#ticker.ticker .tk-view{flex:1 1 auto!important;border-top:0!important;min-width:0!important}}
 
 </style>
 </body></html>

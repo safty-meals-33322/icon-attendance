@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2507dv";
+ var VER="p2509inv";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -1057,6 +1057,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 
   <!-- CONTRACTOR INVOICE -->
   <section class="panel" id="p-inv" hidden>
+    <div class="invSeg"><button type="button" data-go="inv" class="on">إنشاء فاتورة</button><button type="button" data-go="invlog">السجل</button><button type="button" data-go="meal">الوجبات</button></div>
     <div class="card dbar">
       <div class="dfilt mf">
         <div class="field"><label for="iSup">شركة التوريد</label><select id="iSup"></select></div>
@@ -1082,6 +1083,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 
   <!-- MEALS -->
   <section class="panel" id="p-meal" hidden>
+    <div class="invSeg"><button type="button" data-go="inv">إنشاء فاتورة</button><button type="button" data-go="invlog">السجل</button><button type="button" data-go="meal" class="on">الوجبات</button></div>
     <div class="card dbar">
       <div class="dfilt mf">
         <div class="field"><label for="gSup">شركة التوريد</label><select id="gSup"></select></div>
@@ -1112,6 +1114,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 
   <!-- INVOICE REGISTER -->
   <section class="panel" id="p-invlog" hidden>
+    <div class="invSeg"><button type="button" data-go="inv">إنشاء فاتورة</button><button type="button" data-go="invlog" class="on">السجل</button><button type="button" data-go="meal">الوجبات</button></div>
     <div class="card dbar"><div class="dfilt mf">
       <div class="field"><label for="lType">النوع</label><select id="lType"><option value="">الكل</option><option value="contractor">فاتورة مقاول</option><option value="meals">فاتورة وجبات</option></select></div>
       <div class="field"><label for="lIss">الشركة المُصدرة</label><select id="lIss"><option value="">الكل</option></select></div>
@@ -14207,7 +14210,38 @@ html body #ticker.ticker #tkTrack>.tk-sum{display:inline-block!important}
   window.__dvAdminOpen=openAdmin;
   setInterval(tick,900);
 })();
-</script></body></html>
+</script><style id="invSegCss">
+.invSeg{display:flex;gap:6px;align-items:center;margin:0 0 12px;background:#eef3f8;border:1px solid #dbe4ee;border-radius:12px;padding:5px;direction:rtl;flex-wrap:wrap}
+.invSeg button{border:0;background:transparent;color:#334c63;font-family:inherit;font-size:13px;font-weight:800;padding:8px 16px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.invSeg button:hover{background:#e2ebf4}
+.invSeg button.on{background:#0f2f5c;color:#fff;box-shadow:0 2px 6px rgba(15,47,92,.25)}
+@media(max-width:560px){.invSeg button{flex:1 1 0;padding:9px 6px;font-size:12.5px}}
+</style>
+<script id="invSegJs">
+(function(){
+  function go(k){try{window.setTab(k)}catch(e){}}
+  function hideOldSubs(k){
+    try{
+      var st=document.getElementById('subTabs');
+      if(!st)return;
+      if(k==='inv'||k==='invlog'||k==='meal'){st.hidden=true;st.style.display='none'}
+      else{st.style.display='';}
+    }catch(e){}
+  }
+  function paint(k){[].forEach.call(document.querySelectorAll('.invSeg button'),function(b){b.classList.toggle('on',b.getAttribute('data-go')===k)})}
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('.invSeg button'):null;
+    if(!b)return; e.preventDefault();
+    var k=b.getAttribute('data-go'); paint(k); hideOldSubs(k); go(k);
+  },true);
+  var _st=window.setTab;
+  if(typeof _st==='function'&&!_st.__seg){
+    window.setTab=function(t){var r=_st.apply(this,arguments);if(t==='inv'||t==='invlog'||t==='meal'){try{paint(t)}catch(e){}try{hideOldSubs(t)}catch(e){}}return r};
+    window.setTab.__seg=1;
+  }
+})();
+</script>
+</body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){
   #dTbl{table-layout:fixed;width:100%;font-size:12.5px}

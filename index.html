@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2495eg";
+ var VER="p2496sa";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -12622,11 +12622,12 @@ setInterval(sync,2000);})();</script>
       if(k==='entry'){
         hideScreens();
         var pick=document.getElementById('saPick');
-        if(!pick){pick=document.createElement('div');pick.id='saPick';pick.className='dvOv';pick.hidden=true;document.body.appendChild(pick)}
-        if(!st.sites.length){pick.innerHTML='<div class="saHd"><b>اختر الموقع</b></div><div class="saEmpty">لا توجد مواقع مسجلة.</div>';pick.hidden=false;return}
-        if(window.__saSitePicker)window.__saSitePicker(pick,st.sites,function(){pick.hidden=true;showStrip(false)});
+        if(!pick){pick=document.createElement('div');pick.id='saPick';pick.style.cssText='position:fixed;inset:0;z-index:9600;background:#f4f7fb;overflow:auto;direction:rtl;display:none';document.body.appendChild(pick)}
+        var _dv=document.getElementById('dvDevices');if(_dv)_dv.hidden=true;
+        if(!st.sites.length){pick.innerHTML='<div class="saHd"><b>اختر الموقع</b></div><div class="saEmpty">لا توجد مواقع مسجلة.</div>';pick.style.display='block';return}
+        if(window.__saSitePicker)window.__saSitePicker(pick,st.sites,function(){pick.style.display='none';showStrip(false)});
         else pick.innerHTML='<div class="saHd"><b>اختر الموقع</b></div><div class="saEmpty">الشاشة غير متاحة.</div>';
-        pick.hidden=false;
+        pick.style.display='block';
       }
     }).catch(function(){});
   }

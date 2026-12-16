@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2490par";
+ var VER="p2495eg";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -12688,7 +12688,6 @@ setInterval(sync,2000);})();</script>
   }
   function tick(){
     if(!isAdmin())return;
-    if(co()==='eg')return;
     load().then(function(d){
       ST=calc(d);
       var s=ST.day+'|'+ST.hm+'|'+ST.dueN+'|'+ST.subN+'|'+JSON.stringify(ST.late);
@@ -12905,7 +12904,7 @@ setInterval(sync,2000);})();</script>
     PLACED=true;
   }
   function tick(){
-    if(!isAdmin()||co()==='eg')return;
+    if(!isAdmin())return;
     load().then(function(d){render(items(d))}).catch(function(){});
   }
   setInterval(tick,5000);

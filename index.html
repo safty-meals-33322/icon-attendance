@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2521nav";
+ var VER="p2522fix";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -3765,7 +3765,7 @@ function renderAll(){renderDaily();renderEmps();renderExt();renderInv();renderMe
 
 /* ---------- tabs (grouped) ---------- */
 const TABS=[['egimp','استيراد بصمات'],['dash','الداشبورد'],['center','الرئيسية'],['emps','الموظفين'],['moves','التنقل بين المشاريع'],['slip','قسيمة الراتب'],['daily','التقرير اليومي'],['monthly','التقرير الشهري'],['ext','عمالة خارجية'],['inv','فاتورة المقاول'],['meal','الوجبات'],['invlog','سجل الفواتير'],['setup','الإعدادات'],['import','البصمات'],['alerts','التنبيهات'],['events','إجازات ومأموريات'],['exec','لوحة المتابعة']];
-const GROUPS=[['home',['center']],['emps',['emps','meal','moves','slip','events']],['exec',['exec']],['ext',['ext']],['inv',['inv','invlog']],['reports',['daily','monthly']],['setup',['setup','import','alerts']]];
+const GROUPS=[['home',['center']],['emps',['emps','moves','slip','events']],['exec',['exec']],['ext',['ext']],['inv',['inv','meal','invlog']],['reports',['daily','monthly']],['setup',['setup','import','alerts']]];
 const tabLabel=t=>{const f=TABS.filter(x=>x[0]===t)[0];return f?f[1]:t};
 /* ---------- preview: merged nav (?nav=v2) ---------- */
 const NAV2=true;/* merged nav is now the default; ?nav=v2 still works */
@@ -3774,7 +3774,7 @@ if(NAV2){
     const setL=function(k,l){const r=TABS.filter(function(x){return x[0]===k})[0];if(r)r[1]=l};
     setL('daily','يومي');setL('monthly','شهري');setL('emps','الموظفون');setL('events','الإجازات والمأموريات');
     setL('inv','فاتورة المقاول');setL('invlog','سجل الفواتير');setL('meal','الوجبات');
-    const G2=[['home',['center']],['emps',['emps','meal','moves','slip','events']],['ext',['ext']],['exec',['exec']],['reports',['daily','monthly']],['inv',['inv','invlog']],['setup',['setup','import','alerts']]];
+    const G2=[['home',['center']],['emps',['emps','moves','slip','events']],['ext',['ext']],['exec',['exec']],['reports',['daily','monthly']],['inv',['inv','meal','invlog']],['setup',['setup','import','alerts']]];
     GROUPS.length=0;G2.forEach(function(g){GROUPS.push(g)});
     const LBL={dash:'الداشبورد',home:'الرئيسية',emps:'الموظفين',ext:'عمالة خارجية',exec:'لوحة المتابعة',reports:'التقارير',inv:'فواتير المقاولين',setup:'الإدارة'};
     document.querySelectorAll('#tabs button[data-grp]').forEach(function(b){if(LBL[b.dataset.grp])b.textContent=LBL[b.dataset.grp]});
@@ -14581,6 +14581,37 @@ html body #saInstBtn.saInst span{display:none!important}
 html body #saInstBtn.saInst svg{width:18px!important;height:18px!important}
 @media (max-width:820px){.panel{padding-bottom:26px!important}}
 </style>
+
+<script id="placeBell">
+(function(){
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+  function place(){
+    var b=document.getElementById('bellBtn');if(!b)return;
+    var ref=null,nodes=document.querySelectorAll('button,a,span,div');
+    for(var i=0;i<nodes.length;i++){
+      var e=nodes[i];
+      if(!e.offsetParent)continue;
+      var t=(e.textContent||'').trim();
+      if(t.indexOf('تبديل الشركة')>=0&&t.length<40){ref=e;break}
+    }
+    var top=46,left=12,vw=window.innerWidth||document.documentElement.clientWidth;
+    if(ref){
+      var r=ref.getBoundingClientRect();
+      if(r.height>0){
+        top=clamp(r.top+(r.height-40)/2,6,Math.max(6,(window.innerHeight||800)-56));
+        left=clamp(r.left-50,8,Math.max(8,vw-56));
+      }
+    }
+    b.style.top=top+'px';b.style.left=left+'px';b.style.right='auto';b.style.bottom='auto';
+    var ins=document.getElementById('saInstBtn');
+    if(ins){ins.style.top=top+'px';ins.style.left=clamp(left+48,8,Math.max(8,vw-56))+'px';ins.style.right='auto';ins.style.bottom='auto'}
+  }
+  window.__placeBell=place;
+  window.addEventListener('resize',place);
+  window.addEventListener('orientationchange',place);
+  setTimeout(place,900);setTimeout(place,2500);setInterval(place,4000);
+})();
+</script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){

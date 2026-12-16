@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2519bell";
+ var VER="p2523nav";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -632,7 +632,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 
   <div id="rsBox" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px"><div class="card" style="max-width:440px;width:100%;margin:0;max-height:90vh;overflow:auto"><h3 style="margin-top:0">استرجاع نسخة احتياطية</h3><div id="rsMsg" style="margin-bottom:14px;line-height:1.7;overflow-wrap:anywhere"></div><div class="row" style="gap:8px"><button class="btn primary" id="rsOk">استرجاع واستبدال البيانات</button><button class="btn" id="rsNo">إلغاء</button></div></div></div>
 
-  <style>#tabs button[data-grp="moves"]{white-space:normal;line-height:1.2;max-width:128px;text-align:center;padding:9px 8px}</style>
+  <style></style>
   <div class="tabs" role="tablist" id="tabs">
     <button role="tab" data-grp="home" aria-selected="false">الرئيسية</button>
     <button role="tab" data-grp="emps" aria-selected="false">الموظفين</button>
@@ -3765,7 +3765,7 @@ function renderAll(){renderDaily();renderEmps();renderExt();renderInv();renderMe
 
 /* ---------- tabs (grouped) ---------- */
 const TABS=[['egimp','استيراد بصمات'],['dash','الداشبورد'],['center','الرئيسية'],['emps','الموظفين'],['moves','التنقل بين المشاريع'],['slip','قسيمة الراتب'],['daily','التقرير اليومي'],['monthly','التقرير الشهري'],['ext','عمالة خارجية'],['inv','فاتورة المقاول'],['meal','الوجبات'],['invlog','سجل الفواتير'],['setup','الإعدادات'],['import','البصمات'],['alerts','التنبيهات'],['events','إجازات ومأموريات'],['exec','لوحة المتابعة']];
-const GROUPS=[['home',['center']],['emps',['emps','slip','events']],['moves',['moves']],['exec',['exec']],['ext',['ext']],['inv',['inv','meal','invlog']],['reports',['daily','monthly']],['setup',['setup','import','alerts']]];
+const GROUPS=[['home',['center']],['emps',['emps','moves','slip','events']],['exec',['exec']],['ext',['ext']],['inv',['inv','meal','invlog']],['reports',['daily','monthly']],['setup',['setup','import','alerts']]];
 const tabLabel=t=>{const f=TABS.filter(x=>x[0]===t)[0];return f?f[1]:t};
 /* ---------- preview: merged nav (?nav=v2) ---------- */
 const NAV2=true;/* merged nav is now the default; ?nav=v2 still works */
@@ -3774,7 +3774,7 @@ if(NAV2){
     const setL=function(k,l){const r=TABS.filter(function(x){return x[0]===k})[0];if(r)r[1]=l};
     setL('daily','يومي');setL('monthly','شهري');setL('emps','الموظفون');setL('events','الإجازات والمأموريات');
     setL('inv','فاتورة المقاول');setL('invlog','سجل الفواتير');setL('meal','الوجبات');
-    const G2=[['home',['center']],['emps',['emps','slip','events']],['moves',['moves']],['ext',['ext']],['exec',['exec']],['reports',['daily','monthly']],['inv',['inv','invlog','meal']],['setup',['setup','import','alerts']]];
+    const G2=[['home',['center']],['emps',['emps','moves','slip','events']],['ext',['ext']],['exec',['exec']],['reports',['daily','monthly']],['inv',['inv','meal','invlog']],['setup',['setup','import','alerts']]];
     GROUPS.length=0;G2.forEach(function(g){GROUPS.push(g)});
     const LBL={dash:'الداشبورد',home:'الرئيسية',emps:'الموظفين',ext:'عمالة خارجية',exec:'لوحة المتابعة',reports:'التقارير',inv:'فواتير المقاولين',setup:'الإدارة'};
     document.querySelectorAll('#tabs button[data-grp]').forEach(function(b){if(LBL[b.dataset.grp])b.textContent=LBL[b.dataset.grp]});
@@ -14415,9 +14415,14 @@ html body #ticker.ticker #tkTrack>.tk-sum{display:inline-block!important}
 }
 h1,h2,h3,h4,legend,.card>h2{font-family:var(--font-head);font-weight:800;letter-spacing:-.2px}
 body,button,input,select,textarea,.btn{font-family:var(--font-body)}
-#tabs{background:#0b2136;border-radius:12px;padding:5px 8px;border-bottom:0;gap:2px}
-#tabs button{color:#c3d4e4;font-family:var(--font-head);font-weight:700;border-radius:8px;border-bottom:0}
-#tabs button[aria-selected="true"]{background:var(--gold);color:#0b2136}
+#tabs{background:#0b2136;border-radius:12px;padding:5px 8px;border-bottom:0;gap:6px;flex-wrap:wrap}
+#tabs>button[data-grp="moves"]{display:none!important}
+#subTabs{flex:0 0 100%!important;width:100%;display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin:0;-webkit-overflow-scrolling:touch}
+#subTabs button{flex:0 0 auto;white-space:nowrap;font-size:12px!important;padding:6px 11px!important;border-radius:8px!important;background:rgba(255,255,255,.08)!important;color:#c3d4e4!important;border:0!important;font-weight:600}
+#subTabs button[aria-selected="true"]{background:transparent!important;color:#f5c451!important;box-shadow:inset 0 -2px 0 #f5c451}
+@media (max-width:760px){#tabs>button[data-grp]{font-size:11px!important;padding:6px 8px!important}#subTabs button{font-size:11.5px!important;padding:5px 9px!important}}
+#tabs>button[data-grp]{color:#c3d4e4;font-family:var(--font-head);font-weight:700;border-radius:8px;border-bottom:0}
+#tabs>button[data-grp][aria-selected="true"]{background:var(--gold);color:#0b2136}
 #subTabs button{font-family:var(--font-head);font-weight:700}
 .btn{border-radius:9px;font-weight:700}
 .btn.primary{background:var(--gold);border-color:var(--gold);color:#0b2136}
@@ -14437,12 +14442,14 @@ html[data-theme="dark"] .btn.primary{color:#0b2136}
 </style>
 
 <style id="bellCss">
-#bellBtn{position:fixed;top:10px;inset-inline-start:12px;z-index:9600;width:40px;height:40px;border-radius:50%;border:1px solid #d7dee8;background:#fff;box-shadow:0 4px 14px rgba(15,33,54,.12);cursor:pointer;display:none;align-items:center;justify-content:center}
+#bellBtn{position:relative;width:36px;height:36px;min-width:36px;border-radius:50%;border:1px solid #d7dee8;background:#fff;box-shadow:none;cursor:pointer;display:none;align-items:center;justify-content:center;flex:0 0 auto}
+#bellBtn.inHdr,#bellBtn.on{display:inline-flex}
+#bellBtn.alone{position:fixed;top:calc(env(safe-area-inset-top,0px) + 46px);inset-inline-start:12px;box-shadow:0 4px 14px rgba(15,33,54,.12);z-index:9600}
 #bellBtn.on{display:flex}
 #bellBtn svg{width:20px;height:20px;stroke:#0b2136;fill:none;stroke-width:1.8}
 #bellBadge{position:absolute;top:-3px;inset-inline-end:-3px;min-width:18px;height:18px;border-radius:9px;background:#c2332b;color:#fff;font:700 11px/18px 'IBM Plex Sans Arabic',Tahoma,sans-serif;text-align:center;padding:0 4px;display:none}
 #bellBadge.on{display:block}
-#bellPop{position:fixed;top:56px;inset-inline-start:12px;z-index:9601;width:min(380px,94vw);max-height:70vh;overflow:auto;background:#fff;border:1px solid #d7dee8;border-radius:14px;box-shadow:0 16px 40px rgba(15,33,54,.18);display:none;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif}
+#bellPop{position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);inset-inline-start:12px;z-index:9601;width:min(380px,94vw);max-height:70vh;overflow:auto;background:#fff;border:1px solid #d7dee8;border-radius:14px;box-shadow:0 16px 40px rgba(15,33,54,.18);display:none;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif}
 #bellPop.on{display:block}
 #bellPop .bh{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-bottom:1px solid #eef2f7;font-family:'Noto Kufi Arabic',Tahoma,sans-serif;font-weight:700;font-size:13px;color:#0b2136}
 #bellPop .bh button{font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;font-size:11.5px;background:none;border:0;color:#14508c;cursor:pointer;font-weight:600}
@@ -14564,6 +14571,42 @@ html[data-theme="dark"] .btn.primary{color:#0b2136}
   document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#tabs [data-grp]'):null;if(t)tick()},true);
   setTimeout(function(){try{load()}catch(e){}},3000);
   window.__bellLoad=load;
+})();
+</script>
+
+<style id="hdrCss">
+html body #saInstBtn.saInst.inHdr{position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;
+  width:36px!important;height:36px!important;min-width:36px!important;border-radius:50%!important;padding:0!important;margin:0!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;background:#fff!important;color:#0b2136!important;
+  border:1px solid #d7dee8!important;box-shadow:none!important;flex:0 0 auto}
+html body #saInstBtn.saInst.inHdr span{display:none!important}
+html body #saInstBtn.saInst.inHdr svg{width:17px!important;height:17px!important}
+@media (max-width:820px){.panel{padding-bottom:26px!important}}
+</style>
+<script id="hdrPlace">
+(function(){
+  function findRow(){
+    var n=document.querySelectorAll('button,a,span,div');
+    for(var i=0;i<n.length;i++){var e=n[i];if(!e.offsetParent)continue;var t=(e.textContent||'').trim();
+      if(t.indexOf('تبديل الشركة')>=0&&t.length<40)return e}
+    return null;
+  }
+  function place(){
+    var b=document.getElementById('bellBtn');if(!b)return;
+    var ref=findRow();
+    if(ref&&ref.parentElement){
+      var host=ref.parentElement;
+      if(b.parentElement!==host)host.insertBefore(b,ref.nextSibling);
+      b.classList.add('inHdr');b.classList.remove('alone');
+      var ins=document.getElementById('saInstBtn');
+      if(ins){if(ins.parentElement!==host)host.insertBefore(ins,b.nextSibling);ins.classList.add('inHdr')}
+    }else{
+      b.classList.remove('inHdr');b.classList.add('alone');
+    }
+  }
+  window.__hdrPlace=place;
+  window.addEventListener('resize',place);
+  setTimeout(place,600);setTimeout(place,1800);setTimeout(place,4000);setInterval(place,5000);
 })();
 </script>
 </body></html>

@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2497pk";
+ var VER="p2498fast";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -1582,11 +1582,7 @@ function applyData(d){
   try{if(typeof PENDING!=='undefined'&&Object.keys(PENDING).length){Object.keys(PENDING).forEach(function(k){var t=k.slice(0,2),pp=k.slice(2);if(t==='c:'){var a=pp.split('/'),cn=a[0],id=a.slice(1).join('/');if(_pc&&_pc[cn]&&_pc[cn][id]!==undefined){ST.c[cn]=ST.c[cn]||{};ST.c[cn][id]=_pc[cn][id]}if(_pd&&_pd[pp]!==undefined){ST.d[pp]=_pd[pp]}}})}}catch(e){}
   notifyAll();
   /* بعد وصول البيانات: أعد رسم الشاشة الظاهرة كذا مرة عشان الأرقام تظهر من غير تنقل بين التابات */
-  try{var _n=0,_t=setInterval(function(){
-    _n++;
-    try{refreshVisible()}catch(e){}
-    if(_n>=14)clearInterval(_t);
-  },600)}catch(e){}
+  try{[0,350,900,1600].forEach(function(ms){setTimeout(function(){try{refreshVisible()}catch(e){}},ms)})}catch(e){}
 }
 function refreshVisible(){
   try{
@@ -1750,7 +1746,7 @@ function docRef(cn,id){
         return;
       }
       if(STALE)deny();
-      ST.c[cn]=ST.c[cn]||{};var o1=ST.c[cn][id]?JSON.parse(JSON.stringify(ST.c[cn][id])):null;fn();diffLog(cn,id,o1,ST.c[cn][id]);try{PENDING['c:'+path]=1}catch(e){};notify('c:'+cn);notify('d:'+path);schedule();return;
+      ST.c[cn]=ST.c[cn]||{};var o1=ST.c[cn][id]?JSON.parse(JSON.stringify(ST.c[cn][id])):null;fn();diffLog(cn,id,o1,ST.c[cn][id]);try{PENDING['c:'+path]=1}catch(e){};notify('c:'+cn);notify('d:'+path);try{DBHAT=0}catch(e){};schedule();return;
     }
     if(STALE)deny();
     lockCheck(cn,id);
@@ -1773,10 +1769,31 @@ function col(n){
    get:function(){return Promise.resolve(snapCol(n))}};
 }
 function loadUsers(){return rpc('att_public').then(function(r){FIRST=!!(r&&r.first);notify('c:users');return USERS}).catch(function(){return USERS})}
-function loadState(){return rpc('att_get',{p_token:TOKEN,p_dev:dev()}).then(function(r){
-  if(r&&r.ok){ROLE=r.role;SCOPE=r.scope_kind?{k:r.scope_kind,v:r.scope_val}:null;lastVer=r.ver;USERS=r.users||[];applyData(r.data);notify('c:users');return true}
+var CACHEK='ikc1',CACHEUSED=false,DBH=null,DBHAT=0;
+function cacheSave(v,d){try{localStorage.setItem(CACHEK,JSON.stringify({t:Date.now(),v:v,d:d}))}catch(e){}}
+function cacheRead(){try{var c=JSON.parse(localStorage.getItem(CACHEK)||'null');if(c&&c.d&&c.d.c)return c}catch(e){}return null}
+function updChip(on,txt){
+  try{
+    var c=document.getElementById('updChip');
+    if(!c){c=document.createElement('div');c.id='updChip';c.style.cssText='position:fixed;inset-inline-start:12px;bottom:12px;z-index:9000;background:#0f2f4f;color:#fff;border-radius:999px;padding:6px 13px;font:700 12px Tahoma,Arial,sans-serif;box-shadow:0 4px 12px rgba(15,47,79,.28);display:none;direction:rtl';document.body.appendChild(c)}
+    c.textContent=txt||'بيتحدّث…';
+    c.style.display=on?'block':'none';
+  }catch(e){}
+}
+function bootFromCache(){
+  if(CACHEUSED)return false; CACHEUSED=true;
+  try{if(typeof dirty!=='undefined'&&dirty)return false}catch(e){}
+  try{if(typeof pushing!=='undefined'&&pushing)return false}catch(e){}
+  var c=cacheRead(); if(!c)return false;
+  try{applyData(c.d); if(typeof lastVer==='number'&&c.v)lastVer=c.v; updChip(true,'بيتحدّث…'); return true}catch(e){return false}
+}
+function loadState(){
+  bootFromCache();
+  return rpc('att_get',{p_token:TOKEN,p_dev:dev()}).then(function(r){
+  if(r&&r.ok){ROLE=r.role;SCOPE=r.scope_kind?{k:r.scope_kind,v:r.scope_val}:null;lastVer=r.ver;USERS=r.users||[];cacheSave(r.ver,r.data);applyData(r.data);updChip(false);notify('c:users');return true}
+  updChip(false);
   persistTok(null);ROLE=null;USERS=[];try{sessionStorage.removeItem('sess')}catch(e){}return false;
-})}
+}).catch(function(e){updChip(false);throw e})}
 function afterAuth(){var _st=loadState();var _us=Promise.resolve().then(function(){return loadUsers()}).catch(function(){});var _lk=Promise.resolve().then(function(){try{return pullLocks()}catch(e){}}).catch(function(){});return _st.then(function(){try{renderTicker()}catch(e){}}).then(function(){return Promise.all([_us,_lk])}).then(function(){try{setTimeout(function(){refreshVisible()},900)}catch(e){};return true})}
 window.IK={
  setup:function(u,p,code){return rpc('att_setup',{p_u:u,p_p:p,p_code:code}).then(function(r){
@@ -1793,10 +1810,14 @@ window.IK={
 };
 window.claude={use:function(n){
   if(n==='db'){
+    if(DBH&&Date.now()-DBHAT<25000)return Promise.resolve(DBH);
     var t=null;try{t=localStorage.getItem('iktok')}catch(e){}
     var boot=Promise.resolve();
     if(t){persistTok(t);boot=loadState()}
-    return boot.then(function(){return loadUsers()}).then(function(){return {collection:col,doc:function(p){var a=p.split('/');return docRef(a[0],a[1])}}});
+    return boot.then(function(){return loadUsers()}).then(function(){
+      DBH={collection:col,doc:function(p){var a=p.split('/');return docRef(a[0],a[1])}};DBHAT=Date.now();
+      return DBH;
+    });
   }
   if(n==='downloads')return Promise.resolve({save:function(o){
     var a=document.createElement('a'),b=(o.data instanceof Blob)?o.data:new Blob([o.data],{type:'application/json'});

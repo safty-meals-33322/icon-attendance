@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2529eg";
+ var VER="p2530noinst";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -16501,20 +16501,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     }
     return row;
   }
-  function buildLoginCard(){
-    return;
-    try{
-      var t=document.getElementById('lgTitle');
-      if(!t||document.getElementById('saInstCard'))return;
-      var c=document.createElement('div');c.id='saInstCard';
-      c.innerHTML='<div class="ic3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg></div>'
-        +'<div class="tx"><b>تثبيت التطبيق</b></div>'
-        +'<button type="button" id="saInstCardBtn">تثبيت</button>';
-      t.parentNode.insertBefore(c,t.nextSibling);
-      var btn=c.querySelector('#saInstCardBtn');
-      if(btn)btn.onclick=function(){doInstall()};
-    }catch(e){}
-  }
+
   var IPDISMISS=false;try{IPDISMISS=localStorage.getItem('sa_inst_hide')==='1'}catch(e){}
   function updInst(){
     var hide=isStandalone()||IPDONE||IPDISMISS||!IP;

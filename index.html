@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2525meal";
+ var VER="p2526pay";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -3764,8 +3764,8 @@ function renderKill(){
 function renderAll(){renderDaily();renderEmps();renderExt();renderInv();renderMeal();renderInvLog();renderTicker();renderLinks();renderMgmt();renderCtl();renderTrades();renderProjects();renderAlerts();bkRenderInfo();renderEvents();renderMonthly();renderSetup();renderKill();if(window.__hsRefresh)window.__hsRefresh();if(typeof renderExec==="function")renderExec()}
 
 /* ---------- tabs (grouped) ---------- */
-const TABS=[['egimp','استيراد بصمات'],['dash','الداشبورد'],['center','الرئيسية'],['emps','الموظفين'],['moves','التنقل بين المشاريع'],['slip','قسيمة الراتب'],['daily','التقرير اليومي'],['monthly','التقرير الشهري'],['ext','عمالة خارجية'],['inv','فاتورة المقاول'],['meal','الوجبات'],['invlog','سجل الفواتير'],['setup','الإعدادات'],['import','البصمات'],['alerts','التنبيهات'],['events','إجازات ومأموريات'],['exec','لوحة المتابعة']];
-const GROUPS=[['home',['center']],['emps',['emps','moves','slip','events']],['exec',['exec']],['ext',['ext']],['inv',['inv','meal','invlog']],['reports',['daily','monthly']],['setup',['setup','import','alerts']]];
+const TABS=[['egimp','استيراد بصمات'],['dash','الداشبورد'],['center','الرئيسية'],['emps','الموظفين'],['moves','التنقل بين المشاريع'],['slip','الرواتب والكشوف'],['daily','التقرير اليومي'],['monthly','التقرير الشهري'],['ext','عمالة خارجية'],['inv','فاتورة المقاول'],['meal','الوجبات'],['invlog','سجل الفواتير'],['setup','الإعدادات'],['import','البصمات'],['alerts','التنبيهات'],['events','إجازات ومأموريات'],['exec','لوحة المتابعة']];
+const GROUPS=[['home',['center']],['emps',['emps','slip','moves','events']],['exec',['exec']],['ext',['ext']],['inv',['inv','meal','invlog']],['reports',['daily','monthly']],['setup',['setup','import','alerts']]];
 const tabLabel=t=>{const f=TABS.filter(x=>x[0]===t)[0];return f?f[1]:t};
 /* ---------- preview: merged nav (?nav=v2) ---------- */
 const NAV2=true;/* merged nav is now the default; ?nav=v2 still works */
@@ -3774,7 +3774,7 @@ if(NAV2){
     const setL=function(k,l){const r=TABS.filter(function(x){return x[0]===k})[0];if(r)r[1]=l};
     setL('daily','يومي');setL('monthly','شهري');setL('emps','الموظفون');setL('events','الإجازات والمأموريات');
     setL('inv','فاتورة المقاول');setL('invlog','سجل الفواتير');setL('meal','الوجبات');
-    const G2=[['home',['center']],['emps',['emps','moves','slip','events']],['ext',['ext']],['exec',['exec']],['reports',['daily','monthly']],['inv',['inv','meal','invlog']],['setup',['setup','import','alerts']]];
+    const G2=[['home',['center']],['emps',['emps','slip','moves','events']],['ext',['ext']],['exec',['exec']],['reports',['daily','monthly']],['inv',['inv','meal','invlog']],['setup',['setup','import','alerts']]];
     GROUPS.length=0;G2.forEach(function(g){GROUPS.push(g)});
     const LBL={dash:'الداشبورد',home:'الرئيسية',emps:'الموظفين',ext:'عمالة خارجية',exec:'لوحة المتابعة',reports:'التقارير',inv:'فواتير المقاولين',setup:'الإدارة'};
     document.querySelectorAll('#tabs button[data-grp]').forEach(function(b){if(LBL[b.dataset.grp])b.textContent=LBL[b.dataset.grp]});
@@ -12360,7 +12360,7 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
 </script>
 <script id="menuPlanJs">
 (function(){
-  var C={"IC": {"bell": "M12 2a7 7 0 00-7 7v5.6L3.3 18.3A1 1 0 004 20h16a1 1 0 00.7-1.7L19 14.6V9a7 7 0 00-7-7zm0 20a2.6 2.6 0 002.5-2h-5A2.6 2.6 0 0012 22z", "grid": "M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z", "users": "M9 11a4 4 0 100-8 4 4 0 000 8zm7 0a3 3 0 100-6 3 3 0 000 6zM2 20c0-3.3 3.1-6 7-6s7 2.7 7 6H2zm14.5 0c0-2.2-1-4.1-2.6-5.4 1-.4 2-.6 3.1-.6 3.9 0 7 2.7 7 6h-7.5z", "id": "M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zm2 3v2h4V8H6zm0 4v2h12v-2H6zm0 4v2h8v-2H6z", "calc": "M6 2h12a2 2 0 012 2v16a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zm2 4v3h8V6H8zm0 6h3v3H8v-3zm5 0h3v3h-3v-3zm-5 5h3v3H8v-3zm5 0h3v3h-3v-3z", "invoice": "M6 2h9l5 5v15H6V2zm8 2v4h4l-4-4zM8 12h8v2H8v-2zm0 4h8v2H8v-2z", "doc": "M6 2h8l6 6v14H6V2zm7 2v5h5l-5-5zM9 13h8v2H9v-2zm0 4h8v2H9v-2z", "chart": "M4 20h16v2H2V2h2v18zm3-3V9h3v8H7zm5 0V5h3v12h-3zm5 0v-6h3v6h-3z", "gear": "M12 8a4 4 0 100 8 4 4 0 000-8zm9.4 5.6l-2.1.4c-.2.7-.4 1.3-.8 1.9l1.2 1.8-1.4 1.4-1.8-1.2c-.6.4-1.2.6-1.9.8l-.4 2.1h-2l-.4-2.1c-.7-.2-1.3-.4-1.9-.8l-1.8 1.2-1.4-1.4 1.2-1.8c-.4-.6-.6-1.2-.8-1.9l-2.1-.4v-2l2.1-.4c.2-.7.4-1.3.8-1.9L4.8 6.6 6.2 5.2l1.8 1.2c.6-.4 1.2-.6 1.9-.8l.4-2.1h2l.4 2.1c.7.2 1.3.4 1.9.8l1.8-1.2 1.4 1.4-1.2 1.8c.4.6.6 1.2.8 1.9l2.1.4v2z", "clock": "M12 3a9 9 0 100 18 9 9 0 000-18zm0 2a7 7 0 110 14 7 7 0 010-14zm-1 3v5.4l4 2.3 1-1.7-3-1.7V8h-2z", "lang": "M12 2a10 10 0 100 20 10 10 0 000-20zm6.9 6h-3a15 15 0 00-1.3-3.4A8 8 0 0118.9 8zM12 4.2c.6.9 1.1 2.1 1.5 3.8h-3c.4-1.7.9-2.9 1.5-3.8zM4.3 14a8 8 0 010-4h3.2a19 19 0 000 4H4.3zm.8 2h3c.3 1.3.7 2.4 1.3 3.4A8 8 0 015.1 16zm3-8h-3a8 8 0 014.3-3.4A15 15 0 005.1 8zM12 19.8c-.6-.9-1.1-2.1-1.5-3.8h3c-.4 1.7-.9 2.9-1.5 3.8zM14 14h-4a17 17 0 010-4h4a17 17 0 010 4zm.6 5.4c.6-1 1-2.1 1.3-3.4h3a8 8 0 01-4.3 3.4zm1.7-5.4a19 19 0 000-4h3.2a8 8 0 010 4h-3.2z"}, "EG": [{"t": "اليومي", "e": "Daily", "items": [{"k": "decide", "l": "تنبيهات اليوم", "e": "Today's alerts", "i": "bell"}, {"tab": "dash", "l": "لوحة المعلومات", "e": "Information board", "i": "grid"}, {"tab": "emps", "l": "الموظفين", "e": "Employees", "i": "users"}, {"tab": "ext", "l": "عمالة التوريد", "e": "Supply labor", "i": "id"}]}, {"t": "الحسابات", "e": "Accounts", "items": [{"tab": "egpay", "l": "حساب اليومية والسهر", "e": "Daily & night pay", "i": "calc"}, {"tab": "inv", "l": "فاتورة المقاول", "e": "Contractor invoice", "i": "invoice"}, {"tab": "slip", "l": "الرواتب والكشوف", "e": "Payroll & payslips", "i": "calc"}]}, {"t": "التقارير", "e": "Reports", "items": [{"tab": "daily", "l": "التقرير اليومي", "e": "Daily report", "i": "doc"}, {"tab": "monthly", "l": "التقرير الشهري", "e": "Monthly report", "i": "chart"}, {"k": "cost", "l": "لوحة التحليلات وتكلفة العمالة", "e": "Analytics & labor cost", "i": "chart"}]}, {"t": "الإعدادات", "e": "Settings", "items": [{"tab": "setup", "l": "الإعدادات", "e": "Settings", "i": "gear", "subs": [{"l": "البصمات", "tab": "egimp"}]}]}], "KSA": [{"t": "اليومي", "e": "Daily", "items": [{"k": "decide", "l": "تنبيهات اليوم", "e": "Today's alerts", "i": "bell"}, {"tab": "center", "l": "لوحة التحكم", "e": "Control board", "i": "grid"}, {"tab": "emps", "l": "الموظفون", "e": "Employees", "i": "users"}, {"tab": "events", "l": "الإجازات والمأموريات", "e": "Leaves & missions", "i": "doc"}, {"tab": "ext", "l": "عمالة خارجية", "e": "External labor", "i": "id"}]}, {"t": "الحسابات", "e": "Accounts", "items": [{"tab": "inv", "l": "فواتير المقاولين", "e": "Contractor invoices", "i": "invoice", "subs": [{"tab": "invlog", "l": "سجل الفواتير", "e": "Invoice log"}]}, {"tab": "meal", "l": "الوجبات", "e": "Meals", "i": "invoice"}]}, {"t": "التقارير", "e": "Reports", "items": [{"tab": "exec", "l": "لوحة المتابعة", "e": "Monitoring board", "i": "chart"}, {"tab": "daily", "l": "التقرير اليومي", "e": "Daily report", "i": "doc"}, {"tab": "monthly", "l": "التقرير الشهري", "e": "Monthly report", "i": "chart"}]}, {"t": "الإدارة", "e": "Admin", "items": [{"tab": "setup", "l": "الإعدادات", "e": "Settings", "i": "gear", "subs": [{"tab": "alerts", "l": "التنبيهات", "e": "Alerts"}, {"l": "البصمات", "tab": "import"}]}]}]};
+  var C={"IC": {"bell": "M12 2a7 7 0 00-7 7v5.6L3.3 18.3A1 1 0 004 20h16a1 1 0 00.7-1.7L19 14.6V9a7 7 0 00-7-7zm0 20a2.6 2.6 0 002.5-2h-5A2.6 2.6 0 0012 22z", "grid": "M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z", "users": "M9 11a4 4 0 100-8 4 4 0 000 8zm7 0a3 3 0 100-6 3 3 0 000 6zM2 20c0-3.3 3.1-6 7-6s7 2.7 7 6H2zm14.5 0c0-2.2-1-4.1-2.6-5.4 1-.4 2-.6 3.1-.6 3.9 0 7 2.7 7 6h-7.5z", "id": "M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zm2 3v2h4V8H6zm0 4v2h12v-2H6zm0 4v2h8v-2H6z", "calc": "M6 2h12a2 2 0 012 2v16a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zm2 4v3h8V6H8zm0 6h3v3H8v-3zm5 0h3v3h-3v-3zm-5 5h3v3H8v-3zm5 0h3v3h-3v-3z", "invoice": "M6 2h9l5 5v15H6V2zm8 2v4h4l-4-4zM8 12h8v2H8v-2zm0 4h8v2H8v-2z", "doc": "M6 2h8l6 6v14H6V2zm7 2v5h5l-5-5zM9 13h8v2H9v-2zm0 4h8v2H9v-2z", "chart": "M4 20h16v2H2V2h2v18zm3-3V9h3v8H7zm5 0V5h3v12h-3zm5 0v-6h3v6h-3z", "gear": "M12 8a4 4 0 100 8 4 4 0 000-8zm9.4 5.6l-2.1.4c-.2.7-.4 1.3-.8 1.9l1.2 1.8-1.4 1.4-1.8-1.2c-.6.4-1.2.6-1.9.8l-.4 2.1h-2l-.4-2.1c-.7-.2-1.3-.4-1.9-.8l-1.8 1.2-1.4-1.4 1.2-1.8c-.4-.6-.6-1.2-.8-1.9l-2.1-.4v-2l2.1-.4c.2-.7.4-1.3.8-1.9L4.8 6.6 6.2 5.2l1.8 1.2c.6-.4 1.2-.6 1.9-.8l.4-2.1h2l.4 2.1c.7.2 1.3.4 1.9.8l1.8-1.2 1.4 1.4-1.2 1.8c.4.6.6 1.2.8 1.9l2.1.4v2z", "clock": "M12 3a9 9 0 100 18 9 9 0 000-18zm0 2a7 7 0 110 14 7 7 0 010-14zm-1 3v5.4l4 2.3 1-1.7-3-1.7V8h-2z", "lang": "M12 2a10 10 0 100 20 10 10 0 000-20zm6.9 6h-3a15 15 0 00-1.3-3.4A8 8 0 0118.9 8zM12 4.2c.6.9 1.1 2.1 1.5 3.8h-3c.4-1.7.9-2.9 1.5-3.8zM4.3 14a8 8 0 010-4h3.2a19 19 0 000 4H4.3zm.8 2h3c.3 1.3.7 2.4 1.3 3.4A8 8 0 015.1 16zm3-8h-3a8 8 0 014.3-3.4A15 15 0 005.1 8zM12 19.8c-.6-.9-1.1-2.1-1.5-3.8h3c-.4 1.7-.9 2.9-1.5 3.8zM14 14h-4a17 17 0 010-4h4a17 17 0 010 4zm.6 5.4c.6-1 1-2.1 1.3-3.4h3a8 8 0 01-4.3 3.4zm1.7-5.4a19 19 0 000-4h3.2a8 8 0 010 4h-3.2z"}, "EG": [{"t": "اليومي", "e": "Daily", "items": [{"k": "decide", "l": "تنبيهات اليوم", "e": "Today's alerts", "i": "bell"}, {"tab": "dash", "l": "لوحة المعلومات", "e": "Information board", "i": "grid"}, {"tab": "emps", "l": "الموظفين", "e": "Employees", "i": "users"}, {"tab": "ext", "l": "عمالة التوريد", "e": "Supply labor", "i": "id"}]}, {"t": "الحسابات", "e": "Accounts", "items": [{"tab": "egpay", "l": "حساب اليومية والسهر", "e": "Daily & night pay", "i": "calc"}, {"tab": "inv", "l": "فاتورة المقاول", "e": "Contractor invoice", "i": "invoice"}]}, {"t": "التقارير", "e": "Reports", "items": [{"tab": "daily", "l": "التقرير اليومي", "e": "Daily report", "i": "doc"}, {"tab": "monthly", "l": "التقرير الشهري", "e": "Monthly report", "i": "chart"}, {"k": "cost", "l": "لوحة التحليلات وتكلفة العمالة", "e": "Analytics & labor cost", "i": "chart"}]}, {"t": "الإعدادات", "e": "Settings", "items": [{"tab": "setup", "l": "الإعدادات", "e": "Settings", "i": "gear", "subs": [{"l": "البصمات", "tab": "egimp"}]}]}], "KSA": [{"t": "اليومي", "e": "Daily", "items": [{"k": "decide", "l": "تنبيهات اليوم", "e": "Today's alerts", "i": "bell"}, {"tab": "center", "l": "لوحة التحكم", "e": "Control board", "i": "grid"}, {"tab": "emps", "l": "الموظفون", "e": "Employees", "i": "users"}, {"tab": "events", "l": "الإجازات والمأموريات", "e": "Leaves & missions", "i": "doc"}, {"tab": "ext", "l": "عمالة خارجية", "e": "External labor", "i": "id"}]}, {"t": "الحسابات", "e": "Accounts", "items": [{"tab": "inv", "l": "فواتير المقاولين", "e": "Contractor invoices", "i": "invoice", "subs": [{"tab": "invlog", "l": "سجل الفواتير", "e": "Invoice log"}]}, {"tab": "meal", "l": "الوجبات", "e": "Meals", "i": "invoice"}]}, {"t": "التقارير", "e": "Reports", "items": [{"tab": "exec", "l": "لوحة المتابعة", "e": "Monitoring board", "i": "chart"}, {"tab": "daily", "l": "التقرير اليومي", "e": "Daily report", "i": "doc"}, {"tab": "monthly", "l": "التقرير الشهري", "e": "Monthly report", "i": "chart"}]}, {"t": "الإدارة", "e": "Admin", "items": [{"tab": "setup", "l": "الإعدادات", "e": "Settings", "i": "gear", "subs": [{"tab": "alerts", "l": "التنبيهات", "e": "Alerts"}, {"l": "البصمات", "tab": "import"}]}]}]};
   var VER='plan1';
   function isEG(){return (document.documentElement.className||'').indexOf('egd')>=0}
   function groupOf(t){
@@ -14654,6 +14654,27 @@ html body #saInstBtn.saInst.inHdr svg{width:17px!important;height:17px!important
     w.__scWrap=true;window.renderDaily=w;
   }
   setTimeout(function(){try{build()}catch(e){}},1500);
+})();
+</script>
+
+<script id="egMeals">
+(function(){
+  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')}catch(e){return false}}
+  function hideEl(e){try{if(e&&e.style)e.style.setProperty('display','none','important')}catch(x){}}
+  function run(){
+    if(!isEg())return;
+    document.querySelectorAll('[data-go="meal"],[data-tab="meal"]').forEach(hideEl);
+    try{if(window.S&&S.tab==='meal'){setTab('inv')}}catch(e){}
+    ['p-inv','p-exec','p-daily'].forEach(function(id){
+      var p=document.getElementById(id);if(!p)return;
+      p.querySelectorAll('button,span,div,th,td,label,a').forEach(function(e){
+        var t=(e.textContent||'').trim();
+        if(t.length<24&&/وجبات/.test(t))hideEl(e);
+      });
+    });
+  }
+  setTimeout(run,1200);setTimeout(run,3000);setInterval(run,4000);
+  document.addEventListener('click',function(){setTimeout(run,400)},true);
 })();
 </script>
 </body></html>

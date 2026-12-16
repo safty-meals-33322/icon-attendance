@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2519bell";
+ var VER="p2520fix";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -14566,6 +14566,21 @@ html[data-theme="dark"] .btn.primary{color:#0b2136}
   window.__bellLoad=load;
 })();
 </script>
+
+<style id="fix2520">
+/* التاب النشط ذهبي في كل الحالات (بقواعد !important عشان تكسب ستايلات البرنامج القديمة) */
+html body #tabs button[aria-selected="true"],html body #tabs button.on{background:#f5c451!important;color:#0b2136!important;border-bottom-color:#f5c451!important}
+html body #subTabs button[aria-selected="true"]{background:#f5c451!important;color:#0b2136!important;border-bottom-color:#f5c451!important}
+html body #tabs button[aria-selected="true"] *{color:#0b2136!important}
+/* زرار تثبيت التطبيق: أيقونة صغيرة في الهيدر جنب الجرس، مش عايم فوق الأزرار */
+html body #saInstBtn.saInst{position:fixed!important;top:10px!important;left:60px!important;right:auto!important;bottom:auto!important;
+  width:40px!important;height:40px!important;min-width:0!important;border-radius:50%!important;padding:0!important;margin:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;z-index:9590!important;
+  background:#fff!important;color:#0b2136!important;border:1px solid #d7dee8!important;box-shadow:0 4px 14px rgba(15,33,54,.12)!important}
+html body #saInstBtn.saInst span{display:none!important}
+html body #saInstBtn.saInst svg{width:18px!important;height:18px!important}
+@media (max-width:820px){.panel{padding-bottom:26px!important}}
+</style>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){

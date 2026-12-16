@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2500gps";
+ var VER="p2501out";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -14990,6 +14990,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     css();
     loadCtx(true).then(function(c){
       E.site=site||window.__supSite()||'';E.date=today();E.rows={};
+      try{getLoc().then(function(l){if(l&&!l.err)window.__locCache={l:l,at:Date.now()}}).catch(function(){})}catch(e){}
       return loadCfg(c.db).then(function(){renderEntry(c);ov('saEntry').hidden=false});
     }).catch(function(e){alert('تعذر فتح الشاشة: '+e)});
   }
@@ -15071,28 +15072,31 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     var site=E.site,date=E.date,go=$('#saGo'),sh0=shiftOf(E.site);
     if(!site){alert('لا يوجد موقع محدد لحسابك. اطلب من الإدارة ضبط نطاق المشرف على المشروع.');return}
     if(date>today()){alert('لا يمكن تسجيل يوم في المستقبل');return}
-    go.disabled=true;go.textContent='جاري قراءة الموقع...';
-    Promise.all([getLoc(),loadCfg(c.db)]).then(function(r){
+    go.disabled=true;go.textContent='جاري الإرسال...';
+    /* الموقع: نستخدم قراءة حديثة جاهزة (بتتقرأ أول ما الشاشة تفتح) عشان الحفظ ميتسناش */
+    var _lc=window.__locCache,_fresh=_lc&&_lc.l&&(Date.now()-_lc.at<180000);
+    Promise.all([_fresh?Promise.resolve(_lc.l):getLoc(),loadCfg(c.db)]).then(function(r){
       var loc=r[0];
       var vd=verdict(loc,site);
       var geo={k:vd.k,t:vd.t,d:vd.d,rad:vd.rad};
-      var db=c.db,batch='B'+Date.now().toString(36),at=new Date().toISOString(),n=0,skip=0,chain=Promise.resolve();
+      var db=c.db,batch='B'+Date.now().toString(36),at=new Date().toISOString(),n=0,skip=0,ps=[];
       list.forEach(function(e){
         var r=E.rows[e.code]||{p:1,tin:sh0.s,tout:sh0.e},ex=hadjOf(c,e.code,date);
         if(ex&&ex.status==='approved'&&ex.src==='sup'&&ex.tout){skip++;return}
-        chain=chain.then(function(){
-          var _mins=r.p?Math.round(hoursOf(r)*60):0;
-          var _open=(r.p&&r.tin&&!r.tout)?1:0;
-          return db.collection('hadj').doc(String(e.code)+'_'+date).set({
-            code:String(e.code),date:date,mins:_mins,abs:r.p?0:1,open:_open,
-            tin:r.p?(r.tin||''):'',tout:r.p?(r.tout||''):'',
-            status:'pending',src:'sup',site:site,noProj:pjOf(e)?0:1,by:me(),at:at,batch:batch,loc:loc,geo:geo,self:((role()==='supervisor'&&CFG.self&&String(CFG.self[me()]||'')===String(e.code))?1:0)
-          }).then(function(){n++});
-        });
+        var _mins=r.p?Math.round(hoursOf(r)*60):0;
+        var _open=(r.p&&r.tin&&!r.tout)?1:0;
+        ps.push(db.collection('hadj').doc(String(e.code)+'_'+date).set({
+          code:String(e.code),date:date,mins:_mins,abs:r.p?0:1,open:_open,
+          tin:r.p?(r.tin||''):'',tout:r.p?(r.tout||''):'',
+          status:'pending',src:'sup',site:site,noProj:pjOf(e)?0:1,by:me(),at:at,batch:batch,loc:loc,geo:geo,self:((role()==='supervisor'&&CFG.self&&String(CFG.self[me()]||'')===String(e.code))?1:0)
+        }).then(function(){n++},function(){return null}));
       });
-      return chain.then(function(){return loadCtx(true)}).then(function(){
+      /* كل الكتابات مرة واحدة: دفعة واحدة على السيرفر بدل نداء لكل عامل */
+      return Promise.all(ps).then(function(){
+        try{window.__locCache=null}catch(e){}
         ov('saEntry').hidden=true;
-        refreshApp()
+        refreshApp();
+        try{loadCtx(true)}catch(e){}   /* تحديث الخلفية بدون تعطيل الشاشة */
         var m='تم إرسال '+n+' عامل للاعتماد'+(skip?' · '+skip+' معتمد مسبقاً لم يتغير':'');
         m+=' · '+vd.t;
         toast(m);

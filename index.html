@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2516mv";
+ var VER="p2517mvname";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -632,10 +632,11 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 
   <div id="rsBox" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px"><div class="card" style="max-width:440px;width:100%;margin:0;max-height:90vh;overflow:auto"><h3 style="margin-top:0">استرجاع نسخة احتياطية</h3><div id="rsMsg" style="margin-bottom:14px;line-height:1.7;overflow-wrap:anywhere"></div><div class="row" style="gap:8px"><button class="btn primary" id="rsOk">استرجاع واستبدال البيانات</button><button class="btn" id="rsNo">إلغاء</button></div></div></div>
 
+  <style>#tabs button[data-grp="moves"]{white-space:normal;line-height:1.2;max-width:128px;text-align:center;padding:9px 8px}</style>
   <div class="tabs" role="tablist" id="tabs">
     <button role="tab" data-grp="home" aria-selected="false">الرئيسية</button>
     <button role="tab" data-grp="emps" aria-selected="false">الموظفين</button>
-    <button role="tab" data-grp="moves" aria-selected="false">النقلات</button>
+    <button role="tab" data-grp="moves" aria-selected="false">التنقل بين المشاريع</button>
     <button role="tab" data-grp="ext" aria-selected="false">عمالة خارجية</button>
     <button role="tab" data-grp="exec" aria-selected="false">لوحة المتابعة</button>
     <button role="tab" data-grp="dash" aria-selected="false">الداشبورد</button>
@@ -3763,7 +3764,7 @@ function renderKill(){
 function renderAll(){renderDaily();renderEmps();renderExt();renderInv();renderMeal();renderInvLog();renderTicker();renderLinks();renderMgmt();renderCtl();renderTrades();renderProjects();renderAlerts();bkRenderInfo();renderEvents();renderMonthly();renderSetup();renderKill();if(window.__hsRefresh)window.__hsRefresh();if(typeof renderExec==="function")renderExec()}
 
 /* ---------- tabs (grouped) ---------- */
-const TABS=[['egimp','استيراد بصمات'],['dash','الداشبورد'],['center','الرئيسية'],['emps','الموظفين'],['moves','النقلات'],['slip','قسيمة الراتب'],['daily','التقرير اليومي'],['monthly','التقرير الشهري'],['ext','عمالة خارجية'],['inv','فاتورة المقاول'],['meal','الوجبات'],['invlog','سجل الفواتير'],['setup','الإعدادات'],['import','البصمات'],['alerts','التنبيهات'],['events','إجازات ومأموريات'],['exec','لوحة المتابعة']];
+const TABS=[['egimp','استيراد بصمات'],['dash','الداشبورد'],['center','الرئيسية'],['emps','الموظفين'],['moves','التنقل بين المشاريع'],['slip','قسيمة الراتب'],['daily','التقرير اليومي'],['monthly','التقرير الشهري'],['ext','عمالة خارجية'],['inv','فاتورة المقاول'],['meal','الوجبات'],['invlog','سجل الفواتير'],['setup','الإعدادات'],['import','البصمات'],['alerts','التنبيهات'],['events','إجازات ومأموريات'],['exec','لوحة المتابعة']];
 const GROUPS=[['home',['center']],['emps',['emps','slip','events']],['moves',['moves']],['exec',['exec']],['ext',['ext']],['inv',['inv','meal','invlog']],['reports',['daily','monthly']],['setup',['setup','import','alerts']]];
 const tabLabel=t=>{const f=TABS.filter(x=>x[0]===t)[0];return f?f[1]:t};
 /* ---------- preview: merged nav (?nav=v2) ---------- */
@@ -6833,7 +6834,7 @@ function renderMoves(box){
     var btns=canEdit?'<span style="display:flex;gap:6px"><button class="btn sm" data-mve="'+esc(x.id)+'">'+L2('تعديل','Edit')+'</button><button class="btn sm danger" data-mvd="'+esc(x.id)+'">'+(MVD===x.id?L2('تأكيد الحذف','Confirm'):L2('حذف','Delete'))+'</button></span>':'';
     return '<div class="tr-row"><span class="tr-nm">'+dmy(x.from)+' ← '+toTxt+'</span><span class="pill" style="--c:var(--accent)">'+esc(x.site||'')+'</span><span class="muted" style="font-size:12.5px">'+days+' '+L2('يوم','days')+'</span><span class="spacer"></span>'+btns+'</div>'
   }).join(''):'<div class="empty">'+L2('مفيش فترات لهذا العامل.','No periods for this worker yet.')+'</div>';
-  box.innerHTML='<h2 style="margin:0 0 6px">'+L2('النقلات بين المواقع','Moves between sites')+'</h2>'
+  box.innerHTML='<h2 style="margin:0 0 6px">'+L2('التنقل بين المشاريع','Moves between projects')+'</h2>'
    +'<p class="muted" style="margin:0 0 10px;font-size:13px">'+L2('اختار العامل وأضف فترات: من تاريخ، إلى تاريخ، والموقع. الساعات بتتوزع على المواقع حسب أيام كل فترة، وأي يوم بره أي فترة بيرجع لمشروع العامل الأساسي.','Pick the worker and add periods: from, to and site. Hours split across sites by each period day; any day outside every period falls back to the worker base project.')+'</p>'
    +'<div class="row"><div class="field"><label for="mvEmp">'+L2('العامل','Worker')+'</label><select id="mvEmp">'+opts+'</select></div>'
    +(canEdit?('<div class="field"><label for="mvFrom">'+L2('من تاريخ','From')+'</label><input type="date" id="mvFrom" value="'+(ed.from||'')+'"></div>'

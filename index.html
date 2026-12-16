@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2523nav";
+ var VER="p2524site";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -14607,6 +14607,51 @@ html body #saInstBtn.saInst.inHdr svg{width:17px!important;height:17px!important
   window.__hdrPlace=place;
   window.addEventListener('resize',place);
   setTimeout(place,600);setTimeout(place,1800);setTimeout(place,4000);setInterval(place,5000);
+})();
+</script>
+
+<script id="siteCostJs">
+(function(){
+  function siteOf(e,d){try{if(typeof pjAt==='function')return String(pjAt(e,d)||'').trim()}catch(x){}return String((e&&e.proj)||'').trim()}
+  function money(v){try{return (Math.round(v*100)/100).toLocaleString('en-US')}catch(e){return String(Math.round(v))}}
+  function hours(m){var h=Math.floor(m/60),mm=Math.round(m%60);return h+':'+String(mm).padStart(2,'0')}
+  function build(){
+    var body=document.getElementById('dBody');if(!body)return;
+    var tbl=body.closest?body.closest('.tablebox'):null;if(!tbl)return;
+    var host=document.getElementById('dSiteCost');
+    if(!host){host=document.createElement('div');host.id='dSiteCost';host.style.cssText='margin-top:14px';
+      if(tbl.parentNode)tbl.parentNode.insertBefore(host,tbl.nextSibling)}
+    var g={},order=[];
+    (S.emps||[]).filter(function(e){return e&&e.active!==false}).forEach(function(e){
+      var r=null;try{r=dayStatus(e,S.date)}catch(x){return}
+      if(!r||r.key==='future')return;
+      var h=+r.hours||0,wh=+r.wh||0;
+      if(!h&&!wh)return;
+      var site=siteOf(e,S.date)||'بدون مشروع';
+      var o=g[site];if(!o){o=g[site]={site:site,n:0,h:0,wh:0,c:0};order.push(site)}
+      o.n++;o.h+=h;o.wh+=wh;try{o.c+=wh/60*rateOf(e)}catch(x){}
+    });
+    if(!order.length){host.innerHTML='';return}
+    order.sort(function(a,b){return g[b].h-g[a].h});
+    var tot={n:0,h:0,c:0};
+    var rowsHtml=order.map(function(k){
+      var o=g[k];tot.n+=o.n;tot.h+=o.h;tot.c+=o.c;
+      return '<tr><td>'+esc(k)+'</td><td class="num">'+o.n+'</td><td class="num">'+hours(o.h)+'</td><td class="num">'+money(o.c)+'</td></tr>';
+    }).join('');
+    host.innerHTML='<h2 style="margin:6px 0 8px;font-size:16px">'+L2('تكلفة كل موقع — اليوم','Cost per site — today')+'</h2>'
+      +'<div class="tablebox"><table><thead><tr><th>'+L2('الموقع','Site')+'</th><th>'+L2('العمال','Workers')+'</th><th>'+L2('الساعات','Hours')+'</th><th>'+L2('التكلفة','Cost')+' ('+EGCUR+')</th></tr></thead><tbody>'
+      +rowsHtml
+      +'<tr style="font-weight:700;background:#f7fafd"><td>'+L2('الإجمالي','Total')+'</td><td class="num">'+tot.n+'</td><td class="num">'+hours(tot.h)+'</td><td class="num">'+money(tot.c)+'</td></tr>'
+      +'</tbody></table></div>'
+      +'<p class="muted" style="font-size:12px;margin:6px 4px 0">'+L2('نفس أرقام التقرير اليومي مجمّعة على الموقع (ساعات × سعر الساعة). الموقع من فترة التنقل لو موجودة، وإلا المشروع الأساسي.','Same daily-report numbers grouped by site.')+'</p>';
+  }
+  window.__siteCostDaily=build;
+  var _o=window.renderDaily;
+  if(typeof _o==='function'&&!_o.__scWrap){
+    var w=function(){var r=_o.apply(this,arguments);try{build()}catch(e){console.error(e)}return r};
+    w.__scWrap=true;window.renderDaily=w;
+  }
+  setTimeout(function(){try{build()}catch(e){}},1500);
 })();
 </script>
 </body></html>

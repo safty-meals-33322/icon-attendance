@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2520fix";
+ var VER="p2521nav";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -3765,7 +3765,7 @@ function renderAll(){renderDaily();renderEmps();renderExt();renderInv();renderMe
 
 /* ---------- tabs (grouped) ---------- */
 const TABS=[['egimp','استيراد بصمات'],['dash','الداشبورد'],['center','الرئيسية'],['emps','الموظفين'],['moves','التنقل بين المشاريع'],['slip','قسيمة الراتب'],['daily','التقرير اليومي'],['monthly','التقرير الشهري'],['ext','عمالة خارجية'],['inv','فاتورة المقاول'],['meal','الوجبات'],['invlog','سجل الفواتير'],['setup','الإعدادات'],['import','البصمات'],['alerts','التنبيهات'],['events','إجازات ومأموريات'],['exec','لوحة المتابعة']];
-const GROUPS=[['home',['center']],['emps',['emps','slip','events']],['moves',['moves']],['exec',['exec']],['ext',['ext']],['inv',['inv','meal','invlog']],['reports',['daily','monthly']],['setup',['setup','import','alerts']]];
+const GROUPS=[['home',['center']],['emps',['emps','meal','moves','slip','events']],['exec',['exec']],['ext',['ext']],['inv',['inv','invlog']],['reports',['daily','monthly']],['setup',['setup','import','alerts']]];
 const tabLabel=t=>{const f=TABS.filter(x=>x[0]===t)[0];return f?f[1]:t};
 /* ---------- preview: merged nav (?nav=v2) ---------- */
 const NAV2=true;/* merged nav is now the default; ?nav=v2 still works */
@@ -3774,7 +3774,7 @@ if(NAV2){
     const setL=function(k,l){const r=TABS.filter(function(x){return x[0]===k})[0];if(r)r[1]=l};
     setL('daily','يومي');setL('monthly','شهري');setL('emps','الموظفون');setL('events','الإجازات والمأموريات');
     setL('inv','فاتورة المقاول');setL('invlog','سجل الفواتير');setL('meal','الوجبات');
-    const G2=[['home',['center']],['emps',['emps','slip','events']],['moves',['moves']],['ext',['ext']],['exec',['exec']],['reports',['daily','monthly']],['inv',['inv','invlog','meal']],['setup',['setup','import','alerts']]];
+    const G2=[['home',['center']],['emps',['emps','meal','moves','slip','events']],['ext',['ext']],['exec',['exec']],['reports',['daily','monthly']],['inv',['inv','invlog']],['setup',['setup','import','alerts']]];
     GROUPS.length=0;G2.forEach(function(g){GROUPS.push(g)});
     const LBL={dash:'الداشبورد',home:'الرئيسية',emps:'الموظفين',ext:'عمالة خارجية',exec:'لوحة المتابعة',reports:'التقارير',inv:'فواتير المقاولين',setup:'الإدارة'};
     document.querySelectorAll('#tabs button[data-grp]').forEach(function(b){if(LBL[b.dataset.grp])b.textContent=LBL[b.dataset.grp]});
@@ -3786,9 +3786,9 @@ if(NAV2){
       if(sb&&!_f)sb.hidden=true;
       var _adm=false;try{_adm=(typeof IK!=='undefined'&&IK&&IK.role)?IK.role()==='admin':false}catch(e){}
       var _sup=false;try{_sup=(typeof role==='function'&&role()==='supervisor')}catch(e){}
-      var mb=document.querySelector('#tabs button[data-grp="moves"]');
-      if(mb&&!_adm&&!_sup)mb.hidden=true;
-      if(!_adm&&!_sup&&S.tab==='moves'){setTab('center');return}
+      var mp=document.querySelector('#tabProbe [data-tab="moves"]');
+      if(mp){if(_adm||_sup){mp.style.removeProperty('display')}else{mp.style.setProperty('display','none','important')}}
+      if(!_adm&&!_sup&&S.tab==='moves'){setTab('emps');return}
       if(!_f&&S.tab==='setup'){setTab('center');return}
     };
     try{window.__nav2=GROUPS.map(function(g){return [g[0],document.querySelector('#tabs button[data-grp="'+g[0]+'"]').textContent.trim(),g[1].map(function(t){return [t,tabLabel(t)]})]})}catch(e){}

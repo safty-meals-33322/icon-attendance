@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2489lock";
+ var VER="p2490par";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -1777,7 +1777,7 @@ function loadState(){return rpc('att_get',{p_token:TOKEN,p_dev:dev()}).then(func
   if(r&&r.ok){ROLE=r.role;SCOPE=r.scope_kind?{k:r.scope_kind,v:r.scope_val}:null;lastVer=r.ver;USERS=r.users||[];applyData(r.data);notify('c:users');return true}
   persistTok(null);ROLE=null;USERS=[];try{sessionStorage.removeItem('sess')}catch(e){}return false;
 })}
-function afterAuth(){return loadState().then(function(){try{renderTicker()}catch(e){};return loadUsers()}).then(function(){pullLocks()}).then(function(){try{setTimeout(function(){refreshVisible()},900)}catch(e){};return true})}
+function afterAuth(){var _st=loadState();var _us=Promise.resolve().then(function(){return loadUsers()}).catch(function(){});var _lk=Promise.resolve().then(function(){try{return pullLocks()}catch(e){}}).catch(function(){});return _st.then(function(){try{renderTicker()}catch(e){}}).then(function(){return Promise.all([_us,_lk])}).then(function(){try{setTimeout(function(){refreshVisible()},900)}catch(e){};return true})}
 window.IK={
  setup:function(u,p,code){return rpc('att_setup',{p_u:u,p_p:p,p_code:code}).then(function(r){
    if(r&&r.token){persistTok(r.token);ROLE='admin';return afterAuth().then(function(){return {ok:true}}) }

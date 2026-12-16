@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2524site";
+ var VER="p2525meal";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -14415,7 +14415,9 @@ html body #ticker.ticker #tkTrack>.tk-sum{display:inline-block!important}
 }
 h1,h2,h3,h4,legend,.card>h2{font-family:var(--font-head);font-weight:800;letter-spacing:-.2px}
 body,button,input,select,textarea,.btn{font-family:var(--font-body)}
-#tabs{background:#0b2136;border-radius:12px;padding:5px 8px;border-bottom:0;gap:6px;flex-wrap:wrap}
+#tabs{background:#0b2136;border-radius:12px;padding:5px 8px;border-bottom:0;gap:6px;flex-wrap:wrap!important}
+#tabs>button[data-tab="meal"]{display:none!important}
+#subTabs{order:9}
 #tabs>button[data-grp="moves"]{display:none!important}
 #subTabs{flex:0 0 100%!important;width:100%;display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin:0;-webkit-overflow-scrolling:touch}
 #subTabs button{flex:0 0 auto;white-space:nowrap;font-size:12px!important;padding:6px 11px!important;border-radius:8px!important;background:rgba(255,255,255,.08)!important;color:#c3d4e4!important;border:0!important;font-weight:600}

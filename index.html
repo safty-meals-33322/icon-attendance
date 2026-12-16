@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2498fast";
+ var VER="p2499fast";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -1780,12 +1780,15 @@ function updChip(on,txt){
     c.style.display=on?'block':'none';
   }catch(e){}
 }
-function bootFromCache(){
-  if(CACHEUSED)return false; CACHEUSED=true;
+function paintFromCache(){
   try{if(typeof dirty!=='undefined'&&dirty)return false}catch(e){}
   try{if(typeof pushing!=='undefined'&&pushing)return false}catch(e){}
   var c=cacheRead(); if(!c)return false;
   try{applyData(c.d); if(typeof lastVer==='number'&&c.v)lastVer=c.v; updChip(true,'بيتحدّث…'); return true}catch(e){return false}
+}
+function bootFromCache(){
+  if(CACHEUSED)return false; CACHEUSED=true;
+  return paintFromCache();
 }
 function loadState(){
   bootFromCache();
@@ -1797,10 +1800,10 @@ function loadState(){
 function afterAuth(){var _st=loadState();var _us=Promise.resolve().then(function(){return loadUsers()}).catch(function(){});var _lk=Promise.resolve().then(function(){try{return pullLocks()}catch(e){}}).catch(function(){});return _st.then(function(){try{renderTicker()}catch(e){}}).then(function(){return Promise.all([_us,_lk])}).then(function(){try{setTimeout(function(){refreshVisible()},900)}catch(e){};return true})}
 window.IK={
  setup:function(u,p,code){return rpc('att_setup',{p_u:u,p_p:p,p_code:code}).then(function(r){
-   if(r&&r.token){persistTok(r.token);ROLE='admin';return afterAuth().then(function(){return {ok:true}}) }
+   if(r&&r.token){persistTok(r.token);ROLE='admin';paintFromCache();return afterAuth().then(function(){return {ok:true}}) }
    return {ok:false,err:(r&&r.err)||'err'}}).catch(function(e){return {ok:false,err:'net'}})},
  login:function(u,p){return rpc('att_login2',{p_u:u,p_p:p,p_dev:devLabel()}).then(function(r){
-   if(r&&r.token){persistTok(r.token);ROLE=r.role;return afterAuth().then(function(){return {ok:true,role:r.role}}) }
+   if(r&&r.token){persistTok(r.token);ROLE=r.role;paintFromCache();return afterAuth().then(function(){return {ok:true,role:r.role}}) }
    return {ok:false,err:(r&&r.err)||'bad'}}).catch(function(e){return {ok:false,err:'net'}})},
  adduser:function(u,p,role,sk,sv){return rpc('att_adduser',{p_token:TOKEN,p_u:u,p_p:p,p_role:role||'viewer',p_sk:sk||null,p_sv:sv||null}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},
  deluser:function(u){return rpc('att_deluser',{p_token:TOKEN,p_u:u}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},

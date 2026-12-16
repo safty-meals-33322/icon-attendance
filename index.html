@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2488lock";
+ var VER="p2489lock";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -14002,10 +14002,8 @@ html body #ticker.ticker #tkTrack>.tk-sum{display:inline-block!important}
 
 
 <style id="lockScope">
-/* شريط الأشهر المغلقة: في شاشات الفواتير بس */
-body #lockBar{display:none!important}
-body:has(#p-inv:not([hidden])) #lockBar,
-body:has(#p-invlog:not([hidden])) #lockBar{display:block!important}
+/* شريط الأشهر المغلقة: مخفي من كل الشاشات. القفل نفسه على السيرفر زي ما هو. */
+#lockBar,body #lockBar{display:none!important}
 </style>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */

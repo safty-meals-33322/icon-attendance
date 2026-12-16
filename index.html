@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2506sec";
+ var VER="p2507dv";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -1809,7 +1809,7 @@ window.IK={
    return {ok:false,err:(r&&r.err)||'bad'}}).catch(function(e){return {ok:false,err:'net'}})},
  adduser:function(u,p,role,sk,sv){return rpc('att_adduser',{p_token:TOKEN,p_u:u,p_p:p,p_role:role||'viewer',p_sk:sk||null,p_sv:sv||null}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},
  deluser:function(u){return rpc('att_deluser',{p_token:TOKEN,p_u:u}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},
- logout:function(){if(TOKEN)rpc('att_logout',{p_token:TOKEN}).catch(function(){});persistTok(null);ROLE=null;cacheClearAll()},
+ logout:function(){if(TOKEN)rpc('att_logout',{p_token:TOKEN}).catch(function(){});persistTok(null);ROLE=null;cacheClearAll();try{window.__dvLoggedOut=true}catch(e){}},
  token:function(){return TOKEN},role:function(){return ROLE},ver:function(){return lastVer},setVer:function(v){if(typeof v==='number')lastVer=v},
  firstRun:function(){return FIRST},stale:function(){return STALE},rpc:rpc,locks:function(){return LOCKS},pullLocks:pullLocks
 };
@@ -14041,7 +14041,173 @@ html body #ticker.ticker #tkTrack>.tk-sum{display:inline-block!important}
 /* شريط الأشهر المغلقة: مخفي من كل الشاشات. القفل نفسه على السيرفر زي ما هو. */
 #lockBar,body #lockBar{display:none!important}
 </style>
-</body></html>
+<script id="dvApproval">
+(function(){
+  var DEV=null;try{DEV=localStorage.getItem('did')}catch(e){}
+  if(!DEV){DEV='d'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('did',DEV)}catch(e){}}
+  var LOCKED=false,POLL=null,ASKED=false,LASTPEND=-1;
+
+  function ik(){return window.__ik||{}}
+  function role(){try{return (ik().IK&&ik().IK.role&&ik().IK.role())||null}catch(e){return null}}
+  function token(){try{return (ik().IK&&ik().IK.token&&ik().IK.token())||null}catch(e){return null}}
+  function rpc(fn,a){try{return ik().IK.rpc(fn,a)}catch(e){return Promise.resolve(null)}}
+  function me(){try{return sessionStorage.getItem('sess')||''}catch(e){return ''}}
+  function ua(){var u=navigator.userAgent||'';var b=/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'متصفح';var m=/Android/i.test(u)?'Android':/iPhone|iPad|iPod/i.test(u)?'iOS':/Windows/i.test(u)?'Windows':/Mac OS X/i.test(u)?'Mac':'Linux';return m+' · '+b}
+  function acc(){try{var st=ik().ST;return (st&&st.c&&st.c.access)||{}}catch(e){return {}}}
+  function rec(){var a=acc();return a[DEV]||null}
+  function el(id){return document.getElementById(id)}
+  function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function dt(t){try{var d=new Date(t);var p=function(n){return String(n).padStart(2,'0')};return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' · '+p(d.getHours())+':'+p(d.getMinutes())}catch(e){return ''}}
+
+  function css(){
+    if(el('dvCss2'))return;
+    var s=document.createElement('style');s.id='dvCss2';
+    s.textContent=[
+      '.dvOv{position:fixed;inset:0;background:#f4f7fb;z-index:9950;overflow:auto;direction:rtl;font-family:"Noto Sans Arabic",Tahoma,sans-serif;color:#16283c}',
+      '.dvHd{position:sticky;top:0;background:#0f2f4f;color:#fff;padding:11px 14px;display:flex;align-items:center;gap:10px}',
+      '.dvHd b{font-size:15.5px}.dvHd .sp{flex:1}',
+      '.dvHd button{border:0;border-radius:9px;padding:7px 13px;background:#e34b4b;color:#fff;font-weight:800;font-family:inherit;cursor:pointer}',
+      '.dvWrap{max-width:780px;margin:0 auto;padding:12px}',
+      '.dvCard{background:#fff;border:1px solid #dde6ef;border-radius:12px;padding:10px 12px;margin:0 0 10px}',
+      '.dvCard h4{margin:0 0 8px;font-size:14px;color:#0f2f4f}',
+      '.dvRow{display:flex;align-items:center;gap:8px;border-top:1px solid #eef3f8;padding:9px 0;flex-wrap:wrap}',
+      '.dvRow:first-of-type{border-top:0}',
+      '.dvRow .nm{flex:1 1 190px;min-width:0;font-size:13px}',
+      '.dvBtns{display:flex;gap:6px;flex:0 0 auto;margin-inline-start:auto}',
+      '.dvRow .nm b{display:block}.dvRow .nm small{display:block;color:#7b8a99;font-size:11.5px;margin-top:2px}',
+      '.dvRow button{border:0;border-radius:8px;padding:7px 12px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}',
+      '.dvOk{background:#0f766e;color:#fff}.dvNo{background:#b31e2b;color:#fff}.dvRv{background:#e8eef5;color:#33475b}',
+      '.dvEmpty{color:#7b8a99;font-size:12.5px;padding:6px 0}',
+      '.dvPill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;background:#fdecec;color:#b31e2b}',
+      '.dvPill.g{background:#e8f6f2;color:#0f766e}.dvPill.n{background:#eef3f8;color:#33475b}',
+      '.dvNote{font-size:11.5px;color:#7b8a99;margin:8px 0 0;line-height:1.7}',
+      '#dvFab{position:fixed;inset-inline-end:14px;bottom:14px;z-index:9940;border:0;border-radius:999px;padding:10px 16px;background:#0f2f4f;color:#fff;font-family:"Noto Sans Arabic",Tahoma,sans-serif;font-weight:800;font-size:12.5px;box-shadow:0 6px 18px rgba(15,47,79,.28);cursor:pointer;display:none}',
+      '#dvFab.show{display:block}',
+      '#dvLockOv{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:22px;direction:rtl;font-family:"Noto Sans Arabic",Tahoma,sans-serif;background:linear-gradient(180deg,#0f2f4f,#08192b);color:#fff;text-align:center}',
+      '#dvLockOv .box{max-width:350px}',
+      '#dvLockOv .ic{font-size:46px;margin-bottom:10px}',
+      '#dvLockOv .t{font-size:18.5px;font-weight:900;margin-bottom:8px}',
+      '#dvLockOv .s{font-size:12.5px;line-height:1.95;color:#b9d3ea}',
+      '#dvLockOv .st{font-size:11.5px;color:#8fb0c9;margin-top:12px}',
+      '#dvLockOv button{margin-top:16px;border:0;border-radius:12px;padding:11px 22px;font-family:inherit;font-weight:800;background:#f0a500;color:#241a00;cursor:pointer}',
+      '#dvLockOv .ua{margin-top:14px;font-size:10.5px;color:#7d95a9}'
+    ].join('');
+    document.head.appendChild(s);
+  }
+
+  /* ---------- lock screen (non-admin, device not approved) ---------- */
+  function lockUI(){
+    if(LOCKED)return; LOCKED=true; css();
+    if(el('dvLockOv'))return;
+    var o=document.createElement('div'); o.id='dvLockOv';
+    o.innerHTML='<div class="box"><div class="ic">🔒</div>'
+      +'<div class="t">الجهاز ده مستني موافقة الإدارة</div>'
+      +'<div class="s">اتسجل طلب دخول من الجهاز ده، ومحتاج موافقة أحمد قبل ما تفتح الشاشات.<br>لو اتأخر، كلّم الإدارة.</div>'
+      +'<div class="st" id="dvSt">جاري إرسال الطلب…</div>'
+      +'<button type="button" id="dvChk">تحقق من الموافقة</button>'
+      +'<div class="ua">'+esc(ua())+'</div></div>';
+    document.body.appendChild(o);
+    el('dvChk').addEventListener('click',function(){check(true)});
+    ask();
+    if(!POLL)POLL=setInterval(function(){check(false)},60000);
+  }
+  function unlockUI(){
+    LOCKED=false; if(POLL){clearInterval(POLL);POLL=null}
+    var o=el('dvLockOv'); if(o)o.remove();
+    try{location.reload()}catch(e){}
+  }
+  function ask(){
+    if(ASKED)return; var t=token(); if(!t)return; ASKED=true;
+    var r=rec()||{};
+    rpc('att_devreq',{p_token:t,p_dev:DEV,p_name:(me()||r.name||''),p_ua:ua()}).then(function(x){
+      var s=el('dvSt'); if(s)s.textContent=(x&&x.exists)?'الطلب مسجل — مستني موافقة الإدارة':'الطلب اتبعت — مستني موافقة الإدارة';
+    }).catch(function(){});
+  }
+  function check(force){
+    var t=token(); if(!t)return;
+    rpc('att_get',{p_token:t,p_dev:DEV}).then(function(r){
+      if(r&&r.ok&&r.data&&r.data.c){ try{ik().ST.c.access=r.data.c.access||ik().ST.c.access}catch(e){} }
+      var x=rec();
+      if(x&&x.status==='approved'){unlockUI();return}
+      if(force){var s=el('dvSt'); if(s)s.textContent=(x&&x.status==='rejected')?'الطلب مرفوض — كلّم الإدارة':'لسه مستني موافقة الإدارة…'}
+    }).catch(function(){});
+  }
+
+  /* ---------- admin screen: أجهزة الدخول ---------- */
+  function pending(){var a=acc(),o=[];for(var k in a){if(a[k]&&a[k].status!=='approved')o.push(a[k])}
+    return o.sort(function(x,y){return String(y.at||'').localeCompare(String(x.at||''))})}
+  function approved(){var a=acc(),o=[];for(var k in a){if(a[k]&&a[k].status==='approved')o.push(a[k])}
+    return o.sort(function(x,y){return String(y.at||'').localeCompare(String(x.at||''))})}
+  function fab(){
+    var p=pending().length, f=el('dvFab');
+    if(!f){f=document.createElement('button');f.id='dvFab';f.type='button';document.body.appendChild(f);
+      f.addEventListener('click',openAdmin)}
+    f.textContent=(p?('أجهزة الدخول · '+p+' طلب'):'أجهزة الدخول');
+    f.className=(p||f.dataset.open==='1')?'show':'show';
+    f.style.background=p?'#b31e2b':'#0f2f4f';
+    LASTPEND=p;
+  }
+  function openAdmin(){
+    css();
+    var o=el('dvAdmin'); if(!o){o=document.createElement('div');o.id='dvAdmin';o.className='dvOv';document.body.appendChild(o)}
+    o.hidden=false;
+    var p=pending(),a=approved();
+    var h='<div class="dvHd"><b>أجهزة الدخول</b><span class="sp"></span><button type="button" id="dvClose">إغلاق</button></div><div class="dvWrap">';
+    h+='<div class="dvCard"><h4>طلبات بانتظار الموافقة ('+p.length+')</h4>';
+    h+= p.length? p.map(function(x){
+        return '<div class="dvRow"><div class="nm"><b>'+esc(x.name||'بدون اسم')+'</b><small>'+esc(x.ua||'')+'</small><small dir="ltr" style="text-align:right">'+esc(dt(x.at))+'</small></div>'
+          +'<div class="dvBtns"><button type="button" class="dvOk" data-dv="ok|'+esc(x.id)+'">موافقة</button>'
+          +'<button type="button" class="dvNo" data-dv="no|'+esc(x.id)+'">رفض</button></div></div>';
+      }).join('') : '<div class="dvEmpty">مفيش طلبات جديدة.</div>';
+    h+='<div class="dvNote">لما توافق على جهاز، صاحبه بيدخل عادي في نفس اللحظة. الأجهزة القديمة بتفضل شغالة لحد ما تلغيها من تحت.</div></div>';
+    h+='<div class="dvCard"><h4>أجهزة معتمدة ('+a.length+')</h4>';
+    h+= a.length? a.map(function(x){
+        return '<div class="dvRow"><div class="nm"><b>'+esc(x.name||'بدون اسم')+'</b><small>'+esc(x.ua||'')+'</small><small dir="ltr" style="text-align:right">'+esc(dt(x.at))+'</small></div>'
+          +'<div class="dvBtns"><span class="dvPill g">مسموح</span>'
+          +'<button type="button" class="dvRv" data-dv="rv|'+esc(x.id)+'">إلغاء الوصول</button></div></div>';
+      }).join('') : '<div class="dvEmpty">مفيش أجهزة معتمدة لسه.</div>';
+    h+='<div class="dvNote">حساب أحمد (المدير) مش بيتقفل أبدًا على أي جهاز.</div></div>';
+    h+='</div>';
+    o.innerHTML=h;
+    el('dvClose').addEventListener('click',function(){o.hidden=true});
+    Array.prototype.forEach.call(o.querySelectorAll('[data-dv]'),function(b){
+      b.addEventListener('click',function(){
+        var v=b.getAttribute('data-dv').split('|'),op=v[0],id=v[1];
+        b.disabled=true;b.textContent='…';
+        act(op,id).then(function(){openAdmin()}).catch(function(){b.disabled=false;b.textContent=op==='ok'?'موافقة':(op==='no'?'رفض':'إلغاء الوصول')});
+      });
+    });
+  }
+  function act(op,id){
+    var a=acc(),r=a[id]||{};
+    return window.claude.use('db').then(function(D){
+      var d=D.collection('access').doc(id);
+      if(op==='ok') return d.set({id:id,name:r.name||'',ua:r.ua||'',at:r.at||new Date().toISOString(),status:'approved',approvedBy:me(),approvedAt:new Date().toISOString()});
+      if(op==='no') return d.set({id:id,name:r.name||'',ua:r.ua||'',at:r.at||new Date().toISOString(),status:'rejected',rejectedBy:me(),rejectedAt:new Date().toISOString()});
+      return d.delete();
+    });
+  }
+
+  /* جهاز كان شغال بالفعل (فيه جلسة وقت فتح الصفحة) ميتقفلش — القفل لدخول جديد من جهاز جديد بس */
+  var PRELOGIN=(function(){try{return !!(localStorage.getItem('iktok')||'')}catch(e){return false}})();
+  function isOkDev(){try{return localStorage.getItem('dv_ok')===DEV}catch(e){return false}}
+  function markOk(){try{localStorage.setItem('dv_ok',DEV)}catch(e){}}
+  function tick(){
+    var r=role(); if(!r)return;
+    if(r==='admin'){ if(LOCKED)unlockUI(); fab(); return; }
+    var f=el('dvFab'); if(f)f.className='';
+    var x=rec();
+    if(x&&x.status==='approved'){ markOk(); if(LOCKED)unlockUI(); return; }
+    if(isOkDev()){ if(LOCKED)unlockUI(); return; }
+    if(PRELOGIN&&!window.__dvLoggedOut){ markOk(); PRELOGIN=false; return; }
+    if(!LOCKED)lockUI();
+  }
+  window.__dvLockPreview=function(){lockUI();var s=el('dvSt');if(s)s.textContent='الطلب مسجل — مستني موافقة الإدارة'};
+  window.__dvAdminPreview=function(){openAdmin()};
+  window.__dvAdminOpen=openAdmin;
+  setInterval(tick,900);
+})();
+</script></body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){
   #dTbl{table-layout:fixed;width:100%;font-size:12.5px}

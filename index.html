@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2484hr";
+ var VER="p2486hrm";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -14093,7 +14093,9 @@ html:not([data-theme="dark"]) #p-hr .hrsite .rv{color:#8a5a00}
       '<div class="hrna"><span class="ic">!</span><span><b>مش ممكن يتحسب من البيانات الحالية</b>مفيش تاريخ انتهاء خدمة مسجّل لأي موظف — الموجود: '+fmt(d.empCount,0)+' موظف، منهم '+fmt(d.inactive,0)+' غير نشط، و'+fmt(d.withHire,0)+' عندهم تاريخ تعيين بس. من غير تاريخ خروج مفيش دوران ولا احتفاظ شهري.</span></div>'+
       '<div class="hrfoot">المطلوب: خانة «تاريخ الخروج / آخر يوم» في بطاقة الموظف، وبعدها المؤشر يتحسب تلقائي شهريًا.</div></div>';
   }
+  function isEG(){try{return (localStorage.getItem('icon_co')||'sa')==='eg'}catch(e){return false}}
   function build(){
+    if(isEG())return;
     var t=document.getElementById('tabs'); if(!t||document.getElementById('p-hr'))return;
     var b=document.createElement('button'); b.type='button'; b.setAttribute('role','tab'); b.dataset.grp='hr'; b.setAttribute('aria-selected','false'); b.textContent='لوحة الموارد البشرية';
     b.addEventListener('click',function(){ if(typeof setTab==='function'){setTab('hr');} else {Array.prototype.forEach.call(document.querySelectorAll('.panel'),function(p){p.hidden=p.id!=='p-hr'});} b.setAttribute('aria-selected','true'); render(); });
@@ -14104,8 +14106,9 @@ html:not([data-theme="dark"]) #p-hr .hrsite .rv{color:#8a5a00}
     if(anchor&&anchor.parentNode){anchor.parentNode.insertBefore(sec,anchor.nextSibling);} else {document.body.appendChild(sec);}
     setInterval(function(){ if(!document.getElementById('p-hr').hidden) render(); },1200);
   }
+  if(isEG())return;
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
-  setInterval(function(){ if(!document.getElementById('p-hr')) build(); },1500);
+  setInterval(function(){ if(!isEG()&&!document.getElementById('p-hr')) build(); },1500);
 })();
 </script>
 </body></html>

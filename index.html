@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2504tick";
+ var VER="p2506sec";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -1769,9 +1769,13 @@ function col(n){
    get:function(){return Promise.resolve(snapCol(n))}};
 }
 function loadUsers(){return rpc('att_public').then(function(r){FIRST=!!(r&&r.first);notify('c:users');return USERS}).catch(function(){return USERS})}
-var CACHEK='ikc1',CACHEUSED=false,DBH=null,DBHAT=0;
-function cacheSave(v,d){try{localStorage.setItem(CACHEK,JSON.stringify({t:Date.now(),v:v,d:d}))}catch(e){}}
-function cacheRead(){try{var c=JSON.parse(localStorage.getItem(CACHEK)||'null');if(c&&c.d&&c.d.c)return c}catch(e){}return null}
+var CACHEPFX='ikc1:',DBH=null,DBHAT=0;
+function coId(){try{return (typeof COID!=='undefined'&&COID)?COID:((localStorage.getItem('icon_co')==='eg')?'eg':'sa')}catch(e){return 'na'}}
+function cacheKey(u){return CACHEPFX+coId()+':'+(u||'')}
+function cacheSave(u,v,d){try{if(!u)return;localStorage.setItem(cacheKey(u),JSON.stringify({t:Date.now(),u:u,co:coId(),v:v,d:d}))}catch(e){}}
+function cacheRead(u){try{if(!u)return null;var k=cacheKey(u);var c=JSON.parse(localStorage.getItem(k)||'null');if(!c||!c.d||!c.d.c)return null;if(String(c.u)!==String(u)||String(c.co)!==String(coId())){try{localStorage.removeItem(k)}catch(e2){}return null}return c}catch(e){return null}}
+function cacheClearAll(){try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(CACHEPFX)===0)ks.push(k)}for(var j=0;j<ks.length;j++){try{localStorage.removeItem(ks[j])}catch(e2){}}}catch(e){}}
+function cachePruneKeep(u){try{var keep=cacheKey(u);var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(CACHEPFX)===0&&k!==keep)ks.push(k)}for(var j=0;j<ks.length;j++){try{localStorage.removeItem(ks[j])}catch(e2){}}}catch(e){}}
 function updChip(on,txt){
   try{
     var c=document.getElementById('updChip');
@@ -1780,34 +1784,32 @@ function updChip(on,txt){
     c.style.display=on?'block':'none';
   }catch(e){}
 }
-function paintFromCache(){
+/* الكاش بيترسم بس بعد دخول متحقق منه وبنفس المستخدم والشركة — ممنوع أي رسم قبل كده */
+function paintFromCache(u){
+  try{if(!u)return false}catch(e){return false}
   try{if(typeof dirty!=='undefined'&&dirty)return false}catch(e){}
   try{if(typeof pushing!=='undefined'&&pushing)return false}catch(e){}
-  var c=cacheRead(); if(!c)return false;
+  var c=cacheRead(u); if(!c)return false;
   try{applyData(c.d); if(typeof lastVer==='number'&&c.v)lastVer=c.v; updChip(true,'بيتحدّث…'); return true}catch(e){return false}
 }
-function bootFromCache(){
-  if(CACHEUSED)return false; CACHEUSED=true;
-  return paintFromCache();
-}
 function loadState(){
-  bootFromCache();
   return rpc('att_get',{p_token:TOKEN,p_dev:dev()}).then(function(r){
-  if(r&&r.ok){ROLE=r.role;SCOPE=r.scope_kind?{k:r.scope_kind,v:r.scope_val}:null;lastVer=r.ver;USERS=r.users||[];cacheSave(r.ver,r.data);applyData(r.data);updChip(false);notify('c:users');return true}
+  if(r&&r.ok){ROLE=r.role;SCOPE=r.scope_kind?{k:r.scope_kind,v:r.scope_val}:null;lastVer=r.ver;USERS=r.users||[];cacheSave(r.u,r.ver,r.data);applyData(r.data);updChip(false);notify('c:users');return true}
   updChip(false);
+  cacheClearAll();
   persistTok(null);ROLE=null;USERS=[];try{sessionStorage.removeItem('sess')}catch(e){}return false;
 }).catch(function(e){updChip(false);throw e})}
 function afterAuth(){var _st=loadState();var _us=Promise.resolve().then(function(){return loadUsers()}).catch(function(){});var _lk=Promise.resolve().then(function(){try{return pullLocks()}catch(e){}}).catch(function(){});return _st.then(function(){try{renderTicker()}catch(e){}}).then(function(){return Promise.all([_us,_lk])}).then(function(){try{setTimeout(function(){refreshVisible()},900)}catch(e){};return true})}
 window.IK={
  setup:function(u,p,code){return rpc('att_setup',{p_u:u,p_p:p,p_code:code}).then(function(r){
-   if(r&&r.token){persistTok(r.token);ROLE='admin';paintFromCache();return afterAuth().then(function(){return {ok:true}}) }
+   if(r&&r.token){persistTok(r.token);ROLE='admin';paintFromCache(u);cachePruneKeep(u);return afterAuth().then(function(){return {ok:true}}) }
    return {ok:false,err:(r&&r.err)||'err'}}).catch(function(e){return {ok:false,err:'net'}})},
  login:function(u,p){return rpc('att_login2',{p_u:u,p_p:p,p_dev:devLabel()}).then(function(r){
-   if(r&&r.token){persistTok(r.token);ROLE=r.role;paintFromCache();return afterAuth().then(function(){return {ok:true,role:r.role}}) }
+   if(r&&r.token){persistTok(r.token);ROLE=r.role;paintFromCache(u);cachePruneKeep(u);return afterAuth().then(function(){return {ok:true,role:r.role}}) }
    return {ok:false,err:(r&&r.err)||'bad'}}).catch(function(e){return {ok:false,err:'net'}})},
  adduser:function(u,p,role,sk,sv){return rpc('att_adduser',{p_token:TOKEN,p_u:u,p_p:p,p_role:role||'viewer',p_sk:sk||null,p_sv:sv||null}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},
  deluser:function(u){return rpc('att_deluser',{p_token:TOKEN,p_u:u}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},
- logout:function(){if(TOKEN)rpc('att_logout',{p_token:TOKEN}).catch(function(){});persistTok(null);ROLE=null},
+ logout:function(){if(TOKEN)rpc('att_logout',{p_token:TOKEN}).catch(function(){});persistTok(null);ROLE=null;cacheClearAll()},
  token:function(){return TOKEN},role:function(){return ROLE},ver:function(){return lastVer},setVer:function(v){if(typeof v==='number')lastVer=v},
  firstRun:function(){return FIRST},stale:function(){return STALE},rpc:rpc,locks:function(){return LOCKS},pullLocks:pullLocks
 };
@@ -1830,6 +1832,7 @@ window.claude={use:function(n){
   return Promise.resolve(null);
 }};
 window.__ik={ST:ST,IK:window.IK,notifyAll:notifyAll};
+window.__cacheClearAll=cacheClearAll;
 
 })();
 
@@ -11119,7 +11122,7 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
     var id=t.getAttribute('data-co');var cur='sa';
     try{cur=localStorage.getItem('icon_co')||'sa'}catch(e2){}
     if(id===cur)return;
-    try{localStorage.setItem('icon_co',id)}catch(e3){}
+    try{localStorage.setItem('icon_co',id)}catch(e3){}try{window.__cacheClearAll&&window.__cacheClearAll()}catch(e){}
     location.reload();
   },true);
 })();
@@ -13821,7 +13824,7 @@ html:not([data-theme="dark"]) #p-inv #iPrev table td{border-bottom:1px solid #ee
       if(co==='eg'||co==='sa'){
         try{localStorage.setItem('icon_co_lock',co)}catch(e){}
         var cur=(g('icon_co')==='eg')?'eg':'sa';
-        if(cur!==co){try{localStorage.setItem('icon_co',co)}catch(e){}try{var done=sessionStorage.getItem('__coApp')||'';if(done!==co){sessionStorage.setItem('__coApp',co);location.reload();return}}catch(e){}}
+        if(cur!==co){try{localStorage.setItem('icon_co',co)}catch(e){}try{window.__cacheClearAll&&window.__cacheClearAll()}catch(e){}try{var done=sessionStorage.getItem('__coApp')||'';if(done!==co){sessionStorage.setItem('__coApp',co);location.reload();return}}catch(e){}}
         else{try{sessionStorage.removeItem('__coApp')}catch(e){}}
         var b=document.getElementById('coSwitch');if(b)b.hidden=true;
         var p=document.getElementById('coPick');if(p)p.hidden=true;
@@ -14099,7 +14102,7 @@ html.egd #egCoSeg button.on img{background:#fff}
         var on=(co===cur);if(on)b.className='on';b.setAttribute('aria-pressed',on?'true':'false');
         b.addEventListener('click',function(){
           if(co===cur)return;
-          try{localStorage.setItem('icon_co',co)}catch(e){}
+          try{localStorage.setItem('icon_co',co)}catch(e){}try{window.__cacheClearAll&&window.__cacheClearAll()}catch(e){}
           try{location.reload()}catch(e){}
         });
         return b;
@@ -14246,7 +14249,7 @@ html.slg[data-theme="dark"] #login input{background:#16202e;border-color:#2e3f56
         var on=(co===cur);if(on)b.className='on';b.setAttribute('aria-pressed',on?'true':'false');
         b.addEventListener('click',function(){
           if(co===cur)return;
-          try{localStorage.setItem('icon_co',co)}catch(e){}
+          try{localStorage.setItem('icon_co',co)}catch(e){}try{window.__cacheClearAll&&window.__cacheClearAll()}catch(e){}
           try{location.reload()}catch(e){}
         });
         return b;

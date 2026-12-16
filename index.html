@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2528fix";
+ var VER="p2529eg";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -14646,7 +14646,7 @@ html body #saInstBtn.saInst.inHdr svg{width:17px!important;height:17px!important
       var p=document.getElementById(id);if(!p)return;
       p.querySelectorAll('button,span,div,th,td,label,a').forEach(function(e){
         var t=(e.textContent||'').trim();
-        if(t.length<24&&/وجبات/.test(t))hideEl(e);
+        if(/وجبات/.test(t)&&(t.length<40||/تكلفة الوجبات|الوجبات/.test(t)&&t.length<160))hideEl(e);
       });
     });
   }

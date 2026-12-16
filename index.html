@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2517mvname";
+ var VER="p2518brand";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -14403,6 +14403,38 @@ html body #ticker.ticker #tkTrack>.tk-sum{display:inline-block!important}
   },true);
 })();
 </script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="brand2">
+:root{
+  --font-head:'Noto Kufi Arabic','Segoe UI',Tahoma,sans-serif;
+  --font-body:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;
+  --accent:#0b2136;--brand-blue:#0b2136;--accent-ink:#ffffff;
+  --gold:#f5c451;--gold-ink:#0b2136;
+}
+h1,h2,h3,h4,legend,.card>h2{font-family:var(--font-head);font-weight:800;letter-spacing:-.2px}
+body,button,input,select,textarea,.btn{font-family:var(--font-body)}
+#tabs{background:#0b2136;border-radius:12px;padding:5px 8px;border-bottom:0;gap:2px}
+#tabs button{color:#c3d4e4;font-family:var(--font-head);font-weight:700;border-radius:8px;border-bottom:0}
+#tabs button[aria-selected="true"]{background:var(--gold);color:#0b2136}
+#subTabs button{font-family:var(--font-head);font-weight:700}
+.btn{border-radius:9px;font-weight:700}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#0b2136}
+.btn.primary:hover{background:#e9b73c;border-color:#e9b73c}
+.card{border:1px solid var(--line);border-radius:14px}
+.card>h2{color:#0b2136}
+table{font-family:var(--font-body)}
+td,th{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+html:not([data-theme="dark"]) thead th{background:#f2f5f9;color:#3f5266}
+thead th{font-family:var(--font-head);font-weight:700}
+html[data-theme="dark"] thead th{background:rgba(255,255,255,.05);color:#c3d4e4}
+html[data-theme="dark"] #tabs{background:#0e2740}
+html[data-theme="dark"] .btn.primary{color:#0b2136}
+.kpi b,.kpis b{font-family:var(--font-head);font-weight:700}
+#pwReqLink{color:#0b2136}
+#lgGo{background:#0b2136;border-color:#0b2136;color:#fff;font-family:var(--font-head);font-weight:700}
+</style>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){

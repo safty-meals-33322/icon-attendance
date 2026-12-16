@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2511inv";
+ var VER="p2512pj";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -1944,7 +1944,7 @@ function rebuild(){
   renderAll();
 }
 try{window.__authUsers=function(){try{return (typeof AUTH!=='undefined'&&AUTH&&AUTH.users)||[]}catch(e){return []}}}catch(e){}
-const activeEmps=()=>{let _a=S.emps.filter(e=>e.active!==false);try{const _s=(window.__supSite&&window.__supSite())||'';if(_s)_a=_a.filter(e=>String(e.proj||'').trim()===_s)}catch(e){}return _a.sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'))};
+const _pjAtDay=(e,ds)=>{try{if(typeof COID!=='undefined'&&COID==='eg')return String(e&&e.proj||'').trim();if(typeof pjAt==='function'){var _p=pjAt(e,ds);return String(_p||(e&&e.proj)||'').trim()}}catch(x){}return String(e&&e.proj||'').trim()};const activeEmps=()=>{let _a=S.emps.filter(e=>e.active!==false);try{const _s=(window.__supSite&&window.__supSite())||'';if(_s)_a=_a.filter(e=>_pjAtDay(e,TODAY)===_s)}catch(e){}return _a.sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'))};
 /* ---------- exclusion (استبعاد) ---------- */
 const isExcl=e=>!!(e&&typeof e.excl==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.excl));
 const exclOn=(e,date)=>isExcl(e)&&String(date)>=e.excl;
@@ -15318,11 +15318,12 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
         var r=E.rows[e.code]||{p:1,tin:sh0.s,tout:sh0.e},ex=hadjOf(c,e.code,date);
         if(ex&&ex.status==='approved'&&ex.src==='sup'&&ex.tout){skip++;return}
         var _mins=r.p?Math.round(hoursOf(r)*60):0;
+        var _pjS=_pjAtDay(e,date)||site;
         var _open=(r.p&&r.tin&&!r.tout)?1:0;
         ps.push(db.collection('hadj').doc(String(e.code)+'_'+date).set({
           code:String(e.code),date:date,mins:_mins,abs:r.p?0:1,open:_open,
           tin:r.p?(r.tin||''):'',tout:r.p?(r.tout||''):'',
-          status:'pending',src:'sup',site:site,noProj:pjOf(e)?0:1,by:me(),at:at,batch:batch,loc:loc,geo:geo,self:((role()==='supervisor'&&CFG.self&&String(CFG.self[me()]||'')===String(e.code))?1:0)
+          status:'pending',src:'sup',site:_pjS,noProj:pjOf(e)?0:1,by:me(),at:at,batch:batch,loc:loc,geo:geo,self:((role()==='supervisor'&&CFG.self&&String(CFG.self[me()]||'')===String(e.code))?1:0)
         }).then(function(){n++},function(){fails++;return null}));
       });
       /* كل الكتابات مرة واحدة: دفعة واحدة على السيرفر بدل نداء لكل عامل */

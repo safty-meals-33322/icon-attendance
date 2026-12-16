@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2518brand";
+ var VER="p2519bell";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -1028,7 +1028,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     </div>
     <div class="card" id="pwReqCard" style="margin-top:16px">
       <h2>طلبات استعادة كلمة المرور</h2>
-      <div class="tablebox"><table><thead><tr><th>المستخدم</th><th>الوقت</th><th>الجهاز</th><th>باسورد جديد</th><th></th></tr></thead><tbody id="pwReqBody"><tr><td colspan="5" class="empty">اضغط «تحديث» لعرض الطلبات</td></tr></tbody></table></div>
+      <div class="tablebox"><table><thead><tr><th>المستخدم</th><th>الشركة</th><th>الوقت</th><th>الحالة</th><th>باسورد مؤقت</th><th></th></tr></thead><tbody id="pwReqBody"><tr><td colspan="5" class="empty">اضغط «تحديث» لعرض الطلبات</td></tr></tbody></table></div>
       <div class="row" style="gap:8px;margin-top:8px"><button class="btn" id="pwReqRefresh" type="button">تحديث الطلبات</button><span id="pwReqInfo" class="muted" style="font-size:12.5px"></span></div>
     </div>
     <div class="card" id="accCard" style="margin-top:16px">
@@ -1376,7 +1376,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div style="text-align:center;margin-top:9px"><a href="#" id="pwReqLink" style="color:#0c4470;font-weight:700;font-size:12.5px;text-decoration:underline">نسيت كلمة المرور؟</a></div>
     <div id="pwReqBox" hidden style="margin-top:10px;border-top:1px solid #dbe3ef;padding-top:10px">
       <div class="field"><label for="pwReqU">اسم المستخدم</label><input id="pwReqU" autocomplete="username"></div>
-      <div class="row" style="gap:8px"><button class="btn primary" id="pwReqGo" type="button" style="flex:1">إرسال الطلب للأدمن</button><button class="btn" id="pwReqCancel" type="button">إلغاء</button></div>
+      <div class="row" style="gap:8px"><button class="btn primary" id="pwReqGo" type="button" style="flex:1">إرسال طلب لإدارة الموارد البشرية</button><button class="btn" id="pwReqCancel" type="button">إلغاء</button></div>
       <p class="muted" id="pwReqMsg" style="font-size:12px;margin:8px 0 0"></p>
     </div>
   </div>
@@ -12026,8 +12026,8 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
       var u=(el('pwReqU')||{}).value||'';
       if(!u.trim()){msg('اكتب اسم المستخدم',false);return}
       msg('جاري الإرسال...',true);
-      rpc('att_pwreq_create',{p_u:u.trim(),p_dev:dev()}).then(function(r){
-        msg('لو الاسم صحيح، الطلب وصل للأدمن. هيتواصل معاك لتحديد باسورد جديد.',true);
+      rpc('att_pwreq_create',{p_u:u.trim(),p_dev:dev(),p_co:(typeof COID!=='undefined'?COID:'')}).then(function(r){
+        msg('لو الاسم صحيح، الطلب وصل لإدارة الموارد البشرية. هيتواصلوا معاك لباسورد مؤقت، وهيتطلب منك تغييره أول دخول.',true);
         try{el('pwReqU').value=''}catch(e){}
       }).catch(function(){msg('تعذر إرسال الطلب — تأكد من الاتصال وحاول تاني',false)});
       return;
@@ -12045,8 +12045,8 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
       if(act==='set'){
         var inp=row.querySelector('[data-pwnew]'),v=inp?String(inp.value||''):'';
         if(v.length<6){try{toast('الباسورد 6 أحرف على الأقل')}catch(e){};return}
-        if(!confirm('تعيين باسورد جديد للمستخدم «'+uname+'»؟'))return;
-        rpc('att_pwreset',{p_token:tok(),p_u:uname,p_new:v,p_dev:dev()}).then(function(r){
+        if(!confirm('إعادة تعيين باسورد «'+uname+'» لباسورد مؤقت؟ هيتطلب منه يغيّره أول دخول.'))return;
+        rpc('att_pwreq_approve',{p_token:tok(),p_id:id,p_temp:v,p_dev:dev()}).then(function(r){
           if(r&&r.ok){try{toast('تم تعيين الباسورد')}catch(e){}load()}else{try{toast('تعذر التعيين: '+((r&&r.err)||''))}catch(e){}}
         }).catch(function(){try{toast('تعذر الاتصال')}catch(e){}});
       }
@@ -12054,23 +12054,23 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
   },true);
   function load(){
     var b=el('pwReqBody');if(!b)return;
-    if(!tok()){b.innerHTML='<tr><td colspan="5" class="empty">سجّل دخول كأدمن الأول</td></tr>';return}
-    b.innerHTML='<tr><td colspan="5" class="empty">جاري التحميل…</td></tr>';
+    if(!tok()){b.innerHTML='<tr><td colspan="6" class="empty">سجّل دخول كأدمن الأول</td></tr>';return}
+    b.innerHTML='<tr><td colspan="6" class="empty">جاري التحميل…</td></tr>';
     rpc('att_pwreq_list',{p_token:tok(),p_dev:dev()}).then(function(r){
-      if(!r||!r.ok){b.innerHTML='<tr><td colspan="5" class="empty">تعذر التحميل (صلاحية أو اتصال)</td></tr>';return}
+      if(!r||!r.ok){b.innerHTML='<tr><td colspan="6" class="empty">تعذر التحميل (صلاحية أو اتصال)</td></tr>';return}
       var items=r.items||[];
       var info=el('pwReqInfo');if(info)info.textContent=items.length?('عدد الطلبات: '+items.length):'';
-      if(!items.length){b.innerHTML='<tr><td colspan="5" class="empty">مفيش طلبات جديدة</td></tr>';return}
+      if(!items.length){b.innerHTML='<tr><td colspan="6" class="empty">مفيش طلبات</td></tr>';return}
       b.innerHTML=items.map(function(x){
         var when='';try{when=new Date(x.created_at).toLocaleString('ar-EG')}catch(e){when=x.created_at||''}
+        var coTxt=(x.co==='eg')?'مصر':((x.co==='sa')?'السعودية':(x.co||'—'));
+        var st=(x.status==='done')?'<span class="pill" style="--c:#1f7a45">اتعمل</span>':((x.status==='rejected')?'<span class="pill" style="--c:#b4232c">مرفوض</span>':'<span class="pill" style="--c:#8a5a00">جديد</span>');
+        var act=(x.status==='pending')?('<td><input data-pwnew type="password" placeholder="6 أحرف أو أكثر" style="height:30px;font-size:12px;max-width:150px" autocomplete="new-password"></td><td style="white-space:nowrap"><button class="btn sm primary" data-pwact="set" type="button">إعادة تعيين الباسورد</button> <button class="btn sm" data-pwact="rej" type="button">رفض</button></td>'):'<td colspan="2" class="muted" style="font-size:12px">'+(x.resolved_by||'')+'</td>';
         return '<tr data-id="'+x.id+'" data-u="'+(x.username||'').replace(/"/g,'&quot;')+'">'
-          +'<td><b>'+x.username+'</b></td><td style="font-size:12px">'+when+'</td>'
-          +'<td style="font-size:11px;color:#566478;max-width:180px;overflow:hidden;text-overflow:ellipsis">'+(x.device||'')+'</td>'
-          +'<td><input data-pwnew type="password" placeholder="6 أحرف أو أكثر" style="height:30px;font-size:12px;max-width:150px" autocomplete="new-password"></td>'
-          +'<td style="white-space:nowrap"><button class="btn sm primary" data-pwact="set" type="button">تعيين</button> <button class="btn sm" data-pwact="rej" type="button">رفض</button></td>'
-          +'</tr>';
+          +'<td><b>'+x.username+'</b></td><td style="font-size:12px">'+coTxt+'</td><td style="font-size:12px">'+when+'</td>'
+          +'<td>'+st+'</td>'+act+'</tr>';
       }).join('');
-    }).catch(function(){b.innerHTML='<tr><td colspan="5" class="empty">تعذر الاتصال</td></tr>'});
+    }).catch(function(){b.innerHTML='<tr><td colspan="6" class="empty">تعذر الاتصال</td></tr>'});
   }
   window.__pwReqLoad=load;
   document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#tabs [data-tab="setup"]'):null;if(t)setTimeout(load,400)},true);
@@ -14435,6 +14435,137 @@ html[data-theme="dark"] .btn.primary{color:#0b2136}
 #pwReqLink{color:#0b2136}
 #lgGo{background:#0b2136;border-color:#0b2136;color:#fff;font-family:var(--font-head);font-weight:700}
 </style>
+
+<style id="bellCss">
+#bellBtn{position:fixed;top:10px;inset-inline-start:12px;z-index:9600;width:40px;height:40px;border-radius:50%;border:1px solid #d7dee8;background:#fff;box-shadow:0 4px 14px rgba(15,33,54,.12);cursor:pointer;display:none;align-items:center;justify-content:center}
+#bellBtn.on{display:flex}
+#bellBtn svg{width:20px;height:20px;stroke:#0b2136;fill:none;stroke-width:1.8}
+#bellBadge{position:absolute;top:-3px;inset-inline-end:-3px;min-width:18px;height:18px;border-radius:9px;background:#c2332b;color:#fff;font:700 11px/18px 'IBM Plex Sans Arabic',Tahoma,sans-serif;text-align:center;padding:0 4px;display:none}
+#bellBadge.on{display:block}
+#bellPop{position:fixed;top:56px;inset-inline-start:12px;z-index:9601;width:min(380px,94vw);max-height:70vh;overflow:auto;background:#fff;border:1px solid #d7dee8;border-radius:14px;box-shadow:0 16px 40px rgba(15,33,54,.18);display:none;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif}
+#bellPop.on{display:block}
+#bellPop .bh{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-bottom:1px solid #eef2f7;font-family:'Noto Kufi Arabic',Tahoma,sans-serif;font-weight:700;font-size:13px;color:#0b2136}
+#bellPop .bh button{font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;font-size:11.5px;background:none;border:0;color:#14508c;cursor:pointer;font-weight:600}
+#bellPop .bi{display:flex;gap:9px;padding:10px 13px;border-bottom:1px solid #f4f7fa;cursor:pointer;align-items:flex-start}
+#bellPop .bi:hover{background:#f7fafd}
+#bellPop .bi:last-child{border-bottom:0}
+#bellPop .bi .t{flex:1;min-width:0}
+#bellPop .bi b{display:block;font-size:12.5px;color:#0f1c2b;font-weight:600;margin-bottom:2px}
+#bellPop .bi small{color:#5b7086;font-size:11.5px}
+#bellPop .bi .dot{width:7px;height:7px;border-radius:50%;background:#c2332b;margin-top:5px;flex:0 0 auto}
+#bellPop .bi.read .dot{background:#d7dee8}
+#bellPop .empty{padding:18px 13px;color:#5b7086;font-size:12.5px;text-align:center}
+#fcBox{position:fixed;inset:0;z-index:9800;background:rgba(11,33,54,.55);display:none;align-items:center;justify-content:center;padding:16px}
+#fcBox.on{display:flex}
+#fcBox .card{max-width:380px;width:100%}
+</style>
+<div id="bellBtn" title="الإشعارات"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span id="bellBadge"></span></div>
+<div id="bellPop"></div>
+<div id="fcBox"><div class="card"><h2 style="margin:0 0 8px">لازم تغيّر الباسورد</h2><p class="muted" style="font-size:12.5px;margin:0 0 10px">الباسورد اللي دخلت بيه مؤقت. اختار باسورد جديد (6 أحرف على الأقل) قبل ما تكمل.</p>
+<div class="field"><label for="fcNew">الباسورد الجديد</label><input id="fcNew" type="password" autocomplete="new-password"></div>
+<div class="field"><label for="fcNew2">تأكيد الباسورد</label><input id="fcNew2" type="password" autocomplete="new-password"></div>
+<p id="fcMsg" class="muted" style="font-size:12px;margin:8px 0 0"></p>
+<div class="row" style="gap:8px;margin-top:10px"><button class="btn primary" id="fcGo" type="button">تغيير الباسورد</button></div></div></div>
+<script id="bellJs">
+(function(){
+  function el(i){return document.getElementById(i)}
+  function rpc(fn,args){try{return window.IK.rpc(fn,args)}catch(e){return Promise.reject(e)}}
+  function tok(){try{return window.IK.token()||''}catch(e){return ''}}
+  function role(){try{return window.IK.role()||''}catch(e){return ''}}
+  function isAdmin(){return role()==='admin'}
+  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+  /* ---------- forced password change ---------- */
+  var pendingOld='';
+  function fcOpen(oldPw){pendingOld=oldPw||'';el('fcBox').classList.add('on');try{el('fcNew').value='';el('fcNew2').value='';el('fcMsg').textContent='';el('fcNew').focus()}catch(e){}}
+  function fcMsg(t,bad){var m=el('fcMsg');if(!m)return;m.textContent=t;m.style.color=bad?'#c2332b':'#1f7a45'}
+  document.addEventListener('click',function(e){
+    if(e.target&&e.target.id==='fcGo'){
+      var a=(el('fcNew')||{}).value||'',b=(el('fcNew2')||{}).value||'';
+      if(a.length<6){fcMsg('6 أحرف على الأقل',true);return}
+      if(a!==b){fcMsg('التأكيد مش مطابق',true);return}
+      fcMsg('جاري الحفظ...',false);
+      rpc('att_pwchange',{p_token:tok(),p_old:pendingOld,p_new:a}).then(function(r){
+        if(r&&r.ok){el('fcBox').classList.remove('on');try{toast('تم تغيير الباسورد')}catch(e){}
+          try{if(window.__pwReqLoad)window.__pwReqLoad()}catch(e){}
+        } else {fcMsg('تعذر التغيير: '+((r&&r.err)||'خطأ'),true)}
+      }).catch(function(){fcMsg('تعذر الاتصال',true)});
+    }
+  },true);
+  /* wrap login to force the change */
+  function wrapLogin(){
+    try{
+      if(!window.IK||!window.IK.login||window.IK.__fcWrapped)return;
+      var orig=window.IK.login.bind(window.IK);
+      window.IK.login=function(u,p){
+        return orig(u,p).then(function(r){
+          if(r&&r.ok&&r.must_change){setTimeout(function(){fcOpen(p)},700)}
+          return r;
+        });
+      };
+      window.IK.__fcWrapped=true;
+    }catch(e){}
+  }
+  setInterval(wrapLogin,1500);wrapLogin();
+  /* ---------- notifications bell (admin) ---------- */
+  var READKEY='icon_bell_read';
+  function readSet(){try{return JSON.parse(ls(READKEY)||'{}')}catch(e){return {}}}
+  function saveRead(o){ls(READKEY,JSON.stringify(o))}
+  var ITEMS=[];
+  function key(x){return x.k}
+  function render(){
+    var b=el('bellBtn'),p=el('bellPop'),bd=el('bellBadge');
+    if(!b||!p||!bd)return;
+    if(!isAdmin()||!tok()){b.classList.remove('on');p.classList.remove('on');return}
+    b.classList.add('on');
+    var rd=readSet(),unread=ITEMS.filter(function(x){return !rd[key(x)]}).length;
+    if(unread>0){bd.textContent=unread>9?'9+':String(unread);bd.classList.add('on')}else{bd.textContent='';bd.classList.remove('on')}
+    var rows=ITEMS.length?ITEMS.map(function(x){
+      var isRead=!!rd[key(x)];
+      return '<div class="bi'+(isRead?' read':'')+'" data-bk="'+encodeURIComponent(key(x))+'" data-bt="'+encodeURIComponent(x.tab||'')+'">'
+        +'<span class="dot"></span><span class="t"><b>'+x.title+'</b><small>'+x.sub+'</small></span></div>';
+    }).join(''):'<div class="empty">مفيش إشعارات جديدة</div>';
+    p.innerHTML='<div class="bh"><span>الإشعارات</span><button type="button" id="bellAll">تحديد الكل كمقروء</button></div>'+rows;
+  }
+  function load(){
+    if(!isAdmin()||!tok())return;
+    rpc('att_pwreq_list',{p_token:tok(),p_dev:(navigator.userAgent||'').slice(0,120)}).then(function(r){
+      ITEMS=[];
+      if(r&&r.ok){
+        (r.items||[]).filter(function(x){return x&&x.status==='pending'}).forEach(function(x){
+          var when='';try{when=new Date(x.created_at).toLocaleString('ar-EG')}catch(e){when=x.created_at||''}
+          var co=(x.co==='eg')?'مصر':((x.co==='sa')?'السعودية':'');
+          ITEMS.push({k:'pw:'+x.id,title:'طلب إعادة تعيين باسورد — '+x.username,sub:(co?co+' · ':'')+when,tab:'setup'});
+        });
+      }
+      try{
+        var n=(typeof window.__saPending==='function')?window.__saPending():0;
+        if(n>0)ITEMS.push({k:'sup:'+n,title:'دفعات مشرفين بانتظار الاعتماد ('+n+')',sub:'اضغط للانتقال لشاشة الاعتماد',tab:'exec'});
+      }catch(e){}
+      render();
+    }).catch(function(){render()});
+  }
+  document.addEventListener('click',function(e){
+    var b=el('bellBtn'),p=el('bellPop');
+    if(b&&b.contains(e.target)){p.classList.toggle('on');if(p.classList.contains('on')){load()}return}
+    if(e.target&&e.target.id==='bellAll'){var rd=readSet();ITEMS.forEach(function(x){rd[key(x)]=1});saveRead(rd);render();return}
+    var it=e.target&&e.target.closest?e.target.closest('.bi'):null;
+    if(it){
+      var k=decodeURIComponent(it.getAttribute('data-bk')||''),t=decodeURIComponent(it.getAttribute('data-bt')||'');
+      var rd2=readSet();rd2[k]=1;saveRead(rd2);render();
+      if(t){try{setTab(t)}catch(x){}}
+      if(p)p.classList.remove('on');
+      return;
+    }
+    if(p&&p.classList.contains('on')&&!p.contains(e.target))p.classList.remove('on');
+  },true);
+  var T=null;
+  function tick(){clearTimeout(T);T=setTimeout(function(){try{load()}catch(e){}},800)}
+  setInterval(function(){try{if(isAdmin()&&tok())load()}catch(e){}},60000);
+  document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#tabs [data-grp]'):null;if(t)tick()},true);
+  setTimeout(function(){try{load()}catch(e){}},3000);
+  window.__bellLoad=load;
+})();
+</script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){

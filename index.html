@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2499fast";
+ var VER="p2500gps";
  function tag(){
    if(document.getElementById("bvTag"))return;
    var b=document.createElement("div");b.id="bvTag";b.textContent=VER;
@@ -14932,12 +14932,29 @@ setInterval(ensure,5000);
   function getLoc(){
     return new Promise(function(res){
       var done=false;function fin(o){if(!done){done=true;res(o)}}
-      setTimeout(function(){fin({err:'timeout',ts:new Date().toISOString()})},9000);
+      /* watchdog أطول من مجموع المحاولتين (6 + 12 = 18 ثانية) */
+      setTimeout(function(){fin({err:'timeout',ts:new Date().toISOString(),src:'none'})},20000);
       try{
         if(!navigator.geolocation){fin({err:'unsupported',ts:new Date().toISOString()});return}
-        navigator.geolocation.getCurrentPosition(function(p){
-          fin({lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy||0),ts:new Date().toISOString()});
-        },function(e){fin({err:(e&&e.code===1?'denied':(e&&e.code===3?'timeout':'unavailable')),ts:new Date().toISOString()})},{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
+        var GOOD=200;
+        function pack(p,src){return {lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy||0),ts:new Date().toISOString(),src:src}}
+        function second(){
+          try{
+            navigator.geolocation.getCurrentPosition(function(p){fin(pack(p,'high'))},
+              function(e){fin({err:(e&&e.code===1?'denied':(e&&e.code===3?'timeout':'unavailable')),ts:new Date().toISOString(),src:'high'})},
+              {enableHighAccuracy:true,timeout:12000,maximumAge:0});
+          }catch(e){fin({err:'error',ts:new Date().toISOString(),src:'high'})}
+        }
+        try{
+          navigator.geolocation.getCurrentPosition(function(p){
+            var g=pack(p,'network');
+            if(g.acc&&g.acc<=GOOD){fin(g);return}   /* دقة معقولة → مش بنستنى المحاولة التانية */
+            second();
+          },function(e){
+            if(e&&e.code===1){fin({err:'denied',ts:new Date().toISOString(),src:'network'});return}
+            second();
+          },{enableHighAccuracy:false,timeout:6000,maximumAge:300000});
+        }catch(e){second()}
       }catch(e){fin({err:'error',ts:new Date().toISOString()})}
     });
   }

@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2541egper";
+ var VER="p2542egnight";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -2729,6 +2729,16 @@ function egShiftCfg(){
 function egShiftApply(){try{var c=egShiftCfg();EG_IN=c.inMin;EG_OUT=c.outMin;EG_NIGHT=c.nightMin}catch(e){}}
 window.__egShiftCfg=egShiftCfg;window.__egShiftApply=egShiftApply;
 egShiftApply();
+/* ---- السهر بالدقايق + الورديات الليلية (مصر): الخروج بعد منتصف الليل يتنسب ليوم الدخول ---- */
+function egNm(inMin,outMin){
+  if(outMin==null)return 0;
+  var eg=true;try{eg=(typeof COID!=='undefined'&&COID==='eg')}catch(e){}
+  if(!eg){var hh=Math.floor((outMin-990)/60);return hh>0?hh*60:0}
+  var ns=EG_NIGHT;
+  if(inMin!=null&&outMin<inMin){var st=Math.max(inMin,ns);return Math.max(0,1440-st)+Math.max(0,outMin)}
+  return Math.max(0,outMin-ns);
+}
+try{window.__egNm=egNm}catch(e){}
 
 /* ===== شيفت مصر من الإعدادات (نفس المصدر للحساب والوسم) ===== */
 function egShiftLine(){
@@ -2968,7 +2978,7 @@ function egPayRows(m,rng){
       if(ins.length){nd++;dayAmt+=dr;var f=Math.min.apply(null,ins);if(first==null||f<first)first=f;}
       if(outs.length){
         var o=Math.max.apply(null,outs);if(last==null||o>last)last=o;
-        if(ins.length){var h=Math.floor((o-EG_NIGHT)/60);if(h>0){nh+=h;namt+=h*nr;}
+        if(ins.length){var h=(window.__egNm?window.__egNm(Math.min.apply(null,ins),o):0)/60;if(h>0){nh+=h;namt+=h*nr;}
           var _w=o-Math.min.apply(null,ins);if(_w<0)_w+=1440;if(_w>0)mins+=_w;}
         else oo++;
       } else if(ins.length) miss++;
@@ -2994,7 +3004,7 @@ function egInvLines(sup,f,t){
       var dr=+e.drate||0,nr=+e.nrate||0,job=(window.jobEn||function(x){return x})(e.job||'غير محدد');
       var key=job+'|'+dr,o=g[key]=g[key]||{job:job,rate:dr,days:0,dayAmt:0,nh:0,namt:0,nrate:nr};
       o.days++;o.dayAmt+=dr;
-      if(outs.length){var oo=Math.max.apply(null,outs);var h=Math.floor((oo-EG_NIGHT)/60);if(h>0){o.nh+=h;o.namt+=h*nr}}
+      if(outs.length){var oo=Math.max.apply(null,outs);var h=(window.__egNm?window.__egNm(Math.min.apply(null,ins),oo):0)/60;if(h>0){o.nh+=h;o.namt+=h*nr}}
     });
     d.setDate(d.getDate()+1);n++;
   }
@@ -3032,7 +3042,7 @@ function egMonthRows(m,rng){
         if(ins.length){nd++;dayAmt+=dr;cell.k='present'}
         if(outs.length){
           if(ins.length){
-            var h=Math.floor((rec.out-EG_NIGHT)/60);if(h>0){nh+=h;namt+=h*nr}
+            var h=(window.__egNm?window.__egNm(rec.in,rec.out):0)/60;if(h>0){nh+=h;namt+=h*nr}
             var w=rec.out-rec.in;if(w<0)w+=1440;hsum+=w;rec.worked=w;rec.hours=w;cell.m=w;
           }else{oo++;rec.noIn=true}
         }else{miss++;rec.noOut=true}
@@ -3138,7 +3148,7 @@ function dhData(){
       if(ins.length){pres++;cost+=(+e.drate||0);daily[ds].p++;daily[ds].c+=(+e.drate||0)}
       if(outs.length){var o=Math.max.apply(null,outs);
         if(ins.length){var inn=Math.min.apply(null,ins),h=o-inn;if(h<0)h+=1440;hrs+=h/60;daily[ds].h+=h/60;
-          if(eg){var nh=Math.floor((o-990)/60);if(nh>0){night+=nh;cost+=nh*(+e.nrate||0);daily[ds].n+=nh;daily[ds].c+=nh*(+e.nrate||0)}}}
+          if(eg){var nh=(window.__egNm?window.__egNm(inn,o):0)/60;if(nh>0){night+=nh;cost+=nh*(+e.nrate||0);daily[ds].n+=nh;daily[ds].c+=nh*(+e.nrate||0)}}}
         else oo++;
       } else if(ins.length)miss++;
     });
@@ -4376,7 +4386,7 @@ function dayPrintBody(rows){
     +'<div class="card"><h3>المعينون</h3><div style="font-size:15px;margin-top:2px">حاضر <b>'+st.filter(r=>r.key==='present').length+'</b> · غياب <b>'+st.filter(r=>r.key==='absent').length+'</b></div></div>'
     +'<div class="card"><h3>العمالة الخارجية</h3><div style="font-size:15px;margin-top:2px">حاضر <b>'+ex.filter(r=>r.key==='present').length+'</b> · غياب <b>'+ex.filter(r=>r.key==='absent').length+'</b></div></div></div>';
   const _egp=(typeof EGM!=='undefined'&&EGM);
-  const _egCost=(function(){var c=0;rows.forEach(function(r){if(r.key!=='present'||r.in==null)return;c+=(+r.emp.drate||0);if(r.out!=null){var nh=Math.floor((r.out-990)/60);if(nh>0)c+=nh*(+r.emp.nrate||0)}});return c})();
+  const _egCost=(function(){var c=0;rows.forEach(function(r){if(r.key!=='present'||r.in==null)return;c+=(+r.emp.drate||0);if(r.out!=null){var nh=(window.__egNm?window.__egNm(r.in,r.out):0)/60;if(nh>0)c+=nh*(+r.emp.nrate||0)}});return c})();
   const k1=_egp?('<div class="kpis" style="grid-template-columns:repeat(4,1fr)">'
     +kp('حضور',pres.length+' / '+inside.length,'#17803c')+kp('غياب',abs.length,'#E8796A')
     +kp('ساعات العمل',hrs(T.h),'#4A7FA3')+kp('تكلفة اليوم ('+CURLBL+')',money(_egCost),'#5B21B6')+'</div>'):k1o;
@@ -4507,7 +4517,7 @@ function dayPrintDoc(sub,rows){
   const a=dayAgg(rows),v=dayVariant();
   const lg=document.querySelector('#brandLogos img.on')||$('.logo'),logo=lg?lg.src:'';
   const hrsTxt=a.opn?hrs(0):hrs(a.T.h);
-  const _egCostRows=(function(){var c=0;(rows||[]).forEach(function(r){if(r.key!=='present'||r.in==null)return;c+=(+r.emp.drate||0);if(r.out!=null){var nh=Math.floor((r.out-990)/60);if(nh>0)c+=nh*(+r.emp.nrate||0)}});return c})();
+  const _egCostRows=(function(){var c=0;(rows||[]).forEach(function(r){if(r.key!=='present'||r.in==null)return;c+=(+r.emp.drate||0);if(r.out!=null){var nh=(window.__egNm?window.__egNm(r.in,r.out):0)/60;if(nh>0)c+=nh*(+r.emp.nrate||0)}});return c})();
   const costTxt=(typeof EGM!=='undefined'&&EGM)?money(_egCostRows):(a.opn?money(0):money(a.T.a));
   const kpi=(l,val)=>'<div class="kpi"><small>'+l+'</small><b>'+val+'</b></div>';
   const _egp2=(typeof EGM!=='undefined'&&EGM);
@@ -5014,7 +5024,7 @@ function egTickDay(ds){
     var mi=ins.length?Math.min.apply(null,ins.map(function(p){return egMin(p.hm)==null?9999:egMin(p.hm)})):null;
     var mo=outs.length?Math.max.apply(null,outs.map(function(p){return egMin(p.hm)==null?-1:egMin(p.hm)})):null;
     if(mi!=null&&mo!=null&&mo>mi){
-      var h=Math.floor((mo-EG_NIGHT)/60);if(h>0)night+=h;
+      var h=(window.__egNm?window.__egNm(mi,mo):0)/60;if(h>0)night+=h;
       var o=mo-EG_OUT;if(o>0)otm+=o;
     }
   });
@@ -5325,7 +5335,7 @@ function dayDash(rows,print){
     const _na2=rows.filter(r=>r.key==='noatt').length;
     const kp2=(l,v,sub,col)=>'<div class="kpi" style="border-inline-start:4px solid '+col+'"><small>'+l+'</small><b>'+v+'</b>'+(sub?'<span class="egk-sub">'+sub+'</span>':'')+'</div>';
     return '<div class="card egDayCard"><div class="egDayHead"><h2>العمالة الخارجية</h2><span class="muted">'+tot+' عامل</span>'+(S.jobF?'<span class="pill" style="--c:var(--accent)">'+esc(S.jobF)+'</span><button class="btn sm" data-job="'+esc(S.jobF)+'">إلغاء التصفية</button>':'')+'</div>'
-      +'<div class="kpis egDayKpis">'+kp2('حضور',pres,'من '+tot+' · '+p1(pc)+'%','#17803c')+kp2('غياب',abs,'','#d62b34')+kp2('ساعات العمل',_opn?hrs(0):hrs(T.h),'','#4A7FA3')+kp2('تكلفة اليوم ('+CURLBL+')',(function(){var c=0;rows.forEach(function(r){if(r.key!=='present'||r.in==null)return;c+=(+r.emp.drate||0);if(r.out!=null){var nh=Math.floor((r.out-990)/60);if(nh>0)c+=nh*(+r.emp.nrate||0)}});return money(c)})(),'','#5B21B6')+'</div>'
+      +'<div class="kpis egDayKpis">'+kp2('حضور',pres,'من '+tot+' · '+p1(pc)+'%','#17803c')+kp2('غياب',abs,'','#d62b34')+kp2('ساعات العمل',_opn?hrs(0):hrs(T.h),'','#4A7FA3')+kp2('تكلفة اليوم ('+CURLBL+')',(function(){var c=0;rows.forEach(function(r){if(r.key!=='present'||r.in==null)return;c+=(+r.emp.drate||0);if(r.out!=null){var nh=(window.__egNm?window.__egNm(r.in,r.out):0)/60;if(nh>0)c+=nh*(+r.emp.nrate||0)}});return money(c)})(),'','#5B21B6')+'</div>'
       +(_na2?'<div class="egDayNote"><span>بدون بصمات: <b>'+_na2+'</b></span></div>':'')+'</div>'
       +(list.length?'':'<div class="empty">لا توجد بيانات لهذه الفئة.</div>');
   }
@@ -5626,7 +5636,7 @@ function egWorkerRows(sup,f,t){
       var tt=egMin(p[1]);if(tt==null)continue;
       var o=acc[code];
       if(p[2]==='O'){o._outs=o._outs||{};o._outs[ds]=Math.max(o._outs[ds]||0,tt)}
-      else if(p[2]==='I'){o._ins=o._ins||{};o._ins[ds]=1}
+      else if(p[2]==='I'){o._ins=o._ins||{};o._ins[ds]=1;o._inm=o._inm||{};o._inm[ds]=Math.min(o._inm[ds]==null?9999:o._inm[ds],tt)}
     }
     d.setDate(d.getDate()+1);n++;
   }
@@ -5636,7 +5646,7 @@ function egWorkerRows(sup,f,t){
     Object.keys(o._ins||{}).forEach(function(ds){
       days++;
       var out=(o._outs||{})[ds];
-      if(out!=null){var h=Math.floor((out-EG_NIGHT)/60);if(h>0)nh+=h}
+      if(out!=null){var h=(window.__egNm?window.__egNm((o._inm||{})[ds],out):0)/60;if(h>0)nh+=h}
     });
     var dayAmt=days*dr,namt=nh*nr;
     var _set=invSet(),sch=schedFor(cfgX(sup).iss),s0=toMin(sch.s),s1=toMin(sch.e),grace=+((typeof S!=='undefined'&&S.cfg&&S.cfg.grace)||0);
@@ -9990,7 +10000,7 @@ function egDailySlipHtml(code,m){
       var firstIn=ins.length?Math.min.apply(null,ins):null;
       var lastOut=outs.length?Math.max.apply(null,outs):null;
       var nh=0;
-      if(lastOut!=null){var h=Math.floor((lastOut-EG_NIGHT)/60);if(h>0)nh=h}
+      if(lastOut!=null){var h=(window.__egNm?window.__egNm(firstIn,lastOut):0)/60;if(h>0)nh=h}
       var dayAmt=firstIn!=null?dr:0, namt=nh*nr;
       tot.d+=(firstIn!=null?1:0);tot.nh+=nh;tot.da+=dayAmt;tot.na+=namt;
       rows.push({ds:ds,inn:firstIn,out:lastOut,nh:nh,da:dayAmt,na:namt,miss:(firstIn==null||lastOut==null)});

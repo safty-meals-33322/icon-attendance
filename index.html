@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2545eglabor";
+ var VER="p2546egkpi";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -4778,14 +4778,16 @@ async function xDeliver(X,file,blob,name){
 function egKpiHtml(st){
   const m=$('#mMonth').value||'',rg=mRng();
   const pr=st.reduce((a,t)=>a+(t.present||0),0),day=st.reduce((a,t)=>a+(t.dayAmt||0),0),
-        nh=st.reduce((a,t)=>a+(t.nh||0),0),namt=st.reduce((a,t)=>a+(t.namt||0),0);
+        nh=st.reduce((a,t)=>a+(t.nh||0),0),namt=st.reduce((a,t)=>a+(t.namt||0),0),
+        ded=st.reduce((a,t)=>a+(+t.dedAmt||0),0);
   const n=st.length,exc=(S.emps||[]).filter(function(e){return isExcl(e)}).length;
   const per=m?(' · الفترة من '+dmy(m+'-'+pad(rg[0]))+' إلى '+dmy(m+'-'+pad(rg[1]))):'';
   return '<div class="calc-total"><span>أيام الحضور</span><b>'+pr+'</b>'+
     '<span>إجمالي اليوميات</span><b>'+money(day)+' '+EG_CUR+'</b>'+
     '<span>ساعات السهر</span><b>'+nh+'</b>'+
     '<span>إجمالي السهر</span><b>'+money(namt)+' '+EG_CUR+'</b>'+
-    '<span>الإجمالي (يوميات + سهر)</span><b>'+money(day+namt)+' '+EG_CUR+'</b>'+
+    '<span>خصم التأخير والانصراف</span><b>'+money(ded)+' '+EG_CUR+'</b>'+
+    '<span>الإجمالي (يوميات + سهر − خصومات)</span><b>'+money(day+namt-ded)+' '+EG_CUR+'</b>'+
     '<small>'+n+' عامل في التقرير · مستبعدون '+exc+per+'</small></div>';
 }
 const kpiHtml=st=>{if(EGM)return egKpiHtml(st);const h=st.reduce((a,t)=>a+t.tot,0),a=st.reduce((a,t)=>a+t.amt,0);

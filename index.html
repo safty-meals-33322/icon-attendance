@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2544egfix";
+ var VER="p2545eglabor";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -10251,7 +10251,7 @@ window.__laborDaily=function(){
   if(body.length)body.push(['الإجمالي',T.n,hrs(T.h),hrs(T.pm),money(T.a)]);
   lb.innerHTML='<div class="kpis">'+kp('عمالة اليوم (عدد)',T.n,'#17803c')+kp('ساعات العمل',hrs(T.h),'#0c6fb4')+kp('الساعات المحتسبة',hrs(T.pm),'#7c4ab8')+kp('تكلفة اليوم ('+CURLBL+')',money(T.a),'#d99a1c')+'</div>'
    +'<div class="card" style="padding:6px 14px 10px;margin-bottom:16px"><div class="muted" style="font-size:12.5px;padding:8px 4px">العمالة الخارجية: الأيام والساعات والتكلفة فقط، بدون تفاصيل كل عامل.</div>'
-   +(body.length?'<div class="tablebox"><table><thead><tr>'+[RFL[S.dGroup||'job']||'المهنة','العدد','الساعات','الساعات المحتسبة','التكلفة (ريال)'].map(function(x){return '<th>'+esc(x)+'</th>'}).join('')+'</tr></thead><tbody>'+rowsHtml(body)+'</tbody></table></div>':'<div class="empty">لا توجد عمالة يومية في هذا اليوم.</div>')+'</div>';
+   +(body.length?'<div class="tablebox"><table><thead><tr>'+[RFL[S.dGroup||'job']||'المهنة','العدد','الساعات','الساعات المحتسبة','التكلفة ('+CURLBL+')'].map(function(x){return '<th>'+esc(x)+'</th>'}).join('')+'</tr></thead><tbody>'+rowsHtml(body)+'</tbody></table></div>':'<div class="empty">لا توجد عمالة يومية في هذا اليوم.</div>')+'</div>';
 };
 window.__laborMonthly=function(){
   var ext=(($('#mKind')||{}).value||'staff')==='ext';
@@ -10261,7 +10261,9 @@ window.__laborMonthly=function(){
   hs.forEach(function(e){hide(e,ext)});
   var lb=box('mLabor',document.getElementById('mKpi'));
   if(!ext){lb.innerHTML='';return}
-  var st=monthStats(m,mFilt(),mRng()),g={},T={w:0,d:0,h:0,wh:0,a:0};
+  var _egF=(typeof EGM!=='undefined'&&EGM);
+  var st=_egF?egMonthRows(m,mRng()).filter(function(t){try{return !mFilt()||mFilt()(t.emp)}catch(e){return true}}):monthStats(m,mFilt(),mRng());
+  var g={},T={w:0,d:0,h:0,wh:0,a:0};
   st.forEach(function(t){var k=t.emp[mGk()]||'غير محدد',o=g[k]=g[k]||{k:k,w:0,d:0,h:0,wh:0,a:0};
     var days=t.detail.filter(function(r){return r.key==='present'&&(r.hours||0)>0}).length;
     o.w++;o.d+=days;o.h+=t.hrs;o.wh+=t.wh;o.a+=t.amt;T.w++;T.d+=days;T.h+=t.hrs;T.wh+=t.wh;T.a+=t.amt});
@@ -10269,7 +10271,7 @@ window.__laborMonthly=function(){
   if(rows.length)rows.push(['الإجمالي',T.w,T.d,hrs(T.h),hrs(T.wh),money(T.a)]);
   lb.innerHTML='<div class="kpis">'+kp('أيام العمل (عامل/يوم)',T.d,'#17803c')+kp('ساعات العمل',hrs(T.h),'#0c6fb4')+kp('الساعات المحتسبة',hrs(T.wh),'#7c4ab8')+kp('التكلفة ('+CURLBL+')',money(T.a),'#d99a1c')+'</div>'
    +'<div class="card" style="padding:6px 14px 10px;margin-bottom:16px"><div class="muted" style="font-size:12.5px;padding:8px 4px">العمالة الخارجية: الأيام والساعات والتكلفة فقط، بدون تفاصيل كل عامل. أيام العمل = عدد العمال × أيام حضورهم.</div>'
-   +(rows.length?'<div class="tablebox"><table><thead><tr>'+['المهنة','عدد العمال','أيام العمل','الساعات','الساعات المحتسبة','التكلفة (ريال)'].map(function(x){return '<th>'+esc(x)+'</th>'}).join('')+'</tr></thead><tbody>'+rowsHtml(rows)+'</tbody></table></div>':'<div class="empty">لا توجد عمالة يومية في هذا الشهر.</div>')+'</div>';
+   +(rows.length?'<div class="tablebox"><table><thead><tr>'+['المهنة','عدد العمال','أيام العمل','الساعات','الساعات المحتسبة','التكلفة ('+CURLBL+')'].map(function(x){return '<th>'+esc(x)+'</th>'}).join('')+'</tr></thead><tbody>'+rowsHtml(rows)+'</tbody></table></div>':'<div class="empty">لا توجد عمالة يومية في هذا الشهر.</div>')+'</div>';
 };
 var mk=document.getElementById('mKind');if(mk)mk.addEventListener('change',function(){renderMonthly()});
 try{g31Init()}catch(e){}

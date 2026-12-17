@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2557egacc";
+ var VER="p2558egtz";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -12871,8 +12871,8 @@ setInterval(sync,2000);})();</script>
   }
   function calc(d){
     var cfg=d.cfg||{},due=cfg.due||{},now=new Date();
-    var hm=pad(now.getHours())+':'+pad(now.getMinutes());
-    var day=now.toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'});
+    var hm=hmNow();
+    var day=coDay();
     var counts={};(d.emps||[]).forEach(function(e){if(e.active===false)return;var p=String(e.proj||'').trim();if(p)counts[p]=(counts[p]||0)+1});
     var done={};(d.hadj||[]).forEach(function(h){if(h&&h.src==='sup'&&String(h.date)===day)done[String(h.site||'')]=1});
     var late=[];
@@ -13133,9 +13133,9 @@ setInterval(sync,2000);})();</script>
       });
     });
   }
-  function todayRiyadh(){return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'})}
+  function todayRiyadh(){return coDay()}
   function items(d){
-    var out=[],now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes()),day=todayRiyadh();
+    var out=[],now=new Date(),hm=hmNow(),day=todayRiyadh();
     var emps=(d.emps||[]).filter(function(e){return e.active!==false});
     var byCode={};emps.forEach(function(e){byCode[String(e.code||'').trim()]=e});
     var doc=d.punches&&d.punches[day];
@@ -15655,7 +15655,11 @@ setInterval(ensure,5000);
   function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   function dmy(d){return d?String(d).split('-').reverse().join('/'):''}
   function hm(m){m=Math.round(+m||0);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
-  function nowHM(){var d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+    function coTZ(){try{var c=(localStorage.getItem('icon_co')||'sa');return c==='eg'?'Africa/Cairo':'Asia/Riyadh'}catch(e){return 'Asia/Riyadh'}}
+  function hmNow(){try{return new Date().toLocaleTimeString('en-GB',{timeZone:coTZ(),hour:'2-digit',minute:'2-digit',hour12:false})}catch(e){var d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}}
+  function coDay(){try{return new Date().toLocaleDateString('en-CA',{timeZone:coTZ()})}catch(e){return new Date().toISOString().slice(0,10)}}
+  function fmtAt(v){if(!v)return '—';try{var d=new Date(v);if(isNaN(d.getTime()))return String(v).slice(0,16);var f=new Intl.DateTimeFormat('en-GB',{timeZone:coTZ(),year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d),o={};f.forEach(function(x){o[x.type]=x.value});var hh=(o.hour==='24'?'00':o.hour);return hh+':'+o.minute+' '+o.day+'-'+o.month+'-'+o.year}catch(e){return String(v).slice(0,16)}}
+  function nowHM(){return hmNow()}
   function isEG(){try{return document.documentElement.className.indexOf('egd')>=0}catch(e){return false}}
 
   /* ---------- reads ---------- */
@@ -16202,7 +16206,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
           var vc=vd.k==='in'?'g':(vd.k==='out'?'r':'w');
           return '<div class="saCard" data-b="'+esc(g.batch)+'">'
             +'<h4>'+dmy(g.date)+' — '+esc(g.site||'—')+'<span class="saPill w">بانتظار الاعتماد</span><span class="saPill '+vc+'">'+esc(vd.t)+'</span></h4>'
-            +'<div class="meta">المشرف: <b>'+esc(g.by||'—')+'</b> · وقت الإرسال: '+esc(String(g.at||'').slice(0,16).replace('T',' '))+'<br>'
+            +'<div class="meta">المشرف: <b>'+esc(g.by||'—')+'</b> · وقت الإرسال: '+esc(fmtAt(g.at))+'<br>'
             +'حضور: <b style="color:#0f766e">'+p.length+'</b> · غياب: <b style="color:#b31e2b">'+a.length+'</b> · إجمالي <b>'+g.items.length+'</b> عامل<br>'
             +'الموقع المسجل: '+(lt.url?'<a href="'+esc(lt.url)+'" target="_blank" rel="noopener">'+esc(lt.t)+'</a>':'<b style="color:#b31e2b">'+esc(lt.t)+'</b>')
             +(lt.bad?' <span class="saPill w">قراءة غير موثوقة</span>':' <span class="saPill g">قراءة جيدة</span>')+'</div>'

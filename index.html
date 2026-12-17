@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2558egtz";
+ var VER="p2559egtz";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -3309,7 +3309,7 @@ function renderDash(){
   if(eg){
     kp+=card('حضور اليوم',td.p,'من '+n+' · '+(n?Math.round(td.p/n*100):0)+'%','hi');
     kp+=card('غياب اليوم',Math.max(0,n-td.p),'بدون بصمة');
-    kp+=card('ساعات السهر',tot.night,'ساعة');
+    kp+=card('ساعات السهر',nh2(tot.night),'ساعة');
     kp+=card('تكلفة اليوم',money(td.c||0),CURLBL?'':'');
     kp+=card('تكلفة الفترة',money(tot.cost),curTxt());
     kp+=card('تكلفة السهر',money(rows.reduce(function(a,r){return a+r.night*(+r.e.nrate||0)},0)),curTxt());

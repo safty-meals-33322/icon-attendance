@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2542egnight";
+ var VER="p2543egded";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -2735,10 +2735,30 @@ function egNm(inMin,outMin){
   var eg=true;try{eg=(typeof COID!=='undefined'&&COID==='eg')}catch(e){}
   if(!eg){var hh=Math.floor((outMin-990)/60);return hh>0?hh*60:0}
   var ns=EG_NIGHT;
-  if(inMin!=null&&outMin<inMin){var st=Math.max(inMin,ns);return Math.max(0,1440-st)+Math.max(0,outMin)}
-  return Math.max(0,outMin-ns);
+  var _mn=20;try{var _c=(typeof S!=='undefined'&&S.cfg&&S.cfg.egInv)||{};if(_c.minNight!=null&&_c.minNight!=='')_mn=+_c.minNight||0}catch(e){_mn=20}
+  var _m;
+  if(inMin!=null&&outMin<inMin){var st=Math.max(inMin,ns);_m=Math.max(0,1440-st)+Math.max(0,outMin)}
+  else _m=Math.max(0,outMin-ns);
+  return _m>=_mn?_m:0;
 }
 try{window.__egNm=egNm}catch(e){}
+/* ---- خصم التأخير والانصراف المبكر (مصر): دقايق × اليومية/طول الوردية × معامل ---- */
+function egDedCfg(){
+  var o={},g=15,f=1;
+  try{o=(typeof S!=='undefined'&&S.cfg&&S.cfg.egInv)||{}}catch(e){}
+  if(o.lateGrace!=null)g=+o.lateGrace||0;
+  if(o.lateFactor!=null)f=+o.lateFactor||0;
+  return {grace:g,factor:f};
+}
+function egDedMin(ins,outs,s0,s1,grace){
+  if(!ins||!ins.length)return 0;
+  var i=Math.min.apply(null,ins),m=0;
+  if(s0!=null&&i<900&&i>s0+grace)m+=i-s0-grace;            /* تأخير — ورديات نهارية بس */
+  if(outs&&outs.length){var o=Math.max.apply(null,outs);
+    if(s1!=null&&o>600&&o>=i&&o<s1)m+=s1-o;}                /* انصراف مبكر — مش بيعدي منتصف الليل */
+  return m;
+}
+try{window.__egDedMin=egDedMin;window.__egDedCfg=egDedCfg}catch(e){}
 
 /* ===== شيفت مصر من الإعدادات (نفس المصدر للحساب والوسم) ===== */
 function egShiftLine(){
@@ -2961,11 +2981,12 @@ function egPerRng(m,val){var last=egLastDay(m);if(val==='h1')return [1,Math.min(
 function egPerLabel(m,val){var r=egPerRng(m,val),n=Math.max(0,r[1]-r[0]+1);return 'من '+egDmy(String(m)+'-'+pad(r[0]))+' إلى '+egDmy(String(m)+'-'+pad(r[1]))+' · '+n+' يوم'}
 window.__egLastDay=egLastDay;window.__egPerRng=egPerRng;
 function egPayRows(m,rng){
+  var _egDcg=egDedCfg();
   var days=monthDays(m).filter(function(d){return !rng||(+d.slice(8)>=rng[0]&&+d.slice(8)<=rng[1])}), out=[];
   var IDX=egIdxByDay(days);
   activeEmps().forEach(function(e){
     if(e.excl)return;
-    var dr=+e.drate||0, nr=+e.nrate||0, nd=0, dayAmt=0, nh=0, namt=0, miss=0, oo=0, first=null, last=null, mins=0;
+    var dr=+e.drate||0, nr=+e.nrate||0, nd=0, dayAmt=0, nh=0, namt=0, miss=0, oo=0, first=null, last=null, mins=0, dedMin=0;
     var _code=String(e.code);
     days.forEach(function(ds){
       var it=(IDX.by[ds]||{})[_code]||[], ins=[], outs=[];
@@ -2976,6 +2997,7 @@ function egPayRows(m,rng){
       }
       if(!ins.length&&!outs.length)return;
       if(ins.length){nd++;dayAmt+=dr;var f=Math.min.apply(null,ins);if(first==null||f<first)first=f;}
+      dedMin+=egDedMin(ins,outs,EG_IN,EG_OUT,_egDcg.grace);
       if(outs.length){
         var o=Math.max.apply(null,outs);if(last==null||o>last)last=o;
         if(ins.length){var h=(window.__egNm?window.__egNm(Math.min.apply(null,ins),o):0)/60;if(h>0){nh+=h;namt+=h*nr;}
@@ -2983,7 +3005,8 @@ function egPayRows(m,rng){
         else oo++;
       } else if(ins.length) miss++;
     });
-    out.push({e:e,dr:dr,nr:nr,nd:nd,dayAmt:dayAmt,nh:nh,namt:namt,miss:miss,oo:oo,tot:dayAmt+namt,mins:mins});
+    var _shift=Math.max(60,(EG_OUT-EG_IN)),_dedAmt=Math.round(dedMin*(dr/_shift)*_egDcg.factor*100)/100;
+    out.push({e:e,dr:dr,nr:nr,nd:nd,dayAmt:dayAmt,nh:nh,namt:namt,miss:miss,oo:oo,tot:Math.round((dayAmt+namt-_dedAmt)*100)/100,mins:mins,dedMin:dedMin,dedAmt:_dedAmt});
   });
   out.sort(function(a,b){var x=String(a.e.code||''),y=String(b.e.code||'');return x.localeCompare(y,'en',{numeric:true})||String(a.e.name).localeCompare(String(b.e.name),'ar')});
   return out;
@@ -3012,6 +3035,7 @@ function egInvLines(sup,f,t){
 }
 /* ---- التقرير الشهري في مصر: نفس حساب اليومية/السهر (egPayRows) بشكل صفوف التقرير الشهري ---- */
 function egMonthRows(m,rng){
+  var _egDcg=egDedCfg();
   var days=monthDays(m).filter(function(d){return !rng||(+d.slice(8)>=rng[0]&&+d.slice(8)<=rng[1])});
   var filt=null;try{filt=mFilt()}catch(e){filt=null}
   var wk=(S.cfg&&S.cfg.weekend)||[5];
@@ -3021,7 +3045,7 @@ function egMonthRows(m,rng){
     if(e.excl)return;
     if(filt&&!filt(e))return;
     var dr=+e.drate||0,nr=+e.nrate||0;
-    var nd=0,dayAmt=0,nh=0,namt=0,miss=0,oo=0,hsum=0,abs=0,dm=[],detail=[];
+    var nd=0,dayAmt=0,nh=0,namt=0,miss=0,oo=0,hsum=0,abs=0,dm=[],detail=[],dedMin=0;
     var _code=String(e.code);
     days.forEach(function(ds){
       var items=(IDX.by[ds]||{})[_code]||[],ins=[],outs=[];
@@ -3043,6 +3067,7 @@ function egMonthRows(m,rng){
         if(outs.length){
           if(ins.length){
             var h=(window.__egNm?window.__egNm(rec.in,rec.out):0)/60;if(h>0){nh+=h;namt+=h*nr}
+            dedMin+=egDedMin(ins,outs,EG_IN,EG_OUT,_egDcg.grace);
             var w=rec.out-rec.in;if(w<0)w+=1440;hsum+=w;rec.worked=w;rec.hours=w;cell.m=w;
           }else{oo++;rec.noIn=true}
         }else{miss++;rec.noOut=true}
@@ -3050,10 +3075,11 @@ function egMonthRows(m,rng){
       dm[+ds.slice(8)-1]=cell;
       detail.push(rec);
     });
+    var _dedAmt=Math.round(dedMin*(dr/Math.max(60,(EG_OUT-EG_IN)))*_egDcg.factor*100)/100;
     out.push({emp:e,ext:true,dm:dm,pm:hsum,miss:miss+oo,hrs:hsum,wh:hsum,worked:hsum,
       present:nd,absent:abs,mission:0,leave:0,sick:0,travel:0,lateN:0,lateM:0,ot:0,
-      detail:detail,rate:dr,pays:true,amt:dayAmt+namt,tot:hsum,
-      dayAmt:dayAmt,nh:nh,namt:namt,pj:pjOf(e)});
+      detail:detail,rate:dr,pays:true,amt:Math.round((dayAmt+namt-dedAmt)*100)/100,tot:hsum,
+      dayAmt:dayAmt,nh:nh,namt:namt,dedMin:dedMin,dedAmt:dedAmt,pj:pjOf(e)});
   });
   return out;
 }
@@ -3073,8 +3099,8 @@ function renderEgPay(){
   var rows=egPayRows(m,_pr);
   if(!rows.length){box.hidden=true;box.innerHTML='';return}
   box.hidden=false;
-  var T={n:rows.length,nd:0,dayAmt:0,nh:0,namt:0,miss:0,oo:0,tot:0,mins:0};
-  rows.forEach(function(r){T.nd+=r.nd;T.dayAmt+=r.dayAmt;T.nh+=r.nh;T.namt+=r.namt;T.miss+=r.miss;T.oo+=r.oo;T.tot+=r.tot;T.mins+=(r.mins||0)});
+  var T={n:rows.length,nd:0,dayAmt:0,nh:0,namt:0,miss:0,oo:0,tot:0,mins:0,dedAmt:0};
+  rows.forEach(function(r){T.nd+=r.nd;T.dayAmt+=r.dayAmt;T.nh+=r.nh;T.namt+=r.namt;T.miss+=r.miss;T.oo+=r.oo;T.tot+=r.tot;T.mins+=(r.mins||0);T.dedAmt+=(r.dedAmt||0)});
   var chip=function(l,v,w){return '<div style="background:#f3f6fb;border:1px solid #dbe3ef;border-radius:10px;padding:8px 12px;min-width:96px"><div style="font-size:11.5px;color:#5a6a85;margin-bottom:2px">'+l+'</div><div style="font-size:15px;font-weight:800;color:'+(w?'#b42318':'#0b2136')+'">'+v+'</div></div>'};
   var h='<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;margin-bottom:10px">'
     +'<h2 style="margin:0;font-size:17px">حساب اليومية والسهر — ICON Egypt</h2>'
@@ -3086,6 +3112,7 @@ function renderEgPay(){
     +chip('إجمالي اليوميات',money(T.dayAmt)+' ج')
     +chip('ساعات السهر',(Math.round(T.nh*100)/100).toFixed(2))
     +chip('إجمالي السهر',money(T.namt)+' ج')
+    +chip('خصومات التأخير والانصراف',money(T.dedAmt)+' ج')
     +chip('الإجمالي العام',money(T.tot)+' ج')
     +(function(){try{if(typeof COID!=='undefined'&&COID==='eg'){var _d=dhS();var _n=egMissCases(_d.from,_d.to);if(_n)return chip('البصمات الناقصة',_n+' حالة',1)}return (T.miss||T.oo?chip('أيام ناقصة بصمة',(T.miss+T.oo)+' يوم',1):'')}catch(e){return ''}})()
     +'</div>';
@@ -3108,16 +3135,17 @@ function renderEgPay(){
       +'<td>'+money(r.dayAmt)+'</td>'
       +'<td>'+((Math.round(r.nh*100)/100).toFixed(2))+'</td>'
       +'<td>'+money(r.namt)+'</td>'
+      +'<td style="color:#b42318">'+money(r.dedAmt||0)+'</td>'
       +'<td style="font-weight:800">'+money(r.tot)+'</td>'
       +'<td style="font-size:12px">'+note+'</td>'
       +'</tr>';
   }).join('');
-  h+='<div class="tablebox" style="overflow-x:auto;max-width:100%"><table style="width:100%;min-width:880px"><thead><tr>'
+  h+='<div class="tablebox" style="overflow-x:auto;max-width:100%"><table style="width:100%;min-width:940px"><thead><tr>'
     +'<th>م</th><th>العامل</th><th>الكود</th><th>الشركة</th><th>القسم</th>'
     +'<th>اليومية</th><th>سهر/ساعة</th><th>أيام</th><th>ساعات</th><th>اليوميات</th>'
-    +'<th>ساعات السهر</th><th>قيمة السهر</th><th>الإجمالي</th><th>تنبيه</th>'
+    +'<th>ساعات السهر</th><th>قيمة السهر</th><th>خصم تأخير/انصراف</th><th>الإجمالي</th><th>تنبيه</th>'
     +'</tr></thead><tbody>'+body
-    +'<tr style="background:#f4efe2;font-weight:800"><td colspan="7">الإجمالي</td><td>'+T.nd+'</td><td>'+((Math.round(T.mins/60*100)/100).toFixed(2))+'</td><td>'+money(T.dayAmt)+'</td><td>'+(Math.round(T.nh*100)/100).toFixed(2)+'</td><td>'+money(T.namt)+'</td><td>'+money(T.tot)+'</td><td></td></tr>'
+    +'<tr style="background:#f4efe2;font-weight:800"><td colspan="7">الإجمالي</td><td>'+T.nd+'</td><td>'+((Math.round(T.mins/60*100)/100).toFixed(2))+'</td><td>'+money(T.dayAmt)+'</td><td>'+(Math.round(T.nh*100)/100).toFixed(2)+'</td><td>'+money(T.namt)+'</td><td style="color:#b42318">'+money(T.dedAmt)+'</td><td>'+money(T.tot)+'</td><td></td></tr>'
     +'</tbody></table></div>';
   h+='<p class="muted" style="font-size:12.5px">يوم فيه بصمة دخول = اليومية كاملة (بدون خصم تأخير). السهر = الساعات الكاملة بعد 16:30 (الكسر بيتلغي) × سعر ساعة السهر، والخروج 16:30 أو أقل = صفر سهر. دخول بدون خروج = يومية بدون سهر + «محتاج مراجعة». خروج بدون دخول = لا يُحسب ويبقى للمراجعة.</p>';
   box.innerHTML=h;
@@ -5653,9 +5681,10 @@ function egWorkerRows(sup,f,t){
     var lateMin=0,earlyMin=0;
     Object.keys(o._ins||{}).forEach(function(ds){
       var ins=o._ins[ds];
-      if(s0!=null&&ins!=null&&ins>s0+grace)lateMin+=(ins-s0-grace);
+      var inm=(o._inm||{})[ds];
+      if(s0!=null&&inm!=null&&inm<900&&inm>s0+grace)lateMin+=(inm-s0-grace);
       var out=(o._outs||{})[ds];
-      if(s1!=null&&out!=null&&out<s1)earlyMin+=(s1-out);
+      if(s1!=null&&out!=null&&out>600&&out>=inm&&out<s1)earlyMin+=(s1-out);
     });
     var shiftMin=(s0!=null&&s1!=null&&s1>s0)?(s1-s0):480;
     var dedMin=lateMin+earlyMin;

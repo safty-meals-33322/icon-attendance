@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2539invlog2";
+ var VER="p2540invsup";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -1073,7 +1073,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
         <div class="field"><label for="iProj">المشروع (لربط الفاتورة بتكلفة المشروع)</label><select id="iProj"></select><div id="iProjNote" style="font-size:12.5px;margin-top:4px;font-weight:700"></div></div>
         <div class="field" id="iMealsF"><label for="iMeals">بند الوجبات</label><select id="iMeals"><option value="">بدون</option><option value="add">إضافة للفاتورة</option><option value="ded">خصم من الفاتورة</option></select></div>
         <div class="field" style="grid-column:1/-1"><label>الخصومات (اختياري): عدد العمال × الأيام × 8 ساعات × سعر ساعة المهنة</label><div id="iDedBox"></div><button class="btn sm" id="iDedAdd" type="button">+ إضافة خصم</button></div>
-        <div class="field"><label for="iName">اسم المقاول (يظهر في الفاتورة)</label><select id="iName"><option value="قمة الوفاق" selected>قمة الوفاق</option><option value="Trust Bright">Trust Bright</option></select></div>
+        <div class="field"><label for="iName">اسم المقاول (يظهر في الفاتورة)</label><select id="iName"><option value="">بدون مقاول</option></select></div>
         <div class="field"><label for="iFrom">من تاريخ</label><input type="date" id="iFrom"></div>
         <div class="field"><label for="iTo">إلى تاريخ</label><input type="date" id="iTo"></div>
         <div class="field"><label for="iVat">نسبة الضريبة %</label><input type="number" id="iVat" min="0" max="100" step="0.5" value="15"></div>
@@ -5988,6 +5988,7 @@ function renderInv(){
   const tg=S.emps.filter(e=>e.sup),nx=tg.filter(e=>e.kind!=='ext'),sups=Array.from(new Set(tg.map(e=>String(e.sup).trim()).filter(Boolean))).sort(),cur=sel.value;
   $('#iHint').textContent=!tg.length?'لا يوجد أي عامل مسجل له شركة توريد. سجّلها من «مركز التحكم ← الموظفين» ← تعديل.':tg.length+' عامل مسجل لهم شركة توريد'+(nx.length?' — منهم '+nx.length+' نوعهم «موظف» وليس «عمالة خارجية» فلن يدخلوا في الفاتورة. غيّر النوع من «مركز التحكم ← الموظفين» ← تعديل.':'.');
   sel.innerHTML='<option value="">كل العمالة الخارجية</option>'+sups.map(x=>'<option>'+esc(x)+'</option>').join('');
+  try{const _nm=document.getElementById('iName');if(_nm){const _cur=String(_nm.value||'');const _keep=(_cur&&sups.indexOf(_cur)<0)?_cur:'';_nm.innerHTML='<option value="">بدون مقاول</option>'+sups.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+(_keep?'<option value="'+esc(_keep)+'">'+esc(_keep)+' (محفوظ)</option>':'');if(_cur&&(sups.indexOf(_cur)>=0||_keep))_nm.value=_cur;else if(sups.length)_nm.value=sups[0];}}catch(_e){}
   if(sups.indexOf(cur)>=0)sel.value=cur;
   const box=$('#iPrev');
   const d=invData();try{dedDraw()}catch(e){}
@@ -6003,7 +6004,7 @@ function renderInv(){
   box.innerHTML=d.lines.length?invHtml(d):'<div class="empty" style="color:#333">'+esc(invWhy(d))+'</div>';
   try{invApplyLock()}catch(e){}
 }
-$('#iSup').addEventListener('change',()=>{const _n=$('#iName'),_v=$('#iSup').value;if(_n&&(_v==='قمة الوفاق'||_v==='Trust Bright'))_n.value=_v;renderInv()});
+$('#iSup').addEventListener('change',()=>{const _n=$('#iName'),_v=$('#iSup').value;if(_n&&_v&&Array.prototype.some.call(_n.options,o=>o.value===_v))_n.value=_v;renderInv()});
 ['#iFrom','#iTo','#iVat','#iName','#iMeals'].forEach(q=>['change','input'].forEach(ev=>$(q).addEventListener(ev,renderInv)));
 function invPdf(wa){
   const d=invData();if(!d.lines.length){toast(invWhy(d));return}
@@ -6331,6 +6332,7 @@ function renderInvLog(){
   const _li=$('#lIss');if(_li){const cur=_li.value;const names=Array.from(new Set(all.map(x=>String(x.iss||'').trim()).filter(Boolean))).sort();const h='<option value="">الكل</option>'+names.map(n=>'<option>'+esc(n)+'</option>').join('');if(_li.dataset.k!==h){_li.innerHTML=h;_li.dataset.k=h;_li.value=names.indexOf(cur)>=0?cur:''}}
   const _iss=($('#lIss')||{}).value||'',_sup=($('#lSup')||{}).value||'',_st=($('#lSt')||{}).value||'',_f=($('#lFrom')||{}).value||'',_e=($('#lTo')||{}).value||'';
   const list=all.filter(x=>{
+    try{if(typeof COID!=='undefined'&&COID==='eg'&&x&&x.type==='meals')return false}catch(_e){}
     if(t&&x.type!==t)return false;
     if(_iss&&String(x.iss||'')!==_iss)return false;
     if(_sup&&String(x.name||'').trim()!==_sup)return false;
@@ -14643,6 +14645,7 @@ html body #saInstBtn.saInst.inHdr svg{width:17px!important;height:17px!important
   function run(){
     if(!isEg())return;
     document.querySelectorAll('[data-go="meal"],[data-tab="meal"]').forEach(hideEl);
+    hideEl(document.getElementById('iMealsF'));
     try{if(window.S&&S.tab==='meal'){setTab('inv')}}catch(e){}
     ['p-inv','p-exec','p-daily'].forEach(function(id){
       var p=document.getElementById(id);if(!p)return;

@@ -3113,7 +3113,7 @@ function renderEgPay(){
   box.innerHTML=h;
   try{egReviewRender()}catch(e){}
 }
-window.__egPayRows=egPayRows;window.__egSupCfg=egSupCfg;window.__egSupSet=function(n,o){if(!n)return null;var m=egSupStore();m[n]={cit:!!(o&&o.cit),si:Math.max(0,+(o&&o.si)||0),siMode:'add',iss:(o&&o.iss)==='ايكون بانلز'?'ايكون بانلز':'ايكون للمشروعات'};try{if(typeof S!=='undefined'&&S.cfg&&typeof needDb==='function'&&needDb())safe(function(){return DB.doc('settings/main').set(Object.assign({},S.cfg,{egSup:m}))})}catch(e){}try{renderInv()}catch(e){}return m[n]};
+window.__egPayRows=egPayRows;try{window.__egPayRender=renderEgPay;window.__egRender=renderMonthly}catch(e){}window.__egSupCfg=egSupCfg;window.__egSupSet=function(n,o){if(!n)return null;var m=egSupStore();m[n]={cit:!!(o&&o.cit),si:Math.max(0,+(o&&o.si)||0),siMode:'add',iss:(o&&o.iss)==='ايكون بانلز'?'ايكون بانلز':'ايكون للمشروعات'};try{if(typeof S!=='undefined'&&S.cfg&&typeof needDb==='function'&&needDb())safe(function(){return DB.doc('settings/main').set(Object.assign({},S.cfg,{egSup:m}))})}catch(e){}try{renderInv()}catch(e){}return m[n]};
 
 
 /* ---------- DASHBOARD (مصر: يومية + سهر · السعودية: ساعات) ---------- */
@@ -14754,13 +14754,13 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     if(f)f.value=rng[0]; if(t)t.value=rng[1];
     var lb=$('#mPerLbl'); if(lb){var m=($('#mMonth')||{}).value||monthNow();lb.textContent=(window.__egPerRng?('من يوم '+rng[0]+' إلى يوم '+rng[1]):'')}
     if(f){try{f.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}}
-    try{if(typeof renderMonthly==='function')renderMonthly();else if(window.renderMonthly)window.renderMonthly()}catch(e){}
+    try{if(window.__egRender)window.__egRender()}catch(e){}
   }
   function rngFor(m,val){return window.__egPerRng?window.__egPerRng(m,val):[1,val==='h1'?15:31]}
   document.addEventListener('change',function(e){
     var t=e.target;if(!t||!t.id)return;
-    if(t.id==='egPer'){try{if(typeof renderEgPay==='function')renderEgPay();else if(window.renderEgPay)window.renderEgPay()}catch(x){};var m=($('#egMonth')||{}).value||monthNow();var lb=$('#egPerLbl');if(lb)lb.textContent=(function(){var r=rngFor(m,t.value);var n=r[1]-r[0]+1;return 'من يوم '+r[0]+' إلى يوم '+r[1]+' · '+n+' يوم'})();return}
-    if(t.id==='egMonth'){try{if(typeof renderEgPay==='function')renderEgPay();else if(window.renderEgPay)window.renderEgPay()}catch(x){};return}
+    if(t.id==='egPer'){try{if(window.__egPayRender)window.__egPayRender()}catch(x){};var m=($('#egMonth')||{}).value||monthNow();var lb=$('#egPerLbl');if(lb)lb.textContent=(function(){var r=rngFor(m,t.value);var n=r[1]-r[0]+1;return 'من يوم '+r[0]+' إلى يوم '+r[1]+' · '+n+' يوم'})();return}
+    if(t.id==='egMonth'){try{if(window.__egPayRender)window.__egPayRender()}catch(x){};return}
     if(t.id==='mPer'){var m2=($('#mMonth')||{}).value||monthNow();setPer(t,rngFor(m2,t.value));return}
     if(t.id==='mMonth'){var p=$('#mPer');if(p&&(p.value==='h1'||p.value==='h2')){setPer(p,rngFor(t.value,p.value))}return}
   },true);

@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2537jobs";
+ var VER="p2537jobs2";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -2981,7 +2981,7 @@ function egInvLines(sup,f,t){
       var ins=[],outs=[],code=String(e.code);
       for(var i=0;i<items.length;i++){var p=String(items[i]).split('@');if(p[0]!==code)continue;var tt=egMin(p[1]);if(tt==null)continue;if(p[2]==='O')outs.push(tt);else if(p[2]==='I')ins.push(tt);}
       if(!ins.length)return;
-      var dr=+e.drate||0,nr=+e.nrate||0,job=e@@JOBFALLBACK@@;
+      var dr=+e.drate||0,nr=+e.nrate||0,job=(window.jobEn||function(x){return x})(e.job||'غير محدد');
       var key=job+'|'+dr,o=g[key]=g[key]||{job:job,rate:dr,days:0,dayAmt:0,nh:0,namt:0,nrate:nr};
       o.days++;o.dayAmt+=dr;
       if(outs.length){var oo=Math.max.apply(null,outs);var h=Math.floor((oo-EG_NIGHT)/60);if(h>0){o.nh+=h;o.namt+=h*nr}}
@@ -5393,7 +5393,7 @@ function invData(){
     const emps=activeEmps().filter(e=>e.kind==='ext'&&!(window.__supSelf&&window.__supSelf(e.code))&&(!sup||String(e.sup||'').trim()===sup)&&egIssOk(e)),d=parseYmd(f),end=parseYmd(t);let n=0;dbg.n=emps.length;
     while(d<=end&&n<93){
       const ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-      emps.forEach(e=>{const r=dayStatus(e,ds);if(r.key==='present'){dbg.p++;if(!(r.wh>0))dbg.s++}if(r.ext&&r.wh>0){const wk=e.id||e.code,ww=w[wk]=w[wk]||{e:e,m:0,d:0};ww.m+=r.wh;ww.d++;const pj=pjAt(e,ds);const pm=pmix[pj]=pmix[pj]||{pj:pj,m:0,d:0};pm.m+=r.wh;pm.d++;const job=e@@JOBFALLBACK@@,rt=rateOf(e),k=job+'|'+rt,o=g[k]=g[k]||{job:job,rate:rt,m:0};o.m+=r.wh}});
+      emps.forEach(e=>{const r=dayStatus(e,ds);if(r.key==='present'){dbg.p++;if(!(r.wh>0))dbg.s++}if(r.ext&&r.wh>0){const wk=e.id||e.code,ww=w[wk]=w[wk]||{e:e,m:0,d:0};ww.m+=r.wh;ww.d++;const pj=pjAt(e,ds);const pm=pmix[pj]=pmix[pj]||{pj:pj,m:0,d:0};pm.m+=r.wh;pm.d++;const job=(window.jobEn||function(x){return x})(e.job||'غير محدد'),rt=rateOf(e),k=job+'|'+rt,o=g[k]=g[k]||{job:job,rate:rt,m:0};o.m+=r.wh}});
       d.setDate(d.getDate()+1);n++;
     }
   }

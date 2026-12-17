@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2540invsup";
+ var VER="p2541egper";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -1239,6 +1239,8 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div class="card" style="margin-bottom:10px">
       <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
         <div class="field"><label for="egMonth">الشهر</label><input type="month" id="egMonth"></div>
+        <div class="field"><label for="egPer">الفترة</label><select id="egPer"><option value="all">الشهر كله</option><option value="h1">النص الأول (1–15)</option><option value="h2">النص التاني (16–آخر الشهر)</option></select></div>
+        <span class="muted" id="egPerLbl" style="font-size:12px"></span>
         <button class="btn primary" id="egXls" type="button">تصدير Excel</button>
         <span class="muted" style="font-size:12px" id="egShiftLbl1"></span>
       </div>
@@ -1250,6 +1252,8 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div class="card dbar">
       <div class="dfilt mf">
         <div class="field"><label for="mMonth">الشهر</label><input type="month" id="mMonth"></div>
+        <div class="field"><label for="mPer">الفترة</label><select id="mPer"><option value="all">الشهر كله</option><option value="h1">النص الأول (1–15)</option><option value="h2">النص التاني (16–آخر الشهر)</option></select></div>
+        <span class="muted" id="mPerLbl" style="font-size:12px"></span>
         <div class="field"><label for="mFrom">من يوم</label><input type="number" id="mFrom" min="1" max="31" placeholder="1"></div>
         <div class="field"><label for="mTo">إلى يوم</label><input type="number" id="mTo" min="1" max="31" placeholder="31"></div>
         <div class="field"><label for="mShift">الوردية</label><select id="mShift"><option value="">الكل</option><option value="1">الأولى</option><option value="2">الثانية</option></select></div>
@@ -2941,12 +2945,17 @@ function egIdxByDay(days){
   return {by:by,n:n};
 }
 function egMin(t){var p=String(t||'').split(':');if(p.length<2)return null;var h=+p[0],m=+p[1];if(isNaN(h)||isNaN(m))return null;return h*60+m}
+/* ---- فترة المرتب: النص الأول 1–15 والنص التاني 16–آخر الشهر ---- */
+function egLastDay(m){var y=+String(m||'').slice(0,4),mo=+String(m||'').slice(5,7);if(!y||!mo)return 31;return new Date(y,mo,0).getDate()}
+function egPerRng(m,val){var last=egLastDay(m);if(val==='h1')return [1,Math.min(15,last)];if(val==='h2')return [16,last];return [1,last]}
+function egPerLabel(m,val){var r=egPerRng(m,val),n=Math.max(0,r[1]-r[0]+1);return 'من '+egDmy(String(m)+'-'+pad(r[0]))+' إلى '+egDmy(String(m)+'-'+pad(r[1]))+' · '+n+' يوم'}
+window.__egLastDay=egLastDay;window.__egPerRng=egPerRng;
 function egPayRows(m,rng){
   var days=monthDays(m).filter(function(d){return !rng||(+d.slice(8)>=rng[0]&&+d.slice(8)<=rng[1])}), out=[];
   var IDX=egIdxByDay(days);
   activeEmps().forEach(function(e){
     if(e.excl)return;
-    var dr=+e.drate||0, nr=+e.nrate||0, nd=0, dayAmt=0, nh=0, namt=0, miss=0, oo=0, first=null, last=null;
+    var dr=+e.drate||0, nr=+e.nrate||0, nd=0, dayAmt=0, nh=0, namt=0, miss=0, oo=0, first=null, last=null, mins=0;
     var _code=String(e.code);
     days.forEach(function(ds){
       var it=(IDX.by[ds]||{})[_code]||[], ins=[], outs=[];
@@ -2959,11 +2968,12 @@ function egPayRows(m,rng){
       if(ins.length){nd++;dayAmt+=dr;var f=Math.min.apply(null,ins);if(first==null||f<first)first=f;}
       if(outs.length){
         var o=Math.max.apply(null,outs);if(last==null||o>last)last=o;
-        if(ins.length){var h=Math.floor((o-EG_NIGHT)/60);if(h>0){nh+=h;namt+=h*nr;}}
+        if(ins.length){var h=Math.floor((o-EG_NIGHT)/60);if(h>0){nh+=h;namt+=h*nr;}
+          var _w=o-Math.min.apply(null,ins);if(_w<0)_w+=1440;if(_w>0)mins+=_w;}
         else oo++;
       } else if(ins.length) miss++;
     });
-    out.push({e:e,dr:dr,nr:nr,nd:nd,dayAmt:dayAmt,nh:nh,namt:namt,miss:miss,oo:oo,tot:dayAmt+namt});
+    out.push({e:e,dr:dr,nr:nr,nd:nd,dayAmt:dayAmt,nh:nh,namt:namt,miss:miss,oo:oo,tot:dayAmt+namt,mins:mins});
   });
   out.sort(function(a,b){var x=String(a.e.code||''),y=String(b.e.code||'');return x.localeCompare(y,'en',{numeric:true})||String(a.e.name).localeCompare(String(b.e.name),'ar')});
   return out;
@@ -3047,18 +3057,22 @@ function renderEgPay(){
   var box=document.getElementById('egPay'); if(!box)return;
   var mm=document.getElementById('egMonth'); if(mm&&!mm.value){var d0=new Date();mm.value=d0.getFullYear()+'-'+pad(d0.getMonth()+1)}
   var m=(mm&&mm.value)||(document.getElementById('mMonth')||{}).value; if(!m)return;
-  var rows=egPayRows(m);
+  var _ps=document.getElementById('egPer'), _pv=_ps?_ps.value:'all';
+  var _pr=(_pv==='h1'||_pv==='h2')?egPerRng(m,_pv):null;
+  var _pl=document.getElementById('egPerLbl'); if(_pl)_pl.textContent=egPerLabel(m,_pv);
+  var rows=egPayRows(m,_pr);
   if(!rows.length){box.hidden=true;box.innerHTML='';return}
   box.hidden=false;
-  var T={n:rows.length,nd:0,dayAmt:0,nh:0,namt:0,miss:0,oo:0,tot:0};
-  rows.forEach(function(r){T.nd+=r.nd;T.dayAmt+=r.dayAmt;T.nh+=r.nh;T.namt+=r.namt;T.miss+=r.miss;T.oo+=r.oo;T.tot+=r.tot});
+  var T={n:rows.length,nd:0,dayAmt:0,nh:0,namt:0,miss:0,oo:0,tot:0,mins:0};
+  rows.forEach(function(r){T.nd+=r.nd;T.dayAmt+=r.dayAmt;T.nh+=r.nh;T.namt+=r.namt;T.miss+=r.miss;T.oo+=r.oo;T.tot+=r.tot;T.mins+=(r.mins||0)});
   var chip=function(l,v,w){return '<div style="background:#f3f6fb;border:1px solid #dbe3ef;border-radius:10px;padding:8px 12px;min-width:96px"><div style="font-size:11.5px;color:#5a6a85;margin-bottom:2px">'+l+'</div><div style="font-size:15px;font-weight:800;color:'+(w?'#b42318':'#0b2136')+'">'+v+'</div></div>'};
   var h='<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;margin-bottom:10px">'
     +'<h2 style="margin:0;font-size:17px">حساب اليومية والسهر — ICON Egypt</h2>'
-    +'<span class="muted" style="font-size:12.5px">'+egShiftLine()+' · '+esc(m)+'</span></div>';
+    +'<span class="muted" style="font-size:12.5px">'+egShiftLine()+' · '+esc(m)+' · '+esc(egPerLabel(m,_pv))+'</span></div>';
   h+='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">'
     +chip('عدد العمال',T.n)
     +chip('أيام الحضور',T.nd)
+    +chip('إجمالي الساعات',(Math.round(T.mins/60*100)/100).toFixed(2))
     +chip('إجمالي اليوميات',money(T.dayAmt)+' ج')
     +chip('ساعات السهر',(Math.round(T.nh*100)/100).toFixed(2))
     +chip('إجمالي السهر',money(T.namt)+' ج')
@@ -3080,6 +3094,7 @@ function renderEgPay(){
       +'<td>'+money(r.dr)+'</td>'
       +'<td>'+money(r.nr)+'</td>'
       +'<td>'+r.nd+'</td>'
+      +'<td>'+((Math.round((r.mins||0)/60*100)/100).toFixed(2))+'</td>'
       +'<td>'+money(r.dayAmt)+'</td>'
       +'<td>'+((Math.round(r.nh*100)/100).toFixed(2))+'</td>'
       +'<td>'+money(r.namt)+'</td>'
@@ -3087,12 +3102,12 @@ function renderEgPay(){
       +'<td style="font-size:12px">'+note+'</td>'
       +'</tr>';
   }).join('');
-  h+='<div class="tablebox" style="overflow-x:auto;max-width:100%"><table style="width:100%;min-width:820px"><thead><tr>'
+  h+='<div class="tablebox" style="overflow-x:auto;max-width:100%"><table style="width:100%;min-width:880px"><thead><tr>'
     +'<th>م</th><th>العامل</th><th>الكود</th><th>الشركة</th><th>القسم</th>'
-    +'<th>اليومية</th><th>سهر/ساعة</th><th>أيام</th><th>اليوميات</th>'
+    +'<th>اليومية</th><th>سهر/ساعة</th><th>أيام</th><th>ساعات</th><th>اليوميات</th>'
     +'<th>ساعات السهر</th><th>قيمة السهر</th><th>الإجمالي</th><th>تنبيه</th>'
     +'</tr></thead><tbody>'+body
-    +'<tr style="background:#f4efe2;font-weight:800"><td colspan="7">الإجمالي</td><td>'+T.nd+'</td><td>'+money(T.dayAmt)+'</td><td>'+(Math.round(T.nh*100)/100).toFixed(2)+'</td><td>'+money(T.namt)+'</td><td>'+money(T.tot)+'</td><td></td></tr>'
+    +'<tr style="background:#f4efe2;font-weight:800"><td colspan="7">الإجمالي</td><td>'+T.nd+'</td><td>'+((Math.round(T.mins/60*100)/100).toFixed(2))+'</td><td>'+money(T.dayAmt)+'</td><td>'+(Math.round(T.nh*100)/100).toFixed(2)+'</td><td>'+money(T.namt)+'</td><td>'+money(T.tot)+'</td><td></td></tr>'
     +'</tbody></table></div>';
   h+='<p class="muted" style="font-size:12.5px">يوم فيه بصمة دخول = اليومية كاملة (بدون خصم تأخير). السهر = الساعات الكاملة بعد 16:30 (الكسر بيتلغي) × سعر ساعة السهر، والخروج 16:30 أو أقل = صفر سهر. دخول بدون خروج = يومية بدون سهر + «محتاج مراجعة». خروج بدون دخول = لا يُحسب ويبقى للمراجعة.</p>';
   box.innerHTML=h;
@@ -14728,6 +14743,29 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
 #invLogTbl .stamp{max-width:118px;font-size:10px}
 
 </style>
+
+<script id="egPerJs">
+/* فترة المرتب في مصر: النص الأول 1–15 / النص التاني 16–آخر الشهر / الشهر كله */
+(function(){
+  function $(s){return document.querySelector(s)}
+  function monthNow(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+  function setPer(sel,rng){
+    var f=$('#mFrom'),t=$('#mTo');
+    if(f)f.value=rng[0]; if(t)t.value=rng[1];
+    var lb=$('#mPerLbl'); if(lb){var m=($('#mMonth')||{}).value||monthNow();lb.textContent=(window.__egPerRng?('من يوم '+rng[0]+' إلى يوم '+rng[1]):'')}
+    if(f){try{f.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}}
+    try{if(typeof renderMonthly==='function')renderMonthly();else if(window.renderMonthly)window.renderMonthly()}catch(e){}
+  }
+  function rngFor(m,val){return window.__egPerRng?window.__egPerRng(m,val):[1,val==='h1'?15:31]}
+  document.addEventListener('change',function(e){
+    var t=e.target;if(!t||!t.id)return;
+    if(t.id==='egPer'){try{if(typeof renderEgPay==='function')renderEgPay();else if(window.renderEgPay)window.renderEgPay()}catch(x){};var m=($('#egMonth')||{}).value||monthNow();var lb=$('#egPerLbl');if(lb)lb.textContent=(function(){var r=rngFor(m,t.value);var n=r[1]-r[0]+1;return 'من يوم '+r[0]+' إلى يوم '+r[1]+' · '+n+' يوم'})();return}
+    if(t.id==='egMonth'){try{if(typeof renderEgPay==='function')renderEgPay();else if(window.renderEgPay)window.renderEgPay()}catch(x){};return}
+    if(t.id==='mPer'){var m2=($('#mMonth')||{}).value||monthNow();setPer(t,rngFor(m2,t.value));return}
+    if(t.id==='mMonth'){var p=$('#mPer');if(p&&(p.value==='h1'||p.value==='h2')){setPer(p,rngFor(t.value,p.value))}return}
+  },true);
+})();
+</script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){

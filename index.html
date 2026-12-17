@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2533pjfix2";
+ var VER="p2534bulktime";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -15690,7 +15690,9 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     el.innerHTML='<div class="saHd"><b>تسجيل حضور موقع</b><span class="sp"></span><button type="button" class="x" data-close="1">إغلاق</button></div>'
       +'<div class="saBar"><label style="font-size:13px;font-weight:700">اليوم</label><input type="date" id="saDate" max="'+today()+'" value="'+E.date+'">'
       +'<button type="button" class="bt" data-all="1">الكل حضور</button><button type="button" class="bt" data-all="0">الكل غياب</button>'
-      +'<button type="button" class="bt" data-stampall="in">حضور للكل الآن</button><button type="button" class="bt" data-stampall="out">انصراف للكل الآن</button></div>'
+      +'<button type="button" class="bt" data-stampall="in">حضور للكل الآن</button><button type="button" class="bt" data-stampall="out">انصراف للكل الآن</button>'
+      +'<input type="time" id="saTAll" value="06:00" title="الوقت اللي هيتسجل للكل" style="border:1px solid #cfdae5;border-radius:9px;padding:6px 8px;font-size:13px;font-weight:700;color:#12293f">'
+      +'<button type="button" class="bt" data-stampall-at="in">حضور للكل بالساعة دي</button><button type="button" class="bt" data-stampall-at="out">انصراف للكل بالساعة دي</button></div>'
       +'<div class="saSum">الموقع: <b>'+esc(site||'—')+'</b> · العمال: <b>'+list.length+'</b> · حضور: <b>'+sum.p+'</b> · <span style="color:#b31e2b">غياب: <b style="color:#b31e2b">'+sum.a+'</b></span> · مفتوح: <b>'+sum.open+'</b> · ساعات: <b>'+(Math.round(sum.h*10)/10)+'</b></div>'
       +'<div class="saSec">عمال الموقع ('+list.length+')</div><div class="saLst">'+(list.length?list.map(function(e){return rowHtml(e,0)}).join(''):'<div class="saEmpty">لا يوجد عمال مسجلون على هذا الموقع.</div>')+'</div>'
       +(nop.length?('<div class="saSec">بدون مشروع ('+nop.length+') <small>— لو اشتغلوا في موقعك سجّلهم، والاعتماد بيحدد الموقع</small></div><div class="saLst" style="padding-top:0">'+nop.map(function(e){return rowHtml(e,1)}).join('')+'</div>'):'')
@@ -15719,6 +15721,17 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       var p=b.getAttribute('data-all')==='1';
       list.forEach(function(e){var r=rowOf(e.code);r.p=p?1:0;if(!p){r.tin='';r.tout=''}});
       renderEntry(c)}});
+    $$('[data-stampall-at]',el).forEach(function(b){b.onclick=function(){
+      var dir=b.getAttribute('data-stampall-at'),ti=$('#saTAll',el);
+      var val=ti&&ti.value?String(ti.value).slice(0,5):'';
+      if(!/^\d{1,2}:\d{2}$/.test(val)){alert('اكتب الوقت بصيغة الساعة:الدقيقة، مثال 06:00');return}
+      var parts=val.split(':'),hh=('0'+parts[0]).slice(-2),mm=('0'+parts[1]).slice(-2);val=hh+':'+mm;
+      var already=list.filter(function(e){var r=rowOf(e.code);return r.p&&(dir==='in'?r.tin:r.tout)});
+      if(already.length&&!confirm('فيه '+already.length+' عامل ليهم وقت '+(dir==='in'?'حضور':'انصراف')+' مسجل بالفعل. أستبدله كله بـ '+val+'؟'))return;
+      list.forEach(function(e){var r=rowOf(e.code);if(!r.p)return;if(dir==='in')r.tin=val;else r.tout=val});
+      renderEntry(c);
+      var t2=$('#saTAll',el);if(t2)t2.value=val;
+    }});
     $$('[data-stampall]',el).forEach(function(b){b.onclick=function(){
       var dir=b.getAttribute('data-stampall'),t=nowHM();
       list.forEach(function(e){var r=rowOf(e.code);if(!r.p)return;if(dir==='in'){if(!r.tin)r.tin=t}else{if(!r.tout)r.tout=t}});

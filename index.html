@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2548eghome";
+ var VER="p2549eghome";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -6833,6 +6833,21 @@ function renderCtl(){
   $('#ctlDate').textContent=ref===TODAY?'اليوم · '+dmy(ref):'آخر يوم بصمات · '+dmy(ref);
   $('#ctlNote').textContent=(ref===TODAY?'':'لا توجد بصمات لليوم الحالي، فالأرقام لآخر يوم فيه بيانات.');
 }
+
+/* hh home hierarchy bridge (exposes app internals to the home screen block) */
+try{
+ window.__hhAPI={
+  S:function(){return S},
+  TODAY:function(){return TODAY},
+  activeEmps:function(){return activeEmps()},
+  brMatch:brMatch,dayStatus:dayStatus,ctlRef:ctlRef,dmy:dmy,exclOn:exclOn,
+  setTab:function(t){return setTab(t)},
+  renderAll:function(){return renderAll()},
+  toast:function(m){return toast(m)}
+ };
+ var __hhRC=renderCtl;renderCtl=function(){var r=__hhRC.apply(this,arguments);try{if(window.__hhPaint)window.__hhPaint()}catch(e){}return r};
+ var __hhST=setTab;setTab=function(t){var r=__hhST.apply(this,arguments);try{if(t==='center'&&window.__hhPaint)window.__hhPaint()}catch(e){}return r};
+}catch(e){console.error('hhbridge',e)}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b&&b.dataset.tab==='center')renderCtl()});
 
 /* ---------- control center (merged tab) ---------- */
@@ -14912,26 +14927,26 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
 (function(){
   if(window.__hhHomeInit)return;window.__hhHomeInit=1;
   function el(id){return document.getElementById(id)}
-  function fn(n){
-    try{
-      if(n==='setTab')return (typeof setTab==='function')?setTab:(window.setTab||null);
-      if(n==='ctlRef')return (typeof ctlRef==='function')?ctlRef:null;
-      if(n==='activeEmps')return (typeof activeEmps==='function')?activeEmps:null;
-      if(n==='brMatch')return (typeof brMatch==='function')?brMatch:null;
-      if(n==='dayStatus')return (typeof dayStatus==='function')?dayStatus:null;
-      if(n==='renderAll')return (typeof renderAll==='function')?renderAll:(window.renderAll||null);
-      if(n==='toast')return (typeof toast==='function')?toast:(window.toast||null);
-      if(n==='__saOpenTab')return window.__saOpenTab||null;
-    }catch(e){}
-    return null;
+  function API(){return window.__hhAPI||null}
+  function call(n){
+    var a=API();if(!a||typeof a[n]!=='function')return null;
+    try{return a[n]()}catch(e){return null}
   }
-  function Sx(){try{if(typeof S!=='undefined'&&S)return S}catch(e){}return window.__S||null}
-  function Tx(){try{if(typeof TODAY!=='undefined'&&TODAY)return TODAY}catch(e){}return ''}
-  function dmyx(d){try{if(typeof dmy!=='undefined'&&dmy)return dmy(d)}catch(e){}return d?String(d).split('-').reverse().join('/'):''}
+  function Sx(){var a=API();if(a&&a.S){try{var s=a.S();if(s)return s}catch(e){}}return window.__S||null}
+  function Tx(){var t=call('TODAY');if(t)return t;try{return new Date().toLocaleDateString('en-CA')}catch(e){return ''}}
+  function dmyx(d){
+    if(!d)return '';
+    var v=call('dmy');
+    if(typeof v==='string'&&v&&d===Tx())return v;
+    if(typeof v==='function'){try{return v(d)}catch(e){}}
+    var a=String(d).split('-');
+    return a.length===3?a.reverse().join('/'):String(d);
+  }
+  function dm(d){var a=API();if(a&&typeof a.dmy==='function'){try{return a.dmy(d)}catch(e){}}return String(d||'').split('-').reverse().join('/')}
   function role_(){try{return (window.IK&&IK.role)?(IK.role()||''):''}catch(e){return ''}}
-  function co_(){try{if(typeof coId==='function')return coId()}catch(e){}try{return localStorage.getItem('icon_co')||'sa'}catch(e){return 'sa'}}
+  function co_(){try{var v=localStorage.getItem('icon_co');if(v)return v}catch(e){}return 'sa'}
   function canSite(){return role_()==='admin'&&co_()!=='eg'}
-  function setTab_(t){var f=fn('setTab');if(f){f(t);return true}return false}
+  function setTab_(t){var a=API();if(a&&typeof a.setTab==='function'){try{a.setTab(t);return true}catch(e){}}return false}
   function ampm(t){
     if(!t)return '';
     var p=String(t).split(':');if(p.length<2)return t;
@@ -14951,13 +14966,17 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
   }
   function paint(){
     var box=el('hhHome');if(!box)return;
+    var a=API();
+    if(!a){var n0=el('hhNote');if(n0)n0.textContent='جاري تجهيز الشاشة…';return}
     var S=Sx(),T=Tx(),ref=T;
-    var cr=fn('ctlRef');if(cr){try{ref=cr()||T}catch(e){}}
-    if(!S||!S.emps){el('hhNote').textContent='جاري تحميل البيانات…';return}
-    var act=fn('activeEmps'),bm=fn('brMatch'),ds=fn('dayStatus');
-    var hasExt=S.emps.some(function(e){return e.kind==='ext'});
-    var pop=(act?act():S.emps.filter(function(e){return e.active!==false})).filter(function(e){return (!hasExt||e.kind==='ext')&&(!bm||bm(e))});
-    var all=ds?pop.map(function(e){try{return ds(e,ref)}catch(x){return {key:'noatt'}}}):[];
+    var cr=call('ctlRef');if(cr)ref=cr;
+    if(!S||!S.emps){var n1=el('hhNote');if(n1)n1.textContent='جاري تحميل البيانات…';return}
+    var pop=call('activeEmps');
+    if(!pop){pop=(S.emps||[]).filter(function(e){return e.active!==false})}
+    var bm=a.brMatch,ds=a.dayStatus;
+    var hasExt=(S.emps||[]).some(function(e){return e.kind==='ext'});
+    pop=pop.filter(function(e){var ok=true;if(hasExt&&e.kind!=='ext')ok=false;if(ok&&typeof bm==='function'){try{ok=bm(e)}catch(x){}}return ok});
+    var all=pop.map(function(e){try{return ds(e,ref)}catch(x){return {key:'noatt'}}});
     var exc=all.filter(function(r){return r.key==='excluded'}).length;
     var rows=all.filter(function(r){return r.key!=='excluded'&&r.key!=='noatt'});
     var pres=rows.filter(function(r){return r.key==='present'}).length;
@@ -14965,7 +14984,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     var tot=rows.length,reg=pop.length;
     var pc=tot?pres/tot*100:0;
     var isToday=!!(T&&ref===T);
-    el('hhK').textContent=isToday?'حاضر النهاردة':'حاضر آخر يوم · '+dmyx(ref);
+    el('hhK').textContent=isToday?'حاضر النهاردة':'حاضر آخر يوم · '+dm(ref);
     el('hhNum').textContent=tot?pres:'—';
     el('hhTot').textContent=tot?tot:'—';
     el('hhBar').style.width=(tot?Math.min(100,pc):0)+'%';
@@ -14979,62 +14998,48 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
       n.textContent=s;
     }
     var lt=lastPunch(ref);
-    el('hhUpd').innerHTML='آخر تحديث للبيانات: <b>'+dmyx(ref)+'</b>'+(lt?' — '+ampm(lt):'')+((!isToday&&tot)?' · آخر يوم فيه بصمات':'');
+    el('hhUpd').innerHTML='آخر تحديث للبيانات: <b>'+dm(ref)+'</b>'+(lt?' — '+ampm(lt):'');
     var a1=el('hhA1t');
     if(a1)a1.textContent=canSite()?'تسجيل حضور موقع':'التقرير اليومي';
   }
   function primary(){
     if(canSite()){
-      var o=fn('__saOpenTab');
-      if(o){try{o('entry');return}catch(e){}}
+      var o=window.__saOpenTab;
+      if(typeof o==='function'){try{o('entry');return}catch(e){}}
     }
     setTab_('daily');
   }
   function menu(){
     var b=el('smBtn');
     if(b){b.click();return}
-    var t=document.querySelector('#tabs button[data-grp="setup"]');
-    if(t){t.click();return}
     setTab_('setup');
   }
   function sync(){
     var b=el('hhSync');
     if(b){b.classList.add('on');setTimeout(function(){b.classList.remove('on')},900)}
-    var ra=fn('renderAll');
-    if(ra){try{ra()}catch(e){}}
+    var a=API();
+    if(a&&typeof a.renderAll==='function'){try{a.renderAll()}catch(e){}}
     paint();
-    var t=fn('toast');
-    if(t){try{t('تم تحديث الأرقام')}catch(e){}}
+    if(a&&typeof a.toast==='function'){try{a.toast('تم تحديث الأرقام')}catch(e){}}
   }
   document.addEventListener('click',function(e){
     var t=e.target&&e.target.closest?e.target.closest('#hhHome [data-go],#hhHome [data-hh],#hhSync'):null;
     if(!t)return;
-    if(t.id==='hhSync'||t.getAttribute('data-hh')==='sync'){e.preventDefault();sync();return}
+    if(t.id==='hhSync'){e.preventDefault();sync();return}
     var hh=t.getAttribute('data-hh');
     if(hh==='primary'){e.preventDefault();primary();return}
     if(hh==='menu'){e.preventDefault();menu();return}
     var go=t.getAttribute('data-go');
-    if(go){e.preventDefault();setTab_(go);try{window.scrollTo({top:0,behavior:'smooth'})}catch(x){window.scrollTo(0,0)}}
+    if(go){
+      e.preventDefault();setTab_(go);
+      try{window.scrollTo({top:0,behavior:'smooth'})}catch(x){try{window.scrollTo(0,0)}catch(y){}}
+    }
   },true);
   function boot(){
-    try{paint()}catch(e){console.error('hh',e)}
-    var rc=window.renderCtl;
-    if(typeof rc==='function'&&!rc.__hhWrapped){
-      window.renderCtl=function(){var r=rc.apply(this,arguments);try{paint()}catch(e){}return r};
-      window.renderCtl.__hhWrapped=1;
-    }
-    var st=window.setTab;
-    if(typeof st==='function'&&!st.__hhWrapped){
-      window.setTab=function(t){var r=st.apply(this,arguments);try{if(t==='center')paint()}catch(e){}return r};
-      window.setTab.__hhWrapped=1;
-    }
+    try{paint()}catch(e){}
     setInterval(function(){
-      try{
-        var p=el('p-center');
-        if(!p||p.hidden)return;
-        paint();
-      }catch(e){}
-    },5000);
+      try{var p=el('p-center');if(!p||p.hidden)return;paint()}catch(e){}
+    },4000);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
   try{window.__hhPaint=paint}catch(e){}

@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2535invname";
+ var VER="p2536trust";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -1073,7 +1073,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
         <div class="field"><label for="iProj">المشروع (لربط الفاتورة بتكلفة المشروع)</label><select id="iProj"></select><div id="iProjNote" style="font-size:12.5px;margin-top:4px;font-weight:700"></div></div>
         <div class="field" id="iMealsF"><label for="iMeals">بند الوجبات</label><select id="iMeals"><option value="">بدون</option><option value="add">إضافة للفاتورة</option><option value="ded">خصم من الفاتورة</option></select></div>
         <div class="field" style="grid-column:1/-1"><label>الخصومات (اختياري): عدد العمال × الأيام × 8 ساعات × سعر ساعة المهنة</label><div id="iDedBox"></div><button class="btn sm" id="iDedAdd" type="button">+ إضافة خصم</button></div>
-        <div class="field"><label for="iName">اسم المقاول (يظهر في الفاتورة)</label><select id="iName"><option value="قمة الوفاق" selected>قمة الوفاق</option><option value="تراست">تراست</option></select></div>
+        <div class="field"><label for="iName">اسم المقاول (يظهر في الفاتورة)</label><select id="iName"><option value="قمة الوفاق" selected>قمة الوفاق</option><option value="Trust Bright">Trust Bright</option></select></div>
         <div class="field"><label for="iFrom">من تاريخ</label><input type="date" id="iFrom"></div>
         <div class="field"><label for="iTo">إلى تاريخ</label><input type="date" id="iTo"></div>
         <div class="field"><label for="iVat">نسبة الضريبة %</label><input type="number" id="iVat" min="0" max="100" step="0.5" value="15"></div>
@@ -6003,7 +6003,7 @@ function renderInv(){
   box.innerHTML=d.lines.length?invHtml(d):'<div class="empty" style="color:#333">'+esc(invWhy(d))+'</div>';
   try{invApplyLock()}catch(e){}
 }
-$('#iSup').addEventListener('change',()=>{const _n=$('#iName'),_v=$('#iSup').value;if(_n&&(_v==='قمة الوفاق'||_v==='تراست'))_n.value=_v;renderInv()});
+$('#iSup').addEventListener('change',()=>{const _n=$('#iName'),_v=$('#iSup').value;if(_n&&(_v==='قمة الوفاق'||_v==='Trust Bright'))_n.value=_v;renderInv()});
 ['#iFrom','#iTo','#iVat','#iName','#iMeals'].forEach(q=>['change','input'].forEach(ev=>$(q).addEventListener(ev,renderInv)));
 function invPdf(wa){
   const d=invData();if(!d.lines.length){toast(invWhy(d));return}

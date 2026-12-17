@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2546egkpi";
+ var VER="p2547egkpi2";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -2742,6 +2742,8 @@ function egNm(inMin,outMin){
   return _m>=_mn?_m:0;
 }
 try{window.__egNm=egNm}catch(e){}
+function nh2(x){return Math.round((+x||0)*100)/100}
+try{window.__nh2=nh2}catch(e){}
 /* ---- خصم التأخير والانصراف المبكر (مصر): دقايق × اليومية/طول الوردية × معامل ---- */
 function egDedCfg(){
   var o={},g=15,f=1;
@@ -4781,14 +4783,16 @@ function egKpiHtml(st){
         nh=st.reduce((a,t)=>a+(t.nh||0),0),namt=st.reduce((a,t)=>a+(t.namt||0),0),
         ded=st.reduce((a,t)=>a+(+t.dedAmt||0),0);
   const n=st.length,exc=(S.emps||[]).filter(function(e){return isExcl(e)}).length;
-  const per=m?(' · الفترة من '+dmy(m+'-'+pad(rg[0]))+' إلى '+dmy(m+'-'+pad(rg[1]))):'';
+  var _pv='all';try{_pv=((document.getElementById('mPer')||{}).value)||'all'}catch(e){}
+  var perLbl=(_pv==='h1')?'النص الأول (1–15)':(_pv==='h2')?'النص التاني (16–آخر الشهر)':'الشهر كله';
+  var per=m?(' · من يوم '+rg[0]+' إلى يوم '+rg[1]+' · '+dmy(m+'-'+pad(rg[0]))+' → '+dmy(m+'-'+pad(rg[1]))):'';
   return '<div class="calc-total"><span>أيام الحضور</span><b>'+pr+'</b>'+
     '<span>إجمالي اليوميات</span><b>'+money(day)+' '+EG_CUR+'</b>'+
-    '<span>ساعات السهر</span><b>'+nh+'</b>'+
+    '<span>ساعات السهر</span><b>'+nh2(nh)+'</b>'+
     '<span>إجمالي السهر</span><b>'+money(namt)+' '+EG_CUR+'</b>'+
     '<span>خصم التأخير والانصراف</span><b>'+money(ded)+' '+EG_CUR+'</b>'+
-    '<span>الإجمالي (يوميات + سهر − خصومات)</span><b>'+money(day+namt-ded)+' '+EG_CUR+'</b>'+
-    '<small>'+n+' عامل في التقرير · مستبعدون '+exc+per+'</small></div>';
+    '<span>الإجمالي — '+perLbl+'</span><b>'+money(day+namt-ded)+' '+EG_CUR+'</b>'+
+    '<div style="flex:1 0 100%;width:100%;margin-top:8px;font-size:12.5px;opacity:.95;white-space:normal">الفترة: '+perLbl+per+' · '+n+' عامل في التقرير · مستبعدون '+exc+'</div></div>';
 }
 const kpiHtml=st=>{if(EGM)return egKpiHtml(st);const h=st.reduce((a,t)=>a+t.tot,0),a=st.reduce((a,t)=>a+t.amt,0);
  const key=t=>String((t.emp&&(t.emp.code||t.emp.name))||'');
@@ -4821,7 +4825,7 @@ function gridTbl(st,x,rg,m,cp){
   const lg=(fc?'<p style="font-size:11px;margin:4px 0"><span style="background:#ffd9a0;border:1px solid #e0a84f;padding:0 9px">&nbsp;</span> الجمعة</p>':'')+(_hasEst?'<p style="font-size:11px;margin:4px 0"><b>*</b> يوم مُقدّر: اتجاه بصمة ناقص استُكمل من وقت الوردية</p>':'');
   return '<style>.g{font-size:'+(cp?'8':'8.5')+'px;width:100%;min-width:0}.g th,.g td{padding:2px '+(cp?'2':'3')+'px!important;text-align:center!important}'+(cp?'.g{table-layout:fixed;font-size:6.5px!important}.g th,.g td{padding:2px 1px!important;overflow:hidden;box-sizing:border-box}.g td{white-space:nowrap!important}.g th{white-space:normal!important;line-height:1.15}.g th:nth-child(1),.g td:nth-child(1){width:16px}.g th:nth-child(2),.g td:nth-child(2){width:104px}.g th:nth-child(3),.g td:nth-child(3){width:60px}.g th:nth-child(4),.g td:nth-child(4){width:54px}'+D.map((d,k)=>'').join('')+'.g th:nth-child(n+5):nth-child(-n+'+(4+D.length)+'),.g td:nth-child(n+5):nth-child(-n+'+(4+D.length)+'){width:19px}.g th:nth-child('+(5+D.length)+'),.g td:nth-child('+(5+D.length)+'),.g th:nth-child('+(6+D.length)+'),.g td:nth-child('+(6+D.length)+'){width:42px}.g th:nth-child('+(7+D.length)+'),.g td:nth-child('+(7+D.length)+'){width:36px}.g th:nth-child('+(8+D.length)+'),.g td:nth-child('+(8+D.length)+'){width:40px;font-weight:700}':'')+fc+'</style>'+lg+tbl(heads,rows).replace('<table>','<table class="g" style="'+(cp?'width:100%':'min-width:'+(D.length>20?1100:700)+'px')+'">');
 }
-const kpiP=st=>{if(EGM){const day=st.reduce((a,t)=>a+(t.dayAmt||0),0),namt=st.reduce((a,t)=>a+(t.namt||0),0),nh=st.reduce((a,t)=>a+(t.nh||0),0),pr=st.reduce((a,t)=>a+(t.present||0),0);return '<p style="font-size:14px"><b>أيام الحضور: '+pr+' &nbsp;|&nbsp; اليوميات: '+money(day)+' '+EG_CUR+' &nbsp;|&nbsp; السهر: '+nh+' ساعة = '+money(namt)+' '+EG_CUR+' &nbsp;|&nbsp; الإجمالي: '+money(day+namt)+' '+EG_CUR+'</b></p>'}return '<p style="font-size:14px"><b>إجمالي الساعات: '+hrs(st.reduce((a,t)=>a+t.tot,0))+' &nbsp;|&nbsp; تكلفة العمالة الخارجية المحتسبة: '+money(st.reduce((a,t)=>a+t.amt,0))+' '+curTxt()+' (رواتب المعينين غير مدخلة)</b></p>'};
+const kpiP=st=>{if(EGM){const day=st.reduce((a,t)=>a+(t.dayAmt||0),0),namt=st.reduce((a,t)=>a+(t.namt||0),0),nh=st.reduce((a,t)=>a+(t.nh||0),0),pr=st.reduce((a,t)=>a+(t.present||0),0),dd=st.reduce((a,t)=>a+(+t.dedAmt||0),0);return '<p style="font-size:14px"><b>أيام الحضور: '+pr+' &nbsp;|&nbsp; اليوميات: '+money(day)+' '+EG_CUR+' &nbsp;|&nbsp; السهر: '+nh2(nh)+' ساعة = '+money(namt)+' '+EG_CUR+' &nbsp;|&nbsp; خصومات: '+money(dd)+' '+EG_CUR+' &nbsp;|&nbsp; الإجمالي: '+money(day+namt-dd)+' '+EG_CUR+'</b></p>'}return '<p style="font-size:14px"><b>إجمالي الساعات: '+hrs(st.reduce((a,t)=>a+t.tot,0))+' &nbsp;|&nbsp; تكلفة العمالة الخارجية المحتسبة: '+money(st.reduce((a,t)=>a+t.amt,0))+' '+curTxt()+' (رواتب المعينين غير مدخلة)</b></p>'};
 function monthOut(m,sub,st,body){
   const full=kpiP(st)+jobsTbl(st,true)+body+pestPrint(m)+'<h2>كشف الساعات اليومية (31 يوم)</h2>'+gridTbl(st,false,mRng(),m,true);
   const doc=printHtml('تقرير الحضور الشهري',sub,full);
@@ -6131,7 +6135,7 @@ function jobsTbl(st,print){
     const gg={};st.forEach(t=>{const k=profOf(t.emp)||'غير محدد',o=gg[k]=gg[k]||{k:k,n:0,pr:0,d:0,nh:0,nA:0,a:0};if(!isExcl(t.emp))o.n++;o.pr+=t.present||0;o.d+=t.dayAmt||0;o.nh+=t.nh||0;o.nA+=t.namt||0;o.a+=t.amt||0});
     const l2=Object.keys(gg).map(k=>gg[k]).sort((a,b)=>b.a-a.a||b.pr-a.pr);if(!l2.length)return '';
     const T2=l2.reduce((a,o)=>({n:a.n+o.n,pr:a.pr+o.pr,d:a.d+o.d,nh:a.nh+o.nh,nA:a.nA+o.nA,a:a.a+o.a}),{n:0,pr:0,d:0,nh:0,nA:0,a:0});
-    const rows2=l2.map(o=>[o.k,o.n,o.pr,money(o.d),o.nh,money(o.nA),money(o.a)]);rows2.push(['الإجمالي',T2.n,T2.pr,money(T2.d),T2.nh,money(T2.nA),money(T2.a)]);
+    const rows2=l2.map(o=>[o.k,o.n,o.pr,money(o.d),nh2(o.nh),money(o.nA),money(o.a)]);rows2.push(['الإجمالي',T2.n,T2.pr,money(T2.d),nh2(T2.nh),money(T2.nA),money(T2.a)]);
     const tb2=tbl(['الوظيفة / المهنة','عدد العمال','أيام الحضور','اليوميات ('+EG_CUR+')','ساعات السهر','قيمة السهر ('+EG_CUR+')','الإجمالي ('+EG_CUR+')'],rows2);
     return print?'<style>.cmp th,.cmp td{padding:2px 8px!important;font-size:11px}</style><h2>إجمالي كل مهنة</h2><div class="cmp">'+tb2+'</div>':jkB+'<div class="tablebox" style="margin-bottom:16px">'+tb2+'</div>';
   }
@@ -10046,7 +10050,7 @@ function egDailySlipHtml(code,m){
       ? '<div style="margin-top:6px;font-size:12.5px;display:flex;gap:14px;flex-wrap:wrap"><span>ساعات فعلية: <b>'+_hh(actMin)+'</b></span><span style="color:#b45309">بصمات ناقصة: <b>'+missN+' يوم</b> من '+rows.length+' (دخول أو خروج مش مسجل)</span>'+(estMin>0?'<span style="color:#b45309">ساعات مُقدّرة (تكملة بصمة ناقصة): <b>'+_hh(estMin)+'</b></span>':'')+'</div>'
       : '<div style="margin-top:6px;font-size:12.5px">ساعات فعلية: <b>'+_hh(actMin)+'</b> · مفيش بصمات ناقصة تحتاج تكميل</div>';
     var body=rows.map(function(r){
-      return '<tr><td>'+dmy(r.ds)+'</td><td>'+(r.inn!=null?egHH(r.inn):'—')+'</td><td>'+(r.out!=null?egHH(r.out):'—')+'</td><td>'+r.nh+'</td><td>'+money(r.da)+'</td><td>'+money(r.na)+'</td><td>'+(r.miss?'<span class="warn">بصمة ناقصة</span>':'—')+'</td></tr>';
+      return '<tr><td>'+dmy(r.ds)+'</td><td>'+(r.inn!=null?egHH(r.inn):'—')+'</td><td>'+(r.out!=null?egHH(r.out):'—')+'</td><td>'+nh2(r.nh)+'</td><td>'+money(r.da)+'</td><td>'+money(r.na)+'</td><td>'+(r.miss?'<span class="warn">بصمة ناقصة</span>':'—')+'</td></tr>';
     }).join('');
     return '<div style="background:#fff;border:1px solid #d7dee8;border-radius:12px;padding:14px">'
       +'<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:8px">'
@@ -10056,8 +10060,8 @@ function egDailySlipHtml(code,m){
       +'<div style="text-align:left"><div class="muted" style="font-size:12px">الصافي المستحق</div><div style="font-weight:900;font-size:22px;color:#0f766e">'+money(net)+' ج.م</div></div></div>'
       +'<div class="tablebox"><table style="width:100%"><thead><tr><th>اليوم</th><th>دخول</th><th>خروج</th><th>سهر (ساعة)</th><th>يومية</th><th>سهر (ج.م)</th><th>ملاحظة</th></tr></thead><tbody>'
       +(body||'<tr><td colspan="7">مفيش بصمات في الشهر ده.</td></tr>')
-      +'</tbody><tfoot><tr><th>الإجمالي</th><th></th><th></th><th>'+tot.nh+'</th><th>'+money(tot.da)+'</th><th>'+money(tot.na)+'</th><th>'+tot.d+' يوم</th></tr>'
-      +'<tr><th colspan="6">الصافي المستحق ('+tot.d+' يوم حضور + '+tot.nh+' ساعة سهر)</th><th style="font-size:15px">'+money(net)+' ج.م</th></tr></tfoot></table></div>'
+      +'</tbody><tfoot><tr><th>الإجمالي</th><th></th><th></th><th>'+nh2(tot.nh)+'</th><th>'+money(tot.da)+'</th><th>'+money(tot.na)+'</th><th>'+tot.d+' يوم</th></tr>'
+      +'<tr><th colspan="6">الصافي المستحق ('+tot.d+' يوم حضور + '+nh2(tot.nh)+' ساعة سهر)</th><th style="font-size:15px">'+money(net)+' ج.م</th></tr></tfoot></table></div>'
       +hoursLine
       +'<div class="muted" style="font-size:11.5px;margin-top:6px">الحساب: أيام الحضور × اليومية + ساعات السهر الكاملة بعد '+egShiftCfg().nightTxt+' × سعر ساعة السهر. الخروج '+egShiftCfg().nightTxt+' أو أقل = صفر سهر.</div>'
       +'</div>';

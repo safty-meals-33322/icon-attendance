@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2543egded";
+ var VER="p2544egfix";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -3063,11 +3063,10 @@ function egMonthRows(m,rng){
         rec.in=ins.length?Math.min.apply(null,ins):null;
         rec.out=outs.length?Math.max.apply(null,outs):null;
         rec.key='present';
-        if(ins.length){nd++;dayAmt+=dr;cell.k='present'}
+        if(ins.length){nd++;dayAmt+=dr;cell.k='present';dedMin+=egDedMin(ins,outs,EG_IN,EG_OUT,_egDcg.grace)}
         if(outs.length){
           if(ins.length){
             var h=(window.__egNm?window.__egNm(rec.in,rec.out):0)/60;if(h>0){nh+=h;namt+=h*nr}
-            dedMin+=egDedMin(ins,outs,EG_IN,EG_OUT,_egDcg.grace);
             var w=rec.out-rec.in;if(w<0)w+=1440;hsum+=w;rec.worked=w;rec.hours=w;cell.m=w;
           }else{oo++;rec.noIn=true}
         }else{miss++;rec.noOut=true}
@@ -3078,8 +3077,8 @@ function egMonthRows(m,rng){
     var _dedAmt=Math.round(dedMin*(dr/Math.max(60,(EG_OUT-EG_IN)))*_egDcg.factor*100)/100;
     out.push({emp:e,ext:true,dm:dm,pm:hsum,miss:miss+oo,hrs:hsum,wh:hsum,worked:hsum,
       present:nd,absent:abs,mission:0,leave:0,sick:0,travel:0,lateN:0,lateM:0,ot:0,
-      detail:detail,rate:dr,pays:true,amt:Math.round((dayAmt+namt-dedAmt)*100)/100,tot:hsum,
-      dayAmt:dayAmt,nh:nh,namt:namt,dedMin:dedMin,dedAmt:dedAmt,pj:pjOf(e)});
+      detail:detail,rate:dr,pays:true,amt:Math.round((dayAmt+namt-_dedAmt)*100)/100,tot:hsum,
+      dayAmt:dayAmt,nh:nh,namt:namt,dedMin:dedMin,dedAmt:_dedAmt,pj:pjOf(e)});
   });
   return out;
 }

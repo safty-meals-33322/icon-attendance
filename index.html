@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2555egacc";
+ var VER="p2556egacc";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -14361,7 +14361,8 @@ html body #ticker.ticker #tkTrack>.tk-sum{display:inline-block!important}
       '.dvRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;border-top:1px solid #eef3f8;padding:10px 0;min-height:58px}',
       '.dvRow:first-of-type{border-top:0}',
       '.dvRow .nm{min-width:0;font-size:13px}',
-      '.dvBtns{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:nowrap}',
+      '.dvBtns{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:nowrap;min-width:0}',
+      '.dvBtns>*{flex:0 0 auto}',
       '.dvRow .nm b{display:block}.dvRow .nm small{display:block;color:#7b8a99;font-size:11.5px;margin-top:2px}',
       '.dvRow button{border:0;border-radius:9px;height:32px;padding:0 14px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}',
       '.dvRv{min-width:118px}.dvOk,.dvNo{min-width:82px}',

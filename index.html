@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2536trust";
+ var VER="p2537jobs";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -2981,7 +2981,7 @@ function egInvLines(sup,f,t){
       var ins=[],outs=[],code=String(e.code);
       for(var i=0;i<items.length;i++){var p=String(items[i]).split('@');if(p[0]!==code)continue;var tt=egMin(p[1]);if(tt==null)continue;if(p[2]==='O')outs.push(tt);else if(p[2]==='I')ins.push(tt);}
       if(!ins.length)return;
-      var dr=+e.drate||0,nr=+e.nrate||0,job=e.job||'غير محدد';
+      var dr=+e.drate||0,nr=+e.nrate||0,job=e@@JOBFALLBACK@@;
       var key=job+'|'+dr,o=g[key]=g[key]||{job:job,rate:dr,days:0,dayAmt:0,nh:0,namt:0,nrate:nr};
       o.days++;o.dayAmt+=dr;
       if(outs.length){var oo=Math.max.apply(null,outs);var h=Math.floor((oo-EG_NIGHT)/60);if(h>0){o.nh+=h;o.namt+=h*nr}}
@@ -5393,7 +5393,7 @@ function invData(){
     const emps=activeEmps().filter(e=>e.kind==='ext'&&!(window.__supSelf&&window.__supSelf(e.code))&&(!sup||String(e.sup||'').trim()===sup)&&egIssOk(e)),d=parseYmd(f),end=parseYmd(t);let n=0;dbg.n=emps.length;
     while(d<=end&&n<93){
       const ds=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-      emps.forEach(e=>{const r=dayStatus(e,ds);if(r.key==='present'){dbg.p++;if(!(r.wh>0))dbg.s++}if(r.ext&&r.wh>0){const wk=e.id||e.code,ww=w[wk]=w[wk]||{e:e,m:0,d:0};ww.m+=r.wh;ww.d++;const pj=pjAt(e,ds);const pm=pmix[pj]=pmix[pj]||{pj:pj,m:0,d:0};pm.m+=r.wh;pm.d++;const job=e.job||'غير محدد',rt=rateOf(e),k=job+'|'+rt,o=g[k]=g[k]||{job:job,rate:rt,m:0};o.m+=r.wh}});
+      emps.forEach(e=>{const r=dayStatus(e,ds);if(r.key==='present'){dbg.p++;if(!(r.wh>0))dbg.s++}if(r.ext&&r.wh>0){const wk=e.id||e.code,ww=w[wk]=w[wk]||{e:e,m:0,d:0};ww.m+=r.wh;ww.d++;const pj=pjAt(e,ds);const pm=pmix[pj]=pmix[pj]||{pj:pj,m:0,d:0};pm.m+=r.wh;pm.d++;const job=e@@JOBFALLBACK@@,rt=rateOf(e),k=job+'|'+rt,o=g[k]=g[k]||{job:job,rate:rt,m:0};o.m+=r.wh}});
       d.setDate(d.getDate()+1);n++;
     }
   }
@@ -9175,9 +9175,10 @@ $('#eBadge').addEventListener('click',()=>{
 /* ---------- v8: redesigned invoice (contractor + meals) ---------- */
 /* v8c: English occupation names on invoice (user's own list) */
 function jobNorm(j){return String(j==null?'':j).trim().toLowerCase().replace(/ئ/g,'ء').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/فتي/g,'فني').replace(/[()]/g,' ').replace(/\s*\+\s*/g,' + ').replace(/تكييف/g,'تكيف').replace(/جبس بورد/g,'جبسن بورد').replace(/سيمينت|سمنت/g,'سيمنت').replace(/\s+/g,' ').trim()}
-const JOB_EN_RAW={'حجار':'Gelander','حجارين':'Gelander','براد':'Assembly Fabrication','برادين':'Assembly Fabrication','مساعد براد':'Assistant Assembly Fabrication','مساعدين براد':'Assistant Assembly Fabrication','لحام co2':'Welder CO2','لحامين co2':'Welder CO2','عمال تشغيل ماكينه':'Operations Worker','فني دهان':'Painting','فني دهانات':'Painting','عامل دهانات':'Painting Worker','عامل':'Worker','عمال':'Worker','عمال تركيب صوف عزل':'Worker','فني سيمنت بورد':'Cement board technician','عمال سيمنت بورد':'Cement board Worker','فني جبسن بورد':'Gypsum board technician','فني سيمنت بورد + جبسن بورد':'Cement board & Gypsum board technician','فني كهرباء':'Electrician','كهربائي':'Electrician','مساعد كهرباء':'Electrical Assistant','مساعد كهربائي':'Electrical Assistant','فني سباكه':'Plumbing','سباك':'Plumbing','مساعد سباكه':'Plumbing Assistant','مساعد سباك':'Plumbing Assistant','فني تكيف':'Air conditioning technician','فني تبريد وتكيف':'Air conditioning technician','مساعد فني تكيف':'Assistant','مساعد فني تبريد وتكيف':'Assistant','فني سقف خارجي':'Exterior ceiling technician','عامل بانلز':'Panels worker','عامل جودة':'Quality worker','عامل شحن':'Loading worker','عامل مخازن':'Stores worker','فني تركيبات':'Installation technician','فنى تركيبات':'Installation technician','فني رمالة':'Sanding technician','فنى رمالة':'Sanding technician','فني صيانة ميكانيكية':'Mechanical maintenance technician','لحام يدوى':'Manual welder','لحام يدوي':'Manual welder','مساعد فنى دهان':'Painting assistant','مساعد فني دهان':'Painting assistant','مساعد فنى دهانات':'Painting assistant','مساعد فني دهانات':'Painting assistant','مساعد فني صيانة ميكانيكية':'Mechanical maintenance assistant','مساعد مصانع':'Factory assistant','موارد بشرية':'Human resources'};
+const JOB_EN_RAW={'حجار':'Gelander','حجارين':'Gelander','براد':'Assembly Fabrication','برادين':'Assembly Fabrication','مساعد براد':'Assistant Assembly Fabrication','مساعدين براد':'Assistant Assembly Fabrication','لحام co2':'Welder CO2','لحامين co2':'Welder CO2','عمال تشغيل ماكينه':'Operations Worker','فني دهان':'Painting','فني دهانات':'Painting','عامل دهانات':'Painting Worker','عامل':'Worker','عمال':'Worker','عمال تركيب صوف عزل':'Worker','فني سيمنت بورد':'Cement board technician','عمال سيمنت بورد':'Cement board Worker','فني جبسن بورد':'Gypsum board technician','فني سيمنت بورد + جبسن بورد':'Cement board & Gypsum board technician','فني كهرباء':'Electrician','كهربائي':'Electrician','مساعد كهرباء':'Electrical Assistant','مساعد كهربائي':'Electrical Assistant','فني سباكه':'Plumbing','سباك':'Plumbing','مساعد سباكه':'Plumbing Assistant','مساعد سباك':'Plumbing Assistant','فني تكيف':'Air conditioning technician','فني تبريد وتكيف':'Air conditioning technician','مساعد فني تكيف':'Assistant','مساعد فني تبريد وتكيف':'Assistant AC technician','فني سقف خارجي':'Exterior ceiling technician','عامل بانلز':'Panels worker','عامل جودة':'Quality worker','عامل شحن':'Loading worker','عامل مخازن':'Stores worker','فني تركيبات':'Installation technician','فنى تركيبات':'Installation technician','فني رمالة':'Sanding technician','فنى رمالة':'Sanding technician','فني صيانة ميكانيكية':'Mechanical maintenance technician','لحام يدوى':'Manual welder','لحام يدوي':'Manual welder','مساعد فنى دهان':'Painting assistant','مساعد فني دهان':'Painting assistant','مساعد فنى دهانات':'Painting assistant','مساعد فني دهانات':'Painting assistant','مساعد فني صيانة ميكانيكية':'Mechanical maintenance assistant','مساعد مصانع':'Factory assistant','موارد بشرية':'Human resources','':'Unspecified','عامل انشاءات':'Construction worker','كاتب استعلامات':'Quotation clerk','عامل تنظيف مكاتب ومنشآت':'Offices & facilities cleaner','مهندس مدنى':'Civil engineer','حارس امن':'Security guard','عامل تحميل وتنزيل':'Loading & unloading worker','فتى تبريد وتكيف':'AC helper','مساعد فتى تبريد وتكيف':'Assistant AC technician','مندوب مبيعات':'Sales representative','عامل مخزن':'Warehouse worker','عامل تصنيع':'Manufacturing worker','محاسب':'Accountant','اخصائى موارد بشرية':'HR specialist','سائق شاحنة ثقيلة':'Heavy truck driver','أخصائى مشتريات':'Procurement specialist','اخصائى سلامة':'Safety specialist','مهندس ميكانيكا':'Mechanical engineer','مصمم أثاث':'Furniture designer','سكرتيرة تنفيذى':'Executive secretary','مدخل بيانات':'Data entry clerk','فنى سيراميك':'Ceramic Technician','فني سيراميك':'Ceramic Technician','فني صحة وسلامة مهنية':'Occupational health & safety technician','كهربائي كنترول':'Control electrician','مراقب جودة':'Quality controller','فني سيمينت بورد +جبسن بورد':'Cement board & Gypsum board technician'};
 const JOB_EN={};Object.keys(JOB_EN_RAW).forEach(k=>JOB_EN[jobNorm(k)]=JOB_EN_RAW[k]);
 function jobEn(j){return JOB_EN[jobNorm(j)]||j}
+try{window.jobEn=jobEn}catch(_e){}
 /* export language layer: every string written into an exported workbook passes through here */
 const XLD={'لوحة المؤشرات':'Dashboard','ملخص حسب المقاول (شركة التوريد)':'Contractor summary (supplier)','اسم المقاول (شركة التوريد)':'Contractor (supplier)','عدد المقاولين':'Contractors','عدد العاملين':'Workers','أيام الحضور':'Present days','أيام الغياب':'Absent days','ساعات العمل':'Worked hours','الساعات المحتسبة':'Payable hours','إجمالي الراتب':'Total payroll','الراتب':'Payroll','الراتب (ريال)':'Payroll (SAR)','الراتب (ريال) حسب المقاول':'Payroll (SAR) by contractor','الحضور مقابل الغياب (أيام) حسب المقاول':'Present vs absent (days) by contractor','الإجمالي':'Total','الإجمالي (ريال)':'Total (SAR)','غير محدد':'Unspecified','المهنة':'Profession','العامل':'Worker','الموظف':'Employee','الموظفون':'Employees','الكود':'Code','المشروع':'Project','الوردية':'Shift','النظام':'System','الحالة':'Status','الحضور':'Present','الغياب':'Absent','غياب':'Absent','حضور':'Present','إجازة':'Leave','مرضي':'Sick','مأمورية':'Mission','سفر':'Travel','ساعات الإضافي':'Overtime hours','دقائق التأخير':'Late minutes','مرات التأخير':'Late count','الساعات':'Hours','ساعات العمالة الخارجية':'External labor hours','إجمالي الساعات':'Total hours','إجماليات المقاولين':'Contractor totals','إجماليات الورديات':'Shift totals','كشف الساعات اليومية':'Daily hours sheet','الشهر':'Month','الفترة':'Period','من':'From','إلى':'To','من يوم':'From day',' إلى ':' to ','تقرير الحضور الشهري - ':'Monthly attendance report - ','لوحة المؤشرات · ':'Dashboard - ','الشهر: ':'Month: ','ريال':'SAR','تاريخ الإصدار':'Issue date','رقم الفاتورة':'Invoice no.','سعر الساعة':'Hourly rate','سعر الساعة (ريال)':'Hourly rate (SAR)','الضريبة ':'VAT ','الإجمالي قبل الضريبة':'Subtotal','الإجمالي شامل الضريبة':'Total incl. VAT','الإجمالي قبل الضريبة: ':'Subtotal: ','الإجمالي شامل الضريبة: ':'Total incl. VAT: ','فاتورة المقاول':'Contractor invoice','فاتورة مقاول - ':'Contractor invoice - ','المقاول: ':'Contractor: ','الحالة الحالية: ':'Current status: ','الأولى':'1','الثانية':'2','يومية':'Daily','شهرية':'Monthly','معين':'Fixed','خارجية':'External','يومية · خارجية':'Daily · External','الوردية الأولى':'Shift 1','الوردية الثانية':'Shift 2','غ':'A','إ':'L','م':'M','س':'T'};
 const XLD_SENT='غ = غياب، إ = إجازة، م = مأمورية، س = سفر. العمالة الخارجية: الراتب = الساعات المحتسبة × سعر الساعة (الجمعة ×2). الأيام القادمة لا تُحسب. التلوين: غياب أحمر، إجازة أزرق، ساعات أكثر من 10 أخضر.';
@@ -9811,7 +9812,7 @@ function slipStat(code,m){
   return null;
 }
 function slipMonthTxt(m){var i=(+m.slice(5,7)||1)-1;return ((LANG==='en'?SLIP_MON_EN:SLIP_MON)[i]||'')+' '+m.slice(0,4)}
-function empOptsHtml(){return activeEmps().map(function(e,i){return '<option value="'+esc(e.code)+'">'+(hideId()?('#'+(i+1)+(e.job?' · '+esc(e.job):'')):(esc(e.code)+' · '+esc(e.name)+(e.job?' · '+esc(e.job):'')))+'</option>'}).join('')}
+function empOptsHtml(){return activeEmps().map(function(e,i){return '<option value="'+esc(e.code)+'">'+(hideId()?('#'+(i+1)+(e.job?' · '+esc((window.jobEn||function(x){return x})(e.job)):'')):(esc(e.code)+' · '+esc(e.name)+(e.job?' · '+esc((window.jobEn||function(x){return x})(e.job)):'')))+'</option>'}).join('')}
 function slipMonthDefault(){var ks=Object.keys(S.punchDocs||{}).sort();return (S.punchDocs&&S.punchDocs[TODAY])?TODAY.slice(0,7):(ks.length?ks[ks.length-1].slice(0,7):TODAY.slice(0,7))}
 function slipFill(){
   var se=document.getElementById('slipEmp'),sm=document.getElementById('slipMonth');
@@ -9848,7 +9849,7 @@ function hsOptsHtml(list){
   var one=function(e){
     var lab=hideId()?('#'+esc(e.name)):(esc(e.code)+' · '+esc(e.name));
     if(!hideId()&&e.iqama)lab+=' · '+esc(e.iqama);
-    if(e.job)lab+=' · '+esc(e.job);
+    if(e.job)lab+=' · '+esc((window.jobEn||function(x){return x})(e.job));
     return '<option value="'+esc(e.code)+'">'+lab+'</option>';
   };
   var emps=list.filter(function(e){return e.kind!=='ext'}),exts=list.filter(function(e){return e.kind==='ext'});
@@ -15683,7 +15684,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
         btns='<div class="hln abn">غياب — بدون أوقات</div>';
       }
       return '<div class="saR'+(r.p?'':' ab')+'" data-c="'+esc(e.code)+'">'
-        +'<div class="nm"><b>'+esc(e.name)+'</b><small>'+esc(e.code)+(e.job?' · '+esc(e.job):'')+(noPj?' · بدون مشروع':'')+((selfCode&&String(e.code)===selfCode)?' · <span class="lock" style="color:#0f766e">أنا (المشرف)</span>':'')+(locked?' · <span class="lock">معتمد مسبقاً</span>':'')+'</small>'+btns+'</div>'
+        +'<div class="nm"><b>'+esc(e.name)+'</b><small>'+esc(e.code)+(e.job?' · '+esc((window.jobEn||function(x){return x})(e.job)):'')+(noPj?' · بدون مشروع':'')+((selfCode&&String(e.code)===selfCode)?' · <span class="lock" style="color:#0f766e">أنا (المشرف)</span>':'')+(locked?' · <span class="lock">معتمد مسبقاً</span>':'')+'</small>'+btns+'</div>'
         +'<div class="saT"><button type="button" data-p="1" class="'+(r.p?'onP':'')+'">حضور</button><button type="button" data-p="0" class="'+(r.p?'':'onA')+'">غياب</button></div>'
         +'</div>';
     }
@@ -16293,7 +16294,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
           var id=e.__id||e.code,p=pjOf(e),sp=String(e.sup||'').trim();
           return '<div class="saR saAR" data-id="'+esc(id)+'">'
             +'<input type="checkbox" class="saAchk"'+(AS.sel[id]?' checked':'')+'>'
-            +'<div class="nm"><b>'+esc(e.name)+'</b><small>'+esc(e.code)+(e.job?' · '+esc(e.job):'')+'</small><small style="display:block;margin-top:2px;font-size:12px;color:#4a6076">'+(p?'<b style="color:#0f766e">'+esc(p)+'</b>':'<span style="color:#b31e2b">بدون موقع</span>')+(sp?' · مشرف: <b>'+esc(sp)+'</b>':' · <span style="color:#b31e2b">بدون مشرف</span>')+'</small></div>'
+            +'<div class="nm"><b>'+esc(e.name)+'</b><small>'+esc(e.code)+(e.job?' · '+esc((window.jobEn||function(x){return x})(e.job)):'')+'</small><small style="display:block;margin-top:2px;font-size:12px;color:#4a6076">'+(p?'<b style="color:#0f766e">'+esc(p)+'</b>':'<span style="color:#b31e2b">بدون موقع</span>')+(sp?' · مشرف: <b>'+esc(sp)+'</b>':' · <span style="color:#b31e2b">بدون مشرف</span>')+'</small></div>'
             +'</div>'}).join(''):'<div class="saEmpty">لا يوجد عمال مطابقين.</div>')+'</div>'
       +'<div class="saFoot"><span class="cnt" id="saAcnt2">'+nsel+' محدد</span>'
       +'<button type="button" id="saAgo2"'+((nsel&&AS.target!==null)?'':' disabled')+'>٣ · تعيين'+(AS.target?(' إلى '+esc(AS.target)):'')+'</button></div>'
@@ -16369,7 +16370,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
           var p=pjOf(e),sel=!!AS.sel[e.__id||e.code];
           return '<div class="saR saAR" data-id="'+esc(e.__id||e.code)+'">'
             +'<input type="checkbox" class="saAchk"'+(sel?' checked':'')+'>'
-            +'<div class="nm"><b>'+esc(e.name)+'</b><small>'+esc(e.code)+(e.job?' · '+esc(e.job):'')+'</small></div>'
+            +'<div class="nm"><b>'+esc(e.name)+'</b><small>'+esc(e.code)+(e.job?' · '+esc((window.jobEn||function(x){return x})(e.job)):'')+'</small></div>'
             +'<select class="saAsel" title="الموقع">'+opts.replace('value="'+esc(p)+'"','value="'+esc(p)+'" selected')+'</select>'
             +'</div>';
         }).join(''):'<div class="saEmpty">لا يوجد عمال مطابقين.</div>')+'</div>'

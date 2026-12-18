@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2569ksamom";
+ var VER="p2569ksamom2";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -5007,14 +5007,14 @@ function momCard(m,curRows){
         :(pct>10?'<b style="color:#b31e2b">⚠ زيادة '+pct+'%</b>'
         :(d>0?'<span style="color:#8a5a00">زيادة '+pct+'%</span>'
         :(d<0?'<span style="color:#1f7a45">انخفاض '+Math.abs(pct)+'%</span>':'بدون تغيير')));
-      rws.push('<tr><td>'+esc(k)+'</td><td>'+money(c)+'</td><td>'+money(p)+'</td><td'+(d>0?' style="color:#b31e2b;font-weight:700"':'')+'>'+(d>0?'+':'')+money(d)+'</td><td>'+(pct==null?'—':((pct>0?'+':'')+pct+'%'))+'</td><td>'+flag+'</td></tr>');
+      rws.push('<tr><td>'+esc(k)+'</td><td><bdi dir="ltr">'+money(c)+'</bdi></td><td><bdi dir="ltr">'+money(p)+'</bdi></td><td'+(d>0?' style="color:#b31e2b;font-weight:700"':'')+'><bdi dir="ltr">'+(d>0?'+':'')+money(d)+'</bdi></td><td><bdi dir="ltr">'+(pct==null?'—':((pct>0?'+':'')+pct+'%'))+'</bdi></td><td>'+flag+'</td></tr>');
     });
     if(!rws.length)return '';
     var td=tC-tP,tp=tP>0?Math.round(td/tP*1000)/10:null;
-    var totalRow='<tr style="font-weight:700;background:#f5f9ff"><td>الإجمالي</td><td>'+money(tC)+'</td><td>'+money(tP)+'</td><td>'+(td>0?'+':'')+money(td)+'</td><td>'+(tp==null?'—':((tp>0?'+':'')+tp+'%'))+'</td><td>'+(tp!=null&&tp>10?'<b style="color:#b31e2b">⚠ زيادة '+tp+'%</b>':'')+'</td></tr>';
+    var totalRow='<tr style="font-weight:700;background:#f5f9ff"><td>الإجمالي</td><td><bdi dir="ltr">'+money(tC)+'</bdi></td><td><bdi dir="ltr">'+money(tP)+'</bdi></td><td><bdi dir="ltr">'+(td>0?'+':'')+money(td)+'</bdi></td><td><bdi dir="ltr">'+(tp==null?'—':((tp>0?'+':'')+tp+'%'))+'</bdi></td><td>'+(tp!=null&&tp>10?'<b style="color:#b31e2b">⚠ زيادة '+tp+'%</b>':'')+'</td></tr>';
     return '<section class="card"><h2>مقارنة بالشهر السابق</h2>'
       +'<p class="muted">تكلفة كل موقع في الشهر المختار مقابل الشهر السابق له، بنفس أرقام التقرير الشهري (من غير فلاتر). ⚠ = زيادة أكبر من 10%.</p>'
-      +'<div class="tablebox"><table><thead><tr><th>الموقع</th><th>'+esc(m)+'</th><th>'+esc(pm)+'</th><th>الفرق</th><th>النسبة</th><th>الحالة</th></tr></thead><tbody>'+rws.join('')+totalRow+'</tbody></table></div>'
+      +'<div class="tablebox"><table><thead><tr><th>الموقع</th><th>'+esc((typeof ML==='function')?ML(m):m)+'</th><th>'+esc((typeof ML==='function')?ML(pm):pm)+'</th><th>الفرق</th><th>النسبة</th><th>الحالة</th></tr></thead><tbody>'+rws.join('')+totalRow+'</tbody></table></div>'
       +((m===String(TODAY).slice(0,7))?'<p class="muted" style="margin-top:8px">الشهر الحالي لسه ما خلصش: الرقم بتاعه على الأيام المسجّلة لحد النهارده ('+esc(String(+String(TODAY).slice(8,10)))+' يوم)، والشهر السابق شهر كامل.</p>':'')
       +'</section>';
   }catch(e){return ''}

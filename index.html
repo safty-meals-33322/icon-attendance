@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2568ksasupguard";
+ var VER="p2569ksamom";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -2893,7 +2893,7 @@ function renderMonthly0(){
   try{var _msh=document.getElementById('mShift');if(_msh){var _mc=_msh.value;var _mk=Array.from(new Set(S.emps.map(function(e){return String(e.shift==null?'':e.shift).trim()}).filter(Boolean))).sort();var _mh='<option value="">الكل</option>'+_mk.map(function(k){return '<option value="'+esc(k)+'">'+esc(k==='1'?'الأولى':k==='2'?'الثانية':('وردية '+k))+'</option>'}).join('');if(_mk.length&&_msh.getAttribute('data-k')!==_mh){_msh.innerHTML=_mh;_msh.setAttribute('data-k',_mh);_msh.value=_mk.indexOf(_mc)>=0?_mc:''}}}catch(e){}
   const st=egMSt(false);
   $('#mTotals').innerHTML=st.length?rowsHtml(monthTotalRows(monthTotals(st))):'<tr><td colspan="9" class="empty">لا توجد بيانات.</td></tr>';
-  $('#mKpi').innerHTML=kpiHtml(st);$('#mJobs').innerHTML=jobsTbl(st);$('#mDash').innerHTML=mDashHtml(m);{const st31=st.filter(function(t){return g31Ok(t)});$('#mGrid').innerHTML=st31.length?gridTbl(st31,false,mRng(),m):'<div class="empty">لا يوجد أحد في هذه الفئة.</div>';const siteHost=$('#mSites');if(siteHost&&COID==='sa'){siteHost.innerHTML=ksaSiteReport(st31,mRng(),m);siteHost.hidden=!siteHost.innerHTML;}const _c=$('#g31Cap');if(_c){const _h=st31.reduce(function(a,t){return a+t.tot},0),_a=st31.reduce(function(a,t){return a+(t.pays?t.amt:0)},0);_c.textContent='الفئة: '+g31EffLbl()+' · عدد العمال: '+st31.length+' · إجمالي الساعات: '+hrs(_h)+(_a?(EGM?' · الإجمالي: '+money(_a)+' '+EG_CUR:' · الراتب: '+money(_a)+' ريال'):'')}}try{renderPva()}catch(e){}try{renderPest()}catch(e){}try{const _mn=missRows(st).reduce((a,o)=>a+o.n,0);const _mb=$('#mMissBtn');if(_mb)_mb.textContent='البصمات الناقصة'+(_mn?' ('+_mn+')':'')}catch(e){}
+  $('#mKpi').innerHTML=kpiHtml(st);$('#mJobs').innerHTML=jobsTbl(st);$('#mDash').innerHTML=mDashHtml(m);{const st31=st.filter(function(t){return g31Ok(t)});$('#mGrid').innerHTML=st31.length?gridTbl(st31,false,mRng(),m):'<div class="empty">لا يوجد أحد في هذه الفئة.</div>';const siteHost=$('#mSites');if(siteHost&&COID==='sa'){siteHost.innerHTML=momCard(m,st31)+ksaSiteReport(st31,mRng(),m);siteHost.hidden=!siteHost.innerHTML;}const _c=$('#g31Cap');if(_c){const _h=st31.reduce(function(a,t){return a+t.tot},0),_a=st31.reduce(function(a,t){return a+(t.pays?t.amt:0)},0);_c.textContent='الفئة: '+g31EffLbl()+' · عدد العمال: '+st31.length+' · إجمالي الساعات: '+hrs(_h)+(_a?(EGM?' · الإجمالي: '+money(_a)+' '+EG_CUR:' · الراتب: '+money(_a)+' ريال'):'')}}try{renderPva()}catch(e){}try{renderPest()}catch(e){}try{const _mn=missRows(st).reduce((a,o)=>a+o.n,0);const _mb=$('#mMissBtn');if(_mb)_mb.textContent='البصمات الناقصة'+(_mn?' ('+_mn+')':'')}catch(e){}
   $('#mBody').innerHTML=st.length?st.map((t,i)=>'<tr><td>'+(i+1)+'</td><td>'+(hideId()?'—':esc(t.emp.name)+'<small>'+esc(t.emp.code)+'</small>')+(isExcl(t.emp)?' '+exclBadge(t.emp):'')+(houseOn(t.emp)?' '+houseBadge(t.emp):'')+'</td><td>'+esc(entName(t.emp))+'</td><td>'+(shiftOf(t.emp)==='2'?'الثانية':'الأولى')+'</td><td>'+esc(payLabel(t.emp))+'</td><td>'+t.present+'</td><td'+(t.absent?' class="warn"':'')+'>'+t.absent+'</td><td>'+(t.leave||0)+'</td><td>'+(t.sick||0)+'</td><td>'+(t.mission||0)+'</td><td>'+(t.travel||0)+'</td><td>'+t.lateN+'</td><td>'+t.lateM+'</td><td>'+(t.ext?'—':hrs(t.ot))+'</td><td>'+hrs(t.worked)+'</td><td>'+(t.ext?hrs(t.hrs):'—')+'</td><td>'+(t.ext?hrs(t.wh):'—')+'</td></tr>').join('')
     :'<tr><td colspan="17" class="empty">أضف الموظفين واستورد البصمات ليظهر الملخص الشهري.</td></tr>';
 }
@@ -4983,6 +4983,42 @@ const kpiHtml=st=>{if(EGM)return egKpiHtml(st);const h=st.reduce((a,t)=>a+t.tot,
  const ne=st.filter(t=>!isExcl(t.emp)),nePpl=new Set(ne.map(key)).size,excRows=st.length-ne.length,dupRows=ne.length-nePpl;
  const extra=(dupRows||excRows)?' · الصفوف '+st.length+' = '+nePpl+(dupRows?' + '+dupRows+' منقول بين مشروعين':'')+(excRows?' + '+excRows+' مستبعد له نشاط قبل الاستبعاد':''):'';
  return '<div class="calc-total"><span>إجمالي الساعات</span><b>'+hrs(h)+'</b><span>تكلفة العمالة الخارجية المحتسبة</span><b>'+money(a)+' ريال</b><small><b>رواتب المعينين غير مدخلة</b> · داخل الفترة '+nePpl+' موظف · مسجلون '+REG_N()+' · مستبعدون '+EXC_N()+extra+'</small></div>'};
+
+/* ---------- مقارنة الشهر بالشهر السابق (حسب الموقع) ---------- */
+function prevMonthOf(m){var y=+String(m||'').slice(0,4),mo=+String(m||'').slice(5,7);if(!y||!mo)return '';var d=new Date(y,mo-2,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)}
+function momAgg(rows){var g={};(rows||[]).forEach(function(t){var k=String(t.pj||'').trim()||'بدون موقع';g[k]=(g[k]||0)+(Number(t.amt)||0)});return g}
+function momCard(m,curRows){
+  try{
+    if(typeof COID!=='undefined'&&COID==='eg')return '';
+    var pm=prevMonthOf(m);if(!pm)return '';
+    var prevRows=monthStats(pm,null);
+    try{prevRows=prevRows.filter(function(t){return g31Ok(t)})}catch(e){}
+    var cur=momAgg(curRows||[]),prev=momAgg(prevRows);
+    var keys=Object.keys(cur).concat(Object.keys(prev)).filter(function(v,i,a){return a.indexOf(v)===i});
+    if(!keys.length)return '';
+    keys.sort(function(a,b){return (cur[b]||0)-(cur[a]||0)});
+    var rws=[],tC=0,tP=0;
+    keys.forEach(function(k){
+      var c=cur[k]||0,p=prev[k]||0,d=c-p;
+      if(!c&&!p)return;
+      tC+=c;tP+=p;
+      var pct=p>0?Math.round(d/p*1000)/10:null;
+      var flag=!p?'<span class="muted">لا يوجد شهر سابق للمقارنة</span>'
+        :(pct>10?'<b style="color:#b31e2b">⚠ زيادة '+pct+'%</b>'
+        :(d>0?'<span style="color:#8a5a00">زيادة '+pct+'%</span>'
+        :(d<0?'<span style="color:#1f7a45">انخفاض '+Math.abs(pct)+'%</span>':'بدون تغيير')));
+      rws.push('<tr><td>'+esc(k)+'</td><td>'+money(c)+'</td><td>'+money(p)+'</td><td'+(d>0?' style="color:#b31e2b;font-weight:700"':'')+'>'+(d>0?'+':'')+money(d)+'</td><td>'+(pct==null?'—':((pct>0?'+':'')+pct+'%'))+'</td><td>'+flag+'</td></tr>');
+    });
+    if(!rws.length)return '';
+    var td=tC-tP,tp=tP>0?Math.round(td/tP*1000)/10:null;
+    var totalRow='<tr style="font-weight:700;background:#f5f9ff"><td>الإجمالي</td><td>'+money(tC)+'</td><td>'+money(tP)+'</td><td>'+(td>0?'+':'')+money(td)+'</td><td>'+(tp==null?'—':((tp>0?'+':'')+tp+'%'))+'</td><td>'+(tp!=null&&tp>10?'<b style="color:#b31e2b">⚠ زيادة '+tp+'%</b>':'')+'</td></tr>';
+    return '<section class="card"><h2>مقارنة بالشهر السابق</h2>'
+      +'<p class="muted">تكلفة كل موقع في الشهر المختار مقابل الشهر السابق له، بنفس أرقام التقرير الشهري (من غير فلاتر). ⚠ = زيادة أكبر من 10%.</p>'
+      +'<div class="tablebox"><table><thead><tr><th>الموقع</th><th>'+esc(m)+'</th><th>'+esc(pm)+'</th><th>الفرق</th><th>النسبة</th><th>الحالة</th></tr></thead><tbody>'+rws.join('')+totalRow+'</tbody></table></div>'
+      +((m===String(TODAY).slice(0,7))?'<p class="muted" style="margin-top:8px">الشهر الحالي لسه ما خلصش: الرقم بتاعه على الأيام المسجّلة لحد النهارده ('+esc(String(+String(TODAY).slice(8,10)))+' يوم)، والشهر السابق شهر كامل.</p>':'')
+      +'</section>';
+  }catch(e){return ''}
+}
 function ksaSiteReport(st,rg,m){
  const groups=new Map();
  for(const t of st){const k=String(t.pj||'').trim();if(!k||k==='غير محدد')continue;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(t);}

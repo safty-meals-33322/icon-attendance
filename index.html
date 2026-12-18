@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2563ksaot";
+ var VER="p2565ksamoves";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -2629,7 +2629,7 @@ function g31Ok(x){const k=g31Kind(),ex=x&&(x.ext!==undefined?!!x.ext:x.kind==='e
 function g31Lbl(k){k=k||g31Kind();return k==='ext'?'العمالة الخارجية':k==='staff'?'المعينون':'الكل'}
 function g31Init(){try{const el=document.getElementById('g31Kind'),v=sessionStorage.getItem(G31K);if(el&&v&&['all','staff','ext'].indexOf(v)>=0)el.value=v}catch(e){}}
 function g31EffLbl(){const pk=(document.getElementById('mKind')||{}).value||'staff',gk=g31Kind();if(pk==='all')return g31Lbl(gk);if(gk==='all'||gk===pk)return g31Lbl(pk);return 'لا يوجد — فلتر الصفحة: '+g31Lbl(pk)+' والكشف: '+g31Lbl(gk)}
-const mFilt=()=>{const f=empFilter($('#mShift').value,$('#mPay').value),g=mGk(),v=S.mJobF,pv=(($('#mProj')||{}).value||'');return e=>f(e)&&mKindOk(e)&&mSupOk(e)&&(!pv||pjOf(e)===pv)&&(!v||((g==='job'?profOf(e):e[g])||'غير محدد')===v)};
+const mFilt=(ignoreProject)=>{const f=empFilter($('#mShift').value,$('#mPay').value),g=mGk(),v=S.mJobF,pv=(($('#mProj')||{}).value||'');return e=>f(e)&&mKindOk(e)&&mSupOk(e)&&(ignoreProject||!pv||pjOf(e)===pv)&&(!v||((g==='job'?profOf(e):e[g])||'غير محدد')===v)};
 const mRng=()=>{const f=Math.min(31,Math.max(1,+$('#mFrom').value||1)),t=Math.min(31,Math.max(1,+$('#mTo').value||31));return f<=t?[f,t]:[t,f]};
 const rngTxt=()=>{const r=mRng();return(r[0]>1||r[1]<31)?' · من يوم '+r[0]+' إلى '+r[1]:''};
 function monthStats(m,filt,rng,keepAll){
@@ -2653,6 +2653,11 @@ function monthStats(m,filt,rng,keepAll){
   activeEmps().filter(e=>brMatch(e)&&(filt?filt(e):true)).forEach(e=>{
     const tfs=pjTfs(e);
     const proj0=pjOf(e);
+    if(COID==='sa'&&pjPeriods().some(p=>String(p.emp)===String(e.code)&&days.some(d=>d>=p.from&&(!p.to||d<=p.to)))){
+      const segs=[];
+      for(const d of days){const p=pjAt(e,d),last=segs[segs.length-1];if(last&&last.project===p)last.days.push(d);else segs.push({project:p,days:[d]});}
+      segs.forEach(s=>out.push(mkRow(e,s.days,s.project)));return;
+    }
     if(!tfs.length){out.push(mkRow(e,days,proj0));return}
     let cur=proj0,from=null;const segs=[];
     tfs.forEach(x=>{segs.push([cur,from,x.date]);cur=String(x.to||'').trim()||proj0;from=x.date});
@@ -3153,6 +3158,7 @@ function egMonthRows(m,rng){
 function egMSt(g31){
   const m=$('#mMonth').value;if(!m)return [];
   if(EGM)return egMonthRows(m,mRng()).filter(function(t){return !g31||g31Ok(t)});
+  if(COID==='sa'){const f=mFilt(true),pv=(($('#mProj')||{}).value||'');return monthStats(m,e=>f(e)&&(!g31||g31Ok(e)),mRng()).filter(t=>!pv||t.pj===pv);}
   return monthStats(m,function(e){return mFilt()(e)&&(!g31||g31Ok(e))},mRng());
 }
 function renderEgPay(){
@@ -3907,7 +3913,7 @@ if(NAV2){
       var sb=document.querySelector('#tabs button[data-grp="setup"]');
       if(sb&&!_f)sb.hidden=true;
       var _adm=false;try{_adm=(typeof IK!=='undefined'&&IK&&IK.role)?IK.role()==='admin':false}catch(e){}
-      var _sup=false;try{_sup=(typeof role==='function'&&role()==='supervisor')}catch(e){}
+      var _sup=false;try{_sup=COID==='sa'?movesAccess().kind==='supervisor':(typeof role==='function'&&role()==='supervisor')}catch(e){}
       var mb=document.querySelector('#tabs button[data-grp="moves"]');
       if(mb&&!_adm&&!_sup)mb.hidden=true;
       if(!_adm&&!_sup&&S.tab==='moves'){setTab('center');return}
@@ -3942,6 +3948,7 @@ function refreshTabs(){
   document.querySelectorAll('#tabs button[data-grp]').forEach(b=>b.setAttribute('aria-selected',String(!!cg&&b.dataset.grp===cg[0])));
 }
 function setTab(t){
+  if(COID==='sa'&&t==='moves'&&!movesAccess().kind)t='center';
   S.tab=t;
   $$('#tabs button[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
   $$('.panel').forEach(p=>{p.hidden=p.id!=='p-'+t});
@@ -6972,20 +6979,39 @@ async function pjPeriodDel(id){
   if(!doc){toast(L2('متحذفتش','Not deleted'));return false}
   toast(L2('اتحذفت الفترة','Period deleted'));return true;
 }
+function movesAccess(){
+  try{
+    const role=window.IK&&window.IK.role&&window.IK.role();
+    if(!AUTH.user||AUTH.user.role!==role)return {kind:'',site:''};
+    if(role==='admin')return {kind:'admin',site:''};
+    if(role==='supervisor'){
+      const site=String(window.__supSite?window.__supSite()||'':'').trim();
+      if(site)return {kind:'supervisor',site:site};
+    }
+  }catch(e){}
+  return {kind:'',site:''};
+}
 function mvEmps(){
+  if(COID==='sa'){
+    const a=movesAccess();if(!a.kind)return [];
+    return (S.emps||[]).filter(e=>e.active!==false&&(a.kind==='admin'||pjAt(e,TODAY)===a.site)).sort((x,y)=>String(x.name||'').localeCompare(String(y.name||''),'ar'));
+  }
   var site=(window.__supSite&&window.__supSite())||'';
   var sup=false;try{sup=(typeof role==='function'&&role()==='supervisor')}catch(e){}
   var all=(S.emps||[]).filter(function(e){return e.active!==false});
   if(sup&&site)all=all.filter(function(e){return String(e.proj||'').trim()===site||pjPeriodSite(e.code,TODAY)===site});
   return all.sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''),'ar')});
 }
-function mvCanEdit(){try{return typeof role==='function'&&role()==='admin'}catch(e){return false}}
+function mvCanEdit(){if(COID==='sa')return movesAccess().kind==='admin';try{return typeof role==='function'&&role()==='admin'}catch(e){return false}}
 function renderMoves(box){
+  if(!box)return;
+  const mvAccess=COID==='sa'?movesAccess():{kind:'legacy',site:''};
+  if(!mvAccess.kind){box.textContent='';return;}
   var emps=mvEmps(),canEdit=mvCanEdit();
   if(!MVSEL||!emps.some(function(e){return String(e.code)===String(MVSEL)}))MVSEL=emps.length?String(emps[0].code):'';
   var emp=emps.filter(function(e){return String(e.code)===String(MVSEL)})[0]||null;
   var ed=MVE||{emp:MVSEL,from:'',to:'',site:''};
-  var rows=pjPeriods().filter(function(x){return String(x.emp)===String(MVSEL)}).sort(function(a,b){return String(a.from)<String(b.from)?-1:1});
+  var rows=pjPeriods().filter(function(x){return String(x.emp)===String(MVSEL)&&(!mvAccess.site||x.site===mvAccess.site)}).sort(function(a,b){return String(a.from)<String(b.from)?-1:1});
   var opts=emps.map(function(e){return '<option value="'+esc(e.code)+'"'+(String(e.code)===String(MVSEL)?' selected':'')+'>'+esc(e.code)+' — '+esc(e.name||'')+'</option>'}).join('');
   var siteOpts='<option value="">'+L2('— اختار الموقع —','— pick a site —')+'</option>'+pjActive().map(function(p){return '<option value="'+esc(p.name)+'"'+(ed.site===p.name?' selected':'')+'>'+esc(p.name)+'</option>'}).join('');
   var list=rows.length?rows.map(function(x){
@@ -7002,8 +7028,8 @@ function renderMoves(box){
    +'<div class="field"><label for="mvSite">'+L2('الموقع','Site')+'</label><select id="mvSite">'+siteOpts+'</select></div>'
    +'<button class="btn primary" id="mvAdd">'+(MVE?L2('حفظ التعديل','Save'):L2('إضافة فترة','Add period'))+'</button>'
    +(MVE?'<button class="btn" id="mvCancel">'+L2('إلغاء','Cancel')+'</button>':'')):('<span class="muted" style="font-size:12.5px">'+L2('للعرض فقط — التعديل من حساب الأدمن.','Read only - editing is admin only.')+'</span>'))+'</div>'
-   +'<p class="muted" style="font-size:12.5px;margin:0 0 8px">'+L2('المشروع الأساسي: ','Base project: ')+'<b>'+esc((emp&&emp.proj)||L2('بدون','none'))+'</b></p>'
-   +'<div>'+list+'</div>';
+   +(mvAccess.site?'':'<p class="muted" style="font-size:12.5px;margin:0 0 8px">'+L2('المشروع الأساسي: ','Base project: ')+'<b>'+esc((emp&&emp.proj)||L2('بدون','none'))+'</b></p>')
+   +'<div>'+list+'</div>'+(COID==='sa'?mvLegacyHtml(mvAccess,emps):'');
   var g=function(id){return $('#'+id)};
   if(g('mvEmp'))g('mvEmp').onchange=function(){MVSEL=this.value;MVE=null;MVD='';renderMoves(box)};
   if(g('mvAdd'))g('mvAdd').onclick=async function(){
@@ -7014,6 +7040,12 @@ function renderMoves(box){
   if(g('mvCancel'))g('mvCancel').onclick=function(){MVE=null;renderMoves(box)};
   Array.prototype.forEach.call(box.querySelectorAll('[data-mve]'),function(b){b.onclick=function(){var id=b.getAttribute('data-mve');var r=pjPeriods().filter(function(x){return String(x.id)===String(id)})[0];if(r){MVE=r;MVD='';renderMoves(box)}}});
   Array.prototype.forEach.call(box.querySelectorAll('[data-mvd]'),function(b){b.onclick=async function(){var id=b.getAttribute('data-mvd');if(MVD!==id){MVD=id;renderMoves(box);return}MVD='';var ok=await pjPeriodDel(id);if(ok)renderMoves(box)}});
+}
+function mvLegacyHtml(access,emps){
+  const eligible=new Map(emps.map(e=>[String(e.code),e.name]));
+  const records=pjTransfers().filter(x=>!access.site||(String(x.to||'').trim()===access.site&&eligible.has(String(x.emp)))).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  return '<section class="card" style="margin-top:18px"><h3>'+esc(L2('النقل السابق','Previous transfers'))+'</h3><p class="muted">'+esc(L2('سجلات بتاريخ نقل واحد، للعرض فقط. ليست فترات من وإلى.','Read-only transfers with a single date, not date ranges.'))+'</p>'
+    +(records.length?'<div class="tablebox">'+tbl([L2('العامل','Worker'),L2('تاريخ النقل','Transfer date'),L2('المشروع المسجل','Recorded project')],records.map(x=>[(eligible.get(String(x.emp))||'')+' ('+String(x.emp)+')',dmy(x.date),x.to||L2('بدون مشروع مسجل','No project recorded')]))+'</div>':'<p class="muted">'+esc(L2('لا يوجد نقل سابق في النطاق ده.','No previous transfers in scope.'))+'</p>')+'</section>';
 }
 function pjEstMonth(){try{var m=$('#mMonth');if(m&&m.value)return m.value}catch(e){}var d=new Date(),p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)}
 function pjEstFmt(v){try{return (+v||0).toLocaleString('en-US')}catch(e){return String(v||0)}}
@@ -7098,7 +7130,7 @@ async function pjAddTransfers(recs){
   let conf=false;
   try{conf=await docVerify('settings/projects',function(d){const ids=(d.transfers||[]).map(x=>x&&String(x.id));return recs.every(r=>ids.indexOf(String(r.id))>=0)})}catch(e){conf=false}
   if(conf&&doc){
-    S.pj={list:(doc.list||[]),transfers:(doc.transfers||[])};
+    S.pj=COID==='sa'?{...doc,list:(doc.list||[]),transfers:(doc.transfers||[]),periods:(doc.periods||[])}:{list:(doc.list||[]),transfers:(doc.transfers||[])};
     try{const st=window.__ik&&window.__ik.ST;if(st){st.c.settings=st.c.settings||{};st.c.settings.projects=JSON.parse(JSON.stringify(doc));st.d['settings/projects']=JSON.parse(JSON.stringify(doc))}}catch(e){}
   }
   return conf;

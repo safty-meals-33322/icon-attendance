@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2560ksasites";
+ var VER="p2561ksasites";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -15108,6 +15108,9 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     });
     var host=document.getElementById('mSites');
     if(!host){host=document.createElement('div');host.id='mSites';var box=grid.closest('.tablebox')||grid;box.parentNode.insertBefore(host,box.nextSibling)}
+    var supBy={};
+    try{Object.keys(S.hadj||{}).forEach(function(k){var h=S.hadj[k];if(!h||h.src!=='sup'||!h.site)return;var sn=String(h.site).trim();supBy[sn]=supBy[sn]||{};var by=String(h.by||'—').trim();supBy[sn][by]=(supBy[sn][by]||0)+1})}catch(e){}
+    function topSup(site){var m=supBy[site]||{};var best='',n=0;Object.keys(m).forEach(function(k){if(m[k]>n){n=m[k];best=k}});return best}
     var keys=Object.keys(groups).sort();
     if(!keys.length){host.innerHTML='';host.style.display='none';return}
     host.style.display='';
@@ -15129,7 +15132,8 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
       if(after>0)sub+='<td colspan="'+(costIdx>hoursIdx?after-1:after)+'"></td>';
       if(costIdx>hoursIdx)sub+='<td>'+money(cost)+'</td>';
       sub+='</tr>';
-      out+='<div class="card" style="margin:0 0 14px"><h3 style="margin:0 0 8px;font-size:14px">الموقع: '+k+' — '+list.length+' عامل · '+days+' يوم/عامل · '+hm(mins)+' ساعة · '+money(cost)+'</h3><div class="tablebox"><table>'+thead.outerHTML+'<tbody>'+body+sub+'</tbody></table></div></div>';
+      var sup=topSup(k);
+      out+='<div class="card" style="margin:0 0 14px"><h3 style="margin:0 0 8px;font-size:14px">الموقع: '+k+' — '+list.length+' عامل · '+days+' يوم/عامل · '+hm(mins)+' ساعة · '+money(cost)+(sup?' · المشرف: '+sup:'')+'</h3><div class="tablebox"><table>'+thead.outerHTML+'<tbody>'+body+sub+'</tbody></table></div></div>';
     });
     if(host.getAttribute('data-sig')!==out){host.innerHTML=out;host.setAttribute('data-sig',out)}
   }

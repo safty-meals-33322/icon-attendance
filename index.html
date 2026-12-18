@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2573ksadocsname";
+ var VER="p2574ksadocsfix";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -7221,7 +7221,7 @@ function pjOpts(cur,first,extra){
   try{Array.from(new Set((S.emps||[]).map(function(x){return String(x.proj==null?'':x.proj).trim()}).filter(Boolean))).forEach(function(n){if(names.indexOf(n)<0)names.push(n)})}catch(e){}
   let h='<option value="">'+first+'</option>';
   names.forEach(function(n){h+='<option value="'+esc(n)+'">'+esc(n)+'</option>'});
-  if(cur&&names.indexOf(cur)<0)h+='<option value="'+esc(cur)+'">'+esc(cur)+' ('+L2('معطّل','disabled')+')</option>';
+  if(cur&&cur!=='__none'&&cur!=='_none'&&names.indexOf(cur)<0)h+='<option value="'+esc(cur)+'">'+esc(cur)+' ('+L2('معطّل','disabled')+')</option>';
   return h+(extra||'');
 }
 function pjFill(q,first,sel,extra){const el=$(q);if(!el)return;const cur=sel!==undefined?sel:el.value;el.innerHTML=pjOpts(cur,first,extra);if([].some.call(el.options,o=>o.value===cur))el.value=cur}

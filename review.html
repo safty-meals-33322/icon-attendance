@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2561ksasites";
+ var VER="p2562ksasites";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -15088,7 +15088,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     ths.forEach(function(th,i){var t=(th.textContent||'').trim();
       if(/^\d+$/.test(t)&&+t>=1&&+t<=31)dayIdx.push(i);
       if(t.indexOf('إجمالي الساعات')>=0)hoursIdx=i;
-      if(t==='الإجمالي (ج.م)'||t==='الإجمالي (ريال)'||t.indexOf('الإجمالي')===0)costIdx=i;
+      if(i===ths.length-1)costIdx=i;
       if(t==='العامل'||t==='الموظف'||t==='الاسم')nameIdx=i;
     });
     if(hoursIdx<0||nameIdx<0)return;
@@ -15125,13 +15125,10 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
         if(costIdx>=0)cost+=num((c[costIdx]||{}).textContent);
         return '<tr>'+[].slice.call(c).map(function(x){return x.outerHTML}).join('')+'</tr>';
       }).join('');
-      var cols=ths.length;
-      var sub='<tr style="background:#eef4fc;font-weight:800"><td colspan="'+(dayIdx[0])+'">إجمالي الموقع: '+k+' ('+list.length+' عامل · '+days+' يوم/عامل)</td><td colspan="'+(dayIdx.length)+'"></td>';
-      if(hoursIdx>=0)sub+='<td>'+hm(mins)+'</td>';
-      var after=cols-1-hoursIdx;
-      if(after>0)sub+='<td colspan="'+(costIdx>hoursIdx?after-1:after)+'"></td>';
-      if(costIdx>hoursIdx)sub+='<td>'+money(cost)+'</td>';
-      sub+='</tr>';
+      var sub='<tr style="background:#eef4fc;font-weight:800"><td colspan="'+dayIdx[0]+'">إجمالي الموقع: '+k+' ('+list.length+' عامل · '+days+' يوم/عامل)</td><td colspan="'+dayIdx.length+'"></td><td>'+hm(mins)+'</td>';
+      var mid=costIdx-hoursIdx-1;
+      if(mid>0)sub+='<td colspan="'+mid+'"></td>';
+      sub+='<td>'+money(cost)+'</td></tr>';
       var sup=topSup(k);
       out+='<div class="card" style="margin:0 0 14px"><h3 style="margin:0 0 8px;font-size:14px">الموقع: '+k+' — '+list.length+' عامل · '+days+' يوم/عامل · '+hm(mins)+' ساعة · '+money(cost)+(sup?' · المشرف: '+sup:'')+'</h3><div class="tablebox"><table>'+thead.outerHTML+'<tbody>'+body+sub+'</tbody></table></div></div>';
     });

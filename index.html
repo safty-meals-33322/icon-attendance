@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2565ksamoves";
+ var VER="p2566ksa3up";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -1230,6 +1230,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 
   <!-- IMPORT -->
   <section class="panel" id="p-import" hidden>
+    <div class="card" id="ksaShiftTable" hidden></div>
     <div class="card">
       <h2>استيراد بصمات الماكينة</h2>
       <p class="muted" style="margin-top:0">ارفع ملف التصدير من الماكينة مباشرة (الإدارة، الاسم، رقم البصمة، التاريخ والوقت، الرقم)، أو أي ملف فيه سطر لكل بصمة: كود الموظف ثم التاريخ والوقت، مثل <bdi dir="ltr">101,2026-11-15 08:03:00</bdi>. الاستيراد لا يكرر بصمة موجودة.</p>
@@ -2179,12 +2180,70 @@ const sauOut=e=>sauOn()&&isSau(e);
 const SAU_NA='\u0644\u0627 \u064a\u0646\u0637\u0628\u0642 (\u0633\u0639\u0648\u062f\u064a)';
 function sauNAForm(){try{var el=$('#eNat');if(el&&!el.__sauNA){el.__sauNA=1;el.addEventListener('change',sauNAForm)}var sau=isSau({nat:el?el.value:''});['#eIqx','#ePmx','#eIqama'].forEach(function(s){var inp=$(s);if(!inp)return;var w=inp.parentNode;if(!w)return;var n=w.querySelector('.sau-na');if(sau){if(!n){n=document.createElement('div');n.className='sau-na muted';n.style.fontSize='12px';n.style.marginTop='2px';n.textContent=SAU_NA;w.appendChild(n)}inp.style.display='none'}else{if(n&&n.parentNode)n.parentNode.removeChild(n);inp.style.display=''}})}catch(e){}}
 
+function validProjectShiftDate(s){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return false;
+ const t=new Date(s+'T00:00:00Z');return Number.isFinite(t.getTime())&&t.toISOString().slice(0,10)===s;
+}
+function projectShiftMarkup(projects,ifts,admin,from){
+ const rows=projects.map(p=>{
+  const os=ifts.filter(x=>x.projectId===p.id).sort((a,b)=>b.from.localeCompare(a.from));
+  return os.length?os.map(x=>[p.name,x.start,x.end,x.from]):[[p.name,'دوام العامل / الشركة','دوام العامل / الشركة','غير محدد']];
+ }).flat();
+ const labels=['المشروع','حضور متوقع','انصراف متوقع','يبدأ من تاريخ'];
+ return '<h2>جدول دوام المشاريع</h2><p class="muted">يُطبّق على المعينين حسب مشروعهم يوم البصمة. من غير وردية محفوظة، النظام يفضل زي ما هو. الإضافي بعد 10 ساعات عمل فعلية.</p>'
+  +'<div class="tablebox">'+tbl(labels,rows)+'</div>'+(admin&&projects.length?'<form id="ksaShiftForm"><div class="row"><label class="field">المشروع<select name="project" required>'+projects.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')+'</select></label>'
+  +'<label class="field">حضور متوقع<input name="start" type="time" required></label><label class="field">انصراف متوقع<input name="end" type="time" required></label><label class="field">يبدأ من تاريخ<input name="from" type="date" min="'+esc(from)+'" value="'+esc(from)+'" required></label></div>'
+  +'<p class="muted">التغيير يبدأ من بكرة أو تاريخ بعده. لا يتغير أي يوم سابق. المعاينة تدعم الوردية داخل نفس اليوم.</p><button class="btn primary" type="submit">إضافة وردية</button><p aria-live="polite" id="ksaShiftHint"></p></form>':'');
+}
+function renderKsaProjectShifts(){
+ const box=$('#ksaShiftTable');if(!box)return;
+ if(COID!=='sa'||!AUTH.user){box.hidden=true;return;}
+ if(box.contains(document.activeElement)&&!$('#p-import').hidden)return;
+ const ps=pjList().filter(x=>x.active!==false), admin=AUTH.user.role==='admin';
+ box.hidden=false;box.innerHTML=projectShiftMarkup(ps,S.ksaProjectShifts||[],admin,projectShiftEarliest());
+ const form=$('#ksaShiftForm');if(!form)return;
+ form.onsubmit=async function(evt){
+  evt.preventDefault();if(COID!=='sa'||AUTH.user?.role!=='admin'||!DB)return;
+  const fd=new FormData(form),p=ps.find(x=>x.id===fd.get('project'));
+  const start=String(fd.get('start')||''),end=String(fd.get('end')||''),from=String(fd.get('from')||'');
+  const hm=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
+  const hint=$('#ksaShiftHint');
+  if(!p||!hm.test(start)||!hm.test(end)||end<=start||!validProjectShiftDate(from)||from<projectShiftEarliest()){hint.textContent='راجع الأوقات والتاريخ. البداية من بكرة على الأقل والانصراف بعد الحضور في نفس اليوم.';return;}
+  const btn=form.querySelector('button');btn.disabled=true;
+  try{
+   const ref=DB.doc('settings/projshift_'+encodeURIComponent(String(p.id))+'_'+from);
+   const old=await ref.get();if(old.exists){hint.textContent='فيه وردية محفوظة للمشروع في التاريخ ده. اختار تاريخ تاني.';return;}
+   if(from<projectShiftEarliest())return;
+   const ok=await safe(()=>ref.set({projectId:p.id,from,start,end}));
+   if(ok){form.reset();if(document.activeElement)document.activeElement.blur();renderKsaProjectShifts();toast('تم حفظ وردية المشروع');}
+  }finally{btn.disabled=false;}
+ };
+}
+function projectShiftEarliest(now){
+ const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'});
+ const p=Object.fromEntries(fmt.formatToParts(now||new Date()).map(x=>[x.type,x.value]));
+ const date=new Date(Date.UTC(+p.year,+p.month-1,+p.day+1));
+ return date.toISOString().slice(0,10);
+}
+function projectShiftLookup(site,date){
+ if(COID!=='sa'||!site||!date)return null;
+ const p=pjList().find(x=>x.name===site); if(!p)return null;
+ return (S.ksaProjectShifts||[]).filter(x=>x&&x.projectId===p.id&&x.from<=date).sort((a,b)=>b.from.localeCompare(a.from))[0]||null;
+}
+function expectedShiftFor(e,date){
+ const second=shiftOf(e)==='2';
+ const fallback={start:e.start||(second?S.cfg.s2start:S.cfg.start),end:e.end||(second?S.cfg.s2end:S.cfg.end)};
+ if(COID!=='sa'||e.kind==='ext'||payOf(e)!=='monthly')return fallback;
+ const site=pjAt(e,date),p=projectShiftLookup(site,date);
+ return p?{start:p.start,end:p.end,site:site,from:p.from}:fallback;
+}
+window.__ksaExpectedShift=expectedShiftFor;
 function dayStatus0(e,date){
   if(!brPunchOn(brOf(e)))return {emp:e,date,key:'noatt',in:null,out:null,late:0,early:0,ot:0,noOut:false,noIn:false,note:'',ext:e.kind==='ext',hours:0,mult:1,wh:0,worked:0,exclDate:''};
   if(sauOut(e))return {emp:e,date,key:'excluded',in:null,out:null,late:0,early:0,ot:0,noOut:false,noIn:false,note:'',ext:e.kind==='ext',hours:0,mult:1,wh:0,worked:0,exclDate:''};
   if(exclOn(e,date))return {emp:e,date,key:'excluded',in:null,out:null,late:0,early:0,ot:0,noOut:false,noIn:false,note:'',ext:e.kind==='ext',hours:0,mult:1,wh:0,worked:0,exclDate:e.excl};
-  const cfg=S.cfg, sh2=shiftOf(e)==='2';
-  const start=toMin(e.start||(sh2?cfg.s2start:cfg.start)), end=toMin(e.end||(sh2?cfg.s2end:cfg.end));
+  const cfg=S.cfg, expected=expectedShiftFor(e,date);
+  const start=toMin(expected.start),end=toMin(expected.end);
   const p=(dayIdx[date]||{})[e.code]||[];
   const r={emp:e,date,key:'absent',in:null,out:null,late:0,early:0,ot:0,noOut:false,note:'',ext:e.kind==='ext',hours:0,mult:1,wh:0,worked:0};
   if(p.length){
@@ -3962,7 +4021,7 @@ function setTab(t){
   try{if(t==='dash')renderDash()}catch(e){console.error(e)}
   try{if(t==='egpay')renderEgPay()}catch(e){console.error(e)}
   try{if(t==='setup')renderSaveDiag()}catch(e){}
-  try{if(t==='egimp'){egImpLog();egReviewRender()}}catch(e){}
+  try{if(t==='egimp'){egImpLog();egReviewRender()}if(t==='import')renderKsaProjectShifts()}catch(e){}
 }
 $('#tabs').addEventListener('click',e=>{
   const g=e.target.closest('button[data-grp]');
@@ -7318,7 +7377,7 @@ function renderTrCharts(){
 const ALT={expx:{ar:'انتهاء مستند (حقل إضافي)',en:'Document expiry',c:'#a16207'},pmexp:{ar:'انتهاء رخصة العمل (موظف)',en:'Work permit expiry',c:'#b45309'},scexp:{ar:'انتهاء كارنيه هيئة المهندسين (موظف)',en:'Engineers card expiry',c:'#a16207'},iqexp:{ar:'انتهاء الإقامة (موظف)',en:'Iqama expiry',c:'#b45309'},ctexp:{ar:'انتهاء العقد (موظف)',en:'Contract expiry',c:'#9a3412'},late:{ar:'تأخر عن الحضور',en:'Late arrival',c:'#d99a1c'},absent:{ar:'غياب بدون إذن',en:'Absence without notice',c:'#d62b34'},nopo:{ar:'نسيان بصمة الانصراف',en:'Missing punch-out',c:'#7c4ab8'},hours:{ar:'تجاوز حد ساعات اليوم',en:'Over daily hours cap',c:'#0f5fa8'},streak:{ar:'غياب متتالي',en:'Consecutive absence',c:'#8b1a1a'}};
 const AL={res:null};let alMemo={sig:'',list:[]};
 const daysBetween=(a,b)=>Math.round((parseYmd(b)-parseYmd(a))/864e5);
-function alSig(){let n=0;Object.keys(S.punchDocs||{}).forEach(k=>{n+=((S.punchDocs[k]||{}).items||[]).length});return [S.emps.length,n,Object.keys(S.hadj||{}).length,JSON.stringify(S.ar),JSON.stringify(S.cfg),TODAY,S.alres.length,LANG,JSON.stringify(S.emps.map(e=>(e.trade||'')+(e.iqx||'')+(e.ctx||'')+(e.pmx||'')+(e.scx||'')+Object.keys(e).filter(k=>k.slice(0,4)==='exp_').map(k=>e[k]).join()+JSON.stringify(S.expx||[])))].join('|')}
+function alSig(){let n=0;Object.keys(S.punchDocs||{}).forEach(k=>{n+=((S.punchDocs[k]||{}).items||[]).length});return [S.emps.length,n,Object.keys(S.hadj||{}).length,JSON.stringify(S.ar),JSON.stringify(S.cfg),TODAY,S.alres.length,LANG,JSON.stringify(S.emps.map(e=>(e.trade||'')+(e.iqx||'')+(e.ctx||'')+(e.pmx||'')+(e.scx||'')+Object.keys(e).filter(k=>k.slice(0,4)==='exp_').map(k=>e[k]).join()+JSON.stringify(S.expx||[]),JSON.stringify(S.ksaProjectShifts||[])))].join('|')}
 function alCompute(){
   const sig=alSig();if(alMemo.sig===sig)return alMemo.list;
   const cfg=arCfg(),R=cfg.rules,ref=ctlRef(),cs=S.cfg,days=[],out=[],res={};
@@ -7335,7 +7394,7 @@ function alCompute(){
       if(r.key==='absent'){if(!st)s0=d;st++;s1=d;abs.push(d);return}
       close();
       if(r.in==null)return;
-      const sh2=shiftOf(e)==='2',start=toMin(e.start||(sh2?cs.s2start:cs.start)),lm=r.in-start;
+      const start=toMin(expectedShiftFor(e,d).start),lm=r.in-start;
       if(R.late.on&&lm>=R.late.v&&lm>0)T('late','late|'+e.code+'|'+d,d,e,L2('تأخر '+lm+' دقيقة (دخول '+fmt(r.in)+')',lm+' min late (in '+fmt(r.in)+')'));
       if(R.nopo.on&&r.noOut&&daysBetween(d,TODAY)>=R.nopo.v)T('nopo','nopo|'+e.code+'|'+d,d,e,L2('بصمة حضور '+fmt(r.in)+' بدون بصمة انصراف','Check-in '+fmt(r.in)+' without a check-out'));
       const wm=r.ext?(r.hours||0):(r.worked||0);
@@ -9672,6 +9731,7 @@ function startDb(){
   DB.collection('receipts').onSnapshot(s=>{S.receipts={};s.docs.forEach(d=>{S.receipts[d.id]=d.data()});ok(s);renderDaily();resolveNames()},err);
   DB.doc('settings/meals').onSnapshot(s=>{S.mc=Object.assign({},MC0,s.exists?s.data():{});mcToUi();ok(s);renderMeal();renderInv()},err);
   DB.doc('settings/trades').onSnapshot(s=>{S.tr=Object.assign({list:[]},s.exists?s.data():{});ok(s);renderTrades();renderEmps()},err);
+  if(COID==='sa')DB.collection('settings').onSnapshot(s=>{S.ksaProjectShifts=s.docs.filter(d=>d.id.startsWith('projshift_')).map(d=>d.data()).filter(x=>x&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(x.start)&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(x.end)&&x.end>x.start&&validProjectShiftDate(x.from));renderKsaProjectShifts();renderDaily();renderMonthly();renderAlerts()},err);
   DB.doc('settings/projects').onSnapshot(s=>{S.pj=s.exists?s.data():null;ok(s);renderProjects();renderDaily();renderMonthly();renderExec();renderEmps();if(S.tab==='moves'){try{renderMoves($('#mvMgr'))}catch(e){}}},err);
   DB.doc('settings/alerts').onSnapshot(s=>{S.ar=s.exists?s.data():null;ok(s);renderAlerts()},err);
   DB.collection('alertres').onSnapshot(s=>{S.alres=s.docs.map(d=>{const o=d.data();try{Object.defineProperty(o,'_id',{value:d.id,enumerable:false})}catch(e){}return o});ok(s);renderAlerts()},err);
@@ -9755,7 +9815,7 @@ function renderLogs(){
   box.innerHTML='<div class="card" style="margin-top:10px;padding:8px 12px"><details id="logsDet"'+(logsOpen?' open':'')+'>'
     +'<summary style="cursor:pointer;font-weight:700;font-size:15px;color:var(--ink);list-style:none;display:flex;align-items:center;gap:8px"><span>سجل التعديلات على البيانات (ليس الفواتير)</span><span class="muted" style="font-weight:400;font-size:13px">('+n+')</span><span class="muted" style="margin-inline-start:auto;font-size:12px;font-weight:400">'+(logsOpen?'إخفاء':'عرض')+'</span></summary>'
     +(n?'<div class="tablebox" style="margin-top:8px"><table style="font-size:12px"><thead><tr><th style="'+cl+'">الوقت</th><th style="'+cl+'">بواسطة</th><th style="'+cl+'">النوع</th><th style="'+cl+'">التفاصيل</th></tr></thead><tbody>'
-      +list.map(r=>'<tr><td style="'+cl+';white-space:nowrap">'+dmy(String(r.at).slice(0,10))+' '+String(r.at).slice(11,16)+'</td><td style="'+cl+'">'+esc(r.by||'—')+'</td><td style="'+cl+';white-space:nowrap">'+esc(L[r.kind]||r.kind)+'</td><td style="'+cl+'">'+esc(r.txt)+'</td></tr>').join('')
+      +list.map(r=>'<tr><td style="'+cl+';white-space:nowrap">'+dmy(String(r.at).slice(0,10))+' '+String(r.at).slice(11,16)+'</td><td style="'+cl+'">'+esc(r.by||'—')+'</td><td style="'+cl+';white-space:nowrap">'+esc((r.kind==='hours'&&/^تنبيه موقع/.test(String(r.txt||'')))?'تنبيه موقع':(L[r.kind]||r.kind))+'</td><td style="'+cl+'">'+esc(r.txt)+'</td></tr>').join('')
       +'</tbody></table></div>'
       +(n>5?'<div style="margin-top:6px"><button class="btn sm" data-logsall="1">'+(logsAll?'عرض أقل':'عرض الكل ('+n+')')+'</button></div>':'')
       :'<p class="muted" style="margin:6px 0 0;font-size:13px">لا توجد تعديلات مسجلة بعد.</p>')
@@ -16084,13 +16144,69 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     if(a==null||b==null||b<=a)return 0;
     return Math.round((b-a)/6)/10;
   }
+  /* ---------- تتبع خروج المشرف من نطاق الموقع ---------- */
+  var WATCH={on:false,t:null,site:'',armed:true,out:false,last:null,lastFire:0,startedAt:0};
+  var WATCH_MS=5*60*1000,WATCH_MAX=6*3600*1000,WATCH_GAP=15*60*1000;
+  function watchStop(){if(WATCH.t){clearInterval(WATCH.t);WATCH.t=null}WATCH.on=false}
+  function watchStart(site){
+    watchStop();
+    if(role()!=='supervisor')return;
+    if(!site||!siteGeo(site))return;
+    WATCH={on:true,t:null,site:site,armed:true,out:false,last:null,lastFire:0,startedAt:Date.now()};
+    WATCH.t=setInterval(watchTick,WATCH_MS);
+    setTimeout(watchTick,5000);
+  }
+  function watchGuard(){
+    if(!WATCH.on)return;
+    var el=document.getElementById('saEntry');
+    if(!el||el.hidden)watchStop();
+  }
+  function watchTick(){
+    if(!WATCH.on)return;
+    if(Date.now()-WATCH.startedAt>WATCH_MAX){watchStop();return}
+    var site=WATCH.site;
+    getLoc().then(function(l){
+      if(!WATCH.on||site!==WATCH.site)return;
+      var v=verdict(l,site);
+      WATCH.last={k:v.k,t:v.t,d:v.d,rad:v.rad,at:new Date().toISOString()};
+      if(v.k==='in'){WATCH.armed=true;WATCH.out=false}
+      else if(v.k==='out'&&WATCH.armed&&(Date.now()-WATCH.lastFire)>WATCH_GAP){
+        WATCH.armed=false;WATCH.out=true;WATCH.lastFire=Date.now();watchFire(v);
+      }
+      watchPaint();
+    }).catch(function(){});
+  }
+  function watchFire(v){
+    var site=WATCH.site;
+    try{logIt('hours','موقع '+site,'تنبيه موقع: خروج المشرف من نطاق '+site+' — المسافة '+v.d+' م والنطاق '+v.rad+' م');}catch(e){}
+    try{toast('⚠ خروج من نطاق الموقع — '+v.t)}catch(e){}
+    try{if(navigator.vibrate)navigator.vibrate([220,120,220])}catch(e){}
+  }
+  function watchPaint(){
+    var el=document.getElementById('saEntry');if(!el||el.hidden)return;
+    var box=document.getElementById('saWatch');
+    if(!box){
+      box=document.createElement('div');box.id='saWatch';
+      var hd=el.querySelector('.saHd');
+      if(hd&&hd.parentNode===el)el.insertBefore(box,hd.nextSibling);else el.insertBefore(box,el.firstChild);
+    }
+    if(!WATCH.on){box.hidden=true;return}
+    box.hidden=false;
+    var l=WATCH.last,hh='';
+    try{hh=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}catch(e){}
+    var base='margin:8px 14px 0;padding:8px 11px;border-radius:10px;font:700 13px Tahoma,Arial,sans-serif;line-height:1.6;direction:rtl';
+    if(!l){box.setAttribute('style',base+';background:#eef6fb;border:1px solid #bcd6ea;color:#0b3a5c');box.textContent='تتبع الموقع شغال — أول قراءة بعد ثوانٍ';return}
+    if(l.k==='out'){box.setAttribute('style',base+';background:#fff1f1;border:1px solid #f2c2c2;color:#991b1b');box.innerHTML='⚠ '+esc(l.t)+'<div style="font-weight:400;font-size:12px;color:#7f1d1d">آخر قراءة '+esc(hh)+' · التنبيه اتسجل</div>';return}
+    if(l.k==='in'){box.setAttribute('style',base+';background:#eefaf3;border:1px solid #bfe7d2;color:#0f5132');box.textContent='داخل النطاق — '+l.t+' · آخر قراءة '+hh;return}
+    box.setAttribute('style',base+';background:#f5f7fa;border:1px solid #dbe4ef;color:#41586e');box.textContent=l.t+' · آخر قراءة '+hh;
+  }
   function openEntry(site){
     if(role()==='supervisor'&&!(site||window.__supSite())){alert('حسابك مش مربوط بموقع. كلّم الإدارة تربطه بموقعك الأول.');return}
     css();
     loadCtx(true).then(function(c){
       E.site=site||window.__supSite()||'';E.date=today();E.rows={};
       try{getLoc().then(function(l){if(l&&!l.err)window.__locCache={l:l,at:Date.now()}}).catch(function(){})}catch(e){}
-      return loadCfg(c.db).then(function(){renderEntry(c);ov('saEntry').hidden=false});
+      return loadCfg(c.db).then(function(){renderEntry(c);ov('saEntry').hidden=false;try{watchStart(E.site)}catch(e){}});
     }).catch(function(e){alert('تعذر فتح الشاشة: '+e)});
   }
   function renderEntry(c){
@@ -16123,9 +16239,11 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       }else{
         btns='<div class="hln abn">غياب — بدون أوقات</div>';
       }
+      var expected=window.__ksaExpectedShift&&window.__ksaExpectedShift(e,E.date);
+      var expectedNote=(typeof COID!=='undefined'&&COID==='sa'&&expected)?'<small>المتوقع: '+esc(expected.start)+' إلى '+esc(expected.end)+(expected.from?' · وردية المشروع':'')+'</small>':'';
       return '<div class="saR'+(r.p?'':' ab')+'" data-c="'+esc(e.code)+'">'
         +'<div class="nm"><b>'+esc(e.name)+'</b><small>'+esc(e.code)+(e.job?' · '+esc((window.jobEn||function(x){return x})(e.job)):'')+(noPj?' · بدون مشروع':'')+((selfCode&&String(e.code)===selfCode)?' · <span class="lock" style="color:#0f766e">أنا (المشرف)</span>':'')+(locked?' · <span class="lock">معتمد مسبقاً</span>':'')+'</small>'+btns+'</div>'
-        +'<div class="saT"><button type="button" data-p="1" class="'+(r.p?'onP':'')+'">حضور</button><button type="button" data-p="0" class="'+(r.p?'':'onA')+'">غياب</button></div>'
+        +expectedNote+'<div class="saT"><button type="button" data-p="1" class="'+(r.p?'onP':'')+'">حضور</button><button type="button" data-p="0" class="'+(r.p?'':'onA')+'">غياب</button></div>'
         +'</div>';
     }
     el.innerHTML='<div class="saHd"><b>تسجيل حضور موقع</b><span class="sp"></span><button type="button" class="x" data-close="1">إغلاق</button></div>'
@@ -16177,7 +16295,8 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       var dir=b.getAttribute('data-stampall'),t=nowHM();
       list.forEach(function(e){var r=rowOf(e.code);if(!r.p)return;if(dir==='in'){if(!r.tin)r.tin=t}else{if(!r.tout)r.tout=t}});
       renderEntry(c)}});
-    var cl=$('[data-close]',el);if(cl)cl.onclick=function(){el.hidden=true};
+    var cl=$('[data-close]',el);if(cl)cl.onclick=function(){el.hidden=true;try{watchStop()}catch(e){}};
+    try{watchPaint()}catch(e){}
     var go=$('#saGo',el);if(go)go.onclick=function(){submitEntry(c,list)};
   }
   function submitEntry(c,list){
@@ -16335,7 +16454,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
             if(_ss||_se)sites[nm].shift={s:_ss||'08:00',e:_se||'17:00'};
           });
           sv.disabled=true;sv.textContent='جاري الحفظ...';
-          var cfgNew={on:(CFG.on!==false),due:due,sites:sites};
+          var cfgNew=Object.assign({},CFG,{on:(CFG.on!==false),due:due,sites:sites});
           saveCfg(c.db,cfgNew).then(function(){return readCfg(c.db)}).then(function(saved){
             var ss=(saved&&saved.sites)||{};
             var bad=Object.keys(sites).filter(function(n){
@@ -17007,6 +17126,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       try{menuItems()}catch(e){}
       try{if(!CTX&&role())loadCtx().then(function(c){if(!CFGLD){CFGLD=1;loadCfg(c.db)}}).catch(function(){})}catch(e){}
       try{mountAlert()}catch(e){}
+      try{watchGuard()}catch(e){}
       try{supHideMoney()}catch(e){}
       try{supLock()}catch(e){}
       try{updInst()}catch(e){}

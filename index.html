@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2570ksaempdocs";
+ var VER="p2572ksabulkproj";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -968,7 +968,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       <div class="field"><label for="eFProj">تصفية بالمشروع</label><select id="eFProj"><option value="">كل المشاريع</option></select></div>
       <div class="field"><label for="eFTrade">تصفية بالمهنة</label><select id="eFTrade"></select></div>
       <div class="field"><label for="eBTrade">تعيين المهنة للمحددين</label><select id="eBTrade"></select></div>
-      <div class="field"><label for="eBProj">تعيين المشروع للمحددين</label><select id="eBProj" style="width:160px"><option value="">بدون تغيير</option></select></div><div class="field"><label for="eBProjDate">تاريخ النقل — يوم/شهر/سنة</label><input type="date" id="eBProjDate" style="width:160px;min-height:40px"></div>
+      <div class="field"><label for="eBProj">تعيين المشروع للمحددين</label><select id="eBProj" style="width:160px"><option value="">بدون تغيير</option></select></div><div class="field"><label for="eBProjDate">تاريخ النقل — يوم/شهر/سنة</label><input type="date" id="eBProjDate" style="width:160px;min-height:40px"><span class="muted" id="eBProjNote" style="font-size:11px;line-height:1.35">الأيام قبل التاريخ ده بتفضل على مشروعها الحالي.</span></div><button class="btn" id="eSelAllF" type="button" title="يحدد كل نتائج الفلترة — عمالة خارجية فقط">تحديد كل المعروض</button><button class="btn" id="eSelNone" type="button">إلغاء التحديد</button>
       <div class="field"><label for="eBShift">تعيين الوردية للمحددين</label><select id="eBShift"><option value="">بدون تغيير</option><option value="1">الأولى</option><option value="2">الثانية</option></select></div>
       <div class="field"><label for="eBPay">تعيين نظام الحساب للمحددين</label><select id="eBPay"><option value="">بدون تغيير</option><option value="monthly">معين</option><option value="daily">يومية</option></select></div>
       <div class="field"><label for="eBRate">تعيين سعر الساعة للمحددين</label><input type="number" id="eBRate" min="0" step="0.01" inputmode="decimal" placeholder="بدون تغيير" style="width:140px"></div>
@@ -2515,7 +2515,7 @@ function empList(){
   const q=($('#eQ').value||'').trim().toLowerCase();
   const ft=($('#eFTrade')||{}).value||'';
   const fp=($('#eFProj')||{}).value||'';
-  return activeEmps().filter(e=>brMatch(e)&&(tab==='excl'?isExcl(e):!isExcl(e))&&(!q||String(e.name).toLowerCase().includes(q)||String(e.code).includes(q)||String(e.dept||'').toLowerCase().includes(q)||String(e.iqama||'').toLowerCase().includes(q))&&(!ft||(ft==='_none'?!(e.trade&&trObj(e.trade)):e.trade===ft))&&(!fp||(fp==='_none'?!e.proj:e.proj===fp))&&(!S.empSup||!!e.imp));
+  return activeEmps().filter(e=>brMatch(e)&&(tab==='excl'?isExcl(e):!isExcl(e))&&(!q||String(e.name).toLowerCase().includes(q)||String(e.code).includes(q)||String(e.dept||'').toLowerCase().includes(q)||String(e.iqama||'').toLowerCase().includes(q))&&(!ft||(ft==='_none'?!(e.trade&&trObj(e.trade)):e.trade===ft))&&(!fp||((fp==='_none'||fp==='__none')?!pjVal(e):pjVal(e)===fp))&&(!S.empSup||!!e.imp));
 }
 const EMP_PAGE=10;
 function empPageRows(list){const n=Math.max(1,Math.ceil(list.length/EMP_PAGE));if(!S.empPage||S.empPage<0)S.empPage=0;if(S.empPage>n-1)S.empPage=n-1;return {n:n,from:S.empPage*EMP_PAGE,rows:list.slice(S.empPage*EMP_PAGE,S.empPage*EMP_PAGE+EMP_PAGE)}}
@@ -2585,6 +2585,7 @@ function renderOrg(){
 }
 try{natFill('');ctypeFill('')}catch(e){}
 function renderEmps(){
+  try{var _bd=$('#eBProjDate');if(_bd&&!_bd.value)_bd.value=TODAY}catch(e){}
   try{if((S.emps||[]).length){var _saC=(S.emps||[]).map(function(e){return [e.code,e.name,e.job||'',e.sup||'',e.kind||'',(e.active===false?0:1)]});localStorage.setItem('sa_emps_cache_v1',JSON.stringify({t:Date.now(),v:_saC}))}}catch(e){}
 
   try{if($('#orgBox')&&!$('#orgBox').hidden)renderOrg()}catch(e){}
@@ -4257,18 +4258,52 @@ function empDocFeed(){
   });
   return out.filter(function(x){return !!x.exp}).sort(function(a,b){return String(a.exp).localeCompare(String(b.exp))});
 }
+var DOCUI={bucket:'',type:''};
+var DOC_TYPES=['إقامة','جواز','عقد','رخصة عمل','كارنيه مهندسين'];
+function docBucketOf(d){if(d==null)return '';if(d<0)return 'exp';if(d<=30)return '30';if(d<=60)return '60';if(d<=90)return '90';return ''}
+var DOC_BUCKETS=[['exp','منتهي','#b31e2b'],['30','خلال 30 يوم','#b31e2b'],['60','31–60 يوم','#a16207'],['90','61–90 يوم','#8a5a00']];
 function mountEmpDocsCard(){
   var p=document.getElementById('p-alerts');if(!p)return;
   if(typeof isAdmin==='function'&&!isAdmin()){var o0=document.getElementById('empDocsCard');if(o0)o0.remove();return}
-  var feed=empDocFeed();
-  var soon=feed.filter(function(x){var d=docDaysLeft(x.exp);return d!=null&&d<=90});
+  var all=empDocFeed().filter(function(x){var d=docDaysLeft(x.exp);return d!=null&&d<=90});
+  var types={};all.forEach(function(x){types[x.type]=(types[x.type]||0)+1});
+  var chips=['<button type="button" class="btn sm'+(DOCUI.type?'':' primary')+'" data-doct="">الكل ('+all.length+')</button>'];
+  DOC_TYPES.filter(function(t){return types[t]}).concat(Object.keys(types).filter(function(t){return DOC_TYPES.indexOf(t)<0})).forEach(function(t){
+    chips.push('<button type="button" class="btn sm'+(DOCUI.type===t?' primary':'')+'" data-doct="'+esc(t)+'">'+esc(t)+' ('+types[t]+')</button>');
+  });
+  var feed=DOCUI.type?all.filter(function(x){return x.type===DOCUI.type}):all;
+  var B={exp:[],'30':[],'60':[],'90':[]};
+  feed.forEach(function(x){var k=docBucketOf(docDaysLeft(x.exp));if(B[k])B[k].push(x)});
+  var cards=DOC_BUCKETS.map(function(b){
+    var k=b[0],lbl=b[1],col=b[2],rows=B[k];
+    var open=DOCUI.bucket===k;
+    return '<div class="card" style="margin:0;padding:10px 12px;border:1px solid '+(rows.length?col:'#d9e5f1')+';border-top:4px solid '+(rows.length?col:'#d9e5f1')+(open?';box-shadow:0 0 0 2px '+col+' inset':'')+'">'
+      +'<button type="button" data-docb="'+k+'" style="all:unset;cursor:pointer;display:block;width:100%">'
+      +'<div style="font-size:12.5px;color:#536b83;font-weight:700">'+esc(lbl)+'</div>'
+      +'<div style="font-size:26px;font-weight:800;color:'+(rows.length?col:'#8aa0b6')+';line-height:1.2">'+rows.length+'</div>'
+      +'<div style="font-size:12px;color:#536b83">'+(open?'مفتوحة تحت':'اضغط للعرض')+'</div>'
+      +'</button></div>';
+  }).join('');
+  var detail='';
+  if(DOCUI.bucket){
+    var br=B[DOCUI.bucket]||[];
+    br=br.slice().sort(function(x,y){return String(x.exp).localeCompare(String(y.exp))});
+    var bl=DOC_BUCKETS.filter(function(b){return b[0]===DOCUI.bucket})[0]||['','',''];
+    detail='<div class="card" style="margin:10px 0 0;padding:10px 12px;border-top:4px solid '+bl[2]+'">'
+      +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><b style="font-size:14px">'+esc(bl[1])+' ('+br.length+')</b><span style="flex:1"></span><button type="button" class="btn sm" data-docb="'+esc(DOCUI.bucket)+'">إغلاق</button></div>'
+      +(br.length?('<div class="tablebox"><table><thead><tr><th>العامل</th><th>المستند</th><th>الرقم</th><th>الانتهاء</th><th>المتبقي</th></tr></thead><tbody>'
+        +br.map(function(x){var t=docTier(docDaysLeft(x.exp));return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.no||'—')+'</td><td>'+esc(dmy(x.exp))+'</td><td style="font-weight:700;color:'+t.c+'">'+esc(t.t)+'</td></tr>'}).join('')
+        +'</tbody></table></div>'):'<p class="muted" style="margin:8px 0 0">مفيش مستندات في الفئة دي.</p>')
+      +'</div>';
+  }
   var box=document.getElementById('empDocsCard');
   if(!box){box=document.createElement('div');box.id='empDocsCard';box.className='card';box.style.margin='10px';p.insertBefore(box,p.firstChild)}
-  var rows=soon.length?soon.map(function(x){var t=docTier(docDaysLeft(x.exp));return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.no||'—')+'</td><td>'+esc(dmy(x.exp))+'</td><td style="font-weight:700;color:'+t.c+'">'+esc(t.t)+'</td></tr>'}).join('')
-    :'<tr><td colspan="5" class="muted">مفيش مستندات قربت تنتهي خلال 90 يوم.</td></tr>';
-  box.innerHTML='<h2 style="margin:0 0 6px">مستندات قربت تنتهي ('+soon.length+')</h2>'
-   +'<p class="muted" style="margin:0 0 8px;font-size:13px">كل المستندات اللي باقي لها 90 يوم أو أقل، مرتبة بالأقرب انتهاءً — من مستندات العامل ومن تواريخ الإقامة/العقد/الرخصة المسجلة في ملفه.</p>'
-   +'<div class="tablebox"><table><thead><tr><th>العامل</th><th>المستند</th><th>الرقم</th><th>الانتهاء</th><th>المتبقي</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  box.innerHTML='<h2 style="margin:0 0 6px">\u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0642\u0631\u0628\u062a \u062a\u0646\u062a\u0647\u064a ('+feed.length+')</h2>'
+   +'<p class="muted" style="margin:0 0 8px;font-size:13px">\u0645\u0642\u0633\u0645\u0629 \u062d\u0633\u0628 \u0627\u0644\u0623\u0648\u0644\u0648\u064a\u0629: \u0645\u0646\u062a\u0647\u064a\u060c \u0648\u062e\u0644\u0627\u0644 30 \u064a\u0648\u0645\u060c \u064831\u201360\u060c \u064861\u201390. \u0627\u0636\u063a\u0637 \u0639\u0644\u0649 \u0623\u064a \u0641\u0626\u0629 \u062a\u0641\u062a\u062d \u062a\u0641\u0627\u0635\u064a\u0644\u0647\u0627.</p>'
+   +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px">'+chips.join('')+'</div>'
+   +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">'+cards+'</div>'+detail;
+  box.querySelectorAll('[data-doct]').forEach(function(b){b.onclick=function(){DOCUI.type=b.getAttribute('data-doct')||'';DOCUI.bucket='';mountEmpDocsCard()}});
+  box.querySelectorAll('[data-docb]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-docb');DOCUI.bucket=(DOCUI.bucket===k?'':k);mountEmpDocsCard()}});
 }
 document.addEventListener('click',function(e){
   var b=e.target&&e.target.closest?e.target.closest('#edSave'):null;
@@ -4972,14 +5007,36 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#eNext')){S.empPage=(S.empPage||0)+1;renderEmps();return}
   if(e.target.closest('#ePrev')){S.empPage=Math.max(0,(S.empPage||0)-1);renderEmps();return}
 });
+function eSelFiltered(){
+  var l=empList().filter(function(e){return e.kind==='ext'});
+  return l;
+}
+$('#eSelAllF').addEventListener('click',function(){
+  var l=eSelFiltered();if(!l.length){toast('مفيش عمالة خارجية في الفلترة الحالية');return}
+  l.forEach(function(e){S.sel.add(e.id)});renderEmps();
+  toast('اتحدد '+l.length+' عامل خارجي من المعروض');
+});
+$('#eSelNone').addEventListener('click',function(){S.sel.clear();renderEmps()});
 $('#eBulkApply').addEventListener('click',async()=>{
   const sh=$('#eBShift').value,py=$('#eBPay').value,rt=$('#eBRate').value,trd=$('#eBTrade').value,prj=$('#eBProj').value.trim();
   if(!S.sel.size){toast('حدد الموظفين أولاً');return}
   if(!sh&&!py&&rt===''&&!trd&&!prj){toast('اختر الوردية أو نظام الحساب أو المشروع أو اكتب سعر الساعة');return}
   if(rt!==''&&!(+rt>=0)){toast('سعر الساعة غير صحيح');return}
   const bdEl=$('#eBProjDate');
+  if(typeof isAdmin==='function'&&!isAdmin()){toast(L2('تعيين المشروع للأدمن بس','Only an admin can assign projects'));return}
   if(prj&&(!bdEl||!bdEl.value)){toast(L2('حدد تاريخ النقل قبل تعيين المشروع','Pick the move date before setting the project'));if(bdEl)bdEl.focus();return}
   if(!needDb())return;
+  if(prj){
+    const _to=(prj==='__none'?'':prj);
+    const _ids=Array.from(S.sel).map(id=>S.emps.find(x=>x.id===id)).filter(Boolean);
+    const _st=_ids.filter(x=>x.kind!=='ext');
+    const _chg=_ids.filter(x=>_to!==pjVal(x));
+    const _msg='هيتعين مشروع «'+(_to||'بدون مشروع')+'» على '+_chg.length+' عامل بتاريخ '+dmyW(bdEl.value)+'.\n'
+      +(_to?'بيتسجل نقل بتاريخه: أي يوم قبل التاريخ ده هيفضل على مشروعه الحالي.\n':'إزالة المشروع بتتم على طول السجل (مفيش إزالة بتاريخ).\n')
+      +(_st.length?('منهم '+_st.length+' معين اخترتهم بنفسك: '+_st.slice(0,6).map(x=>x.code).join('، ')+( _st.length>6?'…':'')+'\n'):'')
+      +'تأكيد التعيين؟';
+    if(!confirm(_msg))return;
+  }
   if(prj){
     const to0=(prj==='__none'?'':prj);
     const risers=Array.from(S.sel).map(id=>S.emps.find(x=>x.id===id)).filter(x=>x&&to0&&to0!==pjVal(x));
@@ -4988,7 +5045,7 @@ $('#eBulkApply').addEventListener('click',async()=>{
     if(bKey&&PJARM2!==bKey){PJARM2=bKey;const bt=$('#eBulkApply');if(bt)bt.textContent=L2('تأكيد التعيين','Confirm');toast(pjRiskText(hits[0],L2('تأكيد التعيين','Confirm')));return}
     PJARM2='';{const bt=$('#eBulkApply');if(bt)bt.textContent='تطبيق على المحدد'}
   }
-  const patch={};if(prj==='__none')patch.proj='';if(trd)patch.trade=(trd==='_clear'?'':trd);if(sh)patch.shift=sh;if(py)patch.pay=py;if(rt!=='')patch.rate=+rt;if(prj&&prj!=='__none')patch.proj=prj;
+  const patch={};if(prj==='__none')patch.proj='';if(trd)patch.trade=(trd==='_clear'?'':trd);if(sh)patch.shift=sh;if(py)patch.pay=py;if(rt!=='')patch.rate=+rt;
   let n=0;const moved=[];
   for(const id of Array.from(S.sel)){
     const emp=S.emps.find(x=>x.id===id);if(!emp)continue;
@@ -16008,7 +16065,7 @@ setInterval(ensure,5000);
     }catch(e){return ''}
   }
   window.__supSite=function(){try{if(role()!=='supervisor')return '';var m=mappedSite(me());if(m)return m;var s=myScope();return s?s.site:''}catch(e){return ''}};
-  function pjOf(e){return String((e&&e.proj)||'').trim()}
+  function pjOf(e){try{if(typeof pjCur==='function'){var _s=String(pjCur(e)||'').trim();if(_s&&_s!=='\u063a\u064a\u0631 \u0645\u062d\u062f\u062f')return _s}}catch(x){}return String((e&&e.proj)||'').trim()}
   function siteList(c){
     var m={};(c.emps||[]).forEach(function(e){if(e.active===false)return;var p=pjOf(e);m[p||'']=(m[p||'']||0)+1});
     return Object.keys(m).filter(function(k){return k}).sort(function(a,b){return m[b]-m[a]}).map(function(k){return {name:k,n:m[k]}});

@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2574ksadocsfix";
+ var VER="p2575ksabulkexcl";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -2515,7 +2515,7 @@ function empList(){
   const q=($('#eQ').value||'').trim().toLowerCase();
   const ft=($('#eFTrade')||{}).value||'';
   const fp=($('#eFProj')||{}).value||'';
-  return activeEmps().filter(e=>brMatch(e)&&(tab==='excl'?isExcl(e):!isExcl(e))&&(!q||String(e.name).toLowerCase().includes(q)||String(e.code).includes(q)||String(e.dept||'').toLowerCase().includes(q)||String(e.iqama||'').toLowerCase().includes(q))&&(!ft||(ft==='_none'?!(e.trade&&trObj(e.trade)):e.trade===ft))&&(!fp||((fp==='_none'||fp==='__none')?!pjVal(e):pjVal(e)===fp))&&(!S.empSup||!!e.imp));
+  return activeEmps().filter(e=>brMatch(e)&&(tab==='excl'?isExcl(e):!isExcl(e))&&(!q||String(e.name).toLowerCase().includes(q)||String(e.code).includes(q)||String(e.dept||'').toLowerCase().includes(q)||String(e.iqama||'').toLowerCase().includes(q))&&(!ft||(ft==='_none'?!(e.trade&&trObj(e.trade)):e.trade===ft))&&(!fp||((fp==='_none'||fp==='__none')?!pjNow(e):pjNow(e)===fp))&&(!S.empSup||!!e.imp));
 }
 const EMP_PAGE=10;
 function empPageRows(list){const n=Math.max(1,Math.ceil(list.length/EMP_PAGE));if(!S.empPage||S.empPage<0)S.empPage=0;if(S.empPage>n-1)S.empPage=n-1;return {n:n,from:S.empPage*EMP_PAGE,rows:list.slice(S.empPage*EMP_PAGE,S.empPage*EMP_PAGE+EMP_PAGE)}}
@@ -5008,7 +5008,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#ePrev')){S.empPage=Math.max(0,(S.empPage||0)-1);renderEmps();return}
 });
 function eSelFiltered(){
-  var l=empList().filter(function(e){return e.kind==='ext'});
+  var l=empList().filter(function(e){return e.kind==='ext'&&!pjNow(e)});
   return l;
 }
 $('#eSelAllF').addEventListener('click',function(){
@@ -5030,9 +5030,11 @@ $('#eBulkApply').addEventListener('click',async()=>{
     const _to=(prj==='__none'?'':prj);
     const _ids=Array.from(S.sel).map(id=>S.emps.find(x=>x.id===id)).filter(Boolean);
     const _st=_ids.filter(x=>x.kind!=='ext');
-    const _chg=_ids.filter(x=>_to!==pjVal(x));
+    const _ct=_ids.filter(x=>pjContested(x,bdEl.value));
+    const _chg=_ids.filter(x=>_to!==pjVal(x)&&!pjContested(x,bdEl.value));
     const _msg='هيتعين مشروع «'+(_to||'بدون مشروع')+'» على '+_chg.length+' عامل بتاريخ '+dmyW(bdEl.value)+'.\n'
       +(_to?'بيتسجل نقل بتاريخه: أي يوم قبل التاريخ ده هيفضل على مشروعه الحالي.\n':'إزالة المشروع بتتم على طول السجل (مفيش إزالة بتاريخ).\n')
+      +(_ct.length?('فيه '+_ct.length+' عامل عليهم نقل سارٍ في التاريخ ده — هيتخطّوا ومحتاجين مراجعة: '+_ct.slice(0,8).map(x=>x.code).join('، ')+(_ct.length>8?'…':'')+'\n'):'')
       +(_st.length?('منهم '+_st.length+' معين اخترتهم بنفسك: '+_st.slice(0,6).map(x=>x.code).join('، ')+( _st.length>6?'…':'')+'\n'):'')
       +'تأكيد التعيين؟';
     if(!confirm(_msg))return;
@@ -5046,9 +5048,10 @@ $('#eBulkApply').addEventListener('click',async()=>{
     PJARM2='';{const bt=$('#eBulkApply');if(bt)bt.textContent='تطبيق على المحدد'}
   }
   const patch={};if(prj==='__none')patch.proj='';if(trd)patch.trade=(trd==='_clear'?'':trd);if(sh)patch.shift=sh;if(py)patch.pay=py;if(rt!=='')patch.rate=+rt;
-  let n=0;const moved=[];
+  let n=0;const moved=[],skippedX=[];
   for(const id of Array.from(S.sel)){
     const emp=S.emps.find(x=>x.id===id);if(!emp)continue;
+    if(prj&&pjContested(emp,bdEl.value)){skippedX.push(String(emp.code));continue}
     if(!await safe(()=>DB.collection('employees').doc(id).update(patch)))return;
     n++;
     if(prj){const to=(prj==='__none'?'':prj);if(to&&to!==pjVal(emp))moved.push(pjTrRec(emp.code,bdEl.value,to))}
@@ -5056,7 +5059,7 @@ $('#eBulkApply').addEventListener('click',async()=>{
   let trOk=true;
   if(moved.length)trOk=await pjAddTransfers(moved);
   S.sel.clear();$('#eBProj').value='';renderEmps();renderDaily();renderMonthly();renderExec();
-  toast(!prj?('تم تعيين '+n+' موظف'):(trOk?('تم تعيين '+n+' موظف وتسجيل '+moved.length+' نقل بتاريخ '+dmyW(bdEl.value)):('تم تعيين '+n+' موظف، لكن تسجيل النقل لم يثبت')));
+  toast((!prj?('تم تعيين '+n+' موظف'):(trOk?('تم تعيين '+n+' موظف وتسجيل '+moved.length+' نقل بتاريخ '+dmyW(bdEl.value)):('تم تعيين '+n+' موظف، لكن تسجيل النقل لم يثبت')))+(skippedX.length?(' · اتخطّى '+skippedX.length+' عليهم نقل سارٍ: '+skippedX.slice(0,8).join('، ')+(skippedX.length>8?'…':'')):''));
 });
 
 /* ---------- grid / kpi / pdf ---------- */
@@ -7210,6 +7213,10 @@ const pjPeriodOf=(code,ds)=>{let hit=null;pjPeriods().forEach(x=>{if(String(x.em
 const pjPeriodSite=(code,ds)=>{const p=pjPeriodOf(code,ds);return p?String(p.site||'').trim():''};
 const pjDaysIn=(a,b)=>{try{const d1=new Date(a+'T00:00:00'),d2=new Date(b+'T00:00:00');return Math.round((d2-d1)/86400000)+1}catch(e){return 0}};
 const pjCur=e=>{const s=pjPeriodSite(e&&e.code,TODAY);if(s)return s;const l=pjTfs(e);return l.length?(String(l[l.length-1].to||'').trim()||pjOf(e)):pjOf(e)};
+/* المشروع الحالي فعلاً (نقلات/فترات) — فاضي لو مفيش مشروع، من غير بديل «غير محدد» */
+const pjNow=e=>{try{const s=pjPeriodSite(e&&e.code,TODAY);if(s)return s;const l=pjTfs(e);if(l.length){const t=String(l[l.length-1].to||'').trim();if(t)return t}}catch(x){}return pjVal(e)};
+/* عليه نقل/فترة سارية في اليوم ده؟ يعني مشروع يوم D مختلف عن خانته الأساسية */
+const pjContested=(e,D)=>{try{if(pjPeriodOf(e&&e.code,D))return true;return pjTfs(e).some(x=>String(x.date)<=String(D)&&String(x.to||'').trim())}catch(x){return false}};
 const pjAt=(e,ds)=>{const _ps=pjPeriodSite(e&&e.code,ds);if(_ps)return _ps;let p=pjOf(e);pjTfs(e).forEach(x=>{if(String(ds)>=String(x.date))p=String(x.to||'').trim()||p});return p};
 const pjOfT=t=>(t&&t.pj)||pjOf(t&&t.emp);
 const pjUsed=n=>S.emps.filter(e=>pjCur(e)===n).length;

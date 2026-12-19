@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2575ksabulkexcl";
+ var VER="p2579ksaegoff";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -2746,7 +2746,21 @@ const expTxt=e=>{if(!e||e.kind==='ext')return '<span class="muted">—</span>';c
   if(y===0)return L2('أقل من سنة','under 1 year');if(y===1)return L2('سنة','1 year');if(y===2)return L2('سنتان','2 years');
   if(y<=10)return y+L2(' سنوات',' years');return y+L2(' سنة',' years')};
 const entName=e=>{const v=String((e&&e.sup)||'').trim();return v?(ENT_AR[v]||v):'—'};
-const mSupOk=e=>{const el=$('#mSup'),v=el?el.value:'';return (!v||(e.sup||'غير محدد')===v)&&egIssOk(e)};
+const KSA_NONCONTRACT=['\u0627\u0628\u0631\u0627\u0647\u064a\u0645 \u063a\u0627\u0646\u0645'];
+const ksaSupOf=e=>{const s=String((e&&e.sup)||'').trim();return (s&&KSA_NONCONTRACT.indexOf(s)<0)?s:'\u063a\u064a\u0631 \u0645\u062d\u062f\u062f'};
+const isKSAco=()=>{try{return typeof COID!=='undefined'&&COID==='sa'}catch(e){return false}};
+/* قائمة المقاولين في السعودية: من سجلات العمالة الخارجية (مورّد العامل) — مش من خانة الشركة */
+const mSupList=()=>{
+  if(isKSAco()){
+    const xs=S.emps.filter(e=>e.kind==='ext');
+    const nm=Array.from(new Set(xs.map(ksaSupOf))).filter(Boolean);
+    return nm.sort((a,b)=>a==='\u063a\u064a\u0631 \u0645\u062d\u062f\u062f'?1:b==='\u063a\u064a\u0631 \u0645\u062d\u062f\u062f'?-1:a.localeCompare(b,'ar'));
+  }
+  return Array.from(new Set(S.emps.map(e=>e.sup||'\u063a\u064a\u0631 \u0645\u062d\u062f\u062f'))).sort((a,b)=>a==='\u063a\u064a\u0631 \u0645\u062d\u062f\u062f'?1:b==='\u063a\u064a\u0631 \u0645\u062d\u062f\u062f'?-1:a.localeCompare(b,'ar'));
+};
+const mSupOk=e=>{const el=$('#mSup'),v=el?el.value:'';
+  if(isKSAco()){if(!v)return egIssOk(e);return e.kind==='ext'&&ksaSupOf(e)===v&&egIssOk(e)}
+  return (!v||(e.sup||'\u063a\u064a\u0631 \u0645\u062d\u062f\u062f')===v)&&egIssOk(e)};
 function mKindOk(e){const k=(document.getElementById('mKind')||{}).value||'staff';return k==='all'||(k==='ext')===(e.kind==='ext')}
 const G31K='icon_g31kind';
 function g31Kind(){const el=document.getElementById('g31Kind');if(!el){try{return sessionStorage.getItem(G31K)||'all'}catch(e){return 'all'}}return el.value||'all'}
@@ -2902,7 +2916,7 @@ function monthlySummaryText(){
 let __mKindInit=false;function renderMonthly(){if(!__mKindInit&&S.emps&&S.emps.length){__mKindInit=true;{const k=document.getElementById('mKind');if(k)k.value='all'}}const __r=renderMonthly0();try{window.__laborMonthly&&window.__laborMonthly()}catch(e){console.error(e)}try{renderEgPay()}catch(e){console.error(e)}return __r}
 function renderMonthly0(){
   const m=$('#mMonth').value;if(!m)return;
-  {const el=$('#mSup'),cur=el.value,ks=Array.from(new Set(S.emps.map(e=>e.sup||'غير محدد'))).sort((a,b)=>a==='غير محدد'?1:b==='غير محدد'?-1:a.localeCompare(b,'ar')),h='<option value="">الكل</option>'+ks.map(k=>'<option value="'+esc(k)+'">'+esc(k)+'</option>').join('');if(el.dataset.k!==h){el.innerHTML=h;el.dataset.k=h;el.value=ks.indexOf(cur)>=0?cur:''}}
+  {const el=$('#mSup'),cur=el.value,ks=mSupList(),h='<option value="">الكل</option>'+ks.map(k=>'<option value="'+esc(k)+'">'+esc(k)+'</option>').join('');if(el.dataset.k!==h){el.innerHTML=h;el.dataset.k=h;el.value=ks.indexOf(cur)>=0?cur:''}}
   try{var _msh=document.getElementById('mShift');if(_msh){var _mc=_msh.value;var _mk=Array.from(new Set(S.emps.map(function(e){return String(e.shift==null?'':e.shift).trim()}).filter(Boolean))).sort();var _mh='<option value="">الكل</option>'+_mk.map(function(k){return '<option value="'+esc(k)+'">'+esc(k==='1'?'الأولى':k==='2'?'الثانية':('وردية '+k))+'</option>'}).join('');if(_mk.length&&_msh.getAttribute('data-k')!==_mh){_msh.innerHTML=_mh;_msh.setAttribute('data-k',_mh);_msh.value=_mk.indexOf(_mc)>=0?_mc:''}}}catch(e){}
   const st=egMSt(false);
   $('#mTotals').innerHTML=st.length?rowsHtml(monthTotalRows(monthTotals(st))):'<tr><td colspan="9" class="empty">لا توجد بيانات.</td></tr>';
@@ -13013,7 +13027,11 @@ setInterval(sync,2000);})();</script>
 (function(){
   function addSlip(){
     try{
-      var dr=document.getElementById('smDrawer'),list=dr&&dr.querySelector('#smList');
+      /* «الرواتب والكشوف» لمصر بس — في السعودية مرتبات المعينين مش بتتصرف من البرنامج */
+      var _eg=false;try{_eg=(localStorage.getItem('icon_co')||'sa')==='eg'}catch(e){_eg=false}
+      var dr0=document.getElementById('smDrawer'),l0=dr0&&dr0.querySelector('#smList');
+      if(!_eg){var old=l0&&l0.querySelector('#smItSlip');if(old)old.remove();return}
+      var dr=dr0,list=l0;
       if(!list||list.querySelector('#smItSlip'))return;
       var a=document.createElement('a');a.className='smIt';a.href='#';a.id='smItSlip';a.setAttribute('role','button');
       a.innerHTML='<span class="smIc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h9l5 5v15H6V2zm2 2v16h10V8h-4V4H8z"/></svg></span><span class="smLb">الرواتب والكشوف</span>';
@@ -15427,6 +15445,25 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
   try{window.__hhPaint=paint;window.__hhMount=mount}catch(e){}
 })();
 </script>
+<script>/* السعودية: قائمة «الفترة» في التقرير الشهري = «الشهر كله» بس (نص الشهر يفضل في مصر) */
+(function(){
+  function fixPer(){
+    try{
+      var eg=false;try{eg=(localStorage.getItem('icon_co')||'sa')==='eg'}catch(e){eg=false}
+      var s=document.getElementById('mPer');if(!s||eg)return;
+      var changed=false;
+      Array.prototype.slice.call(s.options).forEach(function(o){if(o.value==='h1'||o.value==='h2'){o.parentNode.removeChild(o);changed=true}});
+      var forced=false;
+      if(s.value!=='all'){s.value='all';forced=true}
+      if(changed||forced){try{s.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){}}
+    }catch(e){}
+  }
+  fixPer();
+  document.addEventListener('DOMContentLoaded',fixPer);
+  window.addEventListener('load',fixPer);
+  document.addEventListener('click',function(){setTimeout(fixPer,60)},true);
+  setInterval(fixPer,2500);
+})();</script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){

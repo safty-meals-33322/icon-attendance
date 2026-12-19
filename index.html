@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2579ksaegoff";
+ var VER="p2580ksaempclick";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -2584,6 +2584,30 @@ function renderOrg(){
   if(nt)nt.textContent="المجموع "+tot+" معين \u00b7 "+sArr.length+" قطاع \u00b7 "+dTot+" إدارة \u00b7 "+posSet.size+" وظيفة. الأرقام من بيانات الموظفين كما هي";
 }
 try{natFill('');ctypeFill('')}catch(e){}
+window.openEmpFile=function(code,name){
+  try{
+    try{if(typeof window.__egShowTab==='function')window.__egShowTab('emps');else if(typeof setTab==='function')setTab('emps')}catch(e){}
+    var e=null;
+    if(code!=null&&String(code)!=='')e=(S.emps||[]).filter(function(x){return String(x.code)===String(code)})[0]||null;
+    if(!e&&name){var nm=String(name||'').trim();if(nm)e=(S.emps||[]).filter(function(x){return String(x.name||'').trim()===nm})[0]||null}
+    var q=document.getElementById('eQ');
+    if(e){
+      if(q){q.value=String(e.code);try{q.dispatchEvent(new Event('input',{bubbles:true}))}catch(x){}}
+      setTimeout(function(){try{
+        var btn=document.querySelector('#eBody [data-edit="'+e.id+'"]');
+        if(!btn){var _rs=document.querySelectorAll('#eBody [data-edit]');if(_rs.length===1)btn=_rs[0]}
+        if(btn)btn.click();
+        if(q){q.value='';try{q.dispatchEvent(new Event('input',{bubbles:true}))}catch(x){}}
+        var sec=document.getElementById('empDocsSec')||document.getElementById('eCode');
+        if(sec&&sec.scrollIntoView)sec.scrollIntoView({block:'center'});
+      }catch(x){}},320);
+      return true;
+    }
+    if(q){q.value=String(name||'').trim();try{q.dispatchEvent(new Event('input',{bubbles:true}))}catch(x){}}
+    try{toast('العامل ده مش مسجل في قائمة الموظفين — اتفتحت الشاشة مفلترة بالاسم')}catch(x){}
+    return false;
+  }catch(e){return false}
+};
 function renderEmps(){
   try{var _bd=$('#eBProjDate');if(_bd&&!_bd.value)_bd.value=TODAY}catch(e){}
   try{if((S.emps||[]).length){var _saC=(S.emps||[]).map(function(e){return [e.code,e.name,e.job||'',e.sup||'',e.kind||'',(e.active===false?0:1)]});localStorage.setItem('sa_emps_cache_v1',JSON.stringify({t:Date.now(),v:_saC}))}}catch(e){}
@@ -4070,7 +4094,13 @@ refreshTabs=function(){
   try{
     var ps=document.querySelectorAll('.panel'),cur=null;
     for(var i=0;i<ps.length;i++){if(!ps[i].hidden){cur=ps[i].id.replace(/^p-/,'');break}}
-    if(cur==='slip'||cur==='exec')return;
+    if(cur==='slip'||cur==='exec'){
+      var sb0=document.getElementById('subTabs');
+      if(sb0){sb0.hidden=true;sb0.innerHTML=''}
+      var cg0=grpOf(cur);
+      document.querySelectorAll('#tabs button[data-grp]').forEach(function(b){b.setAttribute('aria-selected',String(!!cg0&&b.dataset.grp===cg0[0]))});
+      return;
+    }
   }catch(e0){}
   return __rt0.apply(null,arguments);
 };
@@ -4306,7 +4336,7 @@ function mountEmpDocsCard(){
     detail='<div class="card" style="margin:10px 0 0;padding:10px 12px;border-top:4px solid '+bl[2]+'">'
       +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><b style="font-size:14px">'+esc(bl[1])+' ('+br.length+')</b><span style="flex:1"></span><button type="button" class="btn sm" data-docb="'+esc(DOCUI.bucket)+'">إغلاق</button></div>'
       +(br.length?('<div class="tablebox"><table><thead><tr><th>العامل</th><th>المستند</th><th>الرقم</th><th>الانتهاء</th><th>المتبقي</th></tr></thead><tbody>'
-        +br.map(function(x){var t=docTier(docDaysLeft(x.exp));return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.no||'—')+'</td><td>'+esc(dmy(x.exp))+'</td><td style="font-weight:700;color:'+t.c+'">'+esc(t.t)+'</td></tr>'}).join('')
+        +br.map(function(x){var t=docTier(docDaysLeft(x.exp));return '<tr data-empopen="'+esc(String(x.code==null?'':x.code))+'" data-empname="'+esc(x.name)+'" style="cursor:pointer"><td><b style="border-bottom:1px dotted #0b2136">'+esc(x.name)+'</b></td><td>'+esc(x.type)+'</td><td>'+esc(x.no||'—')+'</td><td>'+esc(dmy(x.exp))+'</td><td style="font-weight:700;color:'+t.c+'">'+esc(t.t)+'</td></tr>'}).join('')
         +'</tbody></table></div>'):'<p class="muted" style="margin:8px 0 0">مفيش مستندات في الفئة دي.</p>')
       +'</div>';
   }
@@ -4320,6 +4350,8 @@ function mountEmpDocsCard(){
   box.querySelectorAll('[data-docb]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-docb');DOCUI.bucket=(DOCUI.bucket===k?'':k);mountEmpDocsCard()}});
 }
 document.addEventListener('click',function(e){
+  var _t=e.target&&e.target.closest?e.target.closest('[data-empopen]'):null;
+  if(_t){e.preventDefault();try{(window.openEmpFile||function(){})(_t.getAttribute('data-empopen'),_t.getAttribute('data-empname'))}catch(x){}return}
   var b=e.target&&e.target.closest?e.target.closest('#edSave'):null;
   if(b){e.preventDefault();saveEmpDoc();return}
 },true);
@@ -13210,7 +13242,7 @@ setInterval(sync,2000);})();</script>
       else if(!items.length){list.innerHTML='<div class="drow"><span>مفيش حد في الخانة دي</span><span class="dm">—</span></div>'}
       else{list.innerHTML=items.map(function(x){
         var t=x.left<0?('منتهي منذ '+(-x.left)+' يوم'):('باقي '+x.left+' يوم');
-        return '<div class="drow"><span><b>'+x.name.replace(/[<>&]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c]})+'</b> · '+x.type+'</span><span class="dm">'+t+' · '+x.date+'</span></div>';
+        return '<div class="drow" data-empopen="'+String(x.code==null?'':x.code).replace(/"/g,'')+'" data-empname="'+String(x.name||'').replace(/"/g,'')+'" style="cursor:pointer"><span><b style="border-bottom:1px dotted #0b2136">'+x.name.replace(/[<>&]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c]})+'</b> · '+x.type+'</span><span class="dm">'+t+' · '+x.date+'</span></div>';
       }).join('')}
       box.appendChild(list);
       Array.prototype.forEach.call(box.querySelectorAll('.dcard'),function(b){

@@ -953,9 +953,9 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
   }
   var LAYOUT={
     staff:{base:['eNameF','eCodeF','eNatF','eCTypeF'],work:['eBrF','eSectorF','eDeptF','ePosF','eJobF']},
-    daily:{base:['eNameF','eJobF','eNatF'],work:['eSupF','eProjF','eRateF','eDrateF','eHireF']}
+    daily:{base:['eNameF','eCodeF','eJobF','eNatF'],work:['eSupF','eProjF','eRateF','eDrateF','eHireF']}
   };
-  var ALWAYS_STAFF_HIDE=['eCodeF','eStartF','eEndF','eShiftF','eHouseF','eHouseFromF','eBrF','eSectorF','eDeptF','ePosF','eCTypeF'];
+  var ALWAYS_STAFF_HIDE=['eStartF','eEndF','eShiftF','eHouseF','eHouseFromF','eBrF','eSectorF','eDeptF','ePosF','eCTypeF'];
   var MOVERS=['eSupF','eProjF','eRateF','eDrateF','eHireF','eJobF'];
   var home={};
   function recordHome(){
@@ -1000,6 +1000,8 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       if(dd)dd.setAttribute('placeholder','بالجنيه');
     }catch(e){}
     // name placeholder
+    var cdp=document.getElementById('eCode');
+    if(cdp)cdp.setAttribute('placeholder',(m==='daily')?'اختياري — رقم الموظف على الماكينة':'رقم الموظف على الماكينة');
     var nm=document.getElementById('eName');
     if(nm)nm.setAttribute('placeholder',(m==='daily')?'اسم العامل بالكامل':'اسم الموظف بالكامل');
     // required stars

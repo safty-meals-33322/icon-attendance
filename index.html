@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2592empform";
+ var VER="p2593vreports";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -492,7 +492,12 @@ pre{direction:ltr;text-align:left;overflow-x:auto;background:color-mix(in srgb,v
 #eTbl.noexp [data-x=exp]{display:none}
 .viewer:not(.sup) [data-tab="ext"],.viewer:not(.sup) [data-tab="slip"],.viewer:not(.sup) #cc-slip,.viewer:not(.sup) #slipNavBtn{display:none!important}
 .viewer:not(.sup) #p-events>.card:first-child,.viewer:not(.sup) #lvBox{display:none!important}
-.viewer [data-tab="inv"],.viewer [data-tab="invlog"],.viewer [data-tab="meal"],.viewer [data-tab="emps"],.viewer [data-tab="import"],.viewer [data-tab="setup"],.viewer #bkBtn,.viewer #bkFull,.viewer #rsBtn,.viewer #bkInfo{display:none!important}.viewer.invapv [data-tab="inv"],.viewer.invapv [data-tab="invlog"]{display:revert!important}.viewer.invapv #iPdf,.viewer.invapv #iSend{display:none!important}
+.viewer [data-tab="inv"],.viewer [data-tab="invlog"],.viewer [data-tab="meal"],.viewer [data-tab="emps"],.viewer [data-tab="import"],.viewer [data-tab="setup"],.viewer #bkBtn,.viewer #bkFull,.viewer #rsBtn,.viewer #bkInfo{display:none!important}
+.viewer:not(.sup) [data-tab="exec"],.viewer:not(.sup) [data-tab="decide"],.viewer:not(.sup) [data-tab="center"],.viewer:not(.sup) [data-tab="dash"],.viewer:not(.sup) [data-tab="alerts"],.viewer:not(.sup) [data-tab="invlog"],.viewer:not(.sup) [data-tab="meal"],.viewer:not(.sup) [data-tab="inv"],.viewer:not(.sup) [data-tab="ext"],.viewer:not(.sup) [data-tab="egpay"],.viewer:not(.sup) [data-tab="egimp"]{display:none!important}
+.viewer:not(.sup) [data-tab="moves"]{display:none!important}
+.viewer:not(.sup) #vFormCard,.viewer:not(.sup) [data-vdel],.viewer:not(.sup) #vSave{display:none!important}
+.viewer:not(.sup) #mMgmt,.viewer:not(.sup) #mInv,.viewer:not(.sup) #mCopy,.viewer:not(.sup) #mPrint,.viewer:not(.sup) #mPdf,.viewer:not(.sup) #mXls,.viewer:not(.sup) #dPrint,.viewer:not(.sup) #dPdf,.viewer:not(.sup) #dCopy{display:none!important}
+.viewer:not(.sup) #p-decide,.viewer:not(.sup) #p-exec,.viewer:not(.sup) #p-invlog,.viewer:not(.sup) #p-meal,.viewer:not(.sup) #p-inv,.viewer:not(.sup) #p-emps,.viewer:not(.sup) #p-setup,.viewer:not(.sup) #p-ext,.viewer:not(.sup) #p-slip,.viewer:not(.sup) #p-alerts,.viewer:not(.sup) #p-import,.viewer:not(.sup) #p-dash,.viewer:not(.sup) #p-center{display:none!important}.viewer.invapv [data-tab="inv"],.viewer.invapv [data-tab="invlog"]{display:revert!important}.viewer.invapv #iPdf,.viewer.invapv #iSend{display:none!important}
 
 .ticker{display:flex;align-items:stretch;background:#13324d;color:#fff;overflow:hidden;font-size:15px;border-block:1px solid #0b2136}
 .tk-lbl{cursor:pointer;background:#2f7fd1;color:#fff;font-weight:800;padding:8px 14px;white-space:nowrap;position:relative;z-index:1}
@@ -1362,7 +1367,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 
   <!-- EVENTS -->
   <section class="panel" id="p-events" hidden>
-    <div class="card">
+    <div class="card" id="vFormCard">
       <h2>تسجيل مأمورية أو إجازة أو سفر</h2>
       <div class="row">
         <div class="field"><label for="vEmp">الموظف</label><select id="vEmp"></select></div>
@@ -15752,6 +15757,65 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
   document.addEventListener('click',function(){setTimeout(fixPer,60)},true);
   setInterval(fixPer,2500);
 })();</script>
+<script id="vReportsOnly">
+(function(){
+  var KEEP={'التقرير اليومي':1,'التقرير الشهري':1,'الإجازات والمأموريات':1};
+  function isViewer(){var b=document.body.classList;return b.contains('viewer')&&!b.contains('sup')&&!b.contains('full')}
+  function go(t){var b=document.querySelector('#tabs button[data-tab="'+t+'"]');if(b){b.click();return true}return false}
+  function closeDrawer(){
+    try{document.body.classList.remove('smOpen');
+      var d=document.getElementById('smDrawer');if(d){d.classList.remove('open');d.setAttribute('aria-hidden','true')}
+      var mb=document.getElementById('smBtn');if(mb)mb.setAttribute('aria-expanded','false');
+      var ov=document.getElementById('smOv');if(ov)ov.style.pointerEvents='';
+    }catch(e){}
+  }
+  function mk(label,tabId){
+    var a=document.createElement('a');a.className='smIt';a.href='#';a.setAttribute('role','button');
+    a.innerHTML='<span class="smIc">\u25C6</span><span class="smTx">'+label+'</span><span class="smDot">\u25CF</span>';
+    a.addEventListener('click',function(e){e.preventDefault();go(tabId);closeDrawer()});
+    return a;
+  }
+  function txt(a){return ((a.querySelector('.smTx')||a.querySelector('.smLb')||a).textContent||'').replace(/[\u25CF\u25BE]/g,'').replace(/\s+/g,' ').trim()}
+  function prune(){
+    if(!isViewer())return;
+    var list=document.getElementById('smList');if(!list)return;
+    var items=[].slice.call(list.querySelectorAll('a.smIt'));
+    if(!items.length)return;
+    items.forEach(function(a){
+      if(!KEEP[txt(a)]){
+        a.style.setProperty('display','none','important');
+        var nx=a.nextElementSibling;
+        if(nx&&nx.classList&&nx.classList.contains('smSubWrap'))nx.style.setProperty('display','none','important');
+      }else{a.style.removeProperty('display')}
+    });
+    [].slice.call(list.querySelectorAll('.smSec')).forEach(function(sec){
+      var n=sec.nextElementSibling,any=false;
+      while(n&&!(n.classList&&n.classList.contains('smSec'))){
+        if(n.classList&&n.classList.contains('smIt')&&n.style.display!=='none')any=true;
+        n=n.nextElementSibling;
+      }
+      sec.style.setProperty('display',any?'':'none','important');
+    });
+  }
+  function maskMoney(){
+    if(!isViewer())return;
+    ['p-monthly','p-daily','p-events'].forEach(function(id){
+      var p=document.getElementById(id);if(!p)return;
+      var w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),n;
+      while(n=w.nextNode()){
+        var v=n.nodeValue;
+        if(!v||v.indexOf('\u0631\u064a\u0627\u0644')<0)continue;
+        var nv=v.replace(/[\d\u0660-\u0669][\d,.\u0660-\u0669]*\s*\u0631\u064a\u0627\u0644/g,'\u2014 \u0631\u064a\u0627\u0644');
+        if(nv!==v)n.nodeValue=nv;
+      }
+    });
+  }
+  function tick(){try{prune()}catch(e){} try{maskMoney()}catch(e){}}
+  setInterval(tick,700);
+  document.addEventListener('click',function(){setTimeout(tick,60)},true);
+  tick();
+})();
+</script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){

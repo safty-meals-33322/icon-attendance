@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2588d_ticklinks";
+ var VER="p2588e_hhdate";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -15472,6 +15472,15 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     return bestT;
   }
   function q(root,sel){return root.querySelector(sel)}
+  function wd_(ds){
+    try{
+      var p=String(ds||'').split('-');
+      if(p.length!==3)return '';
+      var d=new Date(+p[0],(+p[1])-1,+p[2]);
+      if(isNaN(d.getTime()))return '';
+      return d.toLocaleDateString('ar-EG',{weekday:'long'});
+    }catch(e){return ''}
+  }
   function paint(){
     var roots=document.querySelectorAll('.hhRoot');
     if(!roots.length)return;
@@ -15493,7 +15502,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     var tot=rows.length,reg=pop.length;
     var pc=tot?pres/tot*100:0;
     var isToday=!!(T&&ref===T);
-    var kTxt=isToday?'حاضر النهاردة':'حاضر آخر يوم · '+dm(ref);
+    var kTxt=isToday?('حاضر النهاردة — '+wd_(ref)+' '+dm(ref)):('حاضر آخر يوم — '+wd_(ref)+' '+dm(ref));
     var noteTxt;
     if(!tot)noteTxt='مفيش عمال مسجلين في الشركة دي، أو مفيش بصمات لسه.';
     else{

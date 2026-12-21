@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2590mvsearch";
+ var VER="p2591exc26";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -2048,6 +2048,8 @@ const houseBadge=e=>houseOn(e)?'<span class="pill" style="--c:var(--accent)">'+(
 const hcN=st=>st.filter(t=>!isExcl(t.emp)).length;
 /* one vocabulary for the headcount: registered / in the period / excluded */
 const REG_N=()=>(S.emps||[]).length, EXC_N=()=>(S.emps||[]).filter(e=>isExcl(e)).length;
+/* المستبعدون من الحساب: بتاريخ استبعاد أو سعودي خارج الحساب (إعداد التأمينات) — نفس نطاق الفروع المفعّلة في الحضور */
+const EXC_AT=(date)=>{const d=date||(typeof pendEnd==='function'?pendEnd():TODAY);return activeEmps().filter(function(e){try{if(!brPunchOn(brOf(e)))return false}catch(x){}return sauOut(e)||exclOn(e,d)}).length};
 const VOC_STYLE='display:flex;flex-wrap:wrap;gap:9px;align-items:center;font-size:12.5px;margin:8px 0;padding:7px 11px;border:1px solid #d7dee8;border-radius:9px;background:#f6f8fc;color:#33415c';
 function vocabStrip(inN,inLbl,extra,excN){
   const b=s=>'<b style="color:#0b2136">'+s+'</b>',sep='<span style="opacity:.4">|</span>';
@@ -4760,7 +4762,7 @@ function dayPrintBody(rows){
   const k1o='<div class="kpis" style="grid-template-columns:repeat(7,1fr)">'
     +kp('داخل اليوم',inside.length,'#0b2136')+kp('المسجلون',rows.length,'#566478')
     +kp('حضور',pres.length,'#17803c')+kp('غياب',abs.length,'#c2332b')
-    +kp('مستبعدون',exc.filter(r=>isExcl(r.emp)).length,'#8a4b00')+kp('سعوديون خارج الحساب',exc.filter(r=>!isExcl(r.emp)).length,'#8a4b00')
+    +kp('مستبعدون',exc.length,'#8a4b00')+kp('منهم سعوديون خارج الحساب',exc.filter(r=>!isExcl(r.emp)).length,'#8a4b00')
     +kp('بدون بصمات',na.length,'#7c4ab8')+'</div>';
   const spo='<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0">'
     +'<div class="card"><h3>المعينون</h3><div style="font-size:15px;margin-top:2px">حاضر <b>'+st.filter(r=>r.key==='present').length+'</b> · غياب <b>'+st.filter(r=>r.key==='absent').length+'</b></div></div>'
@@ -4911,7 +4913,7 @@ function dayPrintDoc(sub,rows){
   let body;
   if(v==='a'){
     body=k4
-      +(_egp2?('<p class="mini">بدون بصمات <b>'+a.na.length+'</b> · بدون بصمة انصراف <b>'+a.noOut+'</b></p>'):('<p class="mini">مستبعدون <b>'+nExcExcl+'</b> · سعوديون خارج الحساب <b>'+nExcSau+'</b> · بدون بصمات <b>'+a.na.length+'</b> · بدون بصمة انصراف <b>'+a.noOut+'</b></p>'))
+      +(_egp2?('<p class="mini">بدون بصمات <b>'+a.na.length+'</b> · بدون بصمة انصراف <b>'+a.noOut+'</b></p>'):('<p class="mini">مستبعدون <b>'+(nExcExcl+nExcSau)+'</b> · منهم سعوديون خارج الحساب <b>'+nExcSau+'</b> · بدون بصمات <b>'+a.na.length+'</b> · بدون بصمة انصراف <b>'+a.noOut+'</b></p>'))
       +mini2
       +'<h2>مجمّع حسب القطاع</h2><table><thead><tr><th>القطاع</th><th>عدد العاملين</th><th>الحضور</th><th>الغياب</th><th>الساعات</th><th>التكلفة ('+EGCUR+')</th></tr></thead><tbody>'
       +daySectorRows(a,false)
@@ -4925,7 +4927,7 @@ function dayPrintDoc(sub,rows){
     const bar='<div class="bar">'+seg.map(x=>'<div style="width:'+(x[1]/tot*100).toFixed(2)+'%;background:'+x[2]+'"></div>').join('')+'</div>';
     const lgn='<div class="lgn">'+seg.map(x=>'<span><i style="background:'+x[2]+'"></i>'+x[0]+' <b>'+x[1]+'</b></span>').join('')+'</div>';
     body=k4+bar+lgn
-      +(_egp2?('<p class="mini">بدون بصمة انصراف <b>'+a.noOut+'</b> · المسجلون <b>'+rows.length+'</b></p>'):('<p class="mini">مستبعدون <b>'+nExcExcl+'</b> · سعوديون خارج الحساب <b>'+nExcSau+'</b> · بدون بصمة انصراف <b>'+a.noOut+'</b> · المسجلون <b>'+rows.length+'</b></p>'))
+      +(_egp2?('<p class="mini">بدون بصمة انصراف <b>'+a.noOut+'</b> · المسجلون <b>'+rows.length+'</b></p>'):('<p class="mini">مستبعدون <b>'+(nExcExcl+nExcSau)+'</b> · منهم سعوديون خارج الحساب <b>'+nExcSau+'</b> · بدون بصمة انصراف <b>'+a.noOut+'</b> · المسجلون <b>'+rows.length+'</b></p>'))
       +mini2
       +'<h2>مجمّع حسب القطاع · نسبة الساعات</h2><table><thead><tr><th>القطاع</th><th>عدد العاملين</th><th>الحضور</th><th>الغياب</th><th>الساعات</th><th>التكلفة ('+EGCUR+')</th><th>نسبة الساعات</th></tr></thead><tbody>'
       +daySectorRows(a,true)
@@ -5174,7 +5176,7 @@ const kpiHtml=st=>{if(EGM)return egKpiHtml(st);const h=st.reduce((a,t)=>a+t.tot,
  const key=t=>String((t.emp&&(t.emp.code||t.emp.name))||'');
  const ne=st.filter(t=>!isExcl(t.emp)),nePpl=new Set(ne.map(key)).size,excRows=st.length-ne.length,dupRows=ne.length-nePpl;
  const extra=(dupRows||excRows)?' · الصفوف '+st.length+' = '+nePpl+(dupRows?' + '+dupRows+' منقول بين مشروعين':'')+(excRows?' + '+excRows+' مستبعد له نشاط قبل الاستبعاد':''):'';
- return '<div class="calc-total"><span>إجمالي الساعات</span><b>'+hrs(h)+'</b><span>تكلفة العمالة الخارجية المحتسبة</span><b>'+money(a)+' ريال</b><small><b>رواتب المعينين غير مدخلة</b> · داخل الفترة '+nePpl+' موظف · مسجلون '+REG_N()+' · مستبعدون '+EXC_N()+extra+'</small></div>'};
+ return '<div class="calc-total"><span>إجمالي الساعات</span><b>'+hrs(h)+'</b><span>تكلفة العمالة الخارجية المحتسبة</span><b>'+money(a)+' ريال</b><small><b>رواتب المعينين غير مدخلة</b> · داخل الفترة '+nePpl+' موظف · مسجلون '+REG_N()+' · مستبعدون '+EXC_AT()+extra+'</small></div>'};
 
 /* ---------- مقارنة الشهر بالشهر السابق (حسب الموقع) ---------- */
 function prevMonthOf(m){var y=+String(m||'').slice(0,4),mo=+String(m||'').slice(5,7);if(!y||!mo)return '';var d=new Date(y,mo-2,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)}
@@ -5562,8 +5564,8 @@ function renderTicker(){
   const ownExp=ownRows.filter(function(x){return x.r.key!=='future'&&x.r.key!=='excluded'&&x.r.key!=='noatt'});
   const pbOut=(function(){var l=activeEmps().filter(function(e){return e.kind!=='ext'&&brMatch(e)}).map(function(e){var d=e.hire;if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return null;var n=(+e.prob>0)?+e.prob:90;var left=n-daysBetween(d,TODAY);if(left<=0)return null;return {left:left,e:e}}).filter(Boolean).sort(function(a,b){return a.left-b.left});if(!l.length)return ['<span data-nt="1">'+L2('فترة الاختبار','Probation')+': '+L2('مفيش حد داخل فترة الاختبار','nobody in probation')+'</span>'];return l.map(function(x){var nm=hideId()?'—':esc(x.e.name);return '<span data-nt="1" data-code="'+esc(x.e.code)+'">'+nm+' — '+L2('متبقي ','')+x.left+L2(' يوم على انتهاء فترة الاختبار',' days before probation ends')+'</span>'})})();
   const it=[
-   '<span data-nt="1">'+L2('المعينين — مصنع تبوك','Appointed staff — Tabuk plant')+': '+L2('حضور','present')+' <b>'+ownExp.filter(function(x){return x.r.key==='present'}).length+'</b> · '+L2('غياب','absent')+' <b>'+ownExp.filter(function(x){return x.r.key==='absent'}).length+'</b></span>',
-   '<span data-nt="1">'+L2('العمالة الخارجية — مصنع تبوك','External labor — Tabuk plant')+': '+L2('حضور','present')+' <b>'+exE.filter(function(x){return x.r.key==='present'}).length+'</b> · '+L2('غياب','absent')+' <b>'+exE.filter(function(x){return x.r.key==='absent'}).length+'</b></span>',
+   '<span data-nt="1">'+L2('المعينين — مصنع تبوك','Appointed staff — Tabuk plant')+': '+L2('حضور','present')+' <b>'+ownExp.filter(function(x){return x.r.key==='present'}).length+'</b> · '+L2('غياب','absent')+' <b>'+ownExp.filter(function(x){return x.r.key==='absent'}).length+'</b> · '+L2('مستبعد','excluded')+' <b>'+ownRows.filter(function(x){return x.r.key==='excluded'}).length+'</b></span>',
+   '<span data-nt="1">'+L2('العمالة الخارجية — مصنع تبوك','External labor — Tabuk plant')+': '+L2('حضور','present')+' <b>'+exE.filter(function(x){return x.r.key==='present'}).length+'</b> · '+L2('غياب','absent')+' <b>'+exE.filter(function(x){return x.r.key==='absent'}).length+'</b> · '+L2('مستبعد','excluded')+' <b>'+activeEmps().filter(function(e){return e.kind==='ext'&&brMatch(e)&&(exclOn(e,day)||sauOut(e))}).length+'</b></span>',
   ];
   try{
     /* headcount per project: same data the project reports use (dated transfers applied, one bucket per employee),
@@ -5807,7 +5809,7 @@ function dayDash(rows,print){
   const _na=rows.filter(r=>r.key==='noatt').length,_fu=rows.filter(r=>r.key==='future').length;
   const _exI=rows.filter(r=>r.key==='excluded'&&isExcl(r.emp)).length,_sau=rows.filter(r=>r.key==='excluded'&&!isExcl(r.emp)).length;
   const _sp=' <span style="opacity:.4">|</span> ';
-  const _vs=vocabStrip(tot,'داخل اليوم',[_sau?'<b>سعوديون خارج الحساب</b> '+_sau:'',_na?'<b>بدون بصمات</b> '+_na:'',_fu?'<b>لم يبدأ بعد</b> '+_fu:''].filter(Boolean).join(_sp),_exI);
+  const _vs=vocabStrip(tot,'داخل اليوم',[_sau?'<b>منهم سعوديون خارج الحساب</b> '+_sau:'',_na?'<b>بدون بصمات</b> '+_na:'',_fu?'<b>لم يبدأ بعد</b> '+_fu:''].filter(Boolean).join(_sp),(_exI+_sau));
   if(!list.length)return sb+top+kpis+_vs+dsp+'<div class="empty">لا توجد بيانات لهذه الفئة.</div>';
   return sb+top+kpis+_vs+dsp+'';
 }
@@ -15512,7 +15514,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     if(!pop)pop=(S.emps||[]).filter(function(e){return e.active!==false});
     var bm=a.brMatch,ds=a.dayStatus;
     var hasExt=(S.emps||[]).some(function(e){return e.kind==='ext'});
-    pop=pop.filter(function(e){var ok=true;if(hasExt&&e.kind!=='ext')ok=false;if(ok&&typeof bm==='function'){try{ok=bm(e)}catch(x){}}return ok});
+    pop=pop.filter(function(e){var ok=true;if(ok&&typeof bm==='function'){try{ok=bm(e)}catch(x){}}return ok});
     var all=pop.map(function(e){try{return ds(e,ref)}catch(x){return {key:'noatt'}}});
     var exc=all.filter(function(r){return r.key==='excluded'}).length;
     var rows=all.filter(function(r){return r.key!=='excluded'&&r.key!=='noatt'});

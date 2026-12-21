@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2591exc26";
+ var VER="p2592empform";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -806,7 +806,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <div class="cc-body">
     <div class="grid2">
       <div class="card">
-        <h2 id="eFormTitle">إضافة موظف</h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 id="eFormTitle" style="margin:0">إضافة موظف</h2><span id="eKindBadge" style="background:#e8f0fe;color:#0b2136;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700;line-height:18px">معين</span></div>
         <style>
         #p-emps .eform{max-width:1000px;margin:0 auto;width:100%}
 #p-emps .eform .esec{margin:0 0 6px}
@@ -826,6 +826,8 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 #p-emps .eform .field>input[type=time]{max-width:108px}
         #p-emps .eform .ewide{grid-column:span 2}
         #p-emps .eform .field:has(#eJob){display:none!important}
+#p-emps .eform .req{color:#b42318;font-weight:800;margin-inline-start:2px}
+#p-emps .eform .field.miss>input,#p-emps .eform .field.miss>select{border-color:#b42318!important;box-shadow:0 0 0 2px rgba(180,35,24,.12)}
         @media (max-width:900px){#p-emps .eform .egrid{grid-template-columns:repeat(2,minmax(0,1fr))}#p-emps .eform .ekind{flex-direction:column;align-items:stretch}#p-emps .eform .ekind .egrid{flex:1 1 auto}}
         @media (max-width:640px){#p-emps .eform .egrid{grid-template-columns:1fr}#p-emps .eform .field.ewide{grid-column:auto}#p-emps .eform .field>label{white-space:normal;overflow:visible}#p-emps .eform .field>input[type=date],#p-emps .eform .field>input[type=time]{max-width:none}#p-emps .eform .field>input,#p-emps .eform .field>select{height:38px;min-height:38px}#p-emps .eform .ekind{grid-template-columns:1fr}#p-emps .eform .ekind .esh{margin:0 0 5px}}
         </style>
@@ -857,48 +859,55 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
           <div class="esec ekind">
             <div class="esh">النوع</div>
             <div class="egrid">
-              <div class="field"><label for="eKind">النوع</label><select id="eKind"><option value="">موظف</option><option value="ext">عمالة خارجية</option></select></div>
+              <div class="field"><label for="eKind">النوع</label><select id="eKind"><option value="">موظف (معين)</option><option value="ext">عامل يومية</option></select></div>
             </div>
           </div>
           <div class="esec">
             <div class="esh">البيانات الأساسية</div>
-            <div class="egrid">
-              <div class="field"><label for="eCode">كود البصمة (رقم الموظف على الماكينة)</label><input id="eCode" inputmode="numeric"></div>
-              <div class="field"><label for="eName">الاسم</label><input id="eName"></div>
-              <div class="field"><label for="eSector">القطاع</label><input id="eSector"></div>
-              <div class="field"><label for="eDept">الإدارة</label><input id="eDept"></div>
-              <div class="field"><label for="ePos">الوظيفة</label><input id="ePos"></div><div class="field"><label for="eCType">نوع العقد</label><select id="eCType"></select></div>
-              <div class="field"><label for="eBr">الفرع</label><select id="eBr"><option value="tabuk">تبوك</option><option value="riyadh">الرياض</option></select></div>
-              <div class="field"><label for="eNat">الجنسية</label><select id="eNat"></select></div>
-              <div class="field"><label for="eJob">المهنة</label><input id="eJob"></div>
+            <div class="egrid" id="eBaseGrid">
+              <div class="field" id="eNameF" data-req="staff daily"><label for="eName">الاسم</label><input id="eName" placeholder="اسم الموظف بالكامل"></div>
+              <div class="field" id="eCodeF" data-req="staff"><label for="eCode">كود البصمة</label><input id="eCode" inputmode="numeric" placeholder="رقم الموظف على الماكينة"></div>
+              <div class="field" id="eNatF"><label for="eNat">الجنسية</label><select id="eNat"></select></div>
+              <div class="field" id="eCTypeF"><label for="eCType">نوع العقد</label><select id="eCType"></select></div>
+            </div>
+          </div>
+          <div class="esec">
+            <div class="esh">بيانات العمل</div>
+            <div class="egrid" id="eWorkGrid">
+              <div class="field" id="eBrF" data-req="staff"><label for="eBr">الفرع</label><select id="eBr"><option value="tabuk">تبوك</option><option value="riyadh">الرياض</option></select></div>
+              <div class="field" id="eSectorF" data-req="staff"><label for="eSector">القطاع</label><input id="eSector"></div>
+              <div class="field" id="eDeptF" data-req="staff"><label for="eDept">الإدارة</label><input id="eDept"></div>
+              <div class="field" id="ePosF" data-req="staff"><label for="ePos">الوظيفة</label><input id="ePos"></div>
+              <div class="field" id="eJobF" data-req="staff daily"><label for="eJob">المهنة</label><input id="eJob" placeholder="مثال: عامل، نجار، حداد"></div>
               <div class="field"><label for="eTrade">المهنة</label><select id="eTrade"></select></div>
             </div>
+            <p class="muted" id="eDailyHint" hidden style="margin:6px 0 0;font-size:11.5px">عامل اليومية بيتحسبله الأيام والساعات والتكلفة بس — مفيش بصمة ولا تأخير ولا تنبيهات مستندات.</p>
           </div>
-          <div class="esec">
+          <div class="esec" id="eDawamSec">
             <div class="esh">الدوام</div>
             <div class="egrid">
-              <div class="field"><label for="eStart">بداية الدوام</label><input type="time" id="eStart"></div>
-              <div class="field"><label for="eEnd">نهاية الدوام</label><input type="time" id="eEnd"></div>
-              <div class="field"><label for="eShift">الوردية</label><select id="eShift"><option value="">الأولى (افتراضي)</option><option value="2">الثانية</option></select></div>
-              <div class="field ewide"><label for="eHouse" style="display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--ink);cursor:pointer"><input type="checkbox" id="eHouse"> حضور دائم بدون بصمة (سكن)</label><div class="muted" style="font-size:10.5px;line-height:13px;margin-top:2px">لما يكون مفعّل: يتحسب حاضر في كل يوم عمل من غير بصمة، والجمعة تفضل عطلة زي العادة. اقفل الاختيار لو رجع يبصم.</div></div>
-              <div class="field"><label for="eHouseFrom">حضور دائم من تاريخ (اختياري)</label><input type="date" id="eHouseFrom"><div class="muted" style="font-size:10.5px;line-height:13px;margin-top:2px">لو فاضي: الحضور الدائم يسري على كل الأيام. لو محدد: الأيام قبله تفضل بحالتها الحقيقية.</div></div>
+              <div class="field" id="eStartF" data-req="staff"><label for="eStart">بداية الدوام</label><input type="time" id="eStart"></div>
+              <div class="field" id="eEndF" data-req="staff"><label for="eEnd">نهاية الدوام</label><input type="time" id="eEnd"></div>
+              <div class="field" id="eShiftF"><label for="eShift">الوردية</label><select id="eShift"><option value="">الأولى (افتراضي)</option><option value="2">الثانية</option></select></div>
+              <div class="field ewide" id="eHouseF"><label for="eHouse" style="display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--ink);cursor:pointer"><input type="checkbox" id="eHouse"> حضور دائم بدون بصمة (سكن)</label><div class="muted" style="font-size:10.5px;line-height:13px;margin-top:2px">لما يكون مفعّل: يتحسب حاضر في كل يوم عمل من غير بصمة، والجمعة تفضل عطلة زي العادة. اقفل الاختيار لو رجع يبصم.</div></div>
+              <div class="field" id="eHouseFromF"><label for="eHouseFrom">حضور دائم من تاريخ</label><input type="date" id="eHouseFrom"><div class="muted" style="font-size:10.5px;line-height:13px;margin-top:2px">لو فاضي: الحضور الدائم يسري على كل الأيام. لو محدد: الأيام قبله تفضل بحالتها الحقيقية.</div></div>
             </div>
           </div>
-          <div class="esec">
+          <div class="esec" id="eApptSec">
             <div class="esh">التعيين والأجر</div>
             <div class="egrid">
               <div class="field" id="eRcF"><label for="eRc">جهة التعيين</label><select id="eRc"><option value="">بدون (عمالة خارجية)</option></select></div>
               <div class="field" id="ePayF"><label for="ePay">نظام الحساب</label><select id="ePay"><option value="">غير محدد</option><option value="monthly">معين</option><option value="daily">يومية</option></select></div>
-              <div class="field" id="eRateF"><label for="eRate">سعر الساعة</label><input type="number" id="eRate" min="0" step="0.01" inputmode="decimal"></div><div class="field" id="eDrateF"><label for="eDrate">اليومية (ج.م)</label><input type="number" id="eDrate" min="0" step="0.01" inputmode="decimal"><div class="muted" style="font-size:10.5px;line-height:13px;margin-top:2px">تُحسب في المستخلص: أيام الحضور × اليومية.</div></div><div class="field" id="eNrateF"><label for="eNrate">سعر ساعة السهر (ج.م)</label><input type="number" id="eNrate" min="0" step="0.01" inputmode="decimal"><div class="muted" style="font-size:10.5px;line-height:13px;margin-top:2px">ساعات السهر بعد 16:30 × هذا السعر.</div></div>
-              <div class="field"><label for="eProj">المشروع</label><select id="eProj"><option value="">بدون مشروع</option></select></div>
-              <div class="field" id="eSupF"><label for="eSup">شركة توريد العمالة</label><input id="eSup"></div>
+              <div class="field" id="eRateF" data-req="daily" data-move="daily"><label for="eRate">سعر الساعة</label><input type="number" id="eRate" min="0" step="0.01" inputmode="decimal"></div><div class="field" id="eDrateF" data-req="daily" data-move="daily"><label for="eDrate">اليومية (ج.م)</label><input type="number" id="eDrate" min="0" step="0.01" inputmode="decimal"><div class="muted" style="font-size:10.5px;line-height:13px;margin-top:2px">تُحسب في المستخلص: أيام الحضور × اليومية.</div></div><div class="field" id="eNrateF"><label for="eNrate">سعر ساعة السهر (ج.م)</label><input type="number" id="eNrate" min="0" step="0.01" inputmode="decimal"><div class="muted" style="font-size:10.5px;line-height:13px;margin-top:2px">ساعات السهر بعد 16:30 × هذا السعر.</div></div>
+              <div class="field" id="eProjF" data-req="daily" data-move="daily"><label for="eProj">المشروع / الموقع</label><select id="eProj"><option value="">بدون مشروع</option></select></div>
+              <div class="field" id="eSupF" data-req="daily" data-move="daily"><label for="eSup">المقاول</label><input id="eSup"></div>
             </div>
           </div>
-          <div class="esec">
+          <div class="esec" id="eDatesSec">
             <div class="esh">المستندات والتواريخ</div>
             <div class="egrid">
               <div class="field"><label for="eProjDate">تاريخ النقل — يوم/شهر/سنة</label><input type="date" id="eProjDate"><div class="muted" id="eProjDateHint" style="font-size:10.5px;line-height:13px"></div></div>
-              <div class="field"><label for="eHire">تاريخ بدء العمل</label><input type="date" id="eHire"></div>
+              <div class="field" id="eHireF" data-req="daily" data-move="daily"><label for="eHire">تاريخ البداية</label><input type="date" id="eHire"></div>
               <div class="field"><label for="eProb">فترة الاختبار (يوم)</label><input type="number" id="eProb" min="0" step="1" placeholder="90"></div>
               <div class="field"><label for="eIqx">انتهاء الإقامة (للموظف)</label><input id="eIqx" type="date"></div>
               <div class="field"><label for="eIqama">رقم الإقامة</label><input id="eIqama" inputmode="numeric"></div>
@@ -933,6 +942,136 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
             <p class="muted" id="eExclState" style="margin:8px 0 0;font-size:13px"></p>
           </div>
         </div>
+        <script id="empFormSplit">
+(function(){
+  function q(s){return document.querySelector(s)}
+  function mode(){
+    var k=(q('#eKind')||{}).value||'',p=(q('#ePay')||{}).value||'';
+    if(p==='monthly')return 'staff';
+    if(p==='daily'||k==='ext')return 'daily';
+    return 'staff';
+  }
+  var LAYOUT={
+    staff:{base:['eNameF','eCodeF','eNatF','eCTypeF'],work:['eBrF','eSectorF','eDeptF','ePosF','eJobF']},
+    daily:{base:['eNameF','eCodeF','eJobF','eNatF'],work:['eSupF','eProjF','eRateF','eDrateF','eHireF','ePayF']}
+  };
+  var ALWAYS_STAFF_HIDE=['eStartF','eEndF','eShiftF','eHouseF','eHouseFromF','eBrF','eSectorF','eDeptF','ePosF','eCTypeF'];
+  var MOVERS=['eSupF','eProjF','eRateF','eDrateF','eHireF','eJobF','ePayF'];
+  var home={};
+  function recordHome(){
+    MOVERS.forEach(function(id){var el=document.getElementById(id);if(el&&!home[id])home[id]={p:el.parentNode,n:el.nextSibling}});
+  }
+  function place(el,grid){
+    if(!el||!grid)return;
+    if(el.parentNode!==grid)grid.appendChild(el);
+  }
+  function vis(el,on){if(!el)return;el.style.setProperty('display',on?'':'none','important')}
+  function labelOf(w){var l=w.querySelector('label');return l?String(l.textContent||'').replace(/\*/g,'').trim():'الخانة'}
+  function apply(){
+    recordHome();
+    var m=mode();
+    var base=document.getElementById('eBaseGrid'),work=document.getElementById('eWorkGrid');
+    var L=LAYOUT[m];
+    // move movable fields
+    if(m==='daily'){
+      var jb=document.getElementById('eJobF');place(jb,base);
+      ['eSupF','eProjF','eRateF','eDrateF','eHireF','ePayF'].forEach(function(id){place(document.getElementById(id),work)});
+    }else{
+      var jb2=document.getElementById('eJobF');place(jb2,work);
+      ['eSupF','eProjF','eRateF','eDrateF','eHireF','ePayF'].forEach(function(id){
+        var el=document.getElementById(id),h=home[id];if(!el)return;
+        if(h&&h.p){if(h.n&&h.n.parentNode===h.p)h.p.insertBefore(el,h.n);else h.p.appendChild(el)}
+      });
+    }
+    // order inside grids
+    L.base.forEach(function(id,i){var el=document.getElementById(id);if(el)el.style.order=String(i)});
+    L.work.forEach(function(id,i){var el=document.getElementById(id);if(el)el.style.order=String(i)});
+    // hide staff-only fields in daily
+    ALWAYS_STAFF_HIDE.forEach(function(id){var el=document.getElementById(id);if(el)vis(el,m!=='daily')});
+    // hide the whole shift section for daily
+    var dw=document.getElementById('eDawamSec');if(dw)vis(dw,m!=='daily');
+    /* الأقسام اللي تحت الفورم تفضل مخفية لعامل اليومية: المستندات والتواريخ + متابعة التجديدات */
+    ['eDatesSec','empDocsSec','eApptSec'].forEach(function(id){var sx=document.getElementById(id);if(sx)vis(sx,m!=='daily')});
+    var hint=document.getElementById('eDailyHint');if(hint)hint.hidden=(m!=='daily');
+    // badge
+    var bd=document.getElementById('eKindBadge');
+    if(bd){bd.textContent=(m==='daily')?'يومية':'معين';bd.style.background=(m==='daily')?'#fff4e5':'#e8f0fe';bd.style.color=(m==='daily')?'#8a4b00':'#0b2136'}
+    try{
+      var rd=document.getElementById('eRate'),dd=document.getElementById('eDrate');
+      if(rd)rd.setAttribute('placeholder','بالريال');
+      if(dd)dd.setAttribute('placeholder','بالجنيه');
+    }catch(e){}
+    // name placeholder
+    var cdp=document.getElementById('eCode');
+    if(cdp)cdp.setAttribute('placeholder',(m==='daily')?'اختياري — رقم الموظف على الماكينة':'رقم الموظف على الماكينة');
+    var nm=document.getElementById('eName');
+    if(nm)nm.setAttribute('placeholder',(m==='daily')?'اسم العامل بالكامل':'اسم الموظف بالكامل');
+    // required stars
+    var ws=document.querySelectorAll('#p-emps .eform [data-req]');
+    for(var i=0;i<ws.length;i++){
+      var w=ws[i],need=String(w.getAttribute('data-req')).split(/\s+/).indexOf(m)>=0;
+      var lab=w.querySelector('label');if(!lab)continue;
+      var st=lab.querySelector('.req');
+      /* خانة مش ظاهرة في الشركة دي (زي اليومية بالجنيه في السعودية) مينفعش عليها نجمة */
+      if(!w.getClientRects().length){if(st&&st.parentNode)st.parentNode.removeChild(st);w.classList.remove('miss');continue}
+      if(need&&!st){st=document.createElement('span');st.className='req';st.textContent='*';lab.appendChild(st)}
+      else if(!need&&st&&st.parentNode){st.parentNode.removeChild(st)}
+      if(!need)w.classList.remove('miss');
+    }
+  }
+  function check(){
+    var m=mode(),bad=[];
+    var ws=document.querySelectorAll('#p-emps .eform [data-req]');
+    for(var i=0;i<ws.length;i++){
+      var w=ws[i];
+      if(String(w.getAttribute('data-req')).split(/\s+/).indexOf(m)<0)continue;
+      if(!w.getClientRects().length)continue;
+      if(w.id==='eHouseFromF'){var h=q('#eHouse');if(!h||!h.checked){w.classList.remove('miss');continue}}
+      var f=w.querySelector('input,select');if(!f||f.type==='checkbox')continue;
+      if(String(f.value||'').trim()){w.classList.remove('miss')}
+      else{w.classList.add('miss');bad.push({w:w,f:f,name:labelOf(w)})}
+    }
+    var hc=q('#eHouse'),hf=document.getElementById('eHouseFromF'),hfEl=q('#eHouseFrom');
+    if(hc&&hc.checked&&hf&&hfEl&&!String(hfEl.value||'').trim()){
+      hf.classList.add('miss');bad.push({w:hf,f:hfEl,name:'حضور دائم من تاريخ'});
+    }else if(hf){hf.classList.remove('miss')}
+    return bad;
+  }
+  function genCode(){
+    var mx=0,emps={};
+    try{emps=(window.__ik&&window.__ik.ST&&window.__ik.ST.c&&window.__ik.ST.c.employees)||{}}catch(e){}
+    Object.keys(emps).forEach(function(k){var n=parseInt(String(emps[k].code||k).replace(/\D/g,''),10);if(n>mx&&n<90000)mx=n});
+    var c=mx+1;
+    while(Object.keys(emps).some(function(k){return String(emps[k].code)===String(c)}))c++;
+    return String(c);
+  }
+  document.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest?ev.target.closest('#eSave'):null;
+    if(!b)return;
+    var m=mode();
+    if(m==='daily'){
+      var cc=q('#eCode');
+      if(cc&&!String(cc.value||'').trim()){
+        cc.value=genCode();
+        try{toast('تم إنشاء كود تلقائي: '+cc.value)}catch(e){}
+      }
+    }
+    var bad=check();
+    if(bad.length){
+      ev.preventDefault();ev.stopImmediatePropagation();
+      try{toast('لازم تكمّل: '+bad.slice(0,3).map(function(x){return x.name}).join('، ')+(bad.length>3?' …':''))}catch(e){}
+      try{bad[0].f.focus()}catch(e){}
+    }
+  },true);
+  function bind(){
+    ['eKind','ePay'].forEach(function(id){var el=document.getElementById(id);
+      if(el&&!el.__efs){el.__efs=1;el.addEventListener('change',function(){setTimeout(apply,0)})}});
+    apply();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
+  setInterval(bind,1500);
+})();
+</script>
         <div class="row" style="margin-top:12px">
           <button class="btn primary" id="eSave">حفظ</button>
           <button class="btn" id="eCancel" hidden>إلغاء التعديل</button>

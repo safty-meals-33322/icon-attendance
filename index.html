@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2589live";
+ var VER="p2590mvsearch";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -7266,7 +7266,7 @@ const pjContested=(e,D)=>{try{if(pjPeriodOf(e&&e.code,D))return true;return pjTf
 const pjAt=(e,ds)=>{const _ps=pjPeriodSite(e&&e.code,ds);if(_ps)return _ps;let p=pjOf(e);pjTfs(e).forEach(x=>{if(String(ds)>=String(x.date))p=String(x.to||'').trim()||p});return p};
 const pjOfT=t=>(t&&t.pj)||pjOf(t&&t.emp);
 const pjUsed=n=>S.emps.filter(e=>pjCur(e)===n).length;
-let pjT=null,PJE=null,PJA='',PJT='pj',MVE=null,MVD='',MVSEL='';
+let pjT=null,PJE=null,PJA='',PJT='pj',MVE=null,MVD='',MVSEL='',MVQ='';
 const pjSave=()=>{clearTimeout(pjT);pjT=setTimeout(()=>{if(!isViewer()&&DB)safe(()=>DB.doc('settings/projects').set({list:pjList(),transfers:pjTransfers(),periods:pjPeriods()}))},350)};
 function pjOpts(cur,first,extra){
   const act=pjActive();let names=act.map(p=>p.name);
@@ -7357,7 +7357,15 @@ function renderMoves(box){
   var emp=emps.filter(function(e){return String(e.code)===String(MVSEL)})[0]||null;
   var ed=MVE||{emp:MVSEL,from:'',to:'',site:''};
   var rows=pjPeriods().filter(function(x){return String(x.emp)===String(MVSEL)&&(!mvAccess.site||x.site===mvAccess.site)}).sort(function(a,b){return String(a.from)<String(b.from)?-1:1});
-  var opts=emps.map(function(e){return '<option value="'+esc(e.code)+'"'+(String(e.code)===String(MVSEL)?' selected':'')+'>'+esc(e.code)+' — '+esc(e.name||'')+'</option>'}).join('');
+  var mvFilt=function(){
+    var q=String(MVQ||'').trim().toLowerCase();
+    if(!q)return emps;
+    return emps.filter(function(e){
+      return String(e.code).toLowerCase().indexOf(q)>=0||String(e.name||'').toLowerCase().indexOf(q)>=0||String(e.iqama||'').toLowerCase().indexOf(q)>=0;
+    });
+  };
+  var mvList=mvFilt();
+  var opts=mvList.map(function(e){return '<option value="'+esc(e.code)+'"'+(String(e.code)===String(MVSEL)?' selected':'')+'>'+esc(e.code)+' — '+esc(e.name||'')+'</option>'}).join('');
   var siteOpts='<option value="">'+L2('— اختار الموقع —','— pick a site —')+'</option>'+pjActive().map(function(p){return '<option value="'+esc(p.name)+'"'+(ed.site===p.name?' selected':'')+'>'+esc(p.name)+'</option>'}).join('');
   var list=rows.length?rows.map(function(x){
     var toTxt=x.to?dmy(x.to):L2('حتى الآن','ongoing');
@@ -7367,7 +7375,8 @@ function renderMoves(box){
   }).join(''):'<div class="empty">'+L2('مفيش فترات لهذا العامل.','No periods for this worker yet.')+'</div>';
   box.innerHTML='<h2 style="margin:0 0 6px">'+L2('التنقل بين المشاريع','Moves between projects')+'</h2>'
    +'<p class="muted" style="margin:0 0 10px;font-size:13px">'+L2('اختار العامل وأضف فترات: من تاريخ، إلى تاريخ، والموقع. الساعات بتتوزع على المواقع حسب أيام كل فترة، وأي يوم بره أي فترة بيرجع لمشروع العامل الأساسي.','Pick the worker and add periods: from, to and site. Hours split across sites by each period day; any day outside every period falls back to the worker base project.')+'</p>'
-   +'<div class="row"><div class="field"><label for="mvEmp">'+L2('العامل','Worker')+'</label><select id="mvEmp">'+opts+'</select></div>'
+   +'<div class="row"><div class="field" style="flex:1;min-width:220px"><label for="mvQ">'+L2('بحث بالكود أو الاسم','Search by code or name')+'</label><input id="mvQ" type="search" autocomplete="off" placeholder="'+L2('اكتب جزء من الكود أو الاسم','Type part of the code or name')+'" value="'+esc(MVQ)+'"></div>'
+   +'<div class="field"><label for="mvEmp">'+L2('العامل','Worker')+'</label><select id="mvEmp">'+(opts||('<option value="">'+L2('— مفيش نتيجة —','— no match —')+'</option>'))+'</select></div>'
    +(canEdit?('<div class="field"><label for="mvFrom">'+L2('من تاريخ','From')+'</label><input type="date" id="mvFrom" value="'+(ed.from||'')+'"></div>'
    +'<div class="field"><label for="mvTo">'+L2('إلى تاريخ (فاضي = مفتوحة)','To (empty = ongoing)')+'</label><input type="date" id="mvTo" value="'+(ed.to||'')+'"></div>'
    +'<div class="field"><label for="mvSite">'+L2('الموقع','Site')+'</label><select id="mvSite">'+siteOpts+'</select></div>'
@@ -7376,6 +7385,16 @@ function renderMoves(box){
    +(mvAccess.site?'':'<p class="muted" style="font-size:12.5px;margin:0 0 8px">'+L2('المشروع الأساسي: ','Base project: ')+'<b>'+esc((emp&&emp.proj)||L2('بدون','none'))+'</b></p>')
    +'<div>'+list+'</div>'+(COID==='sa'?mvLegacyHtml(mvAccess,emps):'');
   var g=function(id){return $('#'+id)};
+  if(g('mvQ'))g('mvQ').oninput=function(){
+    MVQ=this.value||'';
+    var keep=String(MVSEL||'');
+    var list=mvFilt();
+    var still=list.some(function(e){return String(e.code)===keep});
+    if(!still)MVSEL=list.length?String(list[0].code):'';
+    MVE=null;MVD='';
+    renderMoves(box);
+    var q2=g('mvQ');if(q2){try{q2.focus();q2.setSelectionRange(q2.value.length,q2.value.length)}catch(e){}}
+  };
   if(g('mvEmp'))g('mvEmp').onchange=function(){MVSEL=this.value;MVE=null;MVD='';renderMoves(box)};
   if(g('mvAdd'))g('mvAdd').onclick=async function(){
     var rec={emp:MVSEL,from:(g('mvFrom')||{}).value||'',to:(g('mvTo')||{}).value||'',site:(g('mvSite')||{}).value||''};

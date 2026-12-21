@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2593vreports";
+ var VER="p2594salist2";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -278,7 +278,7 @@ function egIssOk(e){var f=egIssF();if(!f)return true;if(typeof COID==='undefined
 #lgCos .lgco.on{border-color:#0b2136;background:#f4efe2}
 </style><style id="screensDesign4">
 /* دفعة ٥: موديول حضور المواقع (المواقع + المشرفين) — نفس نظام التصميم */
-#saSheet,#saHome,#saEntry,#saAppr,#saAssign,#saSites,#saSups,.saOv{font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;color:#12293f}
+#saSheet,#saHome,#saEntry,#saAppr,#saAssign,#saSites,#saSups,#saSent,.saOv{font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;color:#12293f}
 .saHd{background:#0b2136!important;color:#fff!important;border-radius:12px 12px 0 0!important;border-bottom:0!important}
 .saHd b{font-size:15px;font-weight:700}
 .saHd button{background:rgba(255,255,255,.14)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;border-radius:10px!important;font-weight:600!important;font-size:12.5px!important}
@@ -13427,7 +13427,7 @@ setInterval(sync,2000);})();</script>
     {k:'assign', lbl:'توزيع العمال',     ic:'i-assign.png'},
     {k:'sites',  lbl:'قائمة المواقع',    ic:'i-sites.png'}
   ];
-  var SCREENS=['saEntry','saAppr','saAssign','saSites','saPick'];
+  var SCREENS=['saEntry','saAppr','saAssign','saSites','saSent','saPick'];
   function pad(n){return String(n).length<2?'0'+n:''+n}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function isAdmin(){try{return !!(window.IK&&IK.role&&IK.role()==='admin')}catch(e){return false}}
@@ -16555,6 +16555,14 @@ setInterval(ensure,5000);
       '.saEmpty{padding:26px 14px;text-align:center;color:#7b8a99;font-size:13.5px}',
       '.saDtl{margin-top:7px;font-size:12.5px}.saDtl summary{cursor:pointer;color:#0b2136;font-weight:700}',
       '.saDtl li{margin:2px 0}',
+      '.saWho{display:inline-flex;flex-direction:column;gap:1px;vertical-align:top;max-width:100%}',
+      '.saWho b{font-weight:800;color:#12293f;overflow-wrap:anywhere}',
+      '.saWho .saSub{font-size:11.5px;color:#64748b;font-weight:600}',
+      '.saSentR{display:flex;align-items:flex-start;gap:10px;background:#fff;border:1px solid #e2e9f1;border-radius:12px;padding:10px 11px;margin-bottom:7px}',
+      '.saSentR.ab{border-color:#f2c2c2;background:#fff7f7}',
+      '.saSentR .nm{flex:1;min-width:0}',
+      '.saSentR .st{font-size:12.5px;font-weight:800;color:#0f766e;white-space:nowrap;text-align:left;line-height:1.7}',
+      '.saSentR.ab .st{color:#b31e2b}',
       '.saBarTop{display:flex;gap:8px;align-items:center;padding:10px 12px 0;flex-wrap:wrap}',
       '.saBarTop button{border:0;border-radius:11px;padding:11px 15px;font-size:14px;font-weight:800;cursor:pointer;background:#0b2136;color:#fff}',
       '.saBarTop button.alt{background:#0f766e}',
@@ -16873,7 +16881,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       var expected=window.__ksaExpectedShift&&window.__ksaExpectedShift(e,E.date);
       var expectedNote=(typeof COID!=='undefined'&&COID==='sa'&&expected)?'<small>المتوقع: '+esc(expected.start)+' إلى '+esc(expected.end)+(expected.from?' · وردية المشروع':'')+'</small>':'';
       return '<div class="saR'+(r.p?'':' ab')+'" data-c="'+esc(e.code)+'">'
-        +'<div class="nm"><b>'+esc(e.name)+'</b><small>'+esc(e.code)+(e.job?' · '+esc((window.jobEn||function(x){return x})(e.job)):'')+(noPj?' · بدون مشروع':'')+((selfCode&&String(e.code)===selfCode)?' · <span class="lock" style="color:#0f766e">أنا (المشرف)</span>':'')+(locked?' · <span class="lock">معتمد مسبقاً</span>':'')+'</small>'+btns+'</div>'
+        +'<div class="nm"><b>'+esc(e.name)+'</b><small>كود '+esc(e.code)+(e.job?' · '+esc(e.job):' · بدون مهنة')+(noPj?' · بدون مشروع':'')+((selfCode&&String(e.code)===selfCode)?' · <span class="lock" style="color:#0f766e">أنا (المشرف)</span>':'')+(locked?' · <span class="lock">معتمد مسبقاً</span>':'')+'</small>'+btns+'</div>'
         +expectedNote+'<div class="saT"><button type="button" data-p="1" class="'+(r.p?'onP':'')+'">حضور</button><button type="button" data-p="0" class="'+(r.p?'':'onA')+'">غياب</button></div>'
         +'</div>';
     }
@@ -16930,6 +16938,25 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     try{watchPaint()}catch(e){}
     var go=$('#saGo',el);if(go)go.onclick=function(){submitEntry(c,list)};
   }
+  /* ================= what the supervisor just sent ================= */
+  function showSent(rows,date,site,info){
+    css();
+    var el=ov('saSent');
+    var p=rows.filter(function(x){return x.p}),a=rows.filter(function(x){return !x.p});
+    function row(x){
+      var st=x.p?('حضور '+esc(x.tin||'—')+(x.tout?' · انصراف '+esc(x.tout):' · <span style="color:#b45309">مفتوح</span>')):'غياب';
+      return '<div class="saSentR'+(x.p?'':' ab')+'"><div class="nm"><span class="saWho"><b>'+esc(x.name||'—')+'</b><span class="saSub">كود '+esc(x.code)+(x.job?' · '+esc(x.job):' · بدون مهنة')+'</span></span></div><div class="st">'+st+'</div></div>';
+    }
+    el.innerHTML='<div class="saHd"><b>تم الإرسال للاعتماد</b><span class="sp"></span><button type="button" class="x" data-close="1">إغلاق</button></div>'
+      +'<div class="saSum">'+esc(dmy(date))+' — <b>'+esc(site||'—')+'</b> · إجمالي <b>'+rows.length+'</b> عامل · حضور <b>'+p.length+'</b> · <span style="color:#b31e2b">غياب <b style="color:#b31e2b">'+a.length+'</b></span></div>'
+      +'<div class="saCard" style="background:#f8fafc;margin:8px 10px"><div class="meta">دي قائمة اللي اتبعت للاعتماد. مش هيتحسب غير بعد اعتماد الإدارة'+(info&&info.fails?' · <b style="color:#b31e2b">فشل '+info.fails+' — أعد المحاولة</b>':'')+'.</div></div>'
+      +'<div class="saSec">اللي سجّلته ('+rows.length+')</div>'
+      +'<div class="saLst" style="padding-bottom:96px">'+(rows.length?rows.map(row).join(''):'<div class="saEmpty">مفيش عمال اتبعتوا.</div>')+'</div>'
+      +'<div class="saFt"><button type="button" class="go" id="saSentOk">تمام</button></div>';
+    el.hidden=false;
+    var cl=$('[data-close]',el);if(cl)cl.onclick=function(){el.hidden=true};
+    var ok=$('#saSentOk',el);if(ok)ok.onclick=function(){el.hidden=true};
+  }
   function submitEntry(c,list){
     var site=E.site,date=E.date,go=$('#saGo'),sh0=shiftOf(E.site);
     if(!site){alert('لا يوجد موقع محدد لحسابك. اطلب من الإدارة ضبط نطاق المشرف على المشروع.');return}
@@ -16953,13 +16980,14 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
         return;
       }
       var geo={k:vd.k,t:vd.t,d:vd.d,rad:vd.rad};
-      var db=c.db,batch='B'+Date.now().toString(36),at=new Date().toISOString(),n=0,skip=0,fails=0,ps=[];
+      var db=c.db,batch='B'+Date.now().toString(36),at=new Date().toISOString(),n=0,skip=0,fails=0,ps=[],SENT=[];
       list.forEach(function(e){
         var r=E.rows[e.code]||{p:1,tin:sh0.s,tout:sh0.e},ex=hadjOf(c,e.code,date);
         if(ex&&ex.status==='approved'&&ex.src==='sup'&&ex.tout){skip++;return}
         var _mins=r.p?Math.round(hoursOf(r)*60):0;
         var _pjS=(function(){try{if(typeof window._pjAtDay==='function')return window._pjAtDay(e,date)}catch(x){}try{if(typeof window.pjAt==='function')return window.pjAt(e,date)}catch(x){}return ''})()||String(e&&e.proj||'')||site;
         var _open=(r.p&&r.tin&&!r.tout)?1:0;
+        SENT.push({name:String(e.name||''),code:String(e.code),job:String(e.job||''),p:r.p?1:0,tin:r.p?(r.tin||''):'',tout:r.p?(r.tout||''):'',open:_open});
         ps.push(db.collection('hadj').doc(String(e.code)+'_'+date).set({
           code:String(e.code),date:date,mins:_mins,abs:r.p?0:1,open:_open,
           tin:r.p?(r.tin||''):'',tout:r.p?(r.tout||''):'',
@@ -16977,6 +17005,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
         if(fails)m+=' · فشل '+fails+' — أعد المحاولة';
         m+=' · '+vd.t;
         toast(m);
+        try{showSent(SENT,date,site,{n:n,skip:skip,fails:fails})}catch(e){}
       });
     }).catch(function(e){alert('تعذر الإرسال: '+e)}).then(function(){try{go.disabled=false;go.textContent='إرسال للاعتماد'}catch(e){}});
   }
@@ -17012,6 +17041,13 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     loadCtx(true).then(function(c){
       return loadCfg(c.db).then(function(cfg){
         var el=ov('saAppr'),gs=pendingGroups(c),od=overdue(c,cfg,today());
+        var _byCode={};(c.emps||[]).forEach(function(e){_byCode[String(e.code)]=e});
+        function who(x){
+          var e=_byCode[String(x.code)]||null;
+          var nm=e&&e.name?String(e.name):'—';
+          var jb=e&&e.job?String(e.job):'';
+          return '<span class="saWho"><b>'+esc(nm)+'</b><span class="saSub">كود '+esc(String(x.code))+(jb?' · '+esc(jb):' · بدون مهنة')+'</span></span>';
+        }
         var html='<div class="saHd"><b>اعتماد الحضور</b><span class="sp"></span><button type="button" class="x" data-close="1">إغلاق</button></div>';
         if(od.length){
           html+='<div class="saCard" style="border-color:#f2c2c2;background:#fff7f7"><h4 style="color:#991b1b">مواقع لم يسلّم مشرفها اليوم ('+od.length+')<span class="saPill r">متأخر</span></h4>'
@@ -17029,8 +17065,8 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
             +'حضور: <b style="color:#0f766e">'+p.length+'</b> · غياب: <b style="color:#b31e2b">'+a.length+'</b> · إجمالي <b>'+g.items.length+'</b> عامل<br>'
             +'الموقع المسجل: '+(lt.url?'<a href="'+esc(lt.url)+'" target="_blank" rel="noopener">'+esc(lt.t)+'</a>':'<b style="color:#b31e2b">'+esc(lt.t)+'</b>')
             +(lt.bad?' <span class="saPill w">قراءة غير موثوقة</span>':' <span class="saPill g">قراءة جيدة</span>')+'</div>'
-            +'<details class="saDtl" open><summary>الغياب ('+a.length+')</summary><ul>'+(a.length?a.map(function(x){return '<li>'+esc(x.code)+'</li>'}).join(''):'<li>لا أحد</li>')+'</ul></details>'
-            +'<details class="saDtl"><summary>الحضور ('+p.length+')</summary><ul>'+p.map(function(x){return '<li>'+esc(x.code)+(x.self?' <span class="saPill g">المشرف نفسه</span>':'')+' — '+(x.tin?(esc(x.tin)+(x.tout?' إلى '+esc(x.tout):' <b class="opnb">مفتوح</b>')):'—')+' · '+((Math.round((+x.mins||0)/6)/10)+' س')+'</li>'}).join('')+'</ul></details>'
+            +'<details class="saDtl" open><summary>الغياب ('+a.length+')</summary><ul>'+(a.length?a.map(function(x){return '<li>'+who(x)+'</li>'}).join(''):'<li>لا أحد</li>')+'</ul></details>'
+            +'<details class="saDtl"><summary>الحضور ('+p.length+')</summary><ul>'+p.map(function(x){return '<li>'+who(x)+(x.self?' <span class="saPill g">المشرف نفسه</span>':'')+' — '+(x.tin?(esc(x.tin)+(x.tout?' إلى '+esc(x.tout):' <b class="opnb">مفتوح</b>')):'—')+' · '+((Math.round((+x.mins||0)/6)/10)+' س')+'</li>'}).join('')+'</ul></details>'
             +'<div class="acts"><button type="button" class="ok" data-do="1">اعتماد</button><button type="button" class="no" data-do="0">رفض</button></div></div>';
         }).join('');
         html+='<div class="saCard"><h4>إعداد المواقع</h4><div class="meta">موعد التسليم + موقع الموقع ونطاقه. لو المشرف ما سلّمش قبل الموعد، التنبيه يظهر لأحمد في «تنبيهات اليوم».</div>'
@@ -17530,7 +17566,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
           var id=e.__id||e.code,p=pjOf(e),sp=String(e.sup||'').trim();
           return '<div class="saR saAR" data-id="'+esc(id)+'">'
             +'<input type="checkbox" class="saAchk"'+(AS.sel[id]?' checked':'')+'>'
-            +'<div class="nm"><b>'+esc(e.name)+'</b><small>'+esc(e.code)+(e.job?' · '+esc((window.jobEn||function(x){return x})(e.job)):'')+'</small><small style="display:block;margin-top:2px;font-size:12px;color:#4a6076">'+(p?'<b style="color:#0f766e">'+esc(p)+'</b>':'<span style="color:#b31e2b">بدون موقع</span>')+(sp?' · مشرف: <b>'+esc(sp)+'</b>':' · <span style="color:#b31e2b">بدون مشرف</span>')+'</small></div>'
+            +'<div class="nm"><b>'+esc(e.name)+'</b><small>كود '+esc(e.code)+(e.job?' · '+esc(e.job):' · بدون مهنة')+'</small><small style="display:block;margin-top:2px;font-size:12px;color:#4a6076">'+(p?'<b style="color:#0f766e">'+esc(p)+'</b>':'<span style="color:#b31e2b">بدون موقع</span>')+(sp?' · مشرف: <b>'+esc(sp)+'</b>':' · <span style="color:#b31e2b">بدون مشرف</span>')+'</small></div>'
             +'</div>'}).join(''):'<div class="saEmpty">لا يوجد عمال مطابقين.</div>')+'</div>'
       +'<div class="saFoot"><span class="cnt" id="saAcnt2">'+nsel+' محدد</span>'
       +'<button type="button" id="saAgo2"'+((nsel&&AS.target!==null)?'':' disabled')+'>٣ · تعيين'+(AS.target?(' إلى '+esc(AS.target)):'')+'</button></div>'
@@ -17606,7 +17642,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
           var p=pjOf(e),sel=!!AS.sel[e.__id||e.code];
           return '<div class="saR saAR" data-id="'+esc(e.__id||e.code)+'">'
             +'<input type="checkbox" class="saAchk"'+(sel?' checked':'')+'>'
-            +'<div class="nm"><b>'+esc(e.name)+'</b><small>'+esc(e.code)+(e.job?' · '+esc((window.jobEn||function(x){return x})(e.job)):'')+'</small></div>'
+            +'<div class="nm"><b>'+esc(e.name)+'</b><small>كود '+esc(e.code)+(e.job?' · '+esc(e.job):' · بدون مهنة')+'</small></div>'
             +'<select class="saAsel" title="الموقع">'+opts.replace('value="'+esc(p)+'"','value="'+esc(p)+'" selected')+'</select>'
             +'</div>';
         }).join(''):'<div class="saEmpty">لا يوجد عمال مطابقين.</div>')+'</div>'

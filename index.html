@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2616eg";
+ var VER="p2618eg";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -18204,7 +18204,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     var th='style="background:#f4f7fb;padding:7px;text-align:right;font-size:12px;color:#41546b"';
     var td='style="border-bottom:1px solid #f1f4f8;padding:6px;font-size:12.5px;color:#12293f"';
     var inp=function(z,cat,f){
-      return '<input type="number" min="0" step="1" data-z="'+z.id+'" data-cat="'+cat+'" data-f="'+f+'" value="'+z[cat][f]+'" style="width:84px;border:1px solid #cdd7e3;border-radius:8px;padding:3px 6px;font:inherit;font-size:12px">';
+      return '<input type="number" min="0" step="1" data-z="'+z.id+'" data-cat="'+cat+'" data-f="'+f+'" value="'+z[cat][f]+'" style="width:100%;box-sizing:border-box;border:1px solid #cdd7e3;border-radius:8px;padding:6px 8px;font:inherit;font-size:13px">';
     };
     var h='<h2 style="margin:0 0 4px;font-size:15.5px;color:#0b2136">لائحة بدلات الإعاشة والسهر</h2>'
       +'<p style="margin:0 0 10px;font-size:12px;color:#5c6b7f">القيم لكل يوم حضور. مشرف: Supervisor فقط. فني: باقي الوظائف. المهندسين ورؤساء الأقسام (Engineer / Head / Manager) خارج اللائحة — مالهمش بدل.</p>';
@@ -18444,21 +18444,26 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     }
     var lb='font-size:11.5px;color:#5c6b7f;display:block;margin-bottom:2px';
     var inp=function(z,cat,f){
-      return '<input type="number" min="0" step="1" data-z="'+z.id+'" data-cat="'+cat+'" data-f="'+f+'" value="'+z[cat][f]+'" style="width:84px;border:1px solid #cdd7e3;border-radius:8px;padding:3px 6px;font:inherit;font-size:12px">';
+      return '<input type="number" min="0" step="1" data-z="'+z.id+'" data-cat="'+cat+'" data-f="'+f+'" value="'+z[cat][f]+'" style="width:100%;box-sizing:border-box;border:1px solid #cdd7e3;border-radius:8px;padding:6px 8px;font:inherit;font-size:13px">';
     };
     var h='<h2 style="margin:0 0 4px;font-size:15.5px;color:#0b2136">لائحة بدلات الإعاشة والسهر</h2>'
       +'<p style="margin:0 0 10px;font-size:12px;color:#5c6b7f">القيم لكل يوم حضور. مشرف: Supervisor فقط. فني: باقي الوظائف. المهندسين ورؤساء الأقسام خارج اللائحة.</p>';
     ZONES.forEach(function(base){
       var z=zoneCfg(cfg,base.id);
-      h+='<div style="border-bottom:1px solid #eef2f7;padding:8px 0">'
-        +'<div style="font-weight:700;font-size:12.5px;color:#0b2136">'+z.id+'. '+esc(z.name)+'</div>'
-        +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">'
+      var sum='مشرف '+z.sup.alw+'/'+z.sup.sahr+' · فني '+z.tech.alw+'/'+z.tech.sahr;
+      h+='<div style="border:1px solid #e6edf5;border-radius:12px;margin:8px 0;background:#fff;overflow:hidden">'
+        +'<div role="button" tabindex="0" data-accbtn="'+z.id+'" style="display:flex;align-items:center;gap:8px;padding:11px 12px;cursor:pointer;background:#f7fafd">'
+        +'<span style="font-weight:700;font-size:13px;color:#0b2136;flex:1">'+z.id+'. '+esc(z.name)+'</span>'
+        +'<span data-accsum="'+z.id+'" style="font-size:11.5px;color:#5c6b7f;white-space:nowrap">'+sum+'</span>'
+        +'<span data-accarr="'+z.id+'" style="font-size:11px;color:#0b2136">▾</span></div>'
+        +'<div data-accbody="'+z.id+'" style="display:none;padding:10px 12px;border-top:1px solid #eef2f7">'
+        +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px">'
         +'<div><span style="'+lb+'">إعاشة مشرف</span>'+inp(z,'sup','alw')+'</div>'
         +'<div><span style="'+lb+'">سهر مشرف</span>'+inp(z,'sup','sahr')+'</div>'
         +'<div><span style="'+lb+'">إعاشة فني</span>'+inp(z,'tech','alw')+'</div>'
-        +'<div><span style="'+lb+'">سهر فني</span>'+inp(z,'tech','sahr')+'</div></div></div>';
+        +'<div><span style="'+lb+'">سهر فني</span>'+inp(z,'tech','sahr')+'</div></div></div></div>';
     });
-    h+='<div style="margin-top:10px"><button type="button" id="egAllowSch3Save" style="background:#0b2136;color:#fff;border:0;border-radius:10px;padding:8px 16px;font:inherit;font-size:13px;cursor:pointer">حفظ اللائحة</button> <span id="egAllowSch3Msg" style="font-size:12px;color:#2e7d32"></span></div>';
+    h+='<div style="position:sticky;bottom:0;background:#fff;padding:10px 0 4px;border-top:1px solid #eef2f7;margin-top:10px"><button type="button" id="egAllowSch3Save" style="background:#0b2136;color:#fff;border:0;border-radius:10px;padding:8px 16px;font:inherit;font-size:13px;cursor:pointer">حفظ اللائحة</button> <span id="egAllowSch3Msg" style="font-size:12px;color:#2e7d32"></span></div>';
     h+='<h3 style="margin:18px 0 4px;font-size:14px;color:#0b2136">ربط المحافظات بالمناطق</h3>'
       +'<p style="margin:0 0 8px;font-size:12px;color:#5c6b7f">كل محافظة قدامها المنطقة اللي بتتحسب عليها.</p>'
       +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">';
@@ -18471,6 +18476,33 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     });
     h+='</div><div style="margin-top:10px"><button type="button" id="egAllowMapSave" style="background:#0b2136;color:#fff;border:0;border-radius:10px;padding:8px 16px;font:inherit;font-size:13px;cursor:pointer">حفظ الربط</button> <span id="egAllowMapMsg" style="font-size:12px;color:#2e7d32"></span></div>';
     card.innerHTML=h;
+    window.__egAccOpen=window.__egAccOpen||{};
+    function egAccApply(){
+      var c=document.getElementById('egAllowSch3');if(!c)return;
+      [].forEach.call(c.querySelectorAll('[data-accbody]'),function(b){
+        var id=b.getAttribute('data-accbody');var open=!!(window.__egAccOpen||{})[id];
+        var want=open?'block':'none';
+        if(b.style.display!==want)b.style.display=want;
+        var ar=c.querySelector('[data-accarr="'+id+'"]');if(ar){var ch=open?'▴':'▾';if(ar.textContent!==ch)ar.textContent=ch;}
+        var sumEl=c.querySelector('[data-accsum="'+id+'"]');
+        if(sumEl){var v={};[].forEach.call(b.querySelectorAll('input[data-z]'),function(i){var ct=i.getAttribute('data-cat'),f=i.getAttribute('data-f');v[ct]=v[ct]||{};v[ct][f]=num(i.value)});
+          var txt='مشرف '+((v.sup&&v.sup.alw)||0)+'/'+((v.sup&&v.sup.sahr)||0)+' · فني '+((v.tech&&v.tech.alw)||0)+'/'+((v.tech&&v.tech.sahr)||0);
+          if(sumEl.textContent!==txt)sumEl.textContent=txt;}
+      });
+    }
+    egAccApply();
+    if(!window.__egAccBound){
+      window.__egAccBound=1;
+      document.addEventListener('click',function(e){
+        var t=e.target;while(t&&t!==document.body&&!(t.getAttribute&&t.getAttribute('data-accbtn')))t=t.parentNode;
+        if(!t||t===document.body||!t.getAttribute)return;
+        var id=t.getAttribute('data-accbtn');
+        window.__egAccOpen=window.__egAccOpen||{};
+        window.__egAccOpen[id]=!window.__egAccOpen[id];
+        egAccApply();
+      },true);
+      setInterval(function(){try{egAccApply()}catch(e){}},700);
+    }
     var b1=document.getElementById('egAllowSch3Save');
     if(b1)b1.addEventListener('click',function(){
       var out={};
@@ -18643,6 +18675,17 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
       }
     });
   }
+  function projKill(){
+    [].slice.call(document.querySelectorAll('button,a[role=button],.btn')).forEach(function(el){
+      var t=txt(el);if(!t||t.length>60)return;
+      if(t.indexOf('المشروع')>=0||t.indexOf('المشاريع')>=0){kill(el)}
+    });
+    [].slice.call(document.querySelectorAll('.card,.esec')).forEach(function(c){
+      var h=c.querySelector('h1,h2,h3,.esh,.ctl-sub');if(!h)return;
+      var t=txt(h);if(!t||t.length>60)return;
+      if(t.indexOf('المشاريع')>=0||t.indexOf('المشروع')>=0){kill(c)}
+    });
+  }
   function btnKill(){
     [].slice.call(document.querySelectorAll('button,a[role=button],.btn')).forEach(function(el){
       var t=txt(el);if(!t||t.length>40)return;
@@ -18721,6 +18764,8 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
       var t=(l.textContent||'').replace(/\s+/g,' ').trim();
       if(t==='المقاول'||t==='المقاولون'||t.indexOf('المقاول')===0){kill(f);return}
       if(t.indexOf('المُصدرة')>=0||t.indexOf('المصدرة')>=0){kill(f);return}
+      if(t==='نظام الحساب'||t==='الفئة'||t==='الفئه'){kill(f);return}
+      if(t.indexOf('المشروع')>=0||t.indexOf('المشاريع')>=0){kill(f);return}
     });
     /* typo in the header strip */
     try{
@@ -18745,10 +18790,312 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
       });
     }
   }
-  function run(){try{navKill();btnKill();optKill();fieldKill();colKill();cardKill();txtFix();kpiKill();misc()}catch(e){}}
+  function run(){try{navKill();btnKill();optKill();fieldKill();colKill();cardKill();txtFix();kpiKill();misc();projKill()}catch(e){}}
   var n=0,iv=setInterval(function(){run();if(++n>600)clearInterval(iv)},700);
   document.addEventListener('DOMContentLoaded',run);
   run();
+})();
+
+</script>
+<script id="egSites2">
+/* ===== Egypt: add / edit / delete sites (map point + radius + supervisor) ===== */
+(function(){
+  'use strict';
+  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
+  if(!isEg())return;
+  function tok(){try{return window.IK.token()||''}catch(e){return ''}}
+  function rpc(fn,a){try{return window.IK.rpc(fn,a)}catch(e){return Promise.reject(e)}}
+  function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function $(q,r){return (r||document).querySelector(q)}
+  function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+  var CACHE=null,CACHEAT=0;
+  function load(force){
+    if(CACHE&&!force&&Date.now()-CACHEAT<10000)return Promise.resolve(CACHE);
+    return rpc('att_get',{p_token:tok()}).then(function(r){
+      if(!r||!r.ok)throw new Error('read');
+      CACHE={ver:r.ver,data:r.data};CACHEAT=Date.now();return CACHE;
+    });
+  }
+  /* supatt lives under data.d['settings/supatt'] (and is mirrored in c.settings.supatt); write both when present */
+  function supattOf(data){
+    var out=[];
+    if(data&&data.d&&data.d['settings/supatt'])out.push({box:data.d,k:'settings/supatt'});
+    if(data&&data.c&&data.c.settings&&data.c.settings.supatt)out.push({box:data.c.settings,k:'supatt'});
+    return out;
+  }
+  function saveSites(mut){
+    return load(true).then(function(c){
+      var data=JSON.parse(JSON.stringify(c.data));
+      var refs=supattOf(data);
+      if(!refs.length)throw new Error('لا يوجد إعداد مواقع');
+      refs.forEach(function(r){
+        var cfg=Object.assign({on:true,due:{},sites:{},self:{},pwMust:{},pwLog:[]},r.box[r.k]||{});
+        cfg.sites=Object.assign({},cfg.sites||{});
+        mut(cfg.sites);
+        r.box[r.k]=cfg;
+      });
+      return rpc('att_put',{p_token:tok(),p_data:data,p_ver:c.ver}).then(function(p){
+        if(!p||!p.ok)throw new Error((p&&p.err)||'put');
+        CACHE=null;return true;
+      });
+    });
+  }
+  function supList(){
+    var out=[];
+    try{out=(window.__authUsers&&window.__authUsers())||[]}catch(e){out=[]}
+    if(!out.length){try{var S=window.__S;out=(S&&S.users)||[]}catch(e){}}
+    return out.filter(function(u){return u&&u.active!==false&&u.role==='supervisor'}).map(function(u){return u.u||u.username||''}).filter(Boolean);
+  }
+  var CSS='#egSiteAdd{background:#0f766e;color:#fff;border:0;border-radius:9px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}'
+    +'#egSiteDel{background:#fff;color:#b31e2b;border:1px solid #f0c2c6;border-radius:8px;padding:4px 9px;font:inherit;font-size:12px;cursor:pointer;margin-inline-start:6px}'
+    +'.egsOv{position:fixed;inset:0;background:rgba(10,20,34,.55);z-index:9600;display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow:auto;direction:rtl}'
+    +'.egsCard{background:#fff;border-radius:14px;max-width:520px;width:100%;padding:16px;box-shadow:0 18px 50px rgba(9,20,36,.35);font-family:"Noto Sans Arabic",Tahoma,sans-serif;color:#16283c}'
+    +'.egsCard h3{margin:0 0 10px;font-size:16px}'
+    +'.egsCard label{display:block;font-size:12.5px;color:#5c6b7f;margin:10px 0 4px}'
+    +'.egsCard input,.egsCard select{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #cdd7e3;border-radius:9px;font:inherit;font-size:14px}'
+    +'.egsRow{display:flex;gap:8px}.egsRow>*{flex:1}'
+    +'#egsMap{height:210px;border-radius:10px;margin-top:6px;border:1px solid #cdd7e3}'
+    +'.egsBtns{display:flex;gap:8px;margin-top:14px}.egsBtns button{flex:1;padding:10px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer;border:0}'
+    +'#egsSave{background:#0b2136;color:#fff;font-weight:700}#egsCancel{background:#eef2f7;color:#16283c}'
+    +'#egsGeo{background:#eef2f7;color:#0b2136;border:0;border-radius:9px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;margin-top:6px;width:100%}'
+    +'.egsMsg{font-size:12.5px;margin-top:8px;min-height:16px}.egsMsg.bad{color:#b31e2b}';
+  function css(){if(document.getElementById('egsCss'))return;var s=document.createElement('style');s.id='egsCss';s.textContent=CSS;document.head.appendChild(s)}
+  function toast2(m){try{if(window.toast)return window.toast(m)}catch(e){}}
+
+  function openForm(existing){
+    css();
+    var isEdit=!!existing;
+    var wrap=document.createElement('div');wrap.className='egsOv';wrap.id='egsOv';
+    wrap.style.cssText='position:fixed;inset:0;background:rgba(10,20,34,.55);z-index:9600;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;direction:rtl;';
+    wrap.innerHTML='<div class="egsCard" style="background:#fff;border-radius:14px;max-width:520px;width:100%;padding:16px;box-shadow:0 18px 50px rgba(9,20,36,.35);font-family:inherit;color:#16283c;box-sizing:border-box"><h3 style="margin:0 0 10px;font-size:16px">'+(isEdit?'تعديل موقع':'إضافة موقع جديد')+'</h3>'
+      +'<label style="display:block;font-size:12.5px;color:#5c6b7f;margin:10px 0 4px">اسم الموقع</label><input id="egsName" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #cdd7e3;border-radius:9px;font:inherit;font-size:14px" placeholder="مثال: موقع العين السخنة" value="'+esc(isEdit?existing.name:'')+'" '+(isEdit?'readonly':'')+'>'
+      +'<label style="display:block;font-size:12.5px;color:#5c6b7f;margin:10px 0 4px">النقطة على الخريطة (دوس على الخريطة أو استخدم موقعك الحالي)</label>'
+      +'<div id="egsMap" style="height:210px;border-radius:10px;margin-top:6px;border:1px solid #cdd7e3;background:#eef2f7"></div>'
+      +'<button type="button" id="egsGeo" style="background:#eef2f7;color:#0b2136;border:0;border-radius:9px;padding:9px 10px;font:inherit;font-size:13px;cursor:pointer;margin-top:8px;width:100%">📍 استخدم موقعي الحالي</button>'
+      +'<div class="egsRow" style="display:flex;gap:8px"><div style="flex:1"><label style="display:block;font-size:12.5px;color:#5c6b7f;margin:10px 0 4px">خط العرض</label><input id="egsLat" inputmode="decimal" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #cdd7e3;border-radius:9px;font:inherit;font-size:14px" value="'+(isEdit&&existing.lat!=null?existing.lat:'')+'"></div>'
+      +'<div style="flex:1"><label style="display:block;font-size:12.5px;color:#5c6b7f;margin:10px 0 4px">خط الطول</label><input id="egsLon" inputmode="decimal" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #cdd7e3;border-radius:9px;font:inherit;font-size:14px" value="'+(isEdit&&existing.lon!=null?existing.lon:'')+'"></div>'
+      +'<div style="flex:1"><label style="display:block;font-size:12.5px;color:#5c6b7f;margin:10px 0 4px">النطاق (متر)</label><input id="egsRad" inputmode="numeric" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #cdd7e3;border-radius:9px;font:inherit;font-size:14px" value="'+(isEdit&&existing.rad?existing.rad:200)+'"></div></div>'
+      +'<label style="display:block;font-size:12.5px;color:#5c6b7f;margin:10px 0 4px">المشرف المسؤول</label><select id="egsSup" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #cdd7e3;border-radius:9px;font:inherit;font-size:14px"><option value="">بدون مشرف</option>'+supList().map(function(u){return '<option value="'+esc(u)+'"'+(isEdit&&existing.sup===u?' selected':'')+'>'+esc(u)+'</option>'}).join('')+'</select>'
+      +'<div class="egsMsg" id="egsMsg" style="font-size:12.5px;margin-top:8px;min-height:16px"></div>'
+      +'<div class="egsBtns" style="display:flex;gap:8px;margin-top:14px"><button type="button" id="egsSave" style="flex:1;padding:11px;border-radius:10px;border:0;background:#0b2136;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer">حفظ الموقع</button><button type="button" id="egsCancel" style="flex:1;padding:11px;border-radius:10px;border:0;background:#eef2f7;color:#16283c;font:inherit;font-size:14px;cursor:pointer">إلغاء</button></div></div>';
+    document.body.appendChild(wrap);
+    var mapEl=$('#egsMap',wrap),marker=null,map=null;
+    function setPoint(lat,lon,zoom){
+      $('#egsLat',wrap).value=(+lat).toFixed(6);$('#egsLon',wrap).value=(+lon).toFixed(6);
+      if(!map)return;
+      if(marker)map.removeLayer(marker);
+      marker=L.marker([lat,lon]).addTo(map);map.setView([lat,lon],zoom||map.getZoom());
+    }
+    try{
+      if(window.L){
+        var lat0=parseFloat($('#egsLat',wrap).value),lon0=parseFloat($('#egsLon',wrap).value);
+        if(!isFinite(lat0)||!isFinite(lon0)){lat0=30.0444;lon0=31.2357}
+        map=L.map(mapEl,{zoomControl:true,attributionControl:false}).setView([lat0,lon0],isFinite(lat0)?13:11);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+        if(isEdit&&existing.lat!=null&&existing.lon!=null){marker=L.marker([existing.lat,existing.lon]).addTo(map);}
+        map.on('click',function(ev){setPoint(ev.latlng.lat,ev.latlng.lng);});
+        setTimeout(function(){map.invalidateSize()},250);
+      }else{
+        mapEl.innerHTML='<div style="padding:14px;font-size:13px;color:#5c6b7f">الخريطة مش محمّلة. استخدم «موقعي الحالي» أو اكتب الإحداثيات.</div>';
+      }
+    }catch(e){}
+    $('#egsGeo',wrap).onclick=function(){
+      var b=this;b.disabled=true;b.textContent='جاري تحديد موقعك...';
+      if(!navigator.geolocation){b.disabled=false;b.textContent='📍 استخدم موقعي الحالي';return}
+      navigator.geolocation.getCurrentPosition(function(p){
+        setPoint(p.coords.latitude,p.coords.longitude,16);
+        b.disabled=false;b.textContent='📍 استخدم موقعي الحالي';
+        $('#egsMsg',wrap).textContent='تم تحديد موقعك. دقة: '+Math.round(p.coords.accuracy||0)+' م';
+      },function(err){
+        b.disabled=false;b.textContent='📍 استخدم موقعي الحالي';
+        var m=$('#egsMsg',wrap);m.className='egsMsg bad';m.textContent='تعذر تحديد موقعك: '+(err&&err.message||'اسمح بالوصول للموقع');
+      },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+    };
+    $('#egsCancel',wrap).onclick=function(){wrap.remove()};
+    $('#egsSave',wrap).onclick=function(){
+      var name=($('#egsName',wrap).value||'').trim();
+      var lat=parseFloat($('#egsLat',wrap).value),lon=parseFloat($('#egsLon',wrap).value);
+      var rad=parseInt($('#egsRad',wrap).value,10)||200;
+      var sup=$('#egsSup',wrap).value||'';
+      var msg=$('#egsMsg',wrap);msg.className='egsMsg';
+      if(!name){msg.className='egsMsg bad';msg.textContent='اكتب اسم الموقع';return}
+      if(!isFinite(lat)||!isFinite(lon)){msg.className='egsMsg bad';msg.textContent='حدد النقطة على الخريطة أو اكتب الإحداثيات';return}
+      var btn=this;btn.disabled=true;btn.textContent='جاري الحفظ...';
+      saveSites(function(sites){sites[name]=Object.assign({},sites[name]||{},{sup:sup,lat:+lat,lon:+lon,rad:rad,at:new Date().toISOString()})})
+        .then(function(){toast2('تم حفظ الموقع: '+name);setTimeout(function(){location.reload()},700)})
+        .catch(function(e){btn.disabled=false;btn.textContent='حفظ الموقع';msg.className='egsMsg bad';msg.textContent='تعذر الحفظ: '+((e&&e.message)||e)});
+    };
+  }
+
+  function delSite(name){
+    if(!confirm('حذف الموقع «'+name+'»؟ الموظفين المربوطين عليه هيرجعوا «بدون موقع».'))return;
+    saveSites(function(sites){delete sites[name]})
+      .then(function(){toast2('تم حذف الموقع: '+name);setTimeout(function(){location.reload()},700)})
+      .catch(function(e){alert('تعذر الحذف: '+((e&&e.message)||e))});
+  }
+
+  function siteNamesFromDom(){
+    var out=[];
+    $$('#saSites .saSiteRow').forEach(function(row){
+      var sel=row.querySelector('[data-s]');
+      var nm=sel?sel.getAttribute('data-s'):'';
+      if(nm)out.push(nm);
+    });
+    return out;
+  }
+
+  function decorate(){
+    var el=document.getElementById('saSites');
+    if(!el||el.hidden)return;
+    css();
+    var hd=el.querySelector('.saHd');
+    if(hd&&!document.getElementById('egSiteAdd')){
+      var b=document.createElement('button');b.type='button';b.id='egSiteAdd';b.textContent='＋ إضافة موقع';
+      b.onclick=function(){openForm(null)};
+      var close=hd.querySelector('[data-close]');
+      if(close)hd.insertBefore(b,close);else hd.appendChild(b);
+    }
+    $$('#saSites .saSiteRow').forEach(function(row){
+      var sel=row.querySelector('[data-s]');
+      if(!sel)return;
+      var nm=sel.getAttribute('data-s');
+      if(!nm||row.querySelector('[data-egdel]'))return;
+      var d=document.createElement('button');d.type='button';d.id='egSiteDel';d.setAttribute('data-egdel',nm);d.textContent='حذف';
+      d.onclick=function(){delSite(nm)};
+      var mb=row.querySelector('.saMapBtn');
+      if(mb&&mb.parentNode)mb.parentNode.insertBefore(d,mb.nextSibling);else row.appendChild(d);
+    });
+  }
+  setInterval(function(){try{decorate()}catch(e){}},800);
+  document.addEventListener('DOMContentLoaded',decorate);
+})();
+
+</script>
+<script id="egLayout">
+/* ===== Egypt: tidy the monthly-report filter bar and button row (grid, equal sizes) ===== */
+(function(){
+  'use strict';
+  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
+  if(!isEg())return;
+  function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+  function vis(e){return e&&e.getClientRects().length>0}
+  var STYLE='#p-monthly .eg-grid-fields{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px 12px;align-items:end}'
+   +'#p-monthly .eg-grid-fields>.field{margin:0!important;min-width:0}'
+   +'#p-monthly .eg-grid-fields>.field>label{display:block;font-size:11.5px;color:#5c6b7f;margin:0 0 4px}'
+   +'#p-monthly .eg-grid-fields>.field input,#p-monthly .eg-grid-fields>.field select{width:100%!important;box-sizing:border-box!important;height:38px}'
+   +'#p-monthly .eg-grid-btns,#egBtnsRow{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px;width:100%!important}'
+   +'#p-monthly .eg-grid-btns>button,#p-monthly .eg-grid-btns>.btn,#egBtnsRow>button,#egBtnsRow>.btn{height:40px;width:100%;margin:0!important;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-size:13px}'
+   +'@media(max-width:560px){#p-monthly .eg-grid-fields{grid-template-columns:1fr 1fr!important;gap:8px}'
+   +'#p-monthly .eg-grid-btns{grid-template-columns:1fr 1fr!important;gap:8px}'
+   +'#p-monthly .eg-grid-btns>button,#p-monthly .eg-grid-btns>.btn{height:38px;font-size:12px}}';
+  function css(){if(document.getElementById('egLayoutCss'))return;var s=document.createElement('style');s.id='egLayoutCss';s.textContent=STYLE;document.head.appendChild(s)}
+  function tidy(){
+    var p=document.getElementById('p-monthly');
+    if(!p||p.hidden)return;
+    css();
+    /* filter fields: group the .field elements that sit together in one row */
+    var fields=$$('.field',p).filter(vis).filter(function(f){
+      var l=f.querySelector('label');
+      if(!l)return false;
+      var t=(l.textContent||'').trim();
+      return ['الشهر','الفترة','من يوم','إلى يوم'].indexOf(t)>=0;
+    });
+    if(fields.length){
+      var host=fields[0].parentNode;
+      var same=fields.filter(function(f){return f.parentNode===host});
+      if(same.length>=2){
+        if(!host.classList.contains('eg-grid-fields'))host.classList.add('eg-grid-fields');
+        /* empty/hidden wrappers inside the grid would leave holes: drop them from the flow */
+        [].slice.call(host.children).forEach(function(ch){
+          if(ch.classList&&ch.classList.contains('field')){
+            var r=ch.getBoundingClientRect();
+            if(fields.indexOf(ch)<0||r.height===0)ch.style.display='none';
+          }
+        });
+      }else{
+        /* fields live in separate wrappers: lift them into one grid container */
+        var box=document.createElement('div');box.className='eg-grid-fields';
+        host.insertBefore(box,fields[0]);
+        same.forEach(function(f){box.appendChild(f)});
+      }
+    }
+    /* buttons row: one full-width grid under the filters */
+    var fcard=(fields.length&&fields[0].closest('.card'))||null;
+    var btns=$$('button,.btn',p).filter(vis).filter(function(b){
+      if(b.closest('table'))return false;
+      if(fcard&&b.closest('.card')!==fcard)return false;
+      var t=(b.textContent||'').trim();
+      return t.length>2&&t.length<40&&b.id!=='egAllowSch3Save'&&b.id!=='egAllowMapSave'&&b.id!=='egAllowMapMsg';
+    });
+    if(btns.length>=3){
+      var card=(fields.length&&fields[0].closest('.card'))||btns[0].closest('.card')||btns[0].parentNode.parentNode;
+      var box=document.getElementById('egBtnsRow');
+      if(!box){box=document.createElement('div');box.id='egBtnsRow';box.className='eg-grid-btns'}
+      if(card&&!card.contains(box))card.appendChild(box);
+      btns.forEach(function(b){if(b.parentNode!==box)box.appendChild(b)});
+    }
+  }
+  setInterval(function(){try{tidy()}catch(e){}},900);
+  document.addEventListener('DOMContentLoaded',tidy);
+})();
+
+</script>
+<script id="egBrand">
+/* ===== Egypt: ICON Egypt brand identity (royal blue #043E6D + accent red #D71F27) ===== */
+(function(){
+  'use strict';
+  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
+  if(!isEg())return;
+  var BLUE='#043E6D', RED='#D71F27';
+  var NAVY={'rgb(11, 33, 54)':1,'rgb(18, 41, 63)':1,'rgb(15, 28, 43)':1,'rgb(16, 26, 38)':1,'rgb(20, 42, 66)':1};
+  /* 1) theme variables live as inline style vars on the app shell */
+  function vars(){
+    var all=document.querySelectorAll('[style*="--accent"]');
+    [].forEach.call(all,function(el){
+      var s=el.getAttribute('style')||'';
+      var out=s.replace(/--accent\s*:\s*(#0b2136|#12293f|#0f1c2b|#101a26)/gi,'--accent:'+BLUE)
+                 .replace(/--brand-blue\s*:\s*(#0b2136|#12293f|#0f1c2b|#101a26)/gi,'--brand-blue:'+BLUE)
+                 .replace(/--brand-red\s*:\s*#e8796a/gi,'--brand-red:'+RED);
+      if(out!==s)el.setAttribute('style',out);
+    });
+  }
+  /* 2) accent red, bounded: active tab, hairline under the header, alert/absence figures */
+  function css(){
+    if(document.getElementById('egBrandCss'))return;
+    var st=document.createElement('style');st.id='egBrandCss';
+    st.textContent=
+      'header.brand,header[class*="brand"]{border-bottom:2px solid '+RED+'!important}'+
+      '.tabs button[aria-selected="true"],[role="tab"][aria-selected="true"]{color:'+RED+'!important;border-bottom-color:'+RED+'!important}'+
+      '.bad{color:'+RED+'!important}'+
+      '.saTabs .on,.saTab.on{background:'+RED+'!important;border-color:'+RED+'!important;color:#fff!important}';
+    document.head.appendChild(st);
+  }
+  /* 3) navy surfaces and navy headings -> royal blue (skip red-owned elements) */
+  function owned(el){return !!(el.closest&&el.closest('.tabs,.bad,#egBrandSkip'))}
+  function sweep(){
+    var els=document.querySelectorAll('*'),n=els.length;
+    for(var i=0;i<n;i++){
+      var el=els[i];
+      if(el.tagName==='SCRIPT'||el.tagName==='STYLE')continue;
+      var cs=getComputedStyle(el),bg=cs.backgroundColor,c=cs.color,bc=cs.borderTopColor;
+      var LIGHT='rgb(47, 127, 209)';
+      if(bg===LIGHT){el.style.setProperty('background-color',BLUE,'important');}
+      else if(NAVY[bg]){
+        el.style.setProperty('background-color',BLUE,'important');
+        if(NAVY[bc]||bc===LIGHT)el.style.setProperty('border-color',BLUE,'important');
+      }else if((NAVY[c]||c===LIGHT)&&!owned(el)){
+        el.style.setProperty('color',BLUE,'important');
+      }
+    }
+  }
+  var t=null;
+  function run(){clearTimeout(t);t=setTimeout(function(){try{vars();sweep()}catch(e){}},350)}
+  function boot(){
+    css();vars();sweep();
+    try{new MutationObserver(run).observe(document.body,{childList:true,subtree:true})}catch(e){}
+    setTimeout(function(){vars();sweep()},1500);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 
 </script>

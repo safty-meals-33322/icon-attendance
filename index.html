@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2607egbulk";
+ var VER="p2608egclean";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -17186,6 +17186,131 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
   else boot();
+})();
+
+</script>
+<script id="egCleanJs">
+/* ===== Egypt cleanup: معينين-only surfaces (no daily/outside labour) ===== */
+(function(){
+  'use strict';
+  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
+  if(!isEg())return;
+  var TABS=['حساب اليومية والسهر','فاتورة المقاول','عمالة التوريد','الرواتب والكشوف'];
+  var COLS=['نوع العقد','بدء العمل','سنوات الخبرة','سنين الخبرة','النظام','سعر الساعة','الدوام','الوردية','الإيميل'];
+  var MENUONLY=['لوحة التحليلات وتكلفة العمالة','لوحة التحليلات'];
+  var PANELS=['p-egpay','p-inv','p-ext','p-slip'];
+  var COMPANIES=['بانلز','مشروعات'];
+
+  function txt(e){return (e&&e.textContent||'').replace(/\s+/g,' ').trim()}
+  function hide(e){try{if(e&&e.style.display!=='none')e.style.display='none'}catch(x){}}
+
+  function hideSlipCards(){
+    try{
+      [].forEach.call(document.querySelectorAll('a,button,.card,.big,[role=button],[data-tab]'),function(e){
+        var t=txt(e);
+        if(t.indexOf('الرواتب والكشوف')===0){hide(e)}
+      });
+    }catch(e){}
+  }
+  function sweepTabs(){
+    try{
+      var sel='#tabs button,#tabs a,#smList a,#smList button,#smDrawer a,#smDrawer button,#subTabs button';
+      [].forEach.call(document.querySelectorAll(sel),function(e){
+        var t=txt(e);
+        for(var i=0;i<TABS.length;i++){if(t===TABS[i]||t.indexOf(TABS[i])===0){hide(e);break}}
+      });
+    }catch(e){}
+    try{
+      [].forEach.call(document.querySelectorAll('#smList a,#smList button,#smDrawer a,#smDrawer button'),function(e){
+        var t=txt(e);
+        for(var i=0;i<MENUONLY.length;i++){if(t.indexOf(MENUONLY[i])===0){hide(e);break}}
+      });
+    }catch(e){}
+    PANELS.forEach(function(id){var p=document.getElementById(id);if(p)hide(p)});
+  }
+
+  function hideCols(){
+    try{
+      var p=document.getElementById('p-emps');if(!p)return;
+      var tables=p.querySelectorAll('table');
+      [].forEach.call(tables,function(tb){
+        var head=tb.querySelector('thead tr');if(!head)return;
+        var ths=[].slice.call(head.children);
+        var idx=[];
+        ths.forEach(function(th,i){
+          var t=txt(th);
+          for(var k=0;k<COLS.length;k++){if(t===COLS[k]||t.indexOf(COLS[k])===0){idx.push(i);hide(th);break}}
+        });
+        if(!idx.length)return;
+        [].forEach.call(tb.querySelectorAll('tbody tr'),function(tr){
+          var cells=[].slice.call(tr.children);
+          idx.forEach(function(i){if(cells[i])hide(cells[i])});
+        });
+      });
+    }catch(e){}
+  }
+
+  function hideRateFields(){
+    try{
+      var p=document.getElementById('p-emps');if(!p)return;
+      [].forEach.call(p.querySelectorAll('label'),function(l){
+        var t=txt(l);
+        if(t.indexOf('سعر الساعة')>=0||t.indexOf('سعر الساعه')>=0){
+          var w=l.closest('.field')||l.parentNode;hide(w);
+          var id=l.getAttribute('for');if(id){var inp=document.getElementById(id);if(inp)hide(inp)}
+        }
+      });
+      [].forEach.call(p.querySelectorAll('input,select'),function(i){
+        var ph=(i.getAttribute('placeholder')||'')+' '+(i.getAttribute('aria-label')||'');
+        if(ph.indexOf('سعر الساعة')>=0){hide(i);var w=i.closest('.field');if(w)hide(w)}
+      });
+    }catch(e){}
+  }
+
+  function stripCompanies(){
+    try{
+      [].forEach.call(document.querySelectorAll('select, datalist'),function(sel){
+        [].forEach.call(sel.options||[],function(o){
+          var t=txt(o);
+          for(var i=0;i<COMPANIES.length;i++){
+            if(t===COMPANIES[i]||t.indexOf(COMPANIES[i])>=0){try{o.remove()}catch(e){}break}
+          }
+        });
+      });
+    }catch(e){}
+  }
+
+  function stripSplit(){
+    try{
+      ['egPer','mPer'].forEach(function(id){
+        var s=document.getElementById(id);if(!s)return;
+        [].forEach.call(s.querySelectorAll('option'),function(o){
+          if(o.value==='h1'||o.value==='h2'){try{o.remove()}catch(e){}}
+        });
+        if(s.value!=='all'){s.value='all';try{s.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){}}
+      });
+    }catch(e){}
+  }
+
+  function stripShiftLine(){
+    try{
+      [].forEach.call(document.querySelectorAll('#p-reports *, #p-month *, .egShiftLine, [data-egshift]'),function(e){
+        if(e.children&&e.children.length>2)return;
+        var t=txt(e);
+        if(t.indexOf('الشيفت ')===0||t.indexOf('الشيفت ')===0||t.indexOf('السهر بعد')>=0){hide(e)}
+      });
+    }catch(e){}
+  }
+
+  function sweep(){
+    sweepTabs();hideSlipCards();hideCols();hideRateFields();stripCompanies();stripSplit();stripShiftLine();
+  }
+  function boot(){
+    sweep();
+    setInterval(sweep,700);
+    document.addEventListener('click',function(){setTimeout(sweep,120);setTimeout(sweep,600)},true);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 
 </script>

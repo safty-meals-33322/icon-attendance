@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2602egperm";
+ var VER="p2603egsup";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -16473,6 +16473,463 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
   tick();
 })();
 </script>
+<script id="supPwJs">
+/* ===== EG supervisors: batch creation + first-login password change (p2603) ===== */
+(function(){
+  'use strict';
+  var LS_INIT='icon_supinitpw';
+  var gateOpen=false, gateUser='', loginPw='', checkedFor='', ticking=false;
+
+  function $(s,r){return (r||document).querySelector(s)}
+  function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function tok(){try{return window.IK.token()||''}catch(e){return ''}}
+  function rpc(fn,a){try{return window.IK.rpc(fn,a)}catch(e){return Promise.reject(e)}}
+  function co(){try{return (typeof COID!=='undefined'&&COID)?COID:(localStorage.getItem('icon_co')||'')}catch(e){return ''}}
+  function me(){try{return (window.__authUser&&window.__authUser.u)||''}catch(e){return ''}}
+  function myRole(){try{return window.IK.role()||''}catch(e){return ''}}
+  function toast(t){try{window.toast?window.toast(t):0}catch(e){}}
+
+  function hash(u,pw){
+    try{
+      var enc=new TextEncoder();
+      return crypto.subtle.importKey('raw',enc.encode(String(pw)),'PBKDF2',false,['deriveBits']).then(function(k){
+        return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('sup:'+String(u)),iterations:100000},k,256);
+      }).then(function(b){
+        return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
+      });
+    }catch(e){return Promise.reject(e)}
+  }
+
+  /* ---------- data helpers (settings/supatt) ---------- */
+  function readDoc(){
+    return rpc('att_get',{p_token:tok()}).then(function(r){
+      if(!r||!r.ok)throw new Error('read');
+      return {ver:r.ver,data:r.data||{}};
+    });
+  }
+  function cfgOf(data){
+    var d=(data&&data.d)||{};
+    return Object.assign({on:true,due:{},sites:{},self:{},pwMust:{},pwLog:[]},d['settings/supatt']||{});
+  }
+  function writeDoc(mut){
+    return readDoc().then(function(r){
+      var data=r.data||{};data.d=data.d||{};
+      var cfg=cfgOf(data);
+      mut(cfg);
+      data.d['settings/supatt']=cfg;
+      return rpc('att_put',{p_token:tok(),p_data:data,p_ver:r.ver}).then(function(p){
+        if(!p||!p.ok)throw new Error((p&&p.err)||'put');
+        try{window.IK.setVer(p.ver)}catch(e){}
+        return cfg;
+      });
+    });
+  }
+
+  /* ---------- styles ---------- */
+  function css(){
+    if(document.getElementById('spCss'))return;
+    var st=document.createElement('style');st.id='spCss';
+    st.textContent=[
+      '#spGate,#spBatch{position:fixed;inset:0;background:#f4f7fb;overflow:auto;direction:rtl;font-family:"Noto Sans Arabic",Tahoma,sans-serif;color:#16283c;display:none;z-index:9960}',
+      '#spGate.on,#spBatch.on{display:block}',
+      '#spGate{z-index:9975;background:#eef3f9}',
+      '.spHd{position:sticky;top:0;background:#0b2136;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;z-index:5;box-shadow:0 2px 8px rgba(11,33,54,.18)}',
+      '.spHd b{font-size:15.5px;font-weight:700}',
+      '.spHd .sp{flex:1}',
+      '.spHd button{border:0;border-radius:9px;padding:7px 12px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-family:inherit;cursor:pointer;font-size:12.5px}',
+      '.spBody{padding:14px;max-width:760px;margin:0 auto 40px}',
+      '.spCard{background:#fff;border:1px solid #e5eaf1;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(11,33,54,.05)}',
+      '.spCard h3{margin:0 0 8px;font-size:14.5px;color:#0b2136}',
+      '.spNote{font-size:12.5px;color:#5b7086;line-height:1.7;margin:0 0 10px}',
+      '.spF{margin-bottom:10px}',
+      '.spF label{display:block;font-size:12.5px;font-weight:700;color:#4a6076;margin-bottom:5px}',
+      '.spF input,.spF textarea{width:100%;box-sizing:border-box;border:1px solid #cfdae5;border-radius:10px;padding:10px 12px;font-family:inherit;font-size:14px;background:#fff;color:#16283c}',
+      '.spF textarea{min-height:120px;direction:ltr;text-align:left;font-size:13px;line-height:1.7}',
+      '.spF input[type=file]{padding:8px;font-size:12.5px}',
+      '.spBtn{border:0;border-radius:10px;padding:11px 16px;font-family:inherit;font-size:14px;font-weight:800;background:#0f766e;color:#fff;cursor:pointer}',
+      '.spBtn[disabled]{background:#c7d2dd;cursor:default}',
+      '.spBtn.gray{background:#eef3f8;color:#0b2136;border:1px solid #d7e0ea}',
+      '.spBtn.wide{width:100%}',
+      '.spMsg{font-size:12.5px;margin-top:8px;line-height:1.7;color:#5b7086}',
+      '.spMsg.bad{color:#b31e2b}.spMsg.ok{color:#0f766e}',
+      '.spTblBox{overflow:auto;border:1px solid #eef2f7;border-radius:10px}',
+      '.spTbl{width:100%;border-collapse:collapse;font-size:12.5px}',
+      '.spTbl th,.spTbl td{border-bottom:1px solid #eef2f7;padding:7px 9px;text-align:right;white-space:nowrap}',
+      '.spTbl th{background:#f4f7fb;font-weight:700;color:#3f5266}',
+      '.spTag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800}',
+      '.spTag.ok{background:#e8f6f2;color:#0f766e}.spTag.bad{background:#fdecec;color:#b31e2b}.spTag.warn{background:#fdf3e3;color:#9a6412}',
+      '.spGateCard{max-width:430px;margin:8vh auto 0}',
+      'body.spLock{overflow:hidden!important}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function ov(id,cls){
+    var el=document.getElementById(id);
+    if(!el){el=document.createElement('div');el.id=id;if(cls)el.className=cls;document.body.appendChild(el)}
+    return el;
+  }
+
+  /* ---------- blocking password change ---------- */
+  function openGate(u,rec,pw){
+    css();
+    gateOpen=true;gateUser=u;loginPw=pw||'';
+    var el=ov('spGate');
+    el.innerHTML='<div class="spHd"><b>تغيير كلمة المرور</b></div>'
+      +'<div class="spBody"><div class="spCard spGateCard">'
+      +'<h3>لازم تغيّر كلمة المرور قبل ما تكمل</h3>'
+      +'<p class="spNote">كلمة المرور اللي دخلت بيها ابتدائية. اختار كلمة مرور جديدة (8 حروف على الأقل) ومختلفة عن الابتدائية.</p>'
+      +'<div class="spF" id="spOldWrap"><label for="spOld">كلمة المرور الحالية</label><input id="spOld" type="password" autocomplete="current-password"></div>'
+      +'<div class="spF"><label for="spNew">كلمة المرور الجديدة</label><input id="spNew" type="password" autocomplete="new-password"></div>'
+      +'<div class="spF"><label for="spNew2">تأكيد كلمة المرور الجديدة</label><input id="spNew2" type="password" autocomplete="new-password"></div>'
+      +'<div class="spMsg" id="spMsg"></div>'
+      +'<button class="spBtn wide" id="spGo" type="button">حفظ كلمة المرور والدخول</button>'
+      +'</div></div>';
+    el.classList.add('on');
+    document.body.classList.add('spLock');
+    var ow=document.getElementById('spOldWrap');
+    if(ow)ow.style.display=pw?'none':'block';
+    setTimeout(function(){var n=document.getElementById(pw?'spNew':'spOld');if(n)n.focus()},150);
+    var go=document.getElementById('spGo');if(go)go.onclick=gateSubmit;
+    var n2=document.getElementById('spNew2');
+    if(n2)n2.addEventListener('keydown',function(e){if(e.key==='Enter')gateSubmit()});
+  }
+  function closeGate(){
+    gateOpen=false;gateUser='';loginPw='';
+    var el=document.getElementById('spGate');if(el){el.classList.remove('on');el.innerHTML=''}
+    document.body.classList.remove('spLock');
+  }
+  function gateMsg(t,bad){
+    var m=document.getElementById('spMsg');if(!m)return;
+    m.textContent=t||'';m.className='spMsg'+(bad?' bad':'');
+  }
+  function gateSubmit(){
+    var u=gateUser;if(!u)return;
+    var oldEl=document.getElementById('spOld');
+    var oldPw=loginPw||(oldEl?String(oldEl.value||''):'');
+    var nEl=document.getElementById('spNew'),n2El=document.getElementById('spNew2');
+    var np=nEl?String(nEl.value||''):'',np2=n2El?String(n2El.value||''):'';
+    if(!oldPw){gateMsg('اكتب كلمة المرور الحالية',1);return}
+    if(np.length<8){gateMsg('كلمة المرور الجديدة لازم 8 حروف على الأقل',1);return}
+    if(np!==np2){gateMsg('تأكيد كلمة المرور مش مطابق',1);return}
+    if(np===oldPw){gateMsg('كلمة المرور الجديدة لازم تكون مختلفة عن الابتدائية',1);return}
+    var go=document.getElementById('spGo');if(go)go.disabled=true;
+    gateMsg('جاري الحفظ...',0);
+    hash(u,oldPw).then(function(h){
+      return readDoc().then(function(r){
+        var rec=((cfgOf(r.data).pwMust)||{})[u];
+        if(rec&&rec.h&&rec.h!==h){
+          closeGate();toast('كلمة المرور اتغيرت بالفعل');return null;
+        }
+        return rpc('att_pwchange',{p_token:tok(),p_old:oldPw,p_new:np});
+      });
+    }).then(function(r){
+      if(r===null)return;
+      if(r&&r.ok){
+        var uu=u;closeGate();toast('تم تغيير كلمة المرور');
+        logChange(uu);
+      }else{
+        var e2=(r&&r.err)||'خطأ';
+        if(go)go.disabled=false;
+        gateMsg(/old|bad|wrong|pass/i.test(String(e2))?'كلمة المرور الحالية غلط':'تعذر الحفظ: '+e2,1);
+        var ow=document.getElementById('spOldWrap');if(ow)ow.style.display='block';
+      }
+    }).catch(function(){
+      if(go)go.disabled=false;
+      gateMsg('تعذر الاتصال بالسيرفر، حاول تاني',1);
+    });
+  }
+  function logChange(u){
+    try{
+      writeDoc(function(cfg){
+        cfg.pwLog=cfg.pwLog||[];
+        cfg.pwLog.push({u:u,at:new Date().toISOString(),k:'pw'});
+        if(cfg.pwLog.length>200)cfg.pwLog=cfg.pwLog.slice(-200);
+        if(cfg.pwMust)delete cfg.pwMust[u];
+      }).catch(function(){});
+    }catch(e){}
+  }
+
+  /* ---------- gate check ---------- */
+  function tick(){
+    if(gateOpen||ticking)return;
+    if(!tok())return;
+    var u=me();if(!u)return;
+    if(co()!=='eg')return;
+    if(checkedFor===u)return;
+    checkedFor=u;ticking=true;
+    readDoc().then(function(r){
+      var rec=(cfgOf(r.data).pwMust||{})[u];
+      if(!rec||!rec.h){ticking=false;return}
+      var pw=loginPw;
+      if(!pw){ticking=false;openGate(u,rec,'');return}
+      hash(u,pw).then(function(h){
+        ticking=false;
+        if(h===rec.h)openGate(u,rec,pw);
+      }).catch(function(){ticking=false});
+    }).catch(function(){ticking=false;checkedFor=''});
+  }
+
+  function hookLoginPw(){
+    document.addEventListener('click',function(e){
+      var t=e.target;
+      if(t&&t.id==='lgGo'){
+        var p=document.getElementById('lgPass');
+        loginPw=p?String(p.value||''):'';
+        checkedFor='';
+      }
+      if(t&&t.id==='outBtn'){checkedFor='';loginPw=''}
+    },true);
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Enter'&&e.target&&e.target.id==='lgPass'){
+        var p=document.getElementById('lgPass');
+        loginPw=p?String(p.value||''):'';
+        checkedFor='';
+      }
+    },true);
+  }
+  function hookApply(){
+    if(typeof window.applyAuth==='function'&&!window.applyAuth.__spWrapped){
+      var o=window.applyAuth;
+      window.applyAuth=function(){var r=o.apply(this,arguments);setTimeout(tick,60);return r};
+      window.applyAuth.__spWrapped=true;
+    }
+  }
+
+  /* ---------- login log: password change rows ---------- */
+  function hookLL(){
+    if(typeof window.loadLL==='function'&&!window.loadLL.__spWrapped){
+      var o=window.loadLL;
+      window.loadLL=function(){return Promise.resolve(o.apply(this,arguments)).then(function(){appendLL()}).catch(function(){})};
+      window.loadLL.__spWrapped=true;
+    }
+  }
+  function appendLL(){
+    if(co()!=='eg')return;
+    var b=document.getElementById('llBody');if(!b)return;
+    readDoc().then(function(r){
+      var rows=(cfgOf(r.data).pwLog||[]).slice(-40);
+      var box=document.getElementById('llBody');if(!box)return;
+      [].forEach.call(box.querySelectorAll('tr[data-pwlog]'),function(tr){tr.remove()});
+      if(!rows.length)return;
+      var html=rows.reverse().map(function(x){
+        var d=new Date(x.at);
+        var dt='',tm='';
+        try{
+          dt=d.toLocaleDateString('ar-EG',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric'});
+          tm=d.toLocaleTimeString('ar-EG',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'});
+        }catch(e){}
+        return '<tr data-pwlog="1"><td>•</td><td>'+esc(x.u)+'</td><td>تغيير باسورد</td><td>'+esc(dt)+'</td><td dir="ltr" style="text-align:center">'+esc(tm)+'</td><td>—</td></tr>';
+      }).join('');
+      box.insertAdjacentHTML('beforeend',html);
+    }).catch(function(){});
+  }
+
+  /* ---------- batch creation ---------- */
+  function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+  function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+  function openBatch(){
+    css();
+    var el=ov('spBatch');
+    if(el.classList.contains('on')){return}
+    el.innerHTML='<div class="spHd"><b>إنشاء مشرفين من شيت</b><span class="sp"></span><button type="button" id="spBClose">إغلاق</button></div>'
+      +'<div class="spBody">'
+      +'<div class="spCard"><h3>1) الباسورد الابتدائي الموحّد</h3>'
+      +'<p class="spNote">كل المشرفين الجدد هيتعملوا بالباسورد ده، وأول دخول هيتطلب منهم يغيّروه. الباسورد محفوظ على الجهاز ده بس.</p>'
+      +'<div class="spF"><label for="spInit">الباسورد الابتدائي (8 حروف على الأقل)</label><input id="spInit" type="text" autocomplete="off" spellcheck="false"></div>'
+      +'<button class="spBtn gray" id="spInitSave" type="button">حفظ الباسورد الابتدائي</button>'
+      +'<div class="spMsg" id="spInitMsg"></div></div>'
+      +'<div class="spCard"><h3>2) الشيت</h3>'
+      +'<p class="spNote">الأعمدة بالترتيب: الاسم، الموقع، اسم المستخدم — كل مشرف في سطر. تقدر ترفع ملف Excel/CSV أو تلصق السطور.</p>'
+      +'<div class="spF"><label for="spFile">ملف Excel أو CSV</label><input id="spFile" type="file" accept=".xlsx,.xls,.csv,.txt"></div>'
+      +'<div class="spF"><label for="spText">أو الصق السطور</label><textarea id="spText" spellcheck="false"></textarea></div>'
+      +'<button class="spBtn gray" id="spPrev" type="button">مراجعة</button>'
+      +'<div id="spPrevBox" style="margin-top:12px"></div></div>'
+      +'<div class="spCard" id="spGoCard" hidden><h3>3) الإنشاء</h3>'
+      +'<button class="spBtn" id="spCreate" type="button">إنشاء الحسابات</button>'
+      +'<div class="spMsg" id="spCreateMsg"></div><div id="spResBox" style="margin-top:10px"></div></div>'
+      +'</div>';
+    el.classList.add('on');
+    document.body.classList.add('spLock');
+    var init=document.getElementById('spInit');
+    if(init)init.value=lsGet(LS_INIT);
+    var cl=document.getElementById('spBClose');
+    if(cl)cl.onclick=function(){el.classList.remove('on');el.innerHTML='';document.body.classList.remove('spLock')};
+    var sv=document.getElementById('spInitSave');
+    if(sv)sv.onclick=function(){
+      var v=String((document.getElementById('spInit')||{}).value||'');
+      var m=document.getElementById('spInitMsg');
+      if(v.length<8){if(m){m.textContent='الباسورد لازم 8 حروف على الأقل';m.className='spMsg bad'}return}
+      lsSet(LS_INIT,v);
+      if(m){m.textContent='تم حفظ الباسورد الابتدائي على الجهاز ده';m.className='spMsg ok'}
+    };
+    var f=document.getElementById('spFile');
+    if(f)f.onchange=function(){readFile(f)};
+    var pv=document.getElementById('spPrev');
+    if(pv)pv.onclick=function(){preview(parseText(String((document.getElementById('spText')||{}).value||'')))};
+    var cr=document.getElementById('spCreate');
+    if(cr)cr.onclick=create;
+  }
+
+  function readFile(inp){
+    var file=inp&&inp.files&&inp.files[0];if(!file)return;
+    var msg=document.getElementById('spCreateMsg');
+    var isX=/\.(xlsx|xls)$/i.test(file.name);
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        var rows=[];
+        if(isX){
+          var X=window.XLSX;
+          if(!X)throw new Error('مكتبة Excel مش متاحة');
+          var wb=X.read(new Uint8Array(rd.result),{type:'array'});
+          var sh=wb.Sheets[wb.SheetNames[0]];
+          rows=X.utils.sheet_to_json(sh,{header:1,blankrows:false});
+        }else{
+          var txt=String(rd.result||'');
+          rows=parseText(txt).map(function(r){return [r.name,r.site,r.user]});
+        }
+        var list=[];
+        (rows||[]).forEach(function(r,i){
+          if(!r)return;
+          var cells=(r||[]).map(function(c){return String(c==null?'':c).trim()});
+          if(!cells.join(''))return;
+          if(i===0&&/اسم|name|user|موقع|site/i.test(cells.join(' '))&&!/^[0-9]/.test(cells.join('')))return;
+          list.push({name:cells[0]||'',site:cells[1]||'',user:cells[2]||''});
+        });
+        preview(list);
+      }catch(e){
+        if(msg){msg.textContent='تعذر قراءة الملف: '+((e&&e.message)||e);msg.className='spMsg bad'}
+      }
+    };
+    rd.readAsArrayBuffer(file);
+  }
+
+  function parseText(txt){
+    var out=[];
+    String(txt||'').split(/\r?\n/).forEach(function(line){
+      if(!line||!line.trim())return;
+      var parts=line.indexOf('\t')>=0?line.split('\t'):line.split(/\s*[,;،]\s*/);
+      if(parts.length<2)parts=line.split(/\s{2,}/);
+      out.push({name:String(parts[0]||'').trim(),site:String(parts[1]||'').trim(),user:String(parts[2]||'').trim()});
+    });
+    return out;
+  }
+
+  var PLAN=[];
+  function preview(list){
+    var box=document.getElementById('spPrevBox');if(!box)return;
+    PLAN=[];
+    var users={};
+    try{(window.__authUsers?window.__authUsers():[]).forEach(function(u){users[String(u.u||'').toLowerCase()]=1})}catch(e){}
+    return readDoc().then(function(r){
+      var cfg=cfgOf(r.data);
+      var sites=cfg.sites||{};
+      var siteKey={};
+      Object.keys(sites).forEach(function(k){siteKey[String(k).trim().toLowerCase()]=k});
+      var seen={};
+      var rows=list.map(function(x){
+        var name=x.name||'',siteRaw=x.site||'',uname=x.user||'';
+        var st='ok',why='جاهز';
+        var sKey=siteKey[String(siteRaw).trim().toLowerCase()]||'';
+        if(!uname){st='bad';why='ناقص اسم المستخدم'}
+        else if(seen[uname.toLowerCase()]){st='bad';why='مكرر في الشيت'}
+        else if(users[uname.toLowerCase()]){st='bad';why='اسم المستخدم موجود بالفعل'}
+        else if(!sKey){st='warn';why='الموقع مش موجود في المواقع'}
+        seen[uname.toLowerCase()]=1;
+        PLAN.push({name:name,site:sKey||siteRaw,siteOk:!!sKey,user:uname,st:st,why:why});
+        return PLAN[PLAN.length-1];
+      });
+      var okN=rows.filter(function(x){return x.st==='ok'}).length;
+      var warnN=rows.filter(function(x){return x.st==='warn'}).length;
+      var badN=rows.filter(function(x){return x.st==='bad'}).length;
+      box.innerHTML='<div class="spTblBox"><table class="spTbl"><thead><tr><th>الاسم</th><th>الحالة</th><th>الموقع</th><th>اسم المستخدم</th></tr></thead><tbody>'
+        +rows.map(function(x,i){
+          var cls=x.st==='ok'?'ok':(x.st==='warn'?'warn':'bad');
+          return '<tr><td>'+esc(x.name||'—')+'</td><td><span class="spTag '+cls+'">'+esc(x.why)+'</span></td><td>'+esc(x.site||'—')+'</td><td dir="ltr" style="text-align:right">'+esc(x.user||'—')+'</td></tr>';
+        }).join('')+'</tbody></table></div>'
+        +'<div class="spMsg">جاهز: '+okN+' · موقع مش موجود: '+warnN+' · مرفوض: '+badN+'</div>';
+      var gc=document.getElementById('spGoCard');
+      if(gc)gc.hidden=!(okN+warnN);
+      var cr=document.getElementById('spCreate');
+      if(cr){cr.disabled=!(okN+warnN);cr.textContent='إنشاء الحسابات ('+(okN+warnN)+')'}
+      var m=document.getElementById('spCreateMsg');if(m){m.textContent='';m.className='spMsg'}
+      var rb=document.getElementById('spResBox');if(rb)rb.innerHTML='';
+      return rows;
+    }).catch(function(e){
+      box.innerHTML='<div class="spMsg bad">تعذر قراءة إعدادات المواقع: '+esc((e&&e.message)||e)+'</div>';
+    });
+  }
+
+  function create(){
+    var pw=lsGet(LS_INIT);
+    var m=document.getElementById('spCreateMsg');
+    var btn=document.getElementById('spCreate');
+    if(pw.length<8){if(m){m.textContent='حدّد الباسورد الابتدائي الأول (8 حروف على الأقل)';m.className='spMsg bad'}return}
+    var todo=PLAN.filter(function(x){return x.st==='ok'||x.st==='warn'});
+    if(!todo.length){if(m){m.textContent='مفيش صفوف جاهزة';m.className='spMsg bad'}return}
+    if(btn){btn.disabled=true}
+    var done=0,fail=0,res=[],links=[],hashes={};
+    function step(i){
+      if(i>=todo.length){
+        finish();return;
+      }
+      var r=todo[i];
+      if(m){m.textContent='جاري الإنشاء '+(i+1)+' من '+todo.length+' — '+r.user;m.className='spMsg'}
+      window.IK.adduser(r.user,pw,'supervisor','proj','').then(function(x){
+        if(x&&x.ok){
+          done++;res.push({user:r.user,site:r.site,name:r.name,ok:true,why:'تم'});
+          if(r.siteOk)links.push(r);
+          return hash(r.user,pw).then(function(h){hashes[r.user]=h}).catch(function(){});
+        }
+        fail++;res.push({user:r.user,site:r.site,name:r.name,ok:false,why:(x&&x.err)||'تعذر'});
+      }).catch(function(e){
+        fail++;res.push({user:r.user,site:r.site,name:r.name,ok:false,why:(e&&e.message)||'تعذر'});
+      }).then(function(){step(i+1)});
+    }
+    function finish(){
+      var write=(links.length||Object.keys(hashes).length)?writeDoc(function(cfg){
+        cfg.sites=cfg.sites||{};cfg.pwMust=cfg.pwMust||{};
+        links.forEach(function(r){cfg.sites[r.site]=cfg.sites[r.site]||{};cfg.sites[r.site].sup=r.user});
+        Object.keys(hashes).forEach(function(u){cfg.pwMust[u]={h:hashes[u],at:new Date().toISOString()}});
+      }):Promise.resolve();
+      write.then(function(){
+        if(m){m.textContent='اتعمل '+done+' حساب'+(fail?(' · فشل '+fail):'')+' · اتـربط '+links.length+' مشرف بموقعهم';m.className='spMsg '+(fail?'bad':'ok')}
+        var rb=document.getElementById('spResBox');
+        if(rb){
+          rb.innerHTML='<div class="spTblBox"><table class="spTbl"><thead><tr><th>اسم المستخدم</th><th>الموقع</th><th>النتيجة</th></tr></thead><tbody>'
+            +res.map(function(x){return '<tr><td dir="ltr" style="text-align:right">'+esc(x.user)+'</td><td>'+esc(x.site||'—')+'</td><td><span class="spTag '+(x.ok?'ok':'bad')+'">'+esc(x.ok?(x.site?'تم وربط الموقع':'تم — من غير موقع'):x.why)+'</span></td></tr>'}).join('')
+            +'</tbody></table></div>';
+        }
+        if(btn){btn.disabled=false}
+        PLAN=PLAN.filter(function(x){return x.st==='bad'});
+      }).catch(function(e){
+        if(m){m.textContent='الحسابات اتعملت ('+done+') لكن ربط المواقع/الحفظ فشل: '+((e&&e.message)||e);m.className='spMsg bad'}
+        if(btn){btn.disabled=false}
+      });
+    }
+    step(0);
+  }
+
+  window.__supBatch=function(){openBatch()};
+  window.__supFlag=function(u,pw){
+    if(!u||!pw)return Promise.resolve(false);
+    return hash(u,pw).then(function(h){
+      return writeDoc(function(cfg){cfg.pwMust=cfg.pwMust||{};cfg.pwMust[u]={h:h,at:new Date().toISOString()}}).then(function(){return true});
+    }).catch(function(){return false});
+  };
+
+  function boot(){
+    hookLoginPw();hookApply();hookLL();
+    setInterval(function(){hookApply();hookLL();tick()},1500);
+    tick();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+})();
+
+</script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){
@@ -17128,11 +17585,11 @@ setInterval(ensure,5000);
   function hadjOf(c,code,date){return (c.hadj||[]).filter(function(h){return String(h.code)===String(code)&&String(h.date)===String(date)})[0]||null}
 
   /* ---------- config (due time per site) ---------- */
-  var CFG={on:true,due:{},sites:{},self:{}};
+  var CFG={on:true,due:{},sites:{},self:{},pwMust:{},pwLog:[]};
   function loadCfg(db){
     return db.doc('settings/supatt').get().then(function(d){
       var v=(d&&d.exists&&d.data)?d.data():null;
-      if(v&&typeof v==='object')CFG={on:v.on!==false,due:v.due||{},sites:v.sites||{},self:v.self||{},defS:CFG.defS,defE:CFG.defE};
+      if(v&&typeof v==='object')CFG={on:v.on!==false,due:v.due||{},sites:v.sites||{},self:v.self||{},pwMust:v.pwMust||{},pwLog:v.pwLog||[],defS:CFG.defS,defE:CFG.defE};
       syncSelfCodes();
       return appShift(db).then(function(){return CFG});
     }).catch(function(){return CFG});
@@ -17969,6 +18426,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       +'<input type="text" id="saNu" placeholder="اسم المشرف" autocomplete="off">'
       +'<input type="text" id="saNp" placeholder="باسورد مؤقت" autocomplete="new-password">'
       +'<button type="button" id="saAddSup">إنشاء</button></div></div>'
+      +'<div class="saLst" style="padding-top:0"><button type="button" id="saBatchBtn" style="width:100%;background:#0f766e;color:#fff;border:0;border-radius:10px;padding:11px 14px;font-weight:800;font-family:inherit;font-size:13.5px;cursor:pointer">＋ إنشاء دفعة مشرفين من شيت</button></div>'
       +'<div class="saMore">بعد الإنشاء، اربط المشرف بموقعه من شاشة «المواقع» (اختر المشرف جنب الموقع واحفظ).</div>';
     el.hidden=false;
     var cl=$('[data-close]',el);if(cl)cl.onclick=function(){el.hidden=true};
@@ -17982,6 +18440,8 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
         if(r&&r.ok){inp.value='';toast('تم تعيين باسورد '+nm)}else{alert('تعذر التعيين: '+((r&&r.err)||''))}
       }).catch(function(e){b.disabled=false;b.textContent='حفظ الباسورد';alert('تعذر التعيين: '+((e&&e.message)||e))});
     }});
+    try{var _np=$('#saNp',el);if(_np&&!_np.value)_np.value=localStorage.getItem('icon_supinitpw')||''}catch(e){}
+    var _bb=$('#saBatchBtn',el);if(_bb)_bb.onclick=function(){try{window.__supBatch()}catch(e){}};
     var add=$('#saAddSup',el);if(add)add.onclick=function(){
       var nu=String(($('#saNu',el)||{}).value||'').trim(),np=String(($('#saNp',el)||{}).value||'');
       if(!nu){alert('اكتب اسم المشرف');return}
@@ -17989,7 +18449,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       add.disabled=true;add.textContent='جاري الإنشاء...';
       window.IK.adduser(nu,np,'supervisor','proj','').then(function(r){
         add.disabled=false;add.textContent='إنشاء';
-        if(r&&r.ok){toast('تم إنشاء مشرف: '+nu);loadCtx(true).then(function(cc){openSups(cc||c)}).catch(function(){openSups(c)})}
+        if(r&&r.ok){toast('تم إنشاء مشرف: '+nu);try{window.__supFlag&&window.__supFlag(nu,np)}catch(e){}loadCtx(true).then(function(cc){openSups(cc||c)}).catch(function(){openSups(c)})}
         else alert('تعذر الإنشاء: '+((r&&r.err)||''));
       }).catch(function(e){add.disabled=false;add.textContent='إنشاء';alert('تعذر الإنشاء: '+((e&&e.message)||e))});
     };

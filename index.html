@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2603egsup";
+ var VER="p2603egsup2";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -16912,7 +16912,9 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     step(0);
   }
 
-  window.__supBatch=function(){openBatch()};
+  function adminOnly(){try{return myRole()==='admin'}catch(e){return false}}
+  function hideForNonAdmin(){try{if(adminOnly())return;var b=document.getElementById('saBatchBtn');if(b&&b.parentNode)b.parentNode.removeChild(b)}catch(e){}}
+  window.__supBatch=function(){if(!adminOnly()){toast('الشاشة دي للأدمن بس');return}openBatch()};
   window.__supFlag=function(u,pw){
     if(!u||!pw)return Promise.resolve(false);
     return hash(u,pw).then(function(h){
@@ -16922,7 +16924,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
 
   function boot(){
     hookLoginPw();hookApply();hookLL();
-    setInterval(function(){hookApply();hookLL();tick()},1500);
+    setInterval(function(){hookApply();hookLL();hideForNonAdmin();tick()},1500);
     tick();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);

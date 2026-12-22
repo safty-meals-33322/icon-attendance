@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2615eg";
+ var VER="p2616eg";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -9862,16 +9862,22 @@ async function mgmtPdf(){
 $('#mMgmt').addEventListener('click',mgmtPdf);
 
 /* ---------- v7: worker ID badges (print / PDF) ---------- */
+function EGPH(){return '<svg width="34" height="38" viewBox="0 0 34 38" xmlns="http://www.w3.org/2000/svg"><circle cx="17" cy="11" r="7" fill="#b9c8da"/><path d="M3 36c0-7.7 6.3-14 14-14s14 6.3 14 14z" fill="#b9c8da"/></svg>'}
+function EGBADGE(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
 function badgeHtml(list){
   const lg=document.querySelector('#brandLogos img.on')||$('.logo'),logo=lg?lg.src:'';
   const card=e=>{
     const org=e.sup||e.rc||'';
     return '<div style="width:360px;height:215px;box-sizing:border-box;border:2px solid #0b2136;border-radius:10px;overflow:hidden;background:#fff;font-family:Arial,Tahoma,sans-serif;direction:rtl;margin:0 auto">'
      +'<div style="background:#0b2136;color:#fff;display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:4px solid #d62b34">'+(logo?'<img src="'+logo+'" style="height:34px;background:#fff;border-radius:4px;padding:2px" alt="">':'')+'<div style="font-size:12px;font-weight:700;line-height:1.35">'+(function(){try{return localStorage.getItem('icon_co')==='eg'?'شركة ايكون للمبانى سابقة التجهيز والكرافانات':'شركة تطوير المباني الجاهزة الصناعية'}catch(e){return 'شركة تطوير المباني الجاهزة الصناعية'}}())+'</div></div>'
-     +'<div style="padding:8px 12px;text-align:center"><div style="font-size:20px;font-weight:700;color:#0f1c2b;line-height:1.4;min-height:44px;display:flex;align-items:center;justify-content:center;overflow:hidden">'+esc(e.name)+'</div>'
-     +'<div style="display:flex;justify-content:center;align-items:baseline;gap:8px;margin-top:2px"><span style="font-size:12px;color:#566478">الكود</span><span style="font-size:26px;font-weight:700;color:#d62b34;direction:ltr">'+esc(e.code)+'</span></div>'
-     +'<div style="font-size:13px;margin-top:4px;color:#0f1c2b"><b>المهنة:</b> '+esc(e.job||'—')+'</div>'
-     +(org?'<div style="font-size:12px;color:#566478;margin-top:2px">'+(e.sup?'المقاول: ':'جهة التعيين: ')+esc(org)+'</div>':'')+'</div></div>';
+     +'<div style="padding:8px 12px;display:flex;gap:10px;align-items:flex-start">'
+     +(EGBADGE()?'<div style="flex:0 0 auto">'+(e.photo?'<img src="'+esc(e.photo)+'" alt="" style="width:60px;height:72px;object-fit:cover;border:1px solid #cdd7e3;border-radius:6px;display:block">':'<div style="width:60px;height:72px;border:1.5px dashed #9fb0c4;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#f4f7fb">'+EGPH()+'</div>')+'</div>':'')
+     +'<div style="flex:1 1 auto;min-width:0;text-align:center">'
+     +'<div style="font-size:18px;font-weight:700;color:#0f1c2b;line-height:1.35;max-height:50px;overflow:hidden">'+esc(e.name)+'</div>'
+     +'<div style="display:flex;justify-content:center;align-items:baseline;gap:8px;margin-top:2px"><span style="font-size:12px;color:#566478">الكود</span><span style="font-size:24px;font-weight:700;color:#d62b34;direction:ltr">'+esc(e.code)+'</span></div>'
+     +'<div style="font-size:12.5px;margin-top:4px;color:#0f1c2b"><b>المهنة:</b> '+esc(e.job||e.pos||'—')+'</div>'
+     +(org?'<div style="font-size:11.5px;color:#566478;margin-top:2px">'+(e.sup?'المقاول: ':'جهة التعيين: ')+esc(org)+'</div>':'')
+     +'</div></div>';
   };
   const rows=[];for(let i=0;i<list.length;i+=2)rows.push('<tr><td style="padding:6px;border:0">'+card(list[i])+'</td><td style="padding:6px;border:0">'+(list[i+1]?card(list[i+1]):'')+'</td></tr>');
   return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>body{margin:0;background:#fff}table{border-collapse:collapse;width:100%}</style></head><body><table><tbody>'+rows.join('')+'</tbody></table></body></html>';
@@ -11746,14 +11752,15 @@ if(EGM){
     var d=document.createElement('div');d.className='field';
     d.innerHTML='<label for="egTypeF">النوع</label><select id="egTypeF"><option value="">الكل</option><option value="staff">معين</option><option value="daily">يومية</option></select>';
     host.parentNode.insertBefore(d,host);
+    d.style.display='none';
     var sel0=d.querySelector('#egTypeF');fixOpts(sel0);
     sel0.addEventListener('change',function(){EGTYPE=this.value;applyType()});
     try{window.__egTypeF=predicate}catch(e){}
   }
   function fixOpts(f){
-    var want=[['','الكل'],['staff','موظف معيّن'],['daily','عامل يومية']];
+    var want=[['','الكل'],['staff','موظف معيّن']];
     var have=[].slice.call(f.options).map(function(o){return o.value});
-    if(have.length!==3||have[0]!==''||have[1]!=='staff'||have[2]!=='daily'){
+    if(have.length!==2||have[0]!==''||have[1]!=='staff'){
       f.innerHTML=want.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join('');
     }
     if(f.value!==EGTYPE)f.value=EGTYPE;
@@ -18610,6 +18617,138 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
   }
   function boot(){render(false);setInterval(function(){render(false)},5000);document.addEventListener('click',function(){setTimeout(function(){render(false)},700)},true)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+<script id="egNoDaily">
+/* eg nodaily: Egypt only — hide every trace of daily-wage labour in the UI.
+   Data is never touched. Saudi Arabia (COID!=='eg') is left exactly as is. */
+(function(){
+  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
+  if(!isEg())return;
+  var HIDE_NAV=['عمالة التوريد','حساب اليومية والسهر','فاتورة المقاول','العمالة الخارجية','كشف اليومية','المستخلصات','مستخلص'];
+  var HIDE_TXT=['العمالة الخارجية','العمالة اليومية','كشف اليومية','إضافة عامل يومية','فورم عامل اليومية','فاتورة المقاول','المستخلص','مستخلص'];
+  function txt(el){return (el.textContent||'').replace(/\s+/g,' ').trim()}
+  function kill(el){if(el&&el.style.display!=='none'){el.style.display='none';el.setAttribute('data-egnd','1')}}
+  function navKill(){
+    var items=[].slice.call(document.querySelectorAll('.smIt,.navIt,a,button'));
+    items.forEach(function(el){
+      var t=txt(el);
+      if(!t||t.length>40)return;
+      var core=t.replace(/●|▾|\s/g,'');
+      for(var i=0;i<HIDE_NAV.length;i++){
+        if(core===HIDE_NAV[i].replace(/\s/g,'')||(core.indexOf('اليومية')>=0&&core.indexOf('التقرير')<0&&core.indexOf('الساعات')<0)){
+          kill(el);return;
+        }
+      }
+    });
+  }
+  function btnKill(){
+    [].slice.call(document.querySelectorAll('button,a[role=button],.btn')).forEach(function(el){
+      var t=txt(el);if(!t||t.length>40)return;
+      for(var i=0;i<HIDE_TXT.length;i++){if(t.indexOf(HIDE_TXT[i])>=0){kill(el);return}}
+    });
+  }
+  function optKill(){
+    [].slice.call(document.querySelectorAll('select')).forEach(function(sel){
+      [].slice.call(sel.options).forEach(function(o){
+        var v=String(o.value||'').toLowerCase(),t=txt(o);
+        if(v==='daily'||v==='ext'||t==='يومية'||t==='عامل يومية'||t.indexOf('عامل يومية')>=0||t==='عامل اليومية'){
+          o.remove();
+        }
+      });
+      if(sel.options.length&&sel.selectedIndex<0)sel.selectedIndex=0;
+    });
+  }
+  function colKill(){
+    var tables=[].slice.call(document.querySelectorAll('table'));
+    tables.forEach(function(tb){
+      var ths=[].slice.call(tb.querySelectorAll('thead th'));
+      ths.forEach(function(th,idx){
+        var t=txt(th);
+        if(!(t==='اليومية'||t==='إجمالي اليوميات'||t==='يومية'||t==='سعر اليومية'||t.indexOf('اليوميات')>=0||t.indexOf('سعر اليومية')>=0))return;
+        var box=tb.closest('.tablebox')||tb.parentNode;
+        if(t.indexOf('اليوميات')>=0||t.indexOf('سعر اليومية')>=0){kill(box);return}
+        kill(th);
+        [].slice.call(tb.querySelectorAll('tbody tr')).forEach(function(tr){
+          var c=tr.children[idx];if(c)kill(c);
+        });
+      });
+    });
+  }
+  function cardKill(){
+    /* settings cards / blocks whose heading is about daily labour */
+    [].slice.call(document.querySelectorAll('.card,.esec,section')).forEach(function(c){
+      var h=c.querySelector('h1,h2,h3,.esh,.ctl-sub');
+      if(!h)return;
+      var t=txt(h);if(!t||t.length>50)return;
+      var bad=(t.indexOf('العمالة الخارجية')>=0)||(t.indexOf('عمالة التوريد')>=0)||(t.indexOf('المستخلص')>=0)||(t.indexOf('فاتورة المقاول')>=0)||(t.indexOf('كشف اليومية')>=0);
+      if(bad&&c.tagName!=='SECTION'){kill(c)}
+    });
+  }
+  function fieldKill(){
+    ['ePay','eKind'].forEach(function(id){
+      var s=document.getElementById(id);if(!s)return;
+      var f=s.closest('.field')||s.closest('.esec');
+      if(f)kill(f);
+      var sec=s.closest('.esec');if(sec)kill(sec);
+    });
+  }
+  function txtFix(){
+    var el=document.getElementById('dhSub');
+    if(el){var t=(el.textContent||'');if(t.indexOf('يومية')>=0){el.textContent=t.replace(/يومية\s*\+\s*سهر/g,'حضور + سهر').replace(/يومية/g,'حضور')}}
+    [].slice.call(document.querySelectorAll('.muted,.pill,small')).forEach(function(e){
+      if(!e.getClientRects().length)return;
+      var t=(e.textContent||'').trim();
+      if(t==='يومية'||t==='يومي'||t==='يومى'){e.textContent='معيّن'}
+      else if(t.indexOf('يومية + سهر')>=0){e.textContent=t.replace('يومية + سهر','حضور + سهر')}
+    });
+  }
+  function kpiKill(){
+    [].slice.call(document.querySelectorAll('div,span,p,small,b,strong')).forEach(function(el){
+      if(el.children.length)return;
+      if(!el.getClientRects().length)return;
+      var t=txt(el);
+      if(t!=='إجمالي اليوميات'&&t!=='اليوميات'&&t.indexOf('إجمالي اليوميات')<0)return;
+      var box=el.parentNode;
+      if(box&&box!==document.body&&box.children.length<=3)kill(box);else kill(el);
+    });
+  }
+  function misc(){
+    /* contractor filter in the monthly report */
+    [].slice.call(document.querySelectorAll('.field')).forEach(function(f){
+      var l=f.querySelector('label');if(!l)return;
+      var t=(l.textContent||'').replace(/\s+/g,' ').trim();
+      if(t==='المقاول'||t==='المقاولون'||t.indexOf('المقاول')===0){kill(f);return}
+      if(t.indexOf('المُصدرة')>=0||t.indexOf('المصدرة')>=0){kill(f);return}
+    });
+    /* typo in the header strip */
+    try{
+      var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false),n;
+      while((n=w.nextNode())){
+        var pn=n.parentNode;
+        if(!pn||/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(pn.tagName))continue;
+        var tv=n.nodeValue||'';
+        if(tv.indexOf('تببيات')>=0)n.nodeValue=tv.replace(/تببيات/g,'تنبيهات');
+      }
+    }catch(e){}
+    /* legacy manual day-rate columns in the employees table: rates now come from the schedule */
+    var tb=document.getElementById('eTbl');
+    if(tb){
+      var ths=[].slice.call(tb.querySelectorAll('thead th'));
+      ths.forEach(function(th,idx){
+        var t=(th.textContent||'').replace(/\s+/g,' ').trim();
+        if(t==='إعاشة/يوم'||t==='سهر/يوم'||t==='إعاشة / يوم'||t==='سهر / يوم'){
+          kill(th);
+          [].slice.call(tb.querySelectorAll('tbody tr')).forEach(function(tr){var c=tr.children[idx];if(c)kill(c)});
+        }
+      });
+    }
+  }
+  function run(){try{navKill();btnKill();optKill();fieldKill();colKill();cardKill();txtFix();kpiKill();misc()}catch(e){}}
+  var n=0,iv=setInterval(function(){run();if(++n>600)clearInterval(iv)},700);
+  document.addEventListener('DOMContentLoaded',run);
+  run();
 })();
 
 </script>

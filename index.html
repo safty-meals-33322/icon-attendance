@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2611eg";
+ var VER="p2611eg2";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -17561,13 +17561,52 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
   }
 
   /* ---------- monthly report: dedicated card (days x daily allowance/night) ---------- */
+  function ensureCss(){
+    try{
+      if(document.getElementById('egAllowCss'))return;
+      var st=document.createElement('style');st.id='egAllowCss';
+      st.textContent='html[data-theme] #egAllowCard,html[data-theme] #egAllowCard table,html[data-theme] #egAllowCard tbody,html[data-theme] #egAllowCard tr,html[data-theme] #egAllowCard td{background:#fff!important;color:#12293f!important;border-color:#eef2f7!important}'
+        +'html[data-theme] #egAllowCard th{background:#f4f7fb!important;color:#41546b!important}'
+        +'html[data-theme] #egAllowCard h2{color:#0b2136!important}html[data-theme] #egAllowCard p{color:#5c6b7f!important}'
+        +'html[data-theme] #egAllowCard input{background:#fff!important;color:#12293f!important;border:1px solid #cdd7e3!important}';
+      document.head.appendChild(st);
+    }catch(e){}
+  }
+  function punchDays(code,m){
+    var n=0;
+    try{
+      var S=window.__S||{},pk=S.punchDocs||{};
+      Object.keys(pk).forEach(function(d){
+        if(!m||String(d).slice(0,7)!==m)return;
+        var items=(pk[d]||{}).items||[];
+        for(var i=0;i<items.length;i++){
+          var p=String(items[i]).split('@');
+          if(p[0]===String(code)&&p[2]==='I'){n++;break}
+        }
+      });
+    }catch(e){}
+    return n;
+  }
+  function buildRows(m){
+    var out=[];
+    try{
+      var S=window.__S||{},em=S.emps||{},ks=Object.keys(em);
+      ks.forEach(function(k){
+        var e=em[k];if(!e||e.code==null)return;
+        if(e.active===false)return;
+        out.push({e:e,nd:punchDays(e.code,m)});
+      });
+      out.sort(function(a,b){return String(a.e.code).localeCompare(String(b.e.code))});
+    }catch(e){}
+    return out;
+  }
   function renderAllowCard(){
     var panel=document.getElementById('p-monthly');if(!panel)return;
     var mEl=document.getElementById('mMonth');var mm=mEl?mEl.value:'';if(!mm)return;
     var card=document.getElementById('egAllowCard');
     if(!card){
       card=document.createElement('div');card.id='egAllowCard';
-      card.style.cssText='margin:16px 0;background:#fff;border:1px solid #e2e9f1;border-radius:14px;padding:12px;direction:rtl';
+      card.style.cssText='margin:16px 0;background:#fff!important;border:1px solid #e2e9f1;border-radius:14px;padding:12px;direction:rtl;color:#12293f!important';
       panel.appendChild(card);
     }
     var rows=null;
@@ -17577,20 +17616,19 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     }catch(e){}
     var mv='';
     try{var mvEl=document.getElementById('mMonth');mv=mvEl?mvEl.value:''}catch(e){}
-    try{if(window.__egPayRows&&mv)rows=window.__egPayRows(mv)}catch(e){rows=null}
-    if((!rows||!rows.length)&&typeof egMSt==='function'){try{rows=egMSt()}catch(e){}}
-    if(!rows)rows=[];
+    ensureCss();
+    rows=buildRows(mv);
     try{loadEmps(false).catch(function(){})}catch(e){}
     var by={};
     try{
       if(CACHE&&CACHE.emps){Object.keys(CACHE.emps).forEach(function(k){var e=CACHE.emps[k];if(e&&e.code!=null)by[String(e.code)]=e})}
     }catch(e){}
     if(!Object.keys(by).length)by=empsMap();
-    var th='style="background:#f4f7fb;padding:7px;text-align:right;white-space:nowrap;font-size:12px"';
-    var td='style="border-bottom:1px solid #f1f4f8;padding:6px;white-space:nowrap;font-size:12.5px"';
+    var th='style="background:#f4f7fb!important;color:#41546b!important;padding:7px;text-align:right;white-space:nowrap;font-size:12px"';
+    var td='style="border-bottom:1px solid #f1f4f8;padding:6px;white-space:nowrap;font-size:12.5px;color:#12293f!important;background:#fff!important"';
     var html='<h2 style="margin:0 0 4px;font-size:15.5px">الإعاشة والسهر</h2>'
-      +'<p style="margin:0 0 10px;font-size:12px;color:#5c6b7f">الإجمالي = عدد أيام الحضور × القيمة اليومية. تقدر تعدّل القيمتين هنا مباشرة.</p>'
-      +'<div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr>'
+      +'<p style="margin:0 0 10px;font-size:12px;color:#5c6b7f!important">الإجمالي = عدد أيام الحضور × القيمة اليومية. تقدر تعدّل القيمتين هنا مباشرة.</p>'
+      +'<div style="overflow:auto;background:#fff!important"><table style="width:100%;border-collapse:collapse;background:#fff!important">'
       +'<th '+th+'>الموظف</th><th '+th+'>الكود</th><th '+th+'>أيام الحضور</th>'
       +'<th '+th+'>إعاشة/يوم</th><th '+th+'>إجمالي الإعاشة</th>'
       +'<th '+th+'>سهر/يوم</th><th '+th+'>إجمالي السهر</th><th '+th+'>الإجمالي</th>'
@@ -17611,6 +17649,15 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     html+='<tr><td '+td+' colspan="4"><b>الإجمالي</b></td><td '+td+'><b>'+totA.toFixed(2)+'</b></td><td '+td+'></td><td '+td+'><b>'+totS.toFixed(2)+'</b></td><td '+td+'><b>'+(totA+totS).toFixed(2)+'</b></td></tr>';
     html+='</tbody></table></div>';
     card.innerHTML=html;
+    try{
+      var st=function(el,k,v){try{el.style.setProperty(k,v,'important')}catch(e){}};
+      st(card,'background','#fff');st(card,'color','#12293f');
+      [].forEach.call(card.querySelectorAll('h2'),function(h){st(h,'color','#0b2136')});
+      [].forEach.call(card.querySelectorAll('p'),function(p){st(p,'color','#5c6b7f')});
+      [].forEach.call(card.querySelectorAll('table'),function(t){st(t,'background','#fff')});
+      [].forEach.call(card.querySelectorAll('th'),function(t){st(t,'background','#f4f7fb');st(t,'color','#41546b')});
+      [].forEach.call(card.querySelectorAll('td'),function(t){st(t,'background','#fff');st(t,'color','#12293f')});
+    }catch(e){}
     [].forEach.call(card.querySelectorAll('input[data-code]'),function(inp){
       inp.addEventListener('change',function(){
         saveVals(inp.getAttribute('data-code'),inp.getAttribute('data-field'),inp.value).then(function(){

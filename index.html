@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2600egstaffword";
+ var VER="p2601egadmin";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -11487,7 +11487,11 @@ if(EGM){
     fn.__egStaff=1;
     window.__expxSave=fn;
   }
+  function adm(){try{return !!(window.IK&&IK.role&&IK.role()==='admin')}catch(e){return false}}
   function place(){
+    if(!adm()){var old=document.getElementById('egsBtn');if(old)old.remove();
+      var of=document.getElementById('egTypeF');if(of){var fw=of.closest('.field');if(fw)fw.remove()}
+      return}
     if(document.getElementById('egsBtn'))return;
     var p=document.getElementById('p-emps');if(!p)return;
     var body=p.querySelector('.cc-body')||p;
@@ -11498,6 +11502,7 @@ if(EGM){
   }
   /* ---- type filter for the employees list (معين / يومية) ---- */
   function typeFilter(){
+    if(!adm())return;
     if(document.getElementById('egTypeF'))return;
     var anchor=document.getElementById('eFProj');
     if(!anchor)return;

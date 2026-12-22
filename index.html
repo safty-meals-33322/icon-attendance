@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2613eg";
+ var VER="p2614eg";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -17967,6 +17967,123 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     }catch(e){}
   }
   function boot(){run();setInterval(run,1200);document.addEventListener('click',function(){setTimeout(run,400)},true);document.addEventListener('change',function(){setTimeout(run,600)},true)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+<script id="egPhoto2Js">
+/* ===== Egypt: صورة الموظف في كارت/كشف الموظف ===== */
+(function(){
+  'use strict';
+  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
+  if(!isEg())return;
+  function tok(){try{return window.IK.token()||''}catch(e){return ''}}
+  function rpc(fn,a){try{return window.IK.rpc(fn,a)}catch(e){return Promise.reject(e)}}
+  var CACHE=null,CACHEAT=0;
+  function load(force){
+    if(CACHE&&!force&&Date.now()-CACHEAT<20000)return Promise.resolve(CACHE);
+    return rpc('att_get',{p_token:tok()}).then(function(r){
+      if(!r||!r.ok)throw new Error('read');
+      var emps=(r.data.c||{}).employees||{},by={};
+      Object.keys(emps).forEach(function(k){var e=emps[k];if(e&&e.code!=null)by[String(e.code)]=e});
+      CACHE=by;CACHEAT=Date.now();return by;
+    });
+  }
+  function inject(){
+    var by=CACHE;
+    if(!by||!Object.keys(by).length)return;
+    var ths=document.querySelectorAll('th');
+    for(var i=0;i<ths.length;i++){
+      var th=ths[i],t=(th.textContent||'').replace(/\s+/g,' ').trim();
+      if(t!=='الاسم'&&t!=='Name')continue;
+      var tr=th.parentNode;if(!tr||tr.tagName!=='TR')continue;
+      var code='',cells=tr.children;
+      for(var j=0;j<cells.length;j++){
+        var c=cells[j];
+        if(c.tagName!=='TH')continue;
+        var ct=(c.textContent||'').trim();
+        if(ct==='الكود'||ct==='Code'){var n=c.nextElementSibling;if(n)code=(n.textContent||'').trim()}
+      }
+      if(!code||code==='—')continue;
+      var e=by[code];if(!e||!e.photo)continue;
+      var nameTd=th.nextElementSibling;
+      if(!nameTd||nameTd.querySelector('img[data-egphoto]'))continue;
+      var img=document.createElement('img');
+      img.setAttribute('data-egphoto','1');
+      img.src=e.photo;
+      img.style.cssText='width:54px;height:54px;border-radius:8px;object-fit:cover;vertical-align:middle;margin-inline-end:8px;border:1px solid #cbd5e1';
+      nameTd.insertBefore(img,nameTd.firstChild);
+    }
+  }
+  function injectHeader(){
+    var by=CACHE;if(!by)return;
+    var all=document.querySelectorAll('div,p,span,h3,h4');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.children.length>3)continue;
+      var t=(el.textContent||'').replace(/\s+/g,' ');
+      var m=/\((IC\d{2,})\)/.exec(t);
+      if(!m)continue;
+      var e=by[m[1]];if(!e||!e.photo)continue;
+      if(el.querySelector('img[data-egphoto2]'))continue;
+      var img=document.createElement('img');
+      img.setAttribute('data-egphoto2','1');
+      img.src=e.photo;
+      img.style.cssText='width:44px;height:44px;border-radius:8px;object-fit:cover;vertical-align:middle;margin-inline-end:8px;border:1px solid #cbd5e1';
+      el.insertBefore(img,el.firstChild);
+    }
+  }
+  function run(){load(false).then(function(){inject();injectHeader()}).catch(function(){})}
+  function boot(){run();setInterval(run,1500);document.addEventListener('click',function(){setTimeout(run,400);setTimeout(run,1200)},true)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+<script id="egSlipJs">
+/* ===== Egypt: شيل «سعر الساعة / المكافأة / الساعات المحتسبة» من كشف العامل ===== */
+(function(){
+  'use strict';
+  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
+  if(!isEg())return;
+  var RE=/سعر الساعة|المكافأة|الساعات المحتسبة|المكافاه/;
+  function hide(el){try{if(el&&el.style.display!=='none')el.style.display='none'}catch(e){}}
+  function run(){
+    try{
+      var ths=document.querySelectorAll('th');
+      for(var i=0;i<ths.length;i++){
+        var th=ths[i],t=(th.textContent||'').replace(/\s+/g,' ').trim();
+        if(!RE.test(t))continue;
+        var td=th.nextElementSibling;
+        hide(th);if(td&&td.tagName==='TD')hide(td);
+        var tr=th.parentNode;
+        if(tr&&tr.tagName==='TR'){
+          var left=0,cells=tr.children;
+          for(var j=0;j<cells.length;j++){if(cells[j].style.display!=='none')left++}
+          if(left===0)hide(tr);
+        }
+      }
+      var btns=document.querySelectorAll('button');
+      for(var b=0;b<btns.length;b++){
+        var bt=(btns[b].textContent||'').replace(/\s+/g,' ').trim();
+        if(bt==='حفظ النسبة'||bt==='حفظ نسبة')hide(btns[b]);
+      }
+      var all=document.querySelectorAll('div,p,label,span');
+      for(var k=0;k<all.length;k++){
+        var el=all[k];
+        if(el.children.length>2)continue;
+        var tx=(el.textContent||'').replace(/\s+/g,' ').trim();
+        if(tx.indexOf('نسبة المكافأة')<0&&tx.indexOf('نسبة المكافاه')<0)continue;
+        if(tx.length>90)continue;
+        if(el.querySelector&&el.querySelector('table,input,select'))continue;
+        var f=el.closest('.field')||el.parentNode;
+        hide(f);
+        var nx=f?f.nextElementSibling:null;
+        if(nx&&(nx.tagName==='INPUT'||(nx.querySelector&&nx.querySelector('input,button'))))hide(nx);
+        var inx=f?f.querySelector('input,button'):null;if(inx)hide(inx);
+      }
+    }catch(e){}
+  }
+  function boot(){run();setInterval(run,1200);document.addEventListener('click',function(){setTimeout(run,400);setTimeout(run,1200)},true)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 

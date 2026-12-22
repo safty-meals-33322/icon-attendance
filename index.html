@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2611eg2";
+ var VER="p2612eg";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -17687,6 +17687,208 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     try{renderAllowCard()}catch(e){}
   }
   function boot(){sweep();setInterval(sweep,600);document.addEventListener('click',function(){setTimeout(sweep,150);setTimeout(sweep,700)},true)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+<script id="egPhotoJs">
+/* ===== Egypt: صور الموظفين (رفع + تصغير + عرض) ===== */
+(function(){
+  'use strict';
+  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
+  if(!isEg())return;
+  function tok(){try{return window.IK.token()||''}catch(e){return ''}}
+  function rpc(fn,a){try{return window.IK.rpc(fn,a)}catch(e){return Promise.reject(e)}}
+  function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  var CACHE=null,CACHEAT=0;
+  function loadEmps(force){
+    if(CACHE&&!force&&Date.now()-CACHEAT<15000)return Promise.resolve(CACHE);
+    return rpc('att_get',{p_token:tok()}).then(function(r){
+      if(!r||!r.ok)throw new Error('read');
+      CACHE={ver:r.ver,data:r.data,emps:(r.data.c||{}).employees||{}};CACHEAT=Date.now();
+      return CACHE;
+    });
+  }
+  function savePhoto(code,dataUrl){
+    return loadEmps(true).then(function(c){
+      var emps=Object.assign({},c.emps),hit=null;
+      Object.keys(emps).forEach(function(k){if(String((emps[k]||{}).code)===String(code))hit=k});
+      if(!hit)throw new Error('no-emp');
+      emps[hit]=Object.assign({},emps[hit]);
+      if(dataUrl)emps[hit].photo=dataUrl;else delete emps[hit].photo;
+      var nd={c:Object.assign({},c.data.c||{}),d:Object.assign({},c.data.d||{})};
+      nd.c.employees=emps;
+      return rpc('att_put',{p_token:tok(),p_data:nd,p_ver:c.ver}).then(function(p){
+        if(!p||!p.ok)throw new Error((p&&p.err)||'put');
+        CACHE=null;return true;
+      });
+    });
+  }
+  function shrink(file){
+    return new Promise(function(res,rej){
+      try{
+        var fr=new FileReader();
+        fr.onload=function(){
+          var im=new Image();
+          im.onload=function(){
+            try{
+              var S=220,r=Math.min(S/im.width,S/im.height);
+              var w=Math.round(im.width*r),h=Math.round(im.height*r);
+              var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+              var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,w,h);
+              cx.drawImage(im,0,0,w,h);
+              res(cv.toDataURL('image/jpeg',0.72));
+            }catch(e){rej(e)}
+          };
+          im.onerror=rej;im.src=fr.result;
+        };
+        fr.onerror=rej;fr.readAsDataURL(file);
+      }catch(e){rej(e)}
+    });
+  }
+  function avatar(e,px){
+    var p=e&&e.photo;
+    var ini=String((e&&e.name)||'?').trim().charAt(0)||'?';
+    if(p)return '<img src="'+p+'" alt="" style="width:'+px+'px;height:'+px+'px;border-radius:10px;object-fit:cover;border:1px solid #e2e9f1">';
+    return '<span style="display:inline-flex;width:'+px+'px;height:'+px+'px;border-radius:10px;background:#eef3f9;color:#41546b;align-items:center;justify-content:center;font-weight:700;font-size:'+Math.round(px/2.2)+'px;border:1px solid #e2e9f1">'+esc(ini)+'</span>';
+  }
+  function byCode(){
+    var by={};
+    try{
+      if(CACHE&&CACHE.emps){Object.keys(CACHE.emps).forEach(function(k){var e=CACHE.emps[k];if(e&&e.code!=null)by[String(e.code)]=e});return by}
+    }catch(e){}
+    try{
+      var S=window.__S||{};var em=S.emps||{};
+      Object.keys(em).forEach(function(k){var e=em[k];if(e&&e.code!=null)by[String(e.code)]=e});
+    }catch(e){}
+    return by;
+  }
+  function render(){
+    var p=document.getElementById('p-emps');if(!p)return;
+    var card=document.getElementById('egPhotoCard');
+    if(!card){
+      card=document.createElement('div');card.id='egPhotoCard';
+      card.style.cssText='margin:16px 0;background:#fff;border:1px solid #e2e9f1;border-radius:14px;padding:12px;direction:rtl';
+      p.appendChild(card);
+    }
+    try{loadEmps(false).catch(function(){})}catch(e){}
+    var by=byCode();
+    var codes=Object.keys(by).sort(function(a,b){return a.localeCompare(b)});
+    var th='style="background:#f4f7fb;padding:7px;text-align:right;font-size:12px"';
+    var h='<h2 style="margin:0 0 4px;font-size:15.5px">صور الموظفين</h2>'
+      +'<p style="margin:0 0 10px;font-size:12px;color:#5c6b7f">ارفع صورة شخصية لكل موظف — بتتصغّر تلقائيًا (220 بكسل) قبل الحفظ، وبتظهر في كارت الموظف. من غير صورة يظهر أول حرف من الاسم.</p>'
+      +'<div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr>'
+      +'<th '+th+'>الصورة</th><th '+th+'>الموظف</th><th '+th+'>الكود</th><th '+th+'>إجراء</th></tr></thead><tbody>';
+    codes.forEach(function(code){
+      var e=by[code];
+      h+='<tr><td style="padding:6px;border-bottom:1px solid #f1f4f8">'+avatar(e,44)+'</td>'
+        +'<td style="padding:6px;border-bottom:1px solid #f1f4f8;font-size:12.5px">'+esc(e.name||'')+'</td>'
+        +'<td style="padding:6px;border-bottom:1px solid #f1f4f8;font-size:12.5px">'+esc(code)+'</td>'
+        +'<td style="padding:6px;border-bottom:1px solid #f1f4f8"><div role="button" tabindex="0" data-photo-pick="'+esc(code)+'" style="display:inline-block;cursor:pointer;border:1px solid #cdd7e3;border-radius:8px;padding:4px 10px;font-size:12px">اختيار صورة</div>'
+        +(e.photo?' <div role="button" tabindex="0" data-photo-del="'+esc(code)+'" style="display:inline-block;cursor:pointer;border:1px solid #f0c9c9;color:#b03030;border-radius:8px;padding:4px 10px;font-size:12px">حذف</div>':'')
+        +'</td></tr>';
+    });
+    h+='</tbody></table></div><input type="file" accept="image/*" id="egPhotoFile" style="display:none">';
+    card.innerHTML=h;
+  }
+  var pending=null;
+  document.addEventListener('click',function(ev){
+    var t=ev.target;
+    var pick=t&&t.closest?t.closest('[data-photo-pick]'):null;
+    var del=t&&t.closest?t.closest('[data-photo-del]'):null;
+    if(pick){pending=pick.getAttribute('data-photo-pick');var f=document.getElementById('egPhotoFile');if(f){f.value='';f.click()}return}
+    if(del){
+      var code=del.getAttribute('data-photo-del');
+      savePhoto(code,null).then(function(){try{toast('اتشالت')}catch(e){};CACHE=null;setTimeout(render,250)}).catch(function(){try{toast('تعذر الحفظ')}catch(e){}});
+    }
+  },true);
+  document.addEventListener('change',function(ev){
+    var f=ev.target;
+    if(!f||f.id!=='egPhotoFile'||!f.files||!f.files[0])return;
+    var code=pending;
+    shrink(f.files[0]).then(function(u){return savePhoto(code,u)}).then(function(){
+      try{toast('تم حفظ الصورة')}catch(e){}
+      CACHE=null;setTimeout(render,300);
+    }).catch(function(){try{toast('تعذر حفظ الصورة')}catch(e){}});
+  },true);
+  function boot(){try{render()}catch(e){};setInterval(function(){try{render()}catch(e){}},900);document.addEventListener('click',function(){setTimeout(function(){try{render()}catch(e){}},150)},true)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+<script id="egProjJs">
+/* ===== Egypt: إظهار كارت «المشاريع» في الإعدادات (كان مخفي) ===== */
+(function(){
+  'use strict';
+  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
+  if(!isEg())return;
+  function txt(e){return (e&&e.textContent||'').replace(/\s+/g,' ').trim()}
+  function show(){
+    try{
+      var box=document.getElementById('pjMgr');
+      if(!box)return;
+      if(box.style.display==='none')box.style.display='';
+      var card=box.closest('.card');
+      if(card&&card.style.display==='none')card.style.display='';
+      var hs=box.querySelectorAll('h2,h3');
+      for(var i=0;i<hs.length;i++){
+        if(txt(hs[i])!=='المشاريع')continue;
+        var c2=hs[i].closest('.card')||hs[i].parentNode;
+        if(c2&&c2.style.display==='none')c2.style.display='';
+      }
+      var f=box.querySelectorAll('.field,td,th');
+      for(var j=0;j<f.length;j++){if(f[j].style.display==='none')f[j].style.display=''}
+    }catch(e){}
+  }
+  function boot(){show();setInterval(show,700);document.addEventListener('click',function(){setTimeout(show,120);setTimeout(show,500)},true)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+<script id="egFiltJs">
+/* ===== Egypt: شيل «العمالة الخارجية / اليومية» من كل الفلاتر والتقارير ===== */
+(function(){
+  'use strict';
+  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
+  if(!isEg())return;
+  var RE=/العمالة الخارجية|عمالة خارجية|عمالة يومية|^يومية$/;
+  function txt(e){return (e&&e.textContent||'').replace(/\s+/g,' ').trim()}
+  function cleanSel(sel){
+    if(!sel||!sel.options)return;
+    var removed=false;
+    [].slice.call(sel.options).forEach(function(o){
+      if(RE.test(txt(o))){try{o.remove();removed=true}catch(e){}}
+    });
+    if(!removed)return;
+    try{
+      var has=function(v){for(var i=0;i<sel.options.length;i++)if(sel.options[i].value===v)return true;return false};
+      if(has('staff'))sel.value='staff';
+      else if(sel.value&&!has(sel.value)){for(var i=0;i<sel.options.length;i++){if(sel.options[i].value){sel.value=sel.options[i].value;break}}}
+      sel.dispatchEvent(new Event('change',{bubbles:true}));
+    }catch(e){}
+  }
+  function cleanTables(){
+    try{
+      [].forEach.call(document.querySelectorAll('#p-monthly th,#p-daily th,#p-exec th,#p-ext th'),function(th){
+        if(!RE.test(txt(th)))return;
+        var idx=[].indexOf.call(th.parentNode.children,th);
+        th.style.display='none';
+        var tb=th.closest('table');
+        if(tb){[].forEach.call(tb.querySelectorAll('tr'),function(tr){var c=tr.children[idx];if(c)c.style.display='none'})}
+      });
+      [].forEach.call(document.querySelectorAll('#p-monthly tbody td,#p-daily tbody td'),function(td){
+        var t=txt(td);
+        if(t==='خارجي'||t==='يومية'||t==='عمالة يومية')td.style.display='none';
+      });
+    }catch(e){}
+  }
+  function run(){
+    try{
+      [].forEach.call(document.querySelectorAll('select'),function(s){cleanSel(s)});
+      cleanTables();
+    }catch(e){}
+  }
+  function boot(){run();setInterval(run,1000);document.addEventListener('click',function(){setTimeout(run,150)},true)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 

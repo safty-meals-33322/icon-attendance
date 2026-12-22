@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2603egsup2";
+ var VER="p2605eginline";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -11363,7 +11363,15 @@ if(EGM){
       +'#egsMsg{font-size:12.5px;font-weight:700;color:#8a1c1c;min-height:18px;margin:6px 0 0}'
       +'#egsFoot{display:flex;gap:8px;justify-content:flex-start}'
       +'#egsGo{background:#0b2136;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer}'
-      +'#egsNo{background:#eee;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}';
+      +'#egsNo{background:#eee;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}'
+      +'#egsInline{background:#fff;border:1px solid #e2e9f1;border-radius:14px;padding:14px;margin:0 0 12px;direction:rtl;font:400 13px Tahoma,Arial,sans-serif;box-shadow:0 1px 3px rgba(11,33,54,.05)}'
+      +'#egsInline h3{margin:0 0 4px;font-size:15px;color:#0b2136}'
+      +'#egsInline .g{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:10px 0}'
+      +'#egsInline .f{min-width:0}#egsInline .f.w{grid-column:1/-1}'
+      +'#egsInline label{display:block;font-size:11.5px;font-weight:700;color:#43536a;margin:0 0 3px}'
+      +'#egsInline input,#egsInline select{width:100%;box-sizing:border-box;height:34px;border:1px solid #cdd7e3;border-radius:9px;padding:0 8px;font:inherit;background:#fff}'
+      +'#egsInline .row{display:flex;gap:6px}#egsInline .row select{flex:1 1 auto}#egsInline .row button{flex:0 0 auto;border:1px solid #cdd7e3;background:#f4f7fb;border-radius:9px;width:34px;height:34px;font-weight:800;cursor:pointer}'
+      +'#egDailyBtn{background:#eef3f8;color:#0b2136;border:1px solid #d7e0ea;border-radius:10px;padding:8px 14px;font:700 12.5px Tahoma,Arial,sans-serif;cursor:pointer;margin:0 0 12px;display:block}';
     document.head.appendChild(s);
   }
   function dd(id,label,k,field,extra){
@@ -11468,17 +11476,67 @@ if(EGM){
     setTimeout(function(){location.reload()},1400);
   }
   function adm(){try{return !!(window.IK&&IK.role&&IK.role()==='admin')}catch(e){return false}}
+  function inlineHtml(){
+    return '<h3>إضافة معيّن (حسب التقسيمة)</h3>'
+      +'<p style="margin:0;font-size:12px;color:#5c6b7f">نفس أعمدة شيت الإكسل بالترتيب. الحفظ بيضيفه كموظف معيّن في شركة مصر.</p>'
+      +'<div class="g">'
+      + tx('egsCode','Code 2 (الكود)','رقم الموظف')
+      + tx('egsName','Arabic Name (الاسم)','الاسم بالكامل')
+      + dd('egsSub','Sub Comp .Org (جهة التعيين)','sub','rc',['مشروعات','بانلز'])
+      + dd('egsSec','Sector (القطاع)','sec','sector')
+      + dd('egsDep','Department (الإدارة)','dep','dept')
+      + tx('egsSecN','Section (القسم)')
+      + tx('egsSubN','Sub - Section (تحت القسم)')
+      + tx('egsTeam','Team (الفريق)')
+      + '<div class="f w"><label for="egsPos">Job position (الوظيفة)</label><input id="egsPos" autocomplete="off"></div>'
+      +'</div>'
+      +'<div id="egsMsg"></div>'
+      +'<div id="egsFoot"><button id="egsGo" type="button">حفظ المعيّن</button></div>';
+  }
+  function bindInline(card){
+    var go=document.getElementById('egsGo');if(go)go.onclick=submit;
+    ['egsSub','egsSec','egsDep'].forEach(function(id){
+      var el=document.getElementById(id);if(!el)return;
+      el.addEventListener('change',function(){if(this.value)save({egsSub:'sub',egsSec:'sec',egsDep:'dep'}[id],this.value)});
+    });
+    card.addEventListener('click',function(e){
+      var t=e.target.closest('[data-add]');if(!t)return;
+      var id=t.getAttribute('data-add');var v=prompt('القيمة الجديدة:','');if(v==null)return;v=v.trim();if(!v)return;
+      var map={egsSub:['sub','rc'],egsSec:['sec','sector'],egsDep:['dep','dept']}[id];if(!map)return;
+      save(map[0],v);fill();
+      var el=document.getElementById(id);if(el)el.value=v;
+    });
+  }
   function place(){
-    if(!adm()){var old=document.getElementById('egsBtn');if(old)old.remove();
+    if(!adm()){
+      var o1=document.getElementById('egsInline');if(o1)o1.remove();
+      var o2=document.getElementById('egDailyBtn');if(o2)o2.remove();
       var of=document.getElementById('egTypeF');if(of){var fw=of.closest('.field');if(fw)fw.remove()}
       return}
-    if(document.getElementById('egsBtn'))return;
+    if(document.getElementById('egsInline'))return;
     var p=document.getElementById('p-emps');if(!p)return;
     var body=p.querySelector('.cc-body')||p;
-    var btn=document.createElement('button');btn.id='egsBtn';btn.type='button';
-    btn.textContent='＋ إضافة معيّن (حسب التقسيمة)';
-    btn.onclick=open;
-    body.insertBefore(btn,body.firstChild);
+    /* ordinary daily-worker form: collapsed behind a small secondary button */
+    try{
+      var eSave=document.getElementById('eSave');
+      var daily=eSave?(eSave.closest('.card')||eSave.closest('section')||eSave.closest('div[class*=card]')):null;
+      if(daily&&!daily.dataset.egCollapsed){
+        daily.dataset.egCollapsed='1';daily.style.display='none';
+        var tog=document.createElement('button');tog.id='egDailyBtn';tog.type='button';tog.textContent='＋ إضافة عامل يومية';
+        tog.onclick=function(){
+          var isOpen=daily.style.display!=='none';
+          daily.style.display=isOpen?'none':'';
+          tog.textContent=isOpen?'＋ إضافة عامل يومية':'▲ إغلاق فورم عامل اليومية';
+        };
+        if(daily.parentNode)daily.parentNode.insertBefore(tog,daily);
+      }
+    }catch(e){}
+    /* permanent-hire form: inline, open, at the top of the tab */
+    var card=document.createElement('div');card.id='egsInline';
+    card.innerHTML=inlineHtml();
+    body.insertBefore(card,body.firstChild);
+    bindInline(card);
+    fill();
   }
   /* ---- type filter for the employees list (معين / يومية) ---- */
   function typeFilter(){
@@ -11531,7 +11589,8 @@ if(EGM){
   setInterval(function(){try{place()}catch(e){}},900);
 })();
 
-setTimeout(egAfterRender,600);setTimeout(egAfterRender,1500);setTimeout(egAfterRender,3200);
+
+  setTimeout(egAfterRender,600);setTimeout(egAfterRender,1500);setTimeout(egAfterRender,3200);
 }
 
 /* ================= كشف حضور موظف (يوم بيوم) ================= */

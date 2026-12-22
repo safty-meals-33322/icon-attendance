@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2605eginline";
+ var VER="p2607egbulk";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -11364,13 +11364,15 @@ if(EGM){
       +'#egsFoot{display:flex;gap:8px;justify-content:flex-start}'
       +'#egsGo{background:#0b2136;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer}'
       +'#egsNo{background:#eee;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}'
-      +'#egsInline{background:#fff;border:1px solid #e2e9f1;border-radius:14px;padding:14px;margin:0 0 12px;direction:rtl;font:400 13px Tahoma,Arial,sans-serif;box-shadow:0 1px 3px rgba(11,33,54,.05)}'
-      +'#egsInline h3{margin:0 0 4px;font-size:15px;color:#0b2136}'
-      +'#egsInline .g{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:10px 0}'
-      +'#egsInline .f{min-width:0}#egsInline .f.w{grid-column:1/-1}'
-      +'#egsInline label{display:block;font-size:11.5px;font-weight:700;color:#43536a;margin:0 0 3px}'
-      +'#egsInline input,#egsInline select{width:100%;box-sizing:border-box;height:34px;border:1px solid #cdd7e3;border-radius:9px;padding:0 8px;font:inherit;background:#fff}'
-      +'#egsInline .row{display:flex;gap:6px}#egsInline .row select{flex:1 1 auto}#egsInline .row button{flex:0 0 auto;border:1px solid #cdd7e3;background:#f4f7fb;border-radius:9px;width:34px;height:34px;font-weight:800;cursor:pointer}'
+      +'#egsInline,#egBulk{background:#fff;border:1px solid #e2e9f1;border-radius:14px;padding:14px;margin:0 0 12px;direction:rtl;font:400 13px Tahoma,Arial,sans-serif;box-shadow:0 1px 3px rgba(11,33,54,.05)}'
+      +'#egsInline h3,#egBulk h3{margin:0 0 4px;font-size:15px;color:#0b2136}'
+      +'#egsInline .g,#egBulk .g{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:10px 0}'
+      +'#egsInline .f,#egBulk .f{min-width:0}#egsInline .f.w{grid-column:1/-1}'
+      +'#egsInline label,#egBulk label{display:block;font-size:11.5px;font-weight:700;color:#43536a;margin:0 0 3px}'
+      +'#egsInline input,#egsInline select,#egBulk input,#egBulk select,#egBulk textarea{width:100%;box-sizing:border-box;height:34px;border:1px solid #cdd7e3;border-radius:9px;padding:0 8px;font:inherit;background:#fff}'
+      +'#egsInline .row,#egBulk .row{display:flex;gap:6px}#egsInline .row select{flex:1 1 auto}#egsInline .row button{flex:0 0 auto;border:1px solid #cdd7e3;background:#f4f7fb;border-radius:9px;width:34px;height:34px;font-weight:800;cursor:pointer}'
+      +'#egBulk button{border:0;border-radius:10px;padding:9px 14px;font:800 12.5px Tahoma,Arial,sans-serif;background:#0b2136;color:#fff;cursor:pointer}'
+      +'#egBulk button[disabled]{background:#c7d2dd}'
       +'#egDailyBtn{background:#eef3f8;color:#0b2136;border:1px solid #d7e0ea;border-radius:10px;padding:8px 14px;font:700 12.5px Tahoma,Arial,sans-serif;cursor:pointer;margin:0 0 12px;display:block}';
     document.head.appendChild(s);
   }
@@ -11475,6 +11477,194 @@ if(EGM){
     try{toast('تمت إضافة '+name+' كموظف معيّن')}catch(e){}
     setTimeout(function(){location.reload()},1400);
   }
+  /* ---------- bulk import of permanent staff from a sheet ---------- */
+  var BULK=[],BULKOK=0;
+  function bulkCardHtml(){
+    return '<h3>رفع شيت معينين (Excel / CSV)</h3>'
+      +'<p style="margin:0 0 8px;font-size:12px;color:#5c6b7f">الأعمدة بالترتيب: Code 2، Sub Comp .Org، Arabic Name، Sector، Department، Section، Sub - Section، Team، Job position — مع أو من غير عمود N.</p>'
+      +'<div class="f"><label for="egbFile">ملف Excel أو CSV</label><input id="egbFile" type="file" accept=".xlsx,.xls,.csv,.txt"></div>'
+      +'<div class="f"><label for="egbText">أو الصق الصفوف هنا</label><textarea id="egbText" spellcheck="false" style="min-height:80px;direction:ltr;text-align:left;font-size:12.5px"></textarea></div>'
+      +'<div id="egbBtns" style="display:flex;gap:8px;flex-wrap:wrap"></div>'
+      +'<div id="egbMsg" style="font-size:12.5px;font-weight:700;color:#8a1c1c;min-height:18px;margin:6px 0 0"></div>'
+      +'<div id="egbPrevBox"></div>';
+  }
+  function bmsg(t,bad){
+    var e=document.getElementById('egbMsg');if(!e)return;
+    e.textContent=t||'';e.style.color=bad?'#8a1c1c':'#0f766e';
+  }
+  function bRowsFromCells(rows){
+    var out=[];
+    (rows||[]).forEach(function(r){
+      if(!r)return;
+      var cells=(r||[]).map(function(c){return String(c==null?'':c).trim()});
+      if(!cells.join(''))return;
+      var joined=cells.join(' ');
+      if(/code\s*2/i.test(joined)&&/(name|اسم)/i.test(joined))return;
+      if(/^(N|#|مسلسل)$/i.test(cells[0]||''))return;
+      if(cells.length>=10&&/^\d+$/.test(cells[0]))cells=cells.slice(1);
+      out.push({code:cells[0]||'',sub:cells[1]||'',name:cells[2]||'',sector:cells[3]||'',dept:cells[4]||'',sec:cells[5]||'',subsec:cells[6]||'',team:cells[7]||'',pos:cells[8]||''});
+    });
+    return out;
+  }
+  function bParseText(txt){
+    var rows=[];
+    String(txt||'').split(/\r?\n/).forEach(function(line){
+      if(!line||!line.trim())return;
+      var parts=line.indexOf('\t')>=0?line.split('\t'):line.split(/\s*[,;،]\s*/);
+      if(parts.length<3)parts=line.split(/\s{2,}/);
+      rows.push(parts);
+    });
+    return bRowsFromCells(rows);
+  }
+  function bPreview(list){
+    var box=document.getElementById('egbPrevBox');if(!box)return;
+    if(!list||!list.length){bmsg('مفيش صفوف مقروءة',1);return}
+    var tok='';try{tok=(window.IK&&IK.token&&IK.token())||''}catch(e){}
+    window.IK.rpc('att_get',{p_token:tok}).then(function(d){
+      if(!d||!d.ok){bmsg('تعذر قراءة البيانات من السيرفر',1);return}
+      var emps=(d.data.c||{}).employees||{};
+      var byCode={};
+      Object.keys(emps).forEach(function(k){byCode[String((emps[k]||{}).code).trim()]=1});
+      var seen={};BULK=[];
+      list.forEach(function(x){
+        var st='ok',why='جاهز';
+        var c=String(x.code||'').trim(),n=String(x.name||'').trim();
+        if(!c){st='bad';why='ناقص الكود'}
+        else if(!n){st='bad';why='ناقص الاسم'}
+        else if(byCode[c]){st='bad';why='الكود مسجل بالفعل'}
+        else if(seen[c]){st='bad';why='مكرر في الشيت'}
+        seen[c]=1;
+        BULK.push({code:c,sub:x.sub,name:n,sector:x.sector,dept:x.dept,sec:x.sec,subsec:x.subsec,team:x.team,pos:x.pos,st:st,why:why});
+      });
+      var okN=BULK.filter(function(x){return x.st==='ok'}).length;
+      var badN=BULK.length-okN;
+      box.innerHTML='<div style="max-height:300px;overflow:auto;border:1px solid #eef2f7;border-radius:10px;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:12px">'
+        +'<thead><tr><th style="background:#f4f7fb;padding:6px;text-align:right">الكود</th><th style="background:#f4f7fb;padding:6px;text-align:right">الاسم</th><th style="background:#f4f7fb;padding:6px;text-align:right">الوظيفة</th><th style="background:#f4f7fb;padding:6px;text-align:right">الحالة</th></tr></thead><tbody>'
+        +BULK.map(function(x){
+          var col=x.st==='ok'?'#0f766e':'#8a1c1c';
+          return '<tr><td style="border-bottom:1px solid #f1f4f8;padding:5px;direction:ltr;text-align:right">'+x.code+'</td><td style="border-bottom:1px solid #f1f4f8;padding:5px">'+x.name+'</td><td style="border-bottom:1px solid #f1f4f8;padding:5px">'+x.pos+'</td><td style="border-bottom:1px solid #f1f4f8;padding:5px;color:'+col+';font-weight:700">'+x.why+'</td></tr>';
+        }).join('')+'</tbody></table></div>'
+        +'<div style="font-size:12.5px;margin-top:6px;font-weight:700">جاهز: '+okN+' · مرفوض: '+badN+'</div>'
+        +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'
+        +(okN?'<div data-egb="save" style="background:#0b2136;color:#fff;border-radius:10px;padding:10px 16px;font:800 13px Tahoma,Arial,sans-serif;cursor:pointer">حفظ المعينين ('+okN+')</div>':'')
+        +'<div data-egb="export" style="background:#0f766e;color:#fff;border-radius:10px;padding:10px 16px;font:800 13px Tahoma,Arial,sans-serif;cursor:pointer">تصدير المعينين (Excel)</div>'
+        +'</div>';
+      BULKOK=okN;
+      try{
+        var pvb=document.querySelector('[data-egb=prev]');
+        if(pvb)pvb.textContent=okN?('حفظ المعينين ('+okN+')'):'مراجعة الشيت';
+      }catch(e){}
+
+      bmsg(okN?('راجع الصفوف وبعدين اضغط حفظ ('+okN+' جاهز)'):'مفيش صفوف صالحة للحفظ',!okN);
+    }).catch(function(){bmsg('تعذر قراءة البيانات من السيرفر',1)});
+  }
+  function bulkBind(card){
+    try{
+      var row=document.getElementById('egbBtns');
+      if(row&&!document.getElementById('egbPrev')){
+        function mk(id,txt,bg,disp){
+          var d=document.createElement('div');d.id=id;d.setAttribute('role','button');d.tabIndex=0;
+          d.textContent=txt;
+          d.style.cssText='display:'+(disp||'inline-block')+';background:'+(bg||'#0b2136')+';color:#fff;border-radius:10px;padding:9px 14px;font:800 12.5px Tahoma,Arial,sans-serif;cursor:pointer;user-select:none';
+          return d;
+        }
+        var b1=mk('egbPrev','مراجعة الشيت','#0b2136');b1.setAttribute('data-egb','prev');
+        var b2=mk('egbSave','حفظ المعينين','#0b2136','none');b2.setAttribute('data-egb','save');
+        var b3=mk('egbExport','تصدير المعينين (Excel)','#0f766e');b3.setAttribute('data-egb','export');
+        row.appendChild(b1);row.appendChild(b2);row.appendChild(b3);
+      }
+    }catch(e){}
+    var f=document.getElementById('egbFile');
+    if(f)f.onchange=async function(){
+      var file=f.files&&f.files[0];if(!file)return;
+      var isX=/\.(xlsx|xls)$/i.test(file.name);
+      if(isX&&window.__lib){try{await window.__lib('xlsx')}catch(e){bmsg('تعذر تحميل مكتبة Excel. أعد تحميل الصفحة وجرب تاني.',1);return}}
+      var rd=new FileReader();
+      rd.onload=function(){
+        try{
+          var rows=[];
+          if(isX){
+            var X=window.XLSX;if(!X)throw new Error('مكتبة Excel مش متاحة');
+            var wb=X.read(new Uint8Array(rd.result),{type:'array'});
+            var sh=wb.Sheets[wb.SheetNames[0]];
+            rows=X.utils.sheet_to_json(sh,{header:1,blankrows:false});
+            bPreview(bRowsFromCells(rows));
+          }else{
+            bPreview(bParseText(String(rd.result||'')));
+          }
+        }catch(e){bmsg('تعذر قراءة الملف: '+((e&&e.message)||e),1)}
+      };
+      if(isX)rd.readAsArrayBuffer(file);else rd.readAsText(file);
+    };
+    card.addEventListener('click',function(e){
+      var t=e.target&&e.target.closest?e.target.closest('[data-egb]'):null;
+      if(!t)return;
+      var k=t.getAttribute('data-egb');
+      if(k==='prev'){
+        if(BULKOK>0){bulkSave();return}
+        bPreview(bParseText(String((document.getElementById('egbText')||{}).value||'')));
+      }
+      else if(k==='save')bulkSave();
+      else if(k==='export')bulkExport();
+    });
+  }
+  async function bulkExport(){
+    var ex=document.getElementById('egbExport');if(ex)ex.disabled=true;
+    bmsg('بنصدّر المعينين...',0);
+    try{
+      var tok='';try{tok=(window.IK&&IK.token&&IK.token())||''}catch(e){}
+      var d=null;try{d=await window.IK.rpc('att_get',{p_token:tok})}catch(e){}
+      if(!d||!d.ok||!d.data){bmsg('تعذر قراءة البيانات من السيرفر',1);if(ex)ex.disabled=false;return}
+      var emps=(d.data.c||{}).employees||{};
+      var list=Object.keys(emps).map(function(k){return emps[k]||{}}).filter(function(e){return e&&e.pay==='monthly'&&e.active!==false});
+      list.sort(function(a,b){return String(a.code).localeCompare(String(b.code),'en',{numeric:true})});
+      var H=['Code 2','Sub Comp .Org','Arabic Name','Sector','Department','Section','Sub - Section','Team','Job position'];
+      var aoa=[H].concat(list.map(function(e){return [e.code||'',e.rc||'',e.name||'',e.sector||'',e.dept||'',e.sec||'',e.subsec||'',e.team||'',e.pos||'']}));
+      if(window.__lib)await window.__lib('xlsx');
+      var X=window.XLSX;
+      if(!X){bmsg('تعذر تحميل مكتبة Excel. أعد تحميل الصفحة وجرب تاني.',1);if(ex)ex.disabled=false;return}
+      var ws=X.utils.aoa_to_sheet(aoa);
+      ws['!cols']=[{wch:10},{wch:16},{wch:32},{wch:16},{wch:18},{wch:14},{wch:14},{wch:14},{wch:22}];
+      var wb=X.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
+      X.utils.book_append_sheet(wb,ws,'معينين');
+      var out=X.write(wb,{type:'array',bookType:'xlsx',bookSST:true});
+      var blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      var DL=null;try{DL=await window.claude.use('downloads')}catch(e){}
+      if(!DL||!DL.save){bmsg('التنزيل مش متاح على الجهاز ده',1);if(ex)ex.disabled=false;return}
+      await DL.save({filename:'permanent-staff.xlsx',data:blob});
+      bmsg('تم تصدير '+list.length+' معيّن في ملف permanent-staff.xlsx',0);
+      if(ex)ex.disabled=false;
+    }catch(e){
+      bmsg('تعذر التصدير: '+((e&&e.message)||e),1);if(ex)ex.disabled=false;
+    }
+  }
+  async function bulkSave(){
+    var ok=BULK.filter(function(x){return x.st==='ok'});
+    if(!ok.length){bmsg('مفيش صفوف صالحة',1);return}
+    var sv=document.getElementById('egbSave');if(sv)sv.disabled=true;
+    bmsg('بنحفظ '+ok.length+' معيّن...',0);
+    var tok='';try{tok=(window.IK&&IK.token&&IK.token())||''}catch(e){}
+    var d=null;try{d=await window.IK.rpc('att_get',{p_token:tok})}catch(e){}
+    if(!d||!d.ok||!d.data){bmsg('تعذر قراءة البيانات من السيرفر. مفيش حاجة اتغيرت.',1);if(sv)sv.disabled=false;return}
+    var emps=Object.assign({},(d.data.c||{}).employees||{});
+    var byCode={};
+    Object.keys(emps).forEach(function(k){byCode[String((emps[k]||{}).code).trim()]=k});
+    var added=0,skip=[];
+    ok.forEach(function(x){
+      if(byCode[x.code]){skip.push(x.code);return}
+      var id='e'+String(x.code).replace(/[^A-Za-z0-9_-]/g,'_');
+      emps[id]={code:x.code,name:x.name,rc:x.sub,sector:x.sector,dept:x.dept,sec:x.sec,subsec:x.subsec,team:x.team,pos:x.pos,pay:'monthly',active:true,imp:ymd2()};
+      byCode[x.code]=id;added++;
+    });
+    var nd={c:Object.assign({},d.data.c),d:Object.assign({},d.data.d)};
+    nd.c.employees=emps;
+    var put=null;try{put=await window.IK.rpc('att_put',{p_token:tok,p_data:nd,p_ver:d.ver})}catch(e){}
+    if(!put||!put.ok){bmsg('السيرفر مرفض الحفظ ('+((put&&put.err)||'خطأ')+'). مفيش حاجة اتغيرت.',1);if(sv)sv.disabled=false;return}
+    bmsg('تم حفظ '+added+' معيّن'+(skip.length?(' · اتخطى '+skip.length+' مكرر: '+skip.join('، ')):''),0);
+    try{toast('تمت إضافة '+added+' معيّن')}catch(e){}
+    setTimeout(function(){location.reload()},1600);
+  }
+
   function adm(){try{return !!(window.IK&&IK.role&&IK.role()==='admin')}catch(e){return false}}
   function inlineHtml(){
     return '<h3>إضافة معيّن (حسب التقسيمة)</h3>'
@@ -11491,10 +11681,12 @@ if(EGM){
       + '<div class="f w"><label for="egsPos">Job position (الوظيفة)</label><input id="egsPos" autocomplete="off"></div>'
       +'</div>'
       +'<div id="egsMsg"></div>'
-      +'<div id="egsFoot"><button id="egsGo" type="button">حفظ المعيّن</button></div>';
+      +'<div id="egsFoot" style="gap:8px;flex-wrap:wrap"><button id="egsGo" type="button">حفظ المعيّن</button>'
+      +'<button id="egExpBtn" type="button" style="background:#0f766e">تنزيل ملف المعينين (Excel)</button></div>';
   }
   function bindInline(card){
     var go=document.getElementById('egsGo');if(go)go.onclick=submit;
+    var exb=document.getElementById('egExpBtn');if(exb)exb.onclick=bulkExport;
     ['egsSub','egsSec','egsDep'].forEach(function(id){
       var el=document.getElementById(id);if(!el)return;
       el.addEventListener('change',function(){if(this.value)save({egsSub:'sub',egsSec:'sec',egsDep:'dep'}[id],this.value)});
@@ -11537,6 +11729,12 @@ if(EGM){
     body.insertBefore(card,body.firstChild);
     bindInline(card);
     fill();
+    if(!document.getElementById('egBulk')){
+      var bk=document.createElement('div');bk.id='egBulk';
+      bk.innerHTML=bulkCardHtml();
+      if(card.nextSibling)body.insertBefore(bk,card.nextSibling);else body.appendChild(bk);
+      bulkBind(bk);
+    }
   }
   /* ---- type filter for the employees list (معين / يومية) ---- */
   function typeFilter(){

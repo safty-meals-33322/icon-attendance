@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2596empsheet";
+ var VER="p2597egwipe";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -11158,7 +11158,170 @@ if(EGM){
   var _egst=setTab;setTab=function(t){var r=_egst.apply(null,arguments);egAfterRender();return r};
   try{var _egmo=new MutationObserver(function(){if(window.__egT)return;window.__egT=setTimeout(function(){window.__egT=null;try{egScrub()}catch(e){}},60)});_egmo.observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
   document.addEventListener('DOMContentLoaded',egAfterRender);
-  setTimeout(egAfterRender,600);setTimeout(egAfterRender,1500);setTimeout(egAfterRender,3200);
+  /* ===== Egypt company wipe (admin only, Egypt tenant only) =====
+   Scope-independent: talks to the server through window.IK.rpc only. */
+(function(){
+  var WIPED=['employees','punches','hadj','invoices','receipts','alertres','events'];
+  var WORD='تفريغ';
+  var CARD='egWipeCard', BOX='egwBox';
+  function ls(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+  function egOn(){return ls('icon_co')==='eg'}
+  function adm(){try{return !!(window.IK&&IK.role&&IK.role()==='admin')}catch(e){return false}}
+  function tok(){try{return (window.IK&&IK.token&&IK.token())||''}catch(e){return ''}}
+  function ymd(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function keys(o){return Object.keys(o||{})}
+  function counts(c){
+    c=c||{};var items=0,ps=c.punches||{};
+    keys(ps).forEach(function(k){items+=(((ps[k]||{}).items)||[]).length});
+    return {emps:keys(c.employees).length,days:keys(ps).length,items:items,hadj:keys(c.hadj).length,
+            invs:keys(c.invoices).length,recs:keys(c.receipts).length,alres:keys(c.alertres).length};
+  }
+  function css(){
+    if(document.getElementById('egwCss'))return;
+    var s=document.createElement('style');s.id='egwCss';
+    s.textContent='#egWipeCard{margin-top:12px;border:1px solid #e2b9b9;background:#fff8f8;border-radius:14px;padding:12px}'
+      +'#egWipeCard h2{margin:0 0 6px;font-size:15px;color:#8a1c1c}'
+      +'#egWipeCard p{margin:0 0 10px;font-size:12.5px;line-height:1.8;color:#5c4a4a}'
+      +'#egWipeBtn{background:#8a1c1c;border-color:#8a1c1c;color:#fff;font-weight:800;border-radius:10px;padding:9px 14px;border:1px solid #8a1c1c;cursor:pointer}'
+      +'#egwBox{position:fixed;inset:0;z-index:99999;background:rgba(20,10,10,.55);display:none;align-items:center;justify-content:center;padding:14px}'
+      +'#egwBox.on{display:flex}'
+      +'#egwDlg{background:#fff;border-radius:16px;max-width:520px;width:100%;min-width:0;box-sizing:border-box;max-height:88vh;overflow:auto;padding:16px;direction:rtl;font:400 13px Tahoma,Arial,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.35)}'
+      +'#egwDlg h3{margin:0 0 8px;font-size:16px;color:#8a1c1c}'
+      +'#egwNums{margin:8px 0 10px}'
+      +'#egwNums .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid #f0e2e2;padding:6px 2px;font-size:12.5px}'
+      +'#egwNums .r span{flex:1 1 auto;min-width:0}'
+      +'#egwNums .r b{flex:0 0 auto;font-weight:800;font-size:13.5px}'
+      +'#egwKeep{background:#f2f8f2;border:1px solid #cfe4cf;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.9;color:#204d20}'
+      +'#egwWord{width:100%;padding:9px 10px;border:1px solid #d9c7c7;border-radius:10px;font:inherit;margin:6px 0 10px;box-sizing:border-box}'
+      +'#egwRow{display:flex;gap:8px;flex-wrap:wrap}'
+      +'#egwGo{background:#8a1c1c;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer;opacity:.45}'
+      +'#egwGo.rdy{opacity:1}'
+      +'#egwNo{background:#eee;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}'
+      +'#egwMsg{font-size:12.5px;color:#8a1c1c;font-weight:700;margin:6px 0 0;min-height:18px}'
+      +'#egwDone{position:fixed;left:8px;right:8px;bottom:12px;z-index:99999;background:#1f6b2f;color:#fff;border-radius:12px;padding:12px 14px;font:700 13px Tahoma,Arial,sans-serif;direction:rtl;box-shadow:0 10px 30px rgba(0,0,0,.3)}';
+    document.head.appendChild(s);
+  }
+  function mk(){
+    css();
+    if(!egOn()||!adm()){var old=document.getElementById(CARD);if(old)old.remove();return}
+    if(document.getElementById(CARD))return;
+    var bk=document.getElementById('bkCard');if(!bk)return;
+    var card=document.createElement('div');card.id=CARD;
+    card.innerHTML='<h2>تفريغ بيانات الشركة (مصر)</h2>'
+      +'<p>بيمسح كل بيانات الموظفين والحضور من شركة مصر: الموظفين، البصمات، تعديلات الساعات، الفواتير، إيصالات الاستلام، التنبيهات المحلولة، والأحداث. '
+      +'الشيفت والمواقع وحساب الفواتير والمستخدمين وأجهزة الدخول وأقفال الشهور والنسخ الاحتياطية مش بتتأثر.</p>'
+      +'<button type="button" id="egWipeBtn">تفريغ بيانات الشركة</button>';
+    var anchor=document.getElementById('rsBtn');
+    anchor=anchor?anchor.parentElement:null;
+    if(anchor&&anchor.parentElement===bk)bk.insertBefore(card,anchor.nextSibling);
+    else bk.appendChild(card);
+    document.getElementById('egWipeBtn').onclick=open;
+  }
+  function say(m){var e=document.getElementById('egwMsg');if(e)e.textContent=m}
+  function row(k,v){return '<div class="r"><span>'+k+'</span><b>'+v+'</b></div>'}
+  function box(){
+    var b=document.getElementById(BOX);
+    if(b)return b;
+    b=document.createElement('div');b.id=BOX;
+    b.innerHTML='<div id="egwDlg" role="dialog" aria-modal="true">'
+      +'<h3>تفريغ بيانات الشركة (مصر)</h3>'
+      +'<p style="margin:0 0 6px;font-size:12.5px;color:#5c4a4a;line-height:1.8">ده بيمسح بيانات شركة مصر من البرنامج. مفيش رجوع بعد التأكيد إلا من نسخة احتياطية. البرنامج هياخد نسخة أمان على السيرفر وملف على جهازك الأول.</p>'
+      +'<div id="egwNums">بنقرأ الأرقام من السيرفر...</div>'
+      +'<div id="egwKeep"></div>'
+      +'<label for="egwWord" style="display:block;margin-top:10px;font-weight:800;font-size:12.5px">اكتب كلمة «تفريغ» للتأكيد</label>'
+      +'<input id="egwWord" autocomplete="off" placeholder="تفريغ">'
+      +'<div id="egwRow"><button id="egwGo" type="button" disabled>امسح البيانات نهائيًا</button><button id="egwNo" type="button">إلغاء</button></div>'
+      +'<div id="egwMsg"></div>'
+      +'</div>';
+    document.body.appendChild(b);
+    document.getElementById('egwNo').onclick=function(){b.className=''};
+    document.getElementById('egwWord').oninput=function(){
+      var ok=this.value.trim()===WORD;
+      document.getElementById('egwGo').className=ok?'rdy':'';
+      document.getElementById('egwGo').disabled=!ok;
+    };
+    document.getElementById('egwGo').onclick=run;
+    return b;
+  }
+  async function open(){
+    if(!egOn()){alert('الزر ده لشركة مصر فقط. الشركة المفتوحة دلوقتي السعودية، وبياناتها مش بتتمسح من هنا.');return}
+    if(!adm()){alert('التفريغ للأدمن فقط');return}
+    var b=box();
+    document.getElementById('egwNums').innerHTML='بنقرأ الأرقام من السيرفر...';
+    document.getElementById('egwKeep').innerHTML='<b>بيفضل زي ما هو:</b> الشيفت وقواعده، المواقع، حساب الفواتير، المستخدمين، أجهزة الدخول، أقفال الشهور (زي قفل نوفمبر)، النسخ الاحتياطية، سجل الحركات، وسجل الإستيراد.';
+    document.getElementById('egwWord').value='';
+    document.getElementById('egwGo').className='';document.getElementById('egwGo').disabled=true;
+    document.getElementById('egwMsg').textContent='';
+    b.className='on';
+    var d=null;
+    try{d=await window.IK.rpc('att_get',{p_token:tok()})}catch(e){}
+    if(!d||!d.ok||!d.data){document.getElementById('egwNums').innerHTML='<b style="color:#8a1c1c">تعذر قراءة البيانات من السيرفر. اقفل وأعد المحاولة.</b>';return}
+    var c=counts(d.data.c);
+    document.getElementById('egwNums').innerHTML=
+      row('الموظفين',c.emps)+row('أيام البصمات',c.days)+row('البصمات',c.items)
+      +row('تعديلات الساعات اليدوية',c.hadj)+row('الفواتير',c.invs)+row('إيصالات الاستلام',c.recs)
+      +row('التنبيهات المحلولة',c.alres);
+  }
+  function dl(data){
+    try{
+      var c=data.c||{};
+      function vals(o){return keys(o).map(function(k){return JSON.parse(JSON.stringify(o[k]))})}
+      var out={app:'icon-ksa',version:3,exportedAt:new Date().toISOString(),
+        emps:vals(c.employees),events:vals(c.events),punchDocs:c.punches||{},cfg:(data.d&&data.d['settings/main'])||{},
+        hadj:c.hadj||{},receipts:c.receipts||{},names:{},invs:vals(c.invoices),alres:vals(c.alertres)};
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));
+      a.download='icon-eg-before-wipe-'+ymd()+'.json';
+      document.body.appendChild(a);a.click();a.remove();
+    }catch(e){}
+  }
+  async function run(){
+    if(!egOn()){say('الشركة المفتوحة مش مصر. مفيش حاجة اتعملت.');return}
+    if(!adm()){say('التفريغ للأدمن فقط.');return}
+    var go=document.getElementById('egwGo');go.disabled=true;
+    say('بناخد نسخة أمان على السيرفر...');
+    var t=tok(),d=null;
+    try{d=await window.IK.rpc('att_get',{p_token:t})}catch(e){}
+    if(!d||!d.ok||!d.data){say('تعذر قراءة البيانات من السيرفر. مفيش حاجة اتغيرت.');go.disabled=false;return}
+    var c=counts(d.data.c);
+    var bk=null;
+    try{bk=await window.IK.rpc('att_backup_now',{p_token:t,p_note:'قبل تفريغ بيانات الشركة '+ymd()})}catch(e){}
+    if(!bk||!bk.ok){say('تعذر أخذ نسخة الأمان على السيرفر، فمفيش أي حاجة اتغيرت. جرّب تاني.');go.disabled=false;return}
+    say('بننزّل نسخة أمان كمان على جهازك...');
+    dl(d.data);
+    say('بنمسح البيانات...');
+    try{window.__holdPush=true}catch(e){}
+    var nd={c:Object.assign({},d.data.c),d:Object.assign({},d.data.d)};
+    WIPED.forEach(function(k){nd.c[k]={}});
+    var put=null;
+    try{put=await window.IK.rpc('att_put',{p_token:t,p_data:nd,p_ver:d.ver})}catch(e){}
+    if(!put||!put.ok){
+      try{window.__holdPush=false}catch(e){}
+      say('السيرفر مرفضش الحفظ ('+((put&&put.err)||'خطأ')+'). مفيش حاجة اتغيرت، وهنعيد تحميل البيانات.');
+      setTimeout(function(){location.reload()},2000);return;
+    }
+    try{sessionStorage.setItem('egWipeDone',JSON.stringify(c))}catch(e){}
+    say('تم. اتمسح '+c.emps+' موظف، '+c.days+' يوم بصمات ('+c.items+' بصمة)، '+c.hadj+' تعديل ساعات، '+c.invs+' فاتورة، '+c.recs+' إيصال، '+c.alres+' تنبيه. بنعيد تحميل البرنامج...');
+    setTimeout(function(){location.reload()},2000);
+  }
+  function doneBanner(){
+    var v=null;try{v=sessionStorage.getItem('egWipeDone')}catch(e){}
+    if(!v)return;
+    try{sessionStorage.removeItem('egWipeDone')}catch(e){}
+    var c={};try{c=JSON.parse(v)}catch(e){}
+    css();
+    var el=document.createElement('div');el.id='egwDone';
+    el.textContent='تم تفريغ بيانات شركة مصر: '+c.emps+' موظف، '+c.days+' يوم بصمات، '+c.hadj+' تعديل ساعات، '+c.invs+' فاتورة. الشيفت والمواقع والمستخدمين وأجهزة الدخول وأقفال الشهور زي ما هي.';
+    document.body.appendChild(el);
+    setTimeout(function(){try{el.remove()}catch(e){}},12000);
+  }
+  function boot(){try{mk()}catch(e){}try{doneBanner()}catch(e){}}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+  [0,700,1800,3500,6000,9000].forEach(function(ms){setTimeout(boot,ms)});
+  document.addEventListener('click',function(){setTimeout(function(){try{mk()}catch(e){}},500)},true);
+})();
+
+setTimeout(egAfterRender,600);setTimeout(egAfterRender,1500);setTimeout(egAfterRender,3200);
 }
 
 /* ================= كشف حضور موظف (يوم بيوم) ================= */

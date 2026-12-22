@@ -1,4 +1,4 @@
-<!doctype html><html><head>
+<!doctype html><html><head><script>try{var _m=(location.search||'').match(/[?&]c=(eg|sa)/i);if(_m){localStorage.setItem('icon_co',_m[1].toLowerCase())}}catch(e){}</script>
 <script>
 window.__libs={};
 window.__lib=function(n){
@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2609egclean2";
+ var VER="p2611eg";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -6608,7 +6608,7 @@ function invHtml(d){
   const tblHead=d.daily?'<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px"><thead><tr style="background:#7fb2e0"><th rowspan="2" style="'+B+'">Date</th><th colspan="2" style="'+B+'">Breakfast</th><th colspan="2" style="'+B+'">Lunch</th><th colspan="2" style="'+B+'">Dinner</th><th rowspan="2" style="'+B+'">Total (SAR)</th></tr><tr style="background:#7fb2e0">'+['Qty','Value (SAR)','Qty','Value (SAR)','Qty','Value (SAR)'].map(h=>'<th style="'+B+'">'+h+'</th>').join('')+'</tr></thead><tbody>':'<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:17px"><colgroup><col style="width:46%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup><thead><tr style="background:#7fb2e0">'+[d.lo||'Occupation',d.lh||'Total Hrs',(d.lr||'Hr Rate')+' (SAR)','Total (SAR)'].map(h=>'<th style="'+B+'font-size:17px">'+h+'</th>').join('')+'</tr></thead><tbody>';
   const sm=(lab,val,sz,bg)=>'<tr style="background:'+bg+'"><td colspan="'+(d.daily?7:3)+'" style="'+B+'font-weight:700;text-align:center;font-size:'+sz+'px">'+lab+'</td><td style="'+B+'font-weight:700;text-align:center;font-size:'+sz+'px">'+val+'</td></tr>';
   return '<div style="font-family:Arial,Tahoma,sans-serif;color:#000;background:#fff;padding:26px 30px;box-sizing:border-box;direction:ltr;max-width:794px;margin:0 auto" translate="no">'
-   +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><img src="'+logo+'" style="height:72px" alt=""><div style="text-align:center;flex:1"><div style="font-size:22px;font-weight:700;direction:rtl">شركة تطوير المباني الجاهزة الصناعية</div><div style="font-size:16px;font-weight:700;margin-top:4px">Tatweer <span style="font-size:13px">Prefabricated buildings company</span></div></div><div style="width:72px"></div></div>'
+   +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><img src="'+logo+'" style="height:72px" alt=""><div style="text-align:center;flex:1"><div style="font-size:22px;font-weight:700;direction:rtl">'+(function(){try{return localStorage.getItem('icon_co')==='eg'?'شركة ايكون للمبانى سابقة التجهيز والكرافانات':'شركة تطوير المباني الجاهزة الصناعية'}catch(e){return 'شركة تطوير المباني الجاهزة الصناعية'}}())+'</div><div style="font-size:16px;font-weight:700;margin-top:4px">'+(function(){try{return localStorage.getItem('icon_co')==='eg'?'ICON <span style="font-size:13px">Prefabricated buildings company</span>':'Tatweer <span style="font-size:13px">Prefabricated buildings company</span>'}catch(e){return 'Tatweer <span style="font-size:13px">Prefabricated buildings company</span>'}}())+'</div></div><div style="width:72px"></div></div>'
    +(d.no?'<div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700;margin-top:14px"><span>Invoice No.: '+esc(d.no)+'</span><span>Issue Date: '+dmy(d.issued)+'</span></div>':'')+'<div style="font-size:22px;font-weight:700;margin-top:16px;line-height:1.6">'+(d.sl||'Supplier Name :')+' <span style="display:inline-block;min-width:240px;border-bottom:2px solid #000;padding:0 14px;font-size:24px;color:#000">'+esc(d.name||'')+'</span></div>'
    +'<div style="text-align:center;font-size:19px;font-weight:700;margin:8px 0 16px">Date : From '+dmy(d.from)+' To '+dmy(d.to)+'</div>'
    +tblHead+(d.daily?drows+dtot:rows)+(d.meal?sm(d.meal.label,fm(d.meal.val)+' SAR',17,'#fff'):'')
@@ -9867,7 +9867,7 @@ function badgeHtml(list){
   const card=e=>{
     const org=e.sup||e.rc||'';
     return '<div style="width:360px;height:215px;box-sizing:border-box;border:2px solid #0b2136;border-radius:10px;overflow:hidden;background:#fff;font-family:Arial,Tahoma,sans-serif;direction:rtl;margin:0 auto">'
-     +'<div style="background:#0b2136;color:#fff;display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:4px solid #d62b34">'+(logo?'<img src="'+logo+'" style="height:34px;background:#fff;border-radius:4px;padding:2px" alt="">':'')+'<div style="font-size:12px;font-weight:700;line-height:1.35">شركة تطوير المباني الجاهزة الصناعية</div></div>'
+     +'<div style="background:#0b2136;color:#fff;display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:4px solid #d62b34">'+(logo?'<img src="'+logo+'" style="height:34px;background:#fff;border-radius:4px;padding:2px" alt="">':'')+'<div style="font-size:12px;font-weight:700;line-height:1.35">'+(function(){try{return localStorage.getItem('icon_co')==='eg'?'شركة ايكون للمبانى سابقة التجهيز والكرافانات':'شركة تطوير المباني الجاهزة الصناعية'}catch(e){return 'شركة تطوير المباني الجاهزة الصناعية'}}())+'</div></div>'
      +'<div style="padding:8px 12px;text-align:center"><div style="font-size:20px;font-weight:700;color:#0f1c2b;line-height:1.4;min-height:44px;display:flex;align-items:center;justify-content:center;overflow:hidden">'+esc(e.name)+'</div>'
      +'<div style="display:flex;justify-content:center;align-items:baseline;gap:8px;margin-top:2px"><span style="font-size:12px;color:#566478">الكود</span><span style="font-size:26px;font-weight:700;color:#d62b34;direction:ltr">'+esc(e.code)+'</span></div>'
      +'<div style="font-size:13px;margin-top:4px;color:#0f1c2b"><b>المهنة:</b> '+esc(e.job||'—')+'</div>'
@@ -10084,7 +10084,7 @@ function invHtml(d){
   return '<div style="font-family:Arial,Tahoma,\'Segoe UI\',sans-serif;color:#0f1c2b;background:#fff;box-sizing:border-box;direction:ltr;max-width:794px;margin:0 auto;padding:0 0 6px" translate="no">'
    +'<table style="width:100%;border-collapse:collapse;table-layout:fixed"><tr>'
    +'<td style="width:96px;vertical-align:middle;padding:0">'+(logo?'<img src="'+logo+'" style="height:64px" alt="">':'')+'</td>'
-   +'<td style="text-align:center;vertical-align:middle;padding:0 8px"><div style="font-size:19px;font-weight:700;color:#0b2136;direction:rtl">شركة تطوير المباني الجاهزة الصناعية</div><div style="font-size:12.5px;color:#566478;margin-top:3px">Tatweer Prefabricated Buildings Company</div></td>'
+   +'<td style="text-align:center;vertical-align:middle;padding:0 8px"><div style="font-size:19px;font-weight:700;color:#0b2136;direction:rtl">'+(function(){try{return localStorage.getItem('icon_co')==='eg'?'شركة ايكون للمبانى سابقة التجهيز والكرافانات':'شركة تطوير المباني الجاهزة الصناعية'}catch(e){return 'شركة تطوير المباني الجاهزة الصناعية'}}())+'</div><div style="font-size:12.5px;color:#566478;margin-top:3px">'+(function(){try{return localStorage.getItem('icon_co')==='eg'?'ICON Prefabricated Buildings Company':'Tatweer Prefabricated Buildings Company'}catch(e){return 'Tatweer Prefabricated Buildings Company'}}())+'</div></td>'
    +'<td style="width:150px;text-align:right;vertical-align:middle;padding:0"><div style="display:inline-block;background:#0b2136;color:#fff;padding:7px 16px;border-radius:6px;font-size:15px;font-weight:700;letter-spacing:.12em">INVOICE</div>'+(APV?'<div style="margin-top:6px">'+APV+'</div>':'')+'</td>'
    +'</tr></table>'
    +'<div style="height:3px;background:#d62b34;margin:12px 0 0"></div>'
@@ -17213,6 +17213,68 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
       });
     }catch(e){}
   }
+  function hideLabor(){
+    try{
+      var p=document.getElementById('p-daily');
+      if(p){
+        [].forEach.call(p.querySelectorAll('label'),function(l){
+          var t=txt(l);
+          if(t.indexOf('حد الساعات للعمالة')>=0||t.indexOf('العمالة الخارجية')>=0||t.indexOf('احسب للعمالة')>=0){
+            var f=l.closest('.field')||l.parentNode;hide(f);
+            var id=l.getAttribute('for');if(id){var e=document.getElementById(id);if(e)hide(e)}
+          }
+        });
+        [].forEach.call(p.querySelectorAll('button,a,select,input'),function(e){
+          var t=txt(e)||e.getAttribute('placeholder')||'';
+          if(t.indexOf('احسب للعمالة')>=0||t.indexOf('العمالة الخارجية')>=0){hide(e);var f=e.closest('.field');if(f)hide(f)}
+        });
+        [].forEach.call(p.querySelectorAll('th,td'),function(c){
+          var t=txt(c);
+          if(t.indexOf('العمالة الخارجية')>=0||t.indexOf('عمالة خارجية')>=0)hide(c);
+        });
+        /* قسم العمالة الخارجية بالكامل */
+        [].forEach.call(p.querySelectorAll('.ctl-sub,.card-title,h2,h3,h4,.sec-t,legend'),function(h){
+          var t=txt(h);
+          if(t.indexOf('العمالة الخارجية')<0&&t.indexOf('عمالة خارجية')<0)return;
+          var box=h.closest('.card')||h.closest('section')||h.parentNode;
+          hide(h);if(box)hide(box);
+        });
+        [].forEach.call(p.querySelectorAll('.ctl-sub'),function(h){
+          if(txt(h).indexOf('العمالة الخارجية')>=0){hide(h);var b=h.closest('.card')||h.parentNode;if(b)hide(b)}
+        });
+      }
+      var bon=document.getElementById('bonCard');if(bon)hide(bon);
+      [].forEach.call(document.querySelectorAll('h2,h3'),function(h){
+        var t=txt(h);
+        if(t==='المكافأة'||t.indexOf('نسب المقاولين')>=0||t.indexOf('مستخلصات المقاولين')>=0){
+          var card=h.closest('.card')||h.parentNode;hide(card);
+        }
+      });
+      [].forEach.call(document.querySelectorAll('#p-setup label,#p-setup th'),function(l){
+        var t=txt(l);
+        if(t==='الحرية'||t==='سنسور'||t==='مان باور'){var card=l.closest('.card');if(card)hide(card)}
+      });
+    }catch(e){}
+  }
+  function hideSup(){
+    try{
+      [].forEach.call(document.querySelectorAll('label'),function(l){
+        var t=txt(l);if(t.indexOf('التوريد')<0)return;
+        var f=l.closest('.field')||l.parentNode;hide(f);
+        var id=l.getAttribute('for');if(id){var e=document.getElementById(id);if(e)hide(e)}
+      });
+      [].forEach.call(document.querySelectorAll('th'),function(th){
+        if(txt(th).indexOf('التوريد')<0)return;
+        var idx=[].indexOf.call(th.parentNode.children,th);
+        hide(th);
+        var tb=th.closest('table');
+        if(tb){[].forEach.call(tb.querySelectorAll('tbody tr'),function(tr){if(tr.children[idx])hide(tr.children[idx])})}
+      });
+      [].forEach.call(document.querySelectorAll('option'),function(o){
+        var t=txt(o);if(t.indexOf('شركات التوريد')>=0||t.indexOf('شركة التوريد')>=0)hide(o);
+      });
+    }catch(e){}
+  }
   function sweepTabs(){
     try{
       var sel='#tabs button,#tabs a,#smList a,#smList button,#smDrawer a,#smDrawer button,#subTabs button';
@@ -17303,14 +17365,281 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     }catch(e){}
   }
 
+
+  var BRBAD=['بانلز','مشروعات','مشاريع'];
+  function isEmpRow(tr){
+    try{
+      if(tr.querySelector('input,select'))return true;
+      var t=txt(tr);return /IC\d{2,}/.test(t);
+    }catch(e){return false}
+  }
+  function hideBranches(){
+    try{
+      [].forEach.call(document.querySelectorAll('tr,label,option,th,li,a,button'),function(e){
+        var t=txt(e);if(!t)return;
+        var bad=false;
+        for(var i=0;i<BRBAD.length;i++){if(t.indexOf(BRBAD[i])>=0){bad=true;break}}
+        if(!bad)return;
+        if(e.tagName==='TR'&&isEmpRow(e))return;
+        try{if(e.closest('#egCCBody'))return}catch(x){}
+        hide(e);
+      });
+      /* أسماء الشركات جوه خلايا الجداول تتحول لأيكون بدل ما الصف يختفي */
+      [].forEach.call(document.querySelectorAll('td'),function(td){
+        var t=txt(td);if(!t)return;
+        var bad=false;for(var i=0;i<BRBAD.length;i++){if(t.indexOf(BRBAD[i])>=0){bad=true;break}}
+        if(!bad)return;
+        if(t.length>40)return;
+        if(td.querySelector('input,select,button'))return;
+        td.textContent='أيكون';
+      });
+      /* صف واحد بس في مواعيد العمل: أيكون */
+      var tables=document.querySelectorAll('table');
+      for(var k=0;k<tables.length;k++){
+        var tb=tables[k];
+        var head=txt(tb.querySelector('thead')||tb);
+        if(head.indexOf('بداية')<0&&head.indexOf('نهاية')<0)continue;
+        if(tb.getAttribute('data-egbr'))continue;
+        var rows=[].slice.call(tb.querySelectorAll('tbody tr')).filter(function(r){return r.offsetParent!==null});
+        var has=false;
+        for(var j=0;j<rows.length;j++){
+          var rt=txt(rows[j]);
+          if(rt.indexOf('أيكون')>=0&&rt.indexOf('بانلز')<0&&rt.indexOf('المشروع')<0&&rt.indexOf('للمشروعات')<0){has=true;break}
+        }
+        if(has){tb.setAttribute('data-egbr','1');continue}
+        var n=rows.length?rows[0].children.length:4;
+        var vals=['أيكون','07:30','04:00','04:30','—','—'];
+        var tr=document.createElement('tr');tr.setAttribute('data-egbr','1');
+        for(var c=0;c<n;c++){
+          var td=document.createElement('td');
+          td.style.cssText='padding:8px 10px;font-size:12.5px;border-top:1px solid #eef2f7;white-space:nowrap';
+          td.textContent=vals[c]!=null?vals[c]:'—';
+          if(c===0)td.style.fontWeight='700';
+          tr.appendChild(td);
+        }
+        var tby=tb.querySelector('tbody')||tb;
+        tby.appendChild(tr);
+      }
+    }catch(e){}
+  }
+  function hideLoginTiles(){
+    try{
+      var m=(location.search||'').match(/[?&]c=(eg|sa)/i);if(!m)return;
+      var want=m[1].toLowerCase();
+      [].forEach.call(document.querySelectorAll('#lgCos .lgco,.coCard,#coEg,#coSa,#egCoSeg button'),function(t){
+        var tx=txt(t);var isEg=(tx.indexOf('Egypt')>=0||tx.indexOf('مصر')>=0);
+        if((want==='eg')!==isEg)hide(t);
+      });
+    }catch(e){}
+  }
+  function fillJob(){
+    try{
+      var S=window.__S;if(!S)return;
+      var em=S.emps||{};
+      var ks=Object.keys(em);
+      for(var i=0;i<ks.length;i++){
+        var e=em[ks[i]];
+        if(e&&!String(e.job||'').trim()&&String(e.pos||'').trim())e.job=e.pos;
+      }
+    }catch(e){}
+  }
   function sweep(){
-    sweepTabs();hideSlipCards();hideCols();hideRateFields();stripCompanies();stripSplit();stripShiftLine();
+    sweepTabs();fillJob();hideLabor();hideSup();hideBranches();hideLoginTiles();hideSlipCards();hideCols();hideRateFields();stripCompanies();stripSplit();stripShiftLine();
   }
   function boot(){
     sweep();
     setInterval(sweep,700);
     document.addEventListener('click',function(){setTimeout(sweep,120);setTimeout(sweep,600)},true);
   }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+<script id="egAllowJs">
+/* ===== Egypt: إعاشة/سهر يومي لكل معيّن + إجمالي في التقرير الشهري ===== */
+(function(){
+  'use strict';
+  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
+  if(!isEg())return;
+  function $(s,r){return (r||document).querySelector(s)}
+  function txt(e){return (e&&e.textContent||'').replace(/\s+/g,' ').trim()}
+  function tok(){try{return window.IK.token()||''}catch(e){return ''}}
+  function rpc(fn,a){try{return window.IK.rpc(fn,a)}catch(e){return Promise.reject(e)}}
+  function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function num(v){var n=parseFloat(String(v==null?'':v).replace(/[^\d.\-]/g,''));return isFinite(n)?n:0}
+
+  function empsMap(){
+    var by={};
+    try{
+      var S=window.__S||window.S||{};
+      var em=S.emps||{};
+      var add=function(e){if(e&&e.code!=null)by[String(e.code)]=e};
+      if(Object.prototype.toString.call(em)==='[object Array]')em.forEach(add);
+      else Object.keys(em).forEach(function(k){add(em[k])});
+    }catch(e){}
+    return by;
+  }
+  var CACHE=null,CACHEAT=0;
+  function loadEmps(force){
+    if(CACHE&&!force&&Date.now()-CACHEAT<15000)return Promise.resolve(CACHE);
+    return rpc('att_get',{p_token:tok()}).then(function(r){
+      if(!r||!r.ok)throw new Error('read');
+      var emps=(r.data.c||{}).employees||{};
+      CACHE={ver:r.ver,data:r.data,emps:emps};CACHEAT=Date.now();
+      return CACHE;
+    });
+  }
+  function saveVals(code,field,val){
+    return loadEmps(true).then(function(c){
+      var data=c.data,emps=Object.assign({},c.emps),hit=null;
+      Object.keys(emps).forEach(function(k){if(String((emps[k]||{}).code)===String(code))hit=k});
+      if(!hit)throw new Error('no-emp');
+      emps[hit]=Object.assign({},emps[hit]);
+      if(val===''||val==null)delete emps[hit][field];else emps[hit][field]=num(val);
+      var nd={c:Object.assign({},data.c||{}),d:Object.assign({},data.d||{})};
+      nd.c.employees=emps;
+      return rpc('att_put',{p_token:tok(),p_data:nd,p_ver:c.ver}).then(function(p){
+        if(!p||!p.ok)throw new Error((p&&p.err)||'put');
+        CACHE=null;return true;
+      });
+    });
+  }
+
+  /* ---------- employees table: two editable columns ---------- */
+  function empTable(){
+    var p=document.getElementById('p-emps');if(!p)return null;
+    var tb=p.querySelector('#eBody');if(!tb)return null;
+    var table=tb.closest('table');if(!table)return null;
+    return {table:table,body:tb,head:table.querySelector('thead tr')};
+  }
+  function markEmpTable(){
+    var t=empTable();if(!t||!t.head)return;
+    if(t.head.querySelector('th[data-egallow]'))return;
+    ['إعاشة/يوم','سهر/يوم'].forEach(function(lbl,i){
+      var th=document.createElement('th');
+      th.setAttribute('data-egallow',i?'sahr':'alw');
+      th.textContent=lbl;
+      th.style.whiteSpace='nowrap';
+      t.head.appendChild(th);
+    });
+  }
+  function fillEmpRows(){
+    var t=empTable();if(!t)return;
+    loadEmps().then(function(c){
+      var byCode=empsMap();
+      if(!Object.keys(byCode).length){Object.keys(c.emps).forEach(function(k){var e=c.emps[k]||{};byCode[String(e.code)]=e})}
+      [].forEach.call(t.body.querySelectorAll('tr'),function(tr){
+        if(tr.querySelector('[data-egallow]'))return;
+        var codeEl=tr.querySelector('td.ecode');
+        var code=codeEl?String(codeEl.textContent).trim():'';
+        var emp=byCode[code]||{};
+        ['alw','sahr'].forEach(function(f){
+          var td=document.createElement('td');
+          td.setAttribute('data-egallow',f);
+          var inp=document.createElement('input');
+          inp.type='number';inp.min='0';inp.step='0.01';inp.inputMode='decimal';
+          inp.value=(emp[f]!=null?emp[f]:'');
+          inp.style.cssText='width:78px;border:1px solid #cdd7e3;border-radius:8px;padding:4px 6px;font:inherit;font-size:12px';
+          inp.setAttribute('data-code',code);
+          inp.setAttribute('data-field',f);
+          inp.addEventListener('change',function(){
+            var v=inp.value;
+            inp.style.borderColor='#0f766e';
+            saveVals(inp.getAttribute('data-code'),inp.getAttribute('data-field'),v).then(function(){
+              inp.style.borderColor='#cdd7e3';
+              try{toast('تم حفظ '+(inp.getAttribute('data-field')==='alw'?'الإعاشة':'السهر')+' لـ '+inp.getAttribute('data-code'))}catch(e){}
+            }).catch(function(){
+              inp.style.borderColor='#b31e2c';
+              try{toast('تعذر الحفظ')}catch(e){}
+            });
+          });
+          td.appendChild(inp);
+          tr.appendChild(td);
+        });
+      });
+    }).catch(function(){});
+  }
+
+  /* ---------- monthly report: dedicated card (days x daily allowance/night) ---------- */
+  function renderAllowCard(){
+    var panel=document.getElementById('p-monthly');if(!panel)return;
+    var mEl=document.getElementById('mMonth');var mm=mEl?mEl.value:'';if(!mm)return;
+    var card=document.getElementById('egAllowCard');
+    if(!card){
+      card=document.createElement('div');card.id='egAllowCard';
+      card.style.cssText='margin:16px 0;background:#fff;border:1px solid #e2e9f1;border-radius:14px;padding:12px;direction:rtl';
+      panel.appendChild(card);
+    }
+    var rows=null;
+    try{
+      var mmEl=document.getElementById('mMonth');
+      if(mmEl&&!mmEl.value){var d0=new Date();mmEl.value=d0.getFullYear()+'-'+pad(d0.getMonth()+1)}
+    }catch(e){}
+    var mv='';
+    try{var mvEl=document.getElementById('mMonth');mv=mvEl?mvEl.value:''}catch(e){}
+    try{if(window.__egPayRows&&mv)rows=window.__egPayRows(mv)}catch(e){rows=null}
+    if((!rows||!rows.length)&&typeof egMSt==='function'){try{rows=egMSt()}catch(e){}}
+    if(!rows)rows=[];
+    try{loadEmps(false).catch(function(){})}catch(e){}
+    var by={};
+    try{
+      if(CACHE&&CACHE.emps){Object.keys(CACHE.emps).forEach(function(k){var e=CACHE.emps[k];if(e&&e.code!=null)by[String(e.code)]=e})}
+    }catch(e){}
+    if(!Object.keys(by).length)by=empsMap();
+    var th='style="background:#f4f7fb;padding:7px;text-align:right;white-space:nowrap;font-size:12px"';
+    var td='style="border-bottom:1px solid #f1f4f8;padding:6px;white-space:nowrap;font-size:12.5px"';
+    var html='<h2 style="margin:0 0 4px;font-size:15.5px">الإعاشة والسهر</h2>'
+      +'<p style="margin:0 0 10px;font-size:12px;color:#5c6b7f">الإجمالي = عدد أيام الحضور × القيمة اليومية. تقدر تعدّل القيمتين هنا مباشرة.</p>'
+      +'<div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr>'
+      +'<th '+th+'>الموظف</th><th '+th+'>الكود</th><th '+th+'>أيام الحضور</th>'
+      +'<th '+th+'>إعاشة/يوم</th><th '+th+'>إجمالي الإعاشة</th>'
+      +'<th '+th+'>سهر/يوم</th><th '+th+'>إجمالي السهر</th><th '+th+'>الإجمالي</th>'
+      +'</tr></thead><tbody>';
+    var totA=0,totS=0;
+    rows.forEach(function(t){
+      var e=t.e||t.emp||{};var code=String(e.code||'');var days=+(t.nd!=null?t.nd:(t.present||0))||0;
+      var emp=by[code]||e;
+      var alw=+emp.alw||0,sahr=+emp.sahr||0;
+      var ta=days*alw,ts=days*sahr;totA+=ta;totS+=ts;
+      html+='<tr><td '+td+'>'+esc(e.name||'')+'</td><td '+td+'>'+esc(code)+'</td><td '+td+'>'+days+'</td>'
+        +'<td '+td+'><input type="number" min="0" step="0.01" data-code="'+esc(code)+'" data-field="alw" value="'+(emp.alw!=null?emp.alw:'')+'" style="width:76px;border:1px solid #cdd7e3;border-radius:8px;padding:3px 6px;font:inherit;font-size:12px"></td>'
+        +'<td '+td+'>'+(alw?ta.toFixed(2):'\u2014')+'</td>'
+        +'<td '+td+'><input type="number" min="0" step="0.01" data-code="'+esc(code)+'" data-field="sahr" value="'+(emp.sahr!=null?emp.sahr:'')+'" style="width:76px;border:1px solid #cdd7e3;border-radius:8px;padding:3px 6px;font:inherit;font-size:12px"></td>'
+        +'<td '+td+'>'+(sahr?ts.toFixed(2):'\u2014')+'</td>'
+        +'<td '+td+'><b>'+((alw||sahr)?(ta+ts).toFixed(2):'\u2014')+'</b></td></tr>';
+    });
+    html+='<tr><td '+td+' colspan="4"><b>الإجمالي</b></td><td '+td+'><b>'+totA.toFixed(2)+'</b></td><td '+td+'></td><td '+td+'><b>'+totS.toFixed(2)+'</b></td><td '+td+'><b>'+(totA+totS).toFixed(2)+'</b></td></tr>';
+    html+='</tbody></table></div>';
+    card.innerHTML=html;
+    [].forEach.call(card.querySelectorAll('input[data-code]'),function(inp){
+      inp.addEventListener('change',function(){
+        saveVals(inp.getAttribute('data-code'),inp.getAttribute('data-field'),inp.value).then(function(){
+          try{toast('تم الحفظ')}catch(e){}
+          CACHE=null;setTimeout(function(){try{renderAllowCard()}catch(e){}},250);
+        }).catch(function(){try{toast('تعذر الحفظ')}catch(e){}});
+      });
+    });
+  }
+
+  var EDITUNTIL=0;
+  document.addEventListener('click',function(e){
+    try{if(e.target&&e.target.closest&&e.target.closest('[data-edit]'))EDITUNTIL=Date.now()+180000}catch(x){}
+  },true);
+  function removeDaily(){
+    try{var b=document.getElementById('egDailyBtn');if(b&&b.parentNode)b.parentNode.removeChild(b)}catch(e){}
+    try{
+      if(Date.now()<EDITUNTIL)return;
+      var s=document.getElementById('eSave');
+      var card=s?(s.closest('.card')||s.closest('section')):null;
+      if(card&&card.style.display!=='none')card.style.display='none';
+    }catch(e){}
+  }
+  function sweep(){
+    try{removeDaily()}catch(e){}
+    try{markEmpTable();fillEmpRows()}catch(e){}
+    try{renderAllowCard()}catch(e){}
+  }
+  function boot(){sweep();setInterval(sweep,600);document.addEventListener('click',function(){setTimeout(sweep,150);setTimeout(sweep,700)},true)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 

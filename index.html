@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2601egadmin";
+ var VER="p2602egperm";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -11438,54 +11438,34 @@ if(EGM){
       var i=document.createElement('input');i.type='hidden';i.id=a[1];document.body.appendChild(i);
     });
   }
-  function submit(){
+  function ymd2(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function say2(m){var e=document.getElementById('egsMsg');if(e)e.textContent=m}
+  async function submit(){
     var code=val('egsCode'),name=val('egsName');
-    if(!code||!name){say('الكود والاسم مطلوبين');return}
-    ensureHidden();
-    function set(id,v){var e=document.getElementById(id);if(!e)return;
-      if(e.tagName==='SELECT'&&v){
-        var has=false;for(var i=0;i<e.options.length;i++){if(e.options[i].value===v||e.options[i].textContent===v){has=true;break}}
-        if(!has){var o=document.createElement('option');o.value=v;o.textContent=v;e.appendChild(o)}
-      }
-      e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
-    // clear anything left from the daily form
-    ['eJob','eTrade','eRate','eDrate','eNrate','eSup','eProj','eHire','eProb','eCtx','eLv','eIqama','eIqx','ePmx','eScx','eNat','eMail','eStart','eEnd','eShift'].forEach(function(id){set(id,'')});
-    set('eCode',code);set('eName',name);
-    set('eSector',val('egsSec'));set('eDept',val('egsDep'));set('ePos',val('egsPos'));set('eRc',val('egsSub'));
-    set('ePay','monthly');
-    document.getElementById('egSec').value=val('egsSecN');
-    document.getElementById('egSubSec').value=val('egsSubN');
-    document.getElementById('egTeam').value=val('egsTeam');
-    say('بنحفظ...');
-    var btn=document.getElementById('eSave');
-    if(!btn){say('مش لاقي زر الحفظ في شاشة الموظفين');return}
-    btn.click();
-    setTimeout(function(){
-      var b=document.getElementById('egsBox');
-      var still=(document.getElementById('eCode')||{}).value;
-      if(still===code){say('لو ظهرت رسالة فوق، اقراها. لو ظهرتش رسالة، اضغط حفظ تاني.');}
-      else{ if(b)b.className=''; }
-    },2500);
-  }
-  function hookSave(){
-    var prev=window.__expxSave;
-    if(prev&&prev.__egStaff)return;
-    var fn=function(doc){
-      try{if(typeof prev==='function')prev(doc)}catch(e){}
-      try{
-        function v(id){var e=document.getElementById(id);return e?String(e.value||'').trim():''}
-        doc.pay='monthly';
-        doc.rc=v('eRc');doc.sector=v('eSector');doc.dept=v('eDept');doc.pos=v('ePos');
-        doc.sec=v('egSec');doc.subsec=v('egSubSec');doc.team=v('egTeam');
-        delete doc.kind;delete doc.br;delete doc.ctype;delete doc.hire;delete doc.prob;delete doc.lvb;
-        delete doc.ctx;delete doc.job;delete doc.trade;delete doc.rate;delete doc.drate;delete doc.nrate;
-        delete doc.sup;delete doc.proj;delete doc.nat;delete doc.email;delete doc.iqama;delete doc.iqx;
-        delete doc.pmx;delete doc.scx;delete doc.start;delete doc.end;delete doc.shift;delete doc.house;delete doc.houseFrom;
-        doc.active=true;
-      }catch(e){}
-    };
-    fn.__egStaff=1;
-    window.__expxSave=fn;
+    if(!code||!name){say2('الكود والاسم مطلوبين');return}
+    var go=document.getElementById('egsGo');if(go)go.disabled=true;
+    say2('بنحفظ...');
+    var tok='';try{tok=(window.IK&&IK.token&&IK.token())||''}catch(e){}
+    var d=null;
+    try{d=await window.IK.rpc('att_get',{p_token:tok})}catch(e){}
+    if(!d||!d.ok||!d.data){say2('تعذر قراءة البيانات من السيرفر. مفيش حاجة اتغيرت.');if(go)go.disabled=false;return}
+    var emps=(d.data.c||{}).employees||{};
+    var dup=false;
+    Object.keys(emps).forEach(function(k){if(String((emps[k]||{}).code)===String(code))dup=true});
+    if(dup){say2('الكود '+code+' مسجل بالفعل لموظف موجود.');if(go)go.disabled=false;return}
+    var id='e'+String(code).replace(/[^A-Za-z0-9_-]/g,'_');
+    var doc={code:String(code),name:name,rc:val('egsSub'),sector:val('egsSec'),dept:val('egsDep'),
+             sec:val('egsSecN'),subsec:val('egsSubN'),team:val('egsTeam'),pos:val('egsPos'),
+             pay:'monthly',active:true,imp:ymd2()};
+    var nd={c:Object.assign({},d.data.c),d:Object.assign({},d.data.d)};
+    nd.c.employees=Object.assign({},emps);
+    nd.c.employees[id]=doc;
+    var put=null;
+    try{put=await window.IK.rpc('att_put',{p_token:tok,p_data:nd,p_ver:d.ver})}catch(e){}
+    if(!put||!put.ok){say2('السيرفر مرفض الحفظ ('+((put&&put.err)||'خطأ')+'). مفيش حاجة اتغيرت.');if(go)go.disabled=false;return}
+    say2('تم حفظ المعيّن: '+name+' ('+code+')');
+    try{toast('تمت إضافة '+name+' كموظف معيّن')}catch(e){}
+    setTimeout(function(){location.reload()},1400);
   }
   function adm(){try{return !!(window.IK&&IK.role&&IK.role()==='admin')}catch(e){return false}}
   function place(){
@@ -11544,11 +11524,11 @@ if(EGM){
     body.__egWatch=1;
     new MutationObserver(function(){try{applyType()}catch(e){}}).observe(body,{childList:true,subtree:false});
   }
-  function boot(){css();hideSubtitle();place();setTimeout(hideSubtitle,1200);hookSave();ensureHidden();fill();typeFilter();try{window.__egTypeF=predicate}catch(e){}
+  function boot(){css();hideSubtitle();place();setTimeout(hideSubtitle,1200);fill();typeFilter();try{window.__egTypeF=predicate}catch(e){}
     var f0=document.getElementById('egTypeF');if(f0){fixOpts(f0)}}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
   [300,900,1800,3000,5000].forEach(function(ms){setTimeout(boot,ms)});
-  setInterval(function(){try{place();hookSave()}catch(e){}},900);
+  setInterval(function(){try{place()}catch(e){}},900);
 })();
 
 setTimeout(egAfterRender,600);setTimeout(egAfterRender,1500);setTimeout(egAfterRender,3200);

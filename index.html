@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2612eg";
+ var VER="p2613eg";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -17889,6 +17889,84 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     }catch(e){}
   }
   function boot(){run();setInterval(run,1000);document.addEventListener('click',function(){setTimeout(run,150)},true)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+<script id="egSiteJs">
+/* ===== Egypt: تجميع التقرير الشهري باسم الموقع ===== */
+(function(){
+  'use strict';
+  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
+  if(!isEg())return;
+  function siteOf(e){
+    if(!e)return 'بدون موقع';
+    var s=String(e.proj||e.pj||e.project||'').trim();
+    if(s&&s!=='غير محدد')return s;
+    return 'بدون موقع';
+  }
+  function map(){
+    var m={};
+    try{
+      var S=window.__S||{},em=S.emps||{};
+      Object.keys(em).forEach(function(k){var e=em[k];if(e&&e.code!=null)m[String(e.code)]=siteOf(e)});
+    }catch(e){}
+    return m;
+  }
+  function group(){
+    var body=document.getElementById('mBody');
+    if(!body)return;
+    if(body.getAttribute('data-egsite')==='1')return;
+    var rows=[].slice.call(body.querySelectorAll('tr')).filter(function(tr){return !tr.classList.contains('eg-site-hd')});
+    if(rows.length<2)return;
+    var m=map(),n=rows[0].children.length||9;
+    var items=[];
+    rows.forEach(function(tr){
+      var sm=tr.querySelector('small');
+      var code=sm?String(sm.textContent||'').trim():'';
+      if(!code){var t=tr.textContent||'';var mm=/IC\d{2,}/.exec(t);code=mm?mm[0]:''}
+      items.push({tr:tr,site:m[code]||'بدون موقع',code:code});
+    });
+    var uniq={};items.forEach(function(i){uniq[i.site]=1});
+    if(Object.keys(uniq).length<2)return;
+    items.sort(function(a,b){
+      if(a.site===b.site)return String(a.code).localeCompare(String(b.code));
+      if(a.site==='بدون موقع')return 1;
+      if(b.site==='بدون موقع')return -1;
+      return a.site.localeCompare(b.site);
+    });
+    var frag=document.createDocumentFragment(),last='';
+    items.forEach(function(it){
+      if(it.site!==last){
+        last=it.site;
+        var hd=document.createElement('tr');hd.className='eg-site-hd';
+        var td=document.createElement('td');td.colSpan=n;
+        td.textContent=last;
+        td.style.cssText='background:#eef3f9!important;color:#0b2136!important;font-weight:700;padding:8px 10px;font-size:13px';
+        hd.appendChild(td);frag.appendChild(hd);
+      }
+      it.tr.setAttribute('data-egsite-row','1');
+      frag.appendChild(it.tr);
+    });
+    var k=0;
+    [].forEach.call(frag.querySelectorAll('tr[data-egsite-row]'),function(tr){
+      k++;var c=tr.children[0];if(c&&!c.querySelector('input,button'))c.textContent=String(k);
+    });
+    body.appendChild(frag);
+    body.setAttribute('data-egsite','1');
+  }
+  function run(){
+    try{
+      var body=document.getElementById('mBody');
+      if(!body)return;
+      if(body.getAttribute('data-egsite')==='1'){
+        if(!body.querySelector('.eg-site-hd'))body.removeAttribute('data-egsite');
+        else return;
+      }
+      group();
+    }catch(e){}
+  }
+  function boot(){run();setInterval(run,1200);document.addEventListener('click',function(){setTimeout(run,400)},true);document.addEventListener('change',function(){setTimeout(run,600)},true)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 

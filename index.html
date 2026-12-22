@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2614eg";
+ var VER="p2615eg";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -18084,6 +18084,531 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     }catch(e){}
   }
   function boot(){run();setInterval(run,1200);document.addEventListener('click',function(){setTimeout(run,400);setTimeout(run,1200)},true)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+<script id="egAllow2Js">
+/* ===== Egypt: لائحة بدلات الإعاشة والسهر (4 مناطق × مشرف/فني) ===== */
+(function(){
+  'use strict';
+  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
+  if(!isEg())return;
+  function tok(){try{return window.IK.token()||''}catch(e){return ''}}
+  function rpc(fn,a){try{return window.IK.rpc(fn,a)}catch(e){return Promise.reject(e)}}
+  function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function num(v){var n=parseFloat(String(v==null?'':v).replace(/[^\d.\-]/g,''));return isFinite(n)?n:0}
+
+  var ZONES=[
+    {id:1,name:'القاهرة الكبرى وضواحيها',sup:{alw:0,sahr:80},tech:{alw:0,sahr:70}},
+    {id:2,name:'الدلتا والإسكندرية ومدن القناة وبني سويف',sup:{alw:160,sahr:60},tech:{alw:140,sahr:50}},
+    {id:3,name:'الساحل الشمالي والوجه القبلي',sup:{alw:180,sahr:60},tech:{alw:160,sahr:50}},
+    {id:4,name:'البحر الأحمر وسيناء والواحات ومناطق البترول',sup:{alw:200,sahr:60},tech:{alw:180,sahr:50}}
+  ];
+  var CACHE=null,CACHEAT=0;
+  function load(force){
+    if(CACHE&&!force&&Date.now()-CACHEAT<15000)return Promise.resolve(CACHE);
+    return rpc('att_get',{p_token:tok()}).then(function(r){
+      if(!r||!r.ok)throw new Error('read');
+      CACHE={ver:r.ver,data:r.data};CACHEAT=Date.now();return CACHE;
+    });
+  }
+  function schedule(data){
+    var st=(data.c||{}).settings||{};
+    var cfg=st.main&&st.main.egAllow;
+    var out=[];
+    ZONES.forEach(function(z,i){
+      var c=(cfg&&cfg[z.id])||{};
+      out.push({id:z.id,name:z.name,
+        sup:{alw:c.sup&&c.sup.alw!=null?+c.sup.alw:z.sup.alw,sahr:c.sup&&c.sup.sahr!=null?+c.sup.sahr:z.sup.sahr},
+        tech:{alw:c.tech&&c.tech.alw!=null?+c.tech.alw:z.tech.alw,sahr:c.tech&&c.tech.sahr!=null?+c.tech.sahr:z.tech.sahr}});
+    });
+    return out;
+  }
+  function saveSchedule(sch){
+    return load(true).then(function(c){
+      var data=c.data,st=Object.assign({},(data.c||{}).settings||{});
+      var main=Object.assign({},st.main||{});
+      var obj={};
+      sch.forEach(function(z){obj[z.id]={sup:{alw:+z.sup.alw,sahr:+z.sup.sahr},tech:{alw:+z.tech.alw,sahr:+z.tech.sahr}}});
+      main.egAllow=obj;st.main=main;
+      var nd={c:Object.assign({},data.c||{}),d:Object.assign({},data.d||{})};
+      nd.c.settings=st;
+      return rpc('att_put',{p_token:tok(),p_data:nd,p_ver:c.ver}).then(function(p){
+        if(!p||!p.ok)throw new Error((p&&p.err)||'put');
+        CACHE=null;return true;
+      });
+    });
+  }
+  function saveEmp(code,fields){
+    return load(true).then(function(c){
+      var data=c.data,emps=Object.assign({},(data.c||{}).employees||{}),hit=null;
+      Object.keys(emps).forEach(function(k){if(String((emps[k]||{}).code)===String(code))hit=k});
+      if(!hit)throw new Error('no-emp');
+      emps[hit]=Object.assign({},emps[hit]);
+      Object.keys(fields).forEach(function(f){
+        var v=fields[f];
+        if(v===''||v==null)delete emps[hit][f];else emps[hit][f]=v;
+      });
+      var nd={c:Object.assign({},data.c||{}),d:Object.assign({},data.d||{})};
+      nd.c.employees=emps;
+      return rpc('att_put',{p_token:tok(),p_data:nd,p_ver:c.ver}).then(function(p){
+        if(!p||!p.ok)throw new Error((p&&p.err)||'put');
+        CACHE=null;return true;
+      });
+    });
+  }
+  function catOf(e){
+    var s=String((e&&(e.pos||e.job))||'');
+    if(/supervisor|مشرف/i.test(s))return 'sup';
+    if(/engineer|head|manager|chief|مدير|رئيس|مهندس/i.test(s))return 'out';
+    return 'tech';
+  }
+  function emps(){
+    var out=[];
+    try{
+      var S=window.__S||{},em=S.emps||{};
+      Object.keys(em).forEach(function(k){var e=em[k];if(e&&e.code!=null&&e.active!==false)out.push(e)});
+      out.sort(function(a,b){return String(a.code).localeCompare(String(b.code))});
+    }catch(e){}
+    return out;
+  }
+  function punchDays(code,m){
+    var n=0;
+    try{
+      var S=window.__S||{},pk=S.punchDocs||{};
+      Object.keys(pk).forEach(function(d){
+        if(!m||String(d).slice(0,7)!==m)return;
+        var items=(pk[d]||{}).items||[];
+        for(var i=0;i<items.length;i++){var p=String(items[i]).split('@');if(p[0]===String(code)&&p[2]==='I'){n++;break}}
+      });
+    }catch(e){}
+    return n;
+  }
+  /* ---------- settings card ---------- */
+  function schCard(sch){
+    var p=document.getElementById('p-setup');if(!p)return;
+    var card=document.getElementById('egAllowSch');
+    if(!card){
+      card=document.createElement('div');card.id='egAllowSch';
+      card.style.cssText='margin:16px 0;background:#fff;border:1px solid #e2e9f1;border-radius:14px;padding:12px;direction:rtl;color:#12293f';
+      p.appendChild(card);
+    }
+    var th='style="background:#f4f7fb;padding:7px;text-align:right;font-size:12px;color:#41546b"';
+    var td='style="border-bottom:1px solid #f1f4f8;padding:6px;font-size:12.5px;color:#12293f"';
+    var inp=function(z,cat,f){
+      return '<input type="number" min="0" step="1" data-z="'+z.id+'" data-cat="'+cat+'" data-f="'+f+'" value="'+z[cat][f]+'" style="width:84px;border:1px solid #cdd7e3;border-radius:8px;padding:3px 6px;font:inherit;font-size:12px">';
+    };
+    var h='<h2 style="margin:0 0 4px;font-size:15.5px;color:#0b2136">لائحة بدلات الإعاشة والسهر</h2>'
+      +'<p style="margin:0 0 10px;font-size:12px;color:#5c6b7f">القيم لكل يوم حضور. مشرف: Supervisor فقط. فني: باقي الوظائف. المهندسين ورؤساء الأقسام (Engineer / Head / Manager) خارج اللائحة — مالهمش بدل.</p>';
+    var lb='font-size:11.5px;color:#5c6b7f;display:block;margin-bottom:2px';
+    sch.forEach(function(z){
+      h+='<div style="border-bottom:1px solid #eef2f7;padding:8px 0">'
+        +'<div style="font-weight:700;font-size:12.5px;color:#0b2136">'+z.id+'. '+esc(z.name)+'</div>'
+        +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">'
+        +'<div><span style="'+lb+'">إعاشة مشرف</span>'+inp(z,'sup','alw')+'</div>'
+        +'<div><span style="'+lb+'">سهر مشرف</span>'+inp(z,'sup','sahr')+'</div>'
+        +'<div><span style="'+lb+'">إعاشة فني</span>'+inp(z,'tech','alw')+'</div>'
+        +'<div><span style="'+lb+'">سهر فني</span>'+inp(z,'tech','sahr')+'</div>'
+        +'</div></div>';
+    });
+    h+='<div style="margin-top:10px"><button type="button" id="egAllowSchSave" style="background:#0b2136;color:#fff;border:0;border-radius:10px;padding:8px 16px;font:inherit;font-size:13px;cursor:pointer">حفظ اللائحة</button> <span id="egAllowSchMsg" style="font-size:12px;color:#2e7d32"></span></div>';
+    card.innerHTML=h;
+    var btn=document.getElementById('egAllowSchSave');
+    if(btn)btn.addEventListener('click',function(){
+      var out=JSON.parse(JSON.stringify(sch));
+      [].forEach.call(card.querySelectorAll('input[data-z]'),function(i){
+        var z=out.filter(function(x){return String(x.id)===i.getAttribute('data-z')})[0];
+        if(z)z[i.getAttribute('data-cat')][i.getAttribute('data-f')]=num(i.value);
+      });
+      saveSchedule(out).then(function(){
+        var m=document.getElementById('egAllowSchMsg');if(m)m.textContent='تم الحفظ';
+        CACHE=null;setTimeout(function(){var m2=document.getElementById('egAllowSchMsg');if(m2)m2.textContent=''},2500);
+        render(true);
+      }).catch(function(){var m=document.getElementById('egAllowSchMsg');if(m){m.style.color='#b03030';m.textContent='تعذر الحفظ'}});
+    });
+  }
+  /* ---------- monthly card ---------- */
+  var SCH=[];
+  function allowCard(sch){
+    var p=document.getElementById('p-monthly');if(!p)return;
+    var card=document.getElementById('egAllowCard2');
+    if(!card){
+      card=document.createElement('div');card.id='egAllowCard2';
+      card.style.cssText='margin:16px 0;background:#fff;border:1px solid #e2e9f1;border-radius:14px;padding:12px;direction:rtl;color:#12293f';
+      p.appendChild(card);
+    }
+    var mmEl=document.getElementById('mMonth');if(mmEl&&!mmEl.value){var d0=new Date();mmEl.value=d0.getFullYear()+'-'+pad(d0.getMonth()+1)}
+    var mv=mmEl?mmEl.value:'';
+    var narrow=(window.innerWidth||1200)<700;
+    var th='style="background:#f4f7fb;padding:7px;text-align:right;white-space:nowrap;font-size:12px;color:#41546b"';
+    var td='style="border-bottom:1px solid #f1f4f8;padding:6px;white-space:nowrap;font-size:12.5px;color:#12293f"';
+    var selS='border:1px solid #cdd7e3;border-radius:8px;padding:2px 4px;font:inherit;font-size:12px';
+    var inpS='width:76px;border:1px solid #cdd7e3;border-radius:8px;padding:3px 6px;font:inherit;font-size:12px';
+    var head='<h2 style="margin:0 0 4px;font-size:15.5px;color:#0b2136">الإعاشة والسهر (لائحة)</h2>'
+      +'<p style="margin:0 0 10px;font-size:12px;color:#5c6b7f">القيمة من لائحة البدلات حسب منطقة الموظف وفئته. تقدر تعدّل قيمة أي موظف استثناءً.</p>';
+    var rowsHtml=[],stackHtml=[],totA=0,totS=0;
+    emps().forEach(function(e){
+      var code=String(e.code);
+      var zid=+e.zone||0;
+      var cat=(e.cat==='sup'||e.cat==='tech'||e.cat==='out')?e.cat:catOf(e);
+      var z=sch.filter(function(x){return x.id===zid})[0]||null;
+      var baseAlw=(z&&cat!=='out')?z[cat].alw:0, baseSahr=(z&&cat!=='out')?z[cat].sahr:0;
+      var alw=e.alw!=null?+e.alw:baseAlw, sahr=e.sahr!=null?+e.sahr:baseSahr;
+      var days=punchDays(code,mv);
+      var ta=days*alw, ts=days*sahr;totA+=ta;totS+=ts;
+      var zopt='<option value="">—</option>'+sch.map(function(x){return '<option value="'+x.id+'"'+(x.id===zid?' selected':'')+'>'+x.id+'</option>'}).join('');
+      var zoneSel='<select data-ecode="'+esc(code)+'" data-ef="zone" style="min-width:64px;'+selS+'">'+zopt+'</select>';
+      var catSel='<select data-ecode="'+esc(code)+'" data-ef="cat" style="min-width:104px;'+selS+'">'
+        +'<option value="sup"'+(cat==='sup'?' selected':'')+'>مشرف</option>'
+        +'<option value="tech"'+(cat==='tech'?' selected':'')+'>فني</option>'
+        +'<option value="out"'+(cat==='out'?' selected':'')+'>خارج اللائحة</option></select>';
+      var alwIn='<input type="number" min="0" step="1" data-ecode="'+esc(code)+'" data-ef="alw" value="'+alw+'" style="'+inpS+'">';
+      var sahrIn='<input type="number" min="0" step="1" data-ecode="'+esc(code)+'" data-ef="sahr" value="'+sahr+'" style="'+inpS+'">';
+      rowsHtml.push('<tr><td '+td+'>'+esc(e.name||'')+'</td><td '+td+'>'+esc(code)+'</td><td '+td+'>'+days+'</td>'
+        +'<td '+td+'>'+zoneSel+'</td><td '+td+'>'+catSel+'</td>'
+        +'<td '+td+'>'+alwIn+'</td><td '+td+'>'+ta.toFixed(2)+'</td>'
+        +'<td '+td+'>'+sahrIn+'</td><td '+td+'>'+ts.toFixed(2)+'</td>'
+        +'<td '+td+'><b>'+(ta+ts).toFixed(2)+'</b></td></tr>');
+      stackHtml.push('<div style="border-bottom:1px solid #eef2f7;padding:8px 0">'
+        +'<div style="font-size:12.5px"><b>'+esc(e.name||'')+'</b> · <span style="color:#5c6b7f">'+esc(code)+'</span> · أيام <b>'+days+'</b></div>'
+        +'<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px">'
+        +'<span style="font-size:11.5px;color:#5c6b7f">المنطقة</span>'+zoneSel
+        +'<span style="font-size:11.5px;color:#5c6b7f">الفئة</span>'+catSel+'</div>'
+        +'<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px">'
+        +'<span style="font-size:11.5px;color:#5c6b7f">إعاشة/يوم</span>'+alwIn+'<span style="font-size:12px">= '+ta.toFixed(2)+'</span>'
+        +'<span style="font-size:11.5px;color:#5c6b7f;margin-inline-start:8px">سهر/يوم</span>'+sahrIn+'<span style="font-size:12px">= '+ts.toFixed(2)+'</span></div>'
+        +'<div style="margin-top:6px;font-size:12.5px">الإجمالي: <b>'+(ta+ts).toFixed(2)+'</b></div></div>');
+    });
+    var h=head;
+    if(narrow){
+      h+='<div>'+stackHtml.join('')+'</div>'
+        +'<div style="margin-top:10px;padding:8px;background:#f4f7fb;border-radius:10px;font-size:13px"><b>الإجمالي:</b> إعاشة <b>'+totA.toFixed(2)+'</b> · سهر <b>'+totS.toFixed(2)+'</b> · المجموع <b>'+(totA+totS).toFixed(2)+'</b></div>';
+    }else{
+      h+='<div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr>'
+        +'<th '+th+'>الموظف</th><th '+th+'>الكود</th><th '+th+'>أيام</th><th '+th+'>المنطقة</th><th '+th+'>الفئة</th>'
+        +'<th '+th+'>إعاشة/يوم</th><th '+th+'>إجمالي الإعاشة</th><th '+th+'>سهر/يوم</th><th '+th+'>إجمالي السهر</th><th '+th+'>الإجمالي</th>'
+        +'</tr></thead><tbody>'+rowsHtml.join('')
+        +'<tr><td '+td+' colspan="6"><b>الإجمالي</b></td><td '+td+'><b>'+totA.toFixed(2)+'</b></td><td '+td+'></td><td '+td+'><b>'+totS.toFixed(2)+'</b></td><td '+td+'><b>'+(totA+totS).toFixed(2)+'</b></td></tr>'
+        +'</tbody></table></div>';
+    }
+    card.innerHTML=h;
+    [].forEach.call(card.querySelectorAll('[data-ecode]'),function(el){
+      el.addEventListener('change',function(){
+        var code=el.getAttribute('data-ecode'),f=el.getAttribute('data-ef'),v=el.value;
+        var fields={};fields[f]=(f==='zone')?num(v):(f==='cat'?v:num(v));
+        if(f==='zone'&&!v)fields[f]='';
+        saveEmp(code,fields).then(function(){
+          try{toast('تم الحفظ')}catch(e){}
+          CACHE=null;setTimeout(function(){render(true)},250);
+        }).catch(function(){try{toast('تعذر الحفظ')}catch(e){}});
+      });
+    });
+  }
+
+  function render(force){
+    load(force).then(function(c){
+      SCH=schedule(c.data);
+      try{var old=document.getElementById('egAllowCard');if(old)old.style.display='none'}catch(e){}
+      schCard(SCH);allowCard(SCH);
+    }).catch(function(){});
+  }
+  function boot(){render(false);setInterval(function(){render(false)},4000);document.addEventListener('click',function(){setTimeout(function(){render(false)},600)},true)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+<script id="egAllow3Js">
+/* ===== Egypt: لائحة البدلات + المحافظة (لكل شهر) ===== */
+(function(){
+  'use strict';
+  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
+  if(!isEg())return;
+  function tok(){try{return window.IK.token()||''}catch(e){return ''}}
+  function rpc(fn,a){try{return window.IK.rpc(fn,a)}catch(e){return Promise.reject(e)}}
+  function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function num(v){var n=parseFloat(String(v==null?'':v).replace(/[^\d.\-]/g,''));return isFinite(n)?n:0}
+
+  var G22=['القاهرة','الجيزة','القليوبية','الإسكندرية','البحيرة','الغربية','المنوفية','كفر الشيخ','الدقهلية','الشرقية','دمياط','بورسعيد','الإسماعيلية','السويس','بني سويف','مطروح','الفيوم','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','جنوب سيناء','شمال سيناء','الوادي الجديد'];
+  var DEFMAP={'القاهرة':1,'الجيزة':1,'القليوبية':1,'الإسكندرية':2,'البحيرة':2,'الغربية':2,'المنوفية':2,'كفر الشيخ':2,'الدقهلية':2,'الشرقية':2,'دمياط':2,'بورسعيد':2,'الإسماعيلية':2,'السويس':2,'بني سويف':2,'مطروح':3,'الفيوم':3,'المنيا':3,'أسيوط':3,'سوهاج':3,'قنا':3,'الأقصر':3,'أسوان':3,'البحر الأحمر':4,'جنوب سيناء':4,'شمال سيناء':4,'الوادي الجديد':4};
+  var ZONES=[
+    {id:1,name:'القاهرة الكبرى وضواحيها',sup:{alw:0,sahr:80},tech:{alw:0,sahr:70}},
+    {id:2,name:'الدلتا والإسكندرية ومدن القناة وبني سويف',sup:{alw:160,sahr:60},tech:{alw:140,sahr:50}},
+    {id:3,name:'الساحل الشمالي والوجه القبلي',sup:{alw:180,sahr:60},tech:{alw:160,sahr:50}},
+    {id:4,name:'البحر الأحمر وسيناء والواحات ومناطق البترول',sup:{alw:200,sahr:60},tech:{alw:180,sahr:50}}
+  ];
+  var CACHE=null,CACHEAT=0;
+  function load(force){
+    if(CACHE&&!force&&Date.now()-CACHEAT<15000)return Promise.resolve(CACHE);
+    return rpc('att_get',{p_token:tok()}).then(function(r){
+      if(!r||!r.ok)throw new Error('read');
+      CACHE={ver:r.ver,data:r.data};CACHEAT=Date.now();return CACHE;
+    });
+  }
+  function putData(c,mut){
+    var data=c.data;
+    var nd={c:Object.assign({},data.c||{}),d:Object.assign({},data.d||{})};
+    mut(nd);
+    return rpc('att_put',{p_token:tok(),p_data:nd,p_ver:c.ver}).then(function(p){
+      if(!p||!p.ok)throw new Error((p&&p.err)||'put');
+      CACHE=null;return true;
+    });
+  }
+  function saveEmpMany(fn){
+    return load(true).then(function(c){
+      var emps=Object.assign({},(c.data.c||{}).employees||{});
+      fn(emps);
+      return putData(c,function(nd){nd.c.employees=emps});
+    });
+  }
+  function saveSettings(fn){
+    return load(true).then(function(c){
+      var st=Object.assign({},(c.data.c||{}).settings||{});
+      fn(st);
+      return putData(c,function(nd){nd.c.settings=st});
+    });
+  }
+  function cfgOf(data){
+    var st=(data.c||{}).settings||{},main=st.main||{};
+    var sch={},map=Object.assign({},DEFMAP);
+    if(main.egAllow)Object.keys(main.egAllow).forEach(function(k){sch[k]=main.egAllow[k]});
+    if(main.egGovMap)Object.keys(main.egGovMap).forEach(function(g){map[g]=+main.egGovMap[g]||0});
+    return {sch:sch,map:map};
+  }
+  function zoneCfg(cfg,id){
+    var base=ZONES.filter(function(z){return z.id===id})[0];
+    var o=cfg.sch[id]||{};
+    return {id:id,name:base?base.name:'',
+      sup:{alw:o.sup&&o.sup.alw!=null?+o.sup.alw:(base?base.sup.alw:0),sahr:o.sup&&o.sup.sahr!=null?+o.sup.sahr:(base?base.sup.sahr:0)},
+      tech:{alw:o.tech&&o.tech.alw!=null?+o.tech.alw:(base?base.tech.alw:0),sahr:o.tech&&o.tech.sahr!=null?+o.tech.sahr:(base?base.tech.sahr:0)}};
+  }
+  function catOf(e){
+    var s=String((e&&(e.pos||e.job))||'');
+    if(/supervisor|مشرف/i.test(s))return 'sup';
+    if(/engineer|head|manager|chief|مدير|رئيس|مهندس/i.test(s))return 'out';
+    return 'tech';
+  }
+  function govOf(e,mv){
+    try{
+      var m=(e&&e.govM)||{};
+      if(m&&m[mv])return String(m[mv]);
+      if(e&&e.gov)return String(e.gov);
+    }catch(x){}
+    return '';
+  }
+  function emps(){
+    var out=[];
+    try{
+      var S=window.__S||{},em=S.emps||{};
+      Object.keys(em).forEach(function(k){var e=em[k];if(e&&e.code!=null&&e.active!==false)out.push(e)});
+      out.sort(function(a,b){return String(a.code).localeCompare(String(b.code))});
+    }catch(e){}
+    return out;
+  }
+  function punchDays(code,m){
+    var n=0;
+    try{
+      var S=window.__S||{},pk=S.punchDocs||{};
+      Object.keys(pk).forEach(function(d){
+        if(!m||String(d).slice(0,7)!==m)return;
+        var items=(pk[d]||{}).items||[];
+        for(var i=0;i<items.length;i++){var p=String(items[i]).split('@');if(p[0]===String(code)&&p[2]==='I'){n++;break}}
+      });
+    }catch(e){}
+    return n;
+  }
+  function govSelect(code,val){
+    return '<select data-ecode="'+esc(code)+'" data-ef="gov" style="min-width:118px;border:1px solid #cdd7e3;border-radius:8px;padding:2px 4px;font:inherit;font-size:12px">'
+      +'<option value="">—</option>'+G22.map(function(g){return '<option value="'+esc(g)+'"'+(g===val?' selected':'')+'>'+esc(g)+'</option>'}).join('')+'</select>';
+  }
+  function monthVal(){
+    var el=document.getElementById('mMonth');
+    if(el&&!el.value){var d0=new Date();el.value=d0.getFullYear()+'-'+pad(d0.getMonth()+1)}
+    return el?el.value:'';
+  }
+  /* ---------- settings ---------- */
+  function settingsCard(cfg){
+    var p=document.getElementById('p-setup');if(!p)return;
+    var card=document.getElementById('egAllowSch3');
+    if(!card){
+      card=document.createElement('div');card.id='egAllowSch3';
+      card.style.cssText='margin:16px 0;background:#fff;border:1px solid #e2e9f1;border-radius:14px;padding:12px;direction:rtl;color:#12293f';
+      p.appendChild(card);
+    }
+    var lb='font-size:11.5px;color:#5c6b7f;display:block;margin-bottom:2px';
+    var inp=function(z,cat,f){
+      return '<input type="number" min="0" step="1" data-z="'+z.id+'" data-cat="'+cat+'" data-f="'+f+'" value="'+z[cat][f]+'" style="width:84px;border:1px solid #cdd7e3;border-radius:8px;padding:3px 6px;font:inherit;font-size:12px">';
+    };
+    var h='<h2 style="margin:0 0 4px;font-size:15.5px;color:#0b2136">لائحة بدلات الإعاشة والسهر</h2>'
+      +'<p style="margin:0 0 10px;font-size:12px;color:#5c6b7f">القيم لكل يوم حضور. مشرف: Supervisor فقط. فني: باقي الوظائف. المهندسين ورؤساء الأقسام خارج اللائحة.</p>';
+    ZONES.forEach(function(base){
+      var z=zoneCfg(cfg,base.id);
+      h+='<div style="border-bottom:1px solid #eef2f7;padding:8px 0">'
+        +'<div style="font-weight:700;font-size:12.5px;color:#0b2136">'+z.id+'. '+esc(z.name)+'</div>'
+        +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">'
+        +'<div><span style="'+lb+'">إعاشة مشرف</span>'+inp(z,'sup','alw')+'</div>'
+        +'<div><span style="'+lb+'">سهر مشرف</span>'+inp(z,'sup','sahr')+'</div>'
+        +'<div><span style="'+lb+'">إعاشة فني</span>'+inp(z,'tech','alw')+'</div>'
+        +'<div><span style="'+lb+'">سهر فني</span>'+inp(z,'tech','sahr')+'</div></div></div>';
+    });
+    h+='<div style="margin-top:10px"><button type="button" id="egAllowSch3Save" style="background:#0b2136;color:#fff;border:0;border-radius:10px;padding:8px 16px;font:inherit;font-size:13px;cursor:pointer">حفظ اللائحة</button> <span id="egAllowSch3Msg" style="font-size:12px;color:#2e7d32"></span></div>';
+    h+='<h3 style="margin:18px 0 4px;font-size:14px;color:#0b2136">ربط المحافظات بالمناطق</h3>'
+      +'<p style="margin:0 0 8px;font-size:12px;color:#5c6b7f">كل محافظة قدامها المنطقة اللي بتتحسب عليها.</p>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">';
+    G22.forEach(function(g){
+      var zid=cfg.map[g]||0;
+      h+='<div><span style="'+lb+'">'+esc(g)+'</span><select data-gov="'+esc(g)+'" style="width:100%;border:1px solid #cdd7e3;border-radius:8px;padding:3px 4px;font:inherit;font-size:12px">'
+        +'<option value="0"'+(zid===0?' selected':'')+'>—</option>'
+        +[1,2,3,4].map(function(z){return '<option value="'+z+'"'+(zid===z?' selected':'')+'>منطقة '+z+'</option>'}).join('')
+        +'</select></div>';
+    });
+    h+='</div><div style="margin-top:10px"><button type="button" id="egAllowMapSave" style="background:#0b2136;color:#fff;border:0;border-radius:10px;padding:8px 16px;font:inherit;font-size:13px;cursor:pointer">حفظ الربط</button> <span id="egAllowMapMsg" style="font-size:12px;color:#2e7d32"></span></div>';
+    card.innerHTML=h;
+    var b1=document.getElementById('egAllowSch3Save');
+    if(b1)b1.addEventListener('click',function(){
+      var out={};
+      [].forEach.call(card.querySelectorAll('input[data-z]'),function(i){
+        var zid=i.getAttribute('data-z'),cat=i.getAttribute('data-cat'),f=i.getAttribute('data-f');
+        out[zid]=out[zid]||{sup:{alw:0,sahr:0},tech:{alw:0,sahr:0}};
+        out[zid][cat][f]=num(i.value);
+      });
+      saveSettings(function(st){var main=Object.assign({},st.main||{});main.egAllow=out;st.main=main}).then(function(){
+        var m=document.getElementById('egAllowSch3Msg');if(m)m.textContent='تم الحفظ';CACHE=null;setTimeout(function(){render(true)},200);
+      }).catch(function(){var m=document.getElementById('egAllowSch3Msg');if(m){m.style.color='#b03030';m.textContent='تعذر الحفظ'}});
+    });
+    var b2=document.getElementById('egAllowMapSave');
+    if(b2)b2.addEventListener('click',function(){
+      var mp={};
+      [].forEach.call(card.querySelectorAll('select[data-gov]'),function(s){mp[s.getAttribute('data-gov')]=+s.value||0});
+      saveSettings(function(st){var main=Object.assign({},st.main||{});main.egGovMap=mp;st.main=main}).then(function(){
+        var m=document.getElementById('egAllowMapMsg');if(m)m.textContent='تم الحفظ';CACHE=null;setTimeout(function(){render(true)},200);
+      }).catch(function(){var m=document.getElementById('egAllowMapMsg');if(m){m.style.color='#b03030';m.textContent='تعذر الحفظ'}});
+    });
+  }
+  /* ---------- monthly ---------- */
+  var CHECKED={};
+  function monthlyCard(cfg){
+    var p=document.getElementById('p-monthly');if(!p)return;
+    var card=document.getElementById('egAllowCard3');
+    if(!card){
+      card=document.createElement('div');card.id='egAllowCard3';
+      card.style.cssText='margin:16px 0;background:#fff;border:1px solid #e2e9f1;border-radius:14px;padding:12px;direction:rtl;color:#12293f';
+      p.appendChild(card);
+    }
+    var mv=monthVal();
+    var narrow=(window.innerWidth||1200)<700;
+    var th='style="background:#f4f7fb;padding:7px;text-align:right;white-space:nowrap;font-size:12px;color:#41546b"';
+    var td='style="border-bottom:1px solid #f1f4f8;padding:6px;white-space:nowrap;font-size:12.5px;color:#12293f"';
+    var inpS='width:76px;border:1px solid #cdd7e3;border-radius:8px;padding:3px 6px;font:inherit;font-size:12px';
+    var head='<h2 style="margin:0 0 4px;font-size:15.5px;color:#0b2136">الإعاشة والسهر (لائحة)</h2>'
+      +'<p style="margin:0 0 8px;font-size:12px;color:#5c6b7f">اختار محافظة الموظف لهذا الشهر — المنطقة والقيمة تطلع تلقائي. المحافظة بتتحفظ للشهر ده بس.</p>'
+      +'<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;padding:8px;background:#f7f9fc;border-radius:10px">'
+      +'<span style="font-size:12px;color:#41546b">طبّق على المحددين:</span>'
+      +'<select id="egBulkGov" style="min-width:130px;border:1px solid #cdd7e3;border-radius:8px;padding:4px 6px;font:inherit;font-size:12px"><option value="">اختر محافظة</option>'
+      +G22.map(function(g){return '<option value="'+esc(g)+'">'+esc(g)+'</option>'}).join('')+'</select>'
+      +'<button type="button" id="egBulkGo" style="background:#0b2136;color:#fff;border:0;border-radius:8px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer">تطبيق</button>'
+      +'<span id="egBulkMsg" style="font-size:12px;color:#2e7d32"></span></div>';
+    var rowsHtml=[],stackHtml=[],totA=0,totS=0;
+    emps().forEach(function(e){
+      var code=String(e.code);
+      var gov=govOf(e,mv);
+      var zid=gov?(cfg.map[gov]||0):0;
+      var cat=(e.cat==='sup'||e.cat==='tech'||e.cat==='out')?e.cat:catOf(e);
+      var z=zid?zoneCfg(cfg,zid):null;
+      var baseAlw=(z&&cat!=='out')?z[cat].alw:0, baseSahr=(z&&cat!=='out')?z[cat].sahr:0;
+      var alw=e.alw!=null?+e.alw:baseAlw, sahr=e.sahr!=null?+e.sahr:baseSahr;
+      var days=punchDays(code,mv);
+      var ta=days*alw, ts=days*sahr;totA+=ta;totS+=ts;
+      var catSel='<select data-ecode="'+esc(code)+'" data-ef="cat" style="min-width:104px;border:1px solid #cdd7e3;border-radius:8px;padding:2px 4px;font:inherit;font-size:12px">'
+        +'<option value="sup"'+(cat==='sup'?' selected':'')+'>مشرف</option><option value="tech"'+(cat==='tech'?' selected':'')+'>فني</option><option value="out"'+(cat==='out'?' selected':'')+'>خارج اللائحة</option></select>';
+      var alwIn='<input type="number" min="0" step="1" data-ecode="'+esc(code)+'" data-ef="alw" value="'+alw+'" style="'+inpS+'">';
+      var sahrIn='<input type="number" min="0" step="1" data-ecode="'+esc(code)+'" data-ef="sahr" value="'+sahr+'" style="'+inpS+'">';
+      var chk='<input type="checkbox" data-chk="'+esc(code)+'"'+(CHECKED[code]?' checked':'')+'>';
+      rowsHtml.push('<tr><td '+td+'>'+chk+'</td><td '+td+'>'+esc(e.name||'')+'</td><td '+td+'>'+esc(code)+'</td><td '+td+'>'+days+'</td>'
+        +'<td '+td+'>'+govSelect(code,gov)+'</td><td '+td+'>'+(zid?zid:'—')+'</td><td '+td+'>'+catSel+'</td>'
+        +'<td '+td+'>'+alwIn+'</td><td '+td+'>'+ta.toFixed(2)+'</td>'
+        +'<td '+td+'>'+sahrIn+'</td><td '+td+'>'+ts.toFixed(2)+'</td>'
+        +'<td '+td+'><b>'+(ta+ts).toFixed(2)+'</b></td></tr>');
+      stackHtml.push('<div style="border-bottom:1px solid #eef2f7;padding:8px 0">'
+        +'<div style="display:grid;grid-template-columns:24px 1fr;gap:6px;align-items:center;font-size:12.5px">'+chk+'<b style="text-align:right;line-height:1.35">'+esc(e.name||'')+'</b></div>'
+        +'<div style="text-align:right;color:#5c6b7f;font-size:11.5px;margin:3px 26px 0 0">'+esc(code)+' · أيام <b style="color:#0f2b46">'+days+'</b></div>'
+        +'<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px">'
+        +'<span style="font-size:11.5px;color:#5c6b7f">المحافظة</span>'+govSelect(code,gov)
+        +'<span style="font-size:11.5px;color:#5c6b7f">المنطقة</span><b style="font-size:12.5px">'+(zid?zid:'—')+'</b>'
+        +'<span style="font-size:11.5px;color:#5c6b7f">الفئة</span>'+catSel+'</div>'
+        +'<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px">'
+        +'<span style="font-size:11.5px;color:#5c6b7f">إعاشة/يوم</span>'+alwIn+'<span style="font-size:12px">= '+ta.toFixed(2)+'</span>'
+        +'<span style="font-size:11.5px;color:#5c6b7f;margin-inline-start:8px">سهر/يوم</span>'+sahrIn+'<span style="font-size:12px">= '+ts.toFixed(2)+'</span></div>'
+        +'<div style="margin-top:6px;font-size:12.5px">الإجمالي: <b>'+(ta+ts).toFixed(2)+'</b></div></div>');
+    });
+    var h=head;
+    if(narrow){
+      h+='<div>'+stackHtml.join('')+'</div>'
+        +'<div style="margin-top:10px;padding:8px;background:#f4f7fb;border-radius:10px;font-size:13px"><b>الإجمالي:</b> إعاشة <b>'+totA.toFixed(2)+'</b> · سهر <b>'+totS.toFixed(2)+'</b> · المجموع <b>'+(totA+totS).toFixed(2)+'</b></div>';
+    }else{
+      h+='<div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr>'
+        +'<th '+th+'></th><th '+th+'>الموظف</th><th '+th+'>الكود</th><th '+th+'>أيام</th><th '+th+'>المحافظة</th><th '+th+'>المنطقة</th><th '+th+'>الفئة</th>'
+        +'<th '+th+'>إعاشة/يوم</th><th '+th+'>إجمالي الإعاشة</th><th '+th+'>سهر/يوم</th><th '+th+'>إجمالي السهر</th><th '+th+'>الإجمالي</th>'
+        +'</tr></thead><tbody>'+rowsHtml.join('')
+        +'<tr><td '+td+' colspan="8"><b>الإجمالي</b></td><td '+td+'><b>'+totA.toFixed(2)+'</b></td><td '+td+'></td><td '+td+'><b>'+totS.toFixed(2)+'</b></td><td '+td+'><b>'+(totA+totS).toFixed(2)+'</b></td></tr>'
+        +'</tbody></table></div>';
+    }
+    card.innerHTML=h;
+    [].forEach.call(card.querySelectorAll('[data-chk]'),function(c){
+      c.addEventListener('change',function(){CHECKED[c.getAttribute('data-chk')]=c.checked});
+    });
+    [].forEach.call(card.querySelectorAll('[data-ecode]'),function(el){
+      el.addEventListener('change',function(){
+        var code=el.getAttribute('data-ecode'),f=el.getAttribute('data-ef'),v=el.value;
+        if(f==='gov'){
+          saveEmpMany(function(emps){
+            var hit=null;Object.keys(emps).forEach(function(k){if(String((emps[k]||{}).code)===String(code))hit=k});
+            if(!hit)return;
+            var e=Object.assign({},emps[hit]);
+            var gm=Object.assign({},e.govM||{});
+            if(v)gm[mv]=v;else delete gm[mv];
+            e.govM=gm;
+            emps[hit]=e;
+          }).then(function(){try{toast('تم الحفظ')}catch(e){};CACHE=null;setTimeout(function(){render(true)},250)})
+            .catch(function(){try{toast('تعذر الحفظ')}catch(e){}});
+          return;
+        }
+        saveEmpMany(function(emps){
+          var hit=null;Object.keys(emps).forEach(function(k){if(String((emps[k]||{}).code)===String(code))hit=k});
+          if(!hit)return;
+          var e=Object.assign({},emps[hit]);
+          if(f==='cat'){if(v==='sup'||v==='tech'||v==='out')e.cat=v;else delete e.cat}
+          else if(f==='alw'||f==='sahr'){e[f]=num(v)}
+          emps[hit]=e;
+        }).then(function(){try{toast('تم الحفظ')}catch(e){};CACHE=null;setTimeout(function(){render(true)},250)})
+          .catch(function(){try{toast('تعذر الحفظ')}catch(e){}});
+      });
+    });
+    var bg=document.getElementById('egBulkGo');
+    if(bg)bg.addEventListener('click',function(){
+      var g=document.getElementById('egBulkGov').value;
+      var codes=Object.keys(CHECKED).filter(function(k){return CHECKED[k]});
+      if(!g||!codes.length){var m=document.getElementById('egBulkMsg');if(m){m.style.color='#b03030';m.textContent='اختار محافظة وحدد موظفين'};return}
+      saveEmpMany(function(emps){
+        Object.keys(emps).forEach(function(k){
+          var e=emps[k];
+          if(!e||codes.indexOf(String(e.code))<0)return;
+          var ne=Object.assign({},e);var gm=Object.assign({},ne.govM||{});gm[mv]=g;ne.govM=gm;emps[k]=ne;
+        });
+      }).then(function(){
+        var m=document.getElementById('egBulkMsg');if(m){m.style.color='#2e7d32';m.textContent='تم لـ'+codes.length+' موظف'}
+        CACHE=null;setTimeout(function(){render(true)},250);
+      }).catch(function(){var m=document.getElementById('egBulkMsg');if(m){m.style.color='#b03030';m.textContent='تعذر الحفظ'}});
+    });
+  }
+  function render(force){
+    load(force).then(function(c){
+      var cfg=cfgOf(c.data);
+      try{['egAllowCard','egAllowCard2','egAllowSch','egAllowSch2'].forEach(function(id){var o=document.getElementById(id);if(o)o.style.display='none'})}catch(e){}
+      settingsCard(cfg);monthlyCard(cfg);
+    }).catch(function(){});
+  }
+  function boot(){render(false);setInterval(function(){render(false)},5000);document.addEventListener('click',function(){setTimeout(function(){render(false)},700)},true)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 

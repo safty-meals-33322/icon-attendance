@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2643eg";
+ var VER="p2644eg";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -19585,58 +19585,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
 })();
 
 </script>
-<script id="egNoProj">
-/* ===== Egypt: مفيش قسم مشاريع خالص (لا كارت الإعدادات ولا فلاتر ولا أزرار) ===== */
-(function(){
-  'use strict';
-  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
-  if(!isEg())return;
-  var CSS='[data-egnoproj]{display:none!important}';
-  function tag(el){try{if(el)el.setAttribute('data-egnoproj','1')}catch(e){}}
-  function fix(){
-    try{
-      /* 1) كارت المشاريع في الإعدادات */
-      var m=document.getElementById('pjMgr');
-      if(m){tag(m);tag(m.closest('.card')||m.closest('section.card')||m.parentNode)}
-      Array.prototype.slice.call(document.querySelectorAll('#p-setup h2,#p-setup h3,#p-setup .collhdr')).forEach(function(h){
-        if(/المشاريع|المشروع/.test(h.textContent||'')){
-          var c=h.closest('.card')||h.parentNode;
-          tag(c);
-          if(c&&c.parentNode&&c.parentNode.classList&&/cc-body|collapsible/.test(c.parentNode.className))tag(c.parentNode);
-        }
-      });
-      /* 2) فلاتر المشروع في اليومي والشهري */
-      ['dProj','mProj','eFProj'].forEach(function(id){
-        var el=document.getElementById(id);
-        if(!el)return;
-        var f=el.closest('.field')||el.parentNode;
-        tag(f);
-      });
-      /* 3) أزرار وتبويبات المشاريع */
-      Array.prototype.slice.call(document.querySelectorAll('#p-emps button,#p-emps [role=button],#tabs button,#subTabs button,#p-dash button')).forEach(function(b){
-        var t=(b.textContent||'').replace(/\s+/g,' ').trim();
-        if(/تعيين المشروع|التنقل بين المشاريع|المشاريع/.test(t))tag(b);
-      });
-      /* 4) أعمدة/خلايا عنوانها المشروع في أي جدول */
-      Array.prototype.slice.call(document.querySelectorAll('#p-emps th,#p-monthly th,#p-dash th')).forEach(function(th){
-        if(/^المشروع$|^المشاريع$/.test((th.textContent||'').trim()))tag(th);
-      });
-    }catch(e){}
-  }
-  function css(){if(document.getElementById('egNoProjCss'))return;
-    var st=document.createElement('style');st.id='egNoProjCss';st.textContent=CSS;document.head.appendChild(st)}
-  function boot(){
-    css();
-    fix();
-    var t=null;
-    try{new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;fix()},400)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-    setInterval(fix,3000);
-    document.addEventListener('click',function(){setTimeout(fix,300)},true);
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-})();
 
-</script>
 <script id="egAlwPhoto">
 /* ===== Egypt: أعمدة البدلات في جدول اليوميات (وبالتالي تصدير Excel) + صورة الموظف في الكشف ===== */
 (function(){
@@ -20069,6 +20018,130 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
         setTimeout(function(){try{location.reload()}catch(e){}},1300);
       }).catch(function(e){btn.disabled=false;btn.textContent='عيّن الكل على مواقعه';toast('ما تمش: '+((e&&e.message)||e))});
     }).catch(function(e){btn.disabled=false;btn.textContent='عيّن الكل على مواقعه';toast('ما تمش: '+((e&&e.message)||e))});
+  }
+  function boot(){card();setInterval(card,4000);document.addEventListener('click',function(){setTimeout(card,500)},true)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+<script id="egProj">
+/* ===== Egypt: مشاريع الشيت (10) + توزيع الموظفين عليها — ضغطة واحدة ===== */
+(function(){
+  'use strict';
+  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
+  if(!isEg())return;
+  /* الاسم · الكود · الإحداثيات (null = محتاج نقطة على الخريطة) */
+  var P=[
+    {n:'مشروع ادكو B.B (رشيد - اسكندريه)',c:'2100000977',lat:31.3758866,lon:30.3347221,
+     rows:[['IC1309','أحمد فهر محمد عبدالحميد الشبراوى'],['IC1530','محمد صلاح محمود احمد محيسن'],['IC275','باسم عادل عطيه الحاوى'],['IC905','احمد امبابى توفيق امبابى'],['IC609','احمد سعيد احمد سليمان'],['IC900','احمد مجدى عبده الشحات'],['IC525','اسلام احمد فؤاد محمد على'],['IC677','محمد محى الدين زكريا محمد'],['IC859','مصطفى محمد احمد على'],['IC898','محمد جمال على موسى نعيم']]},
+    {n:'مشروع اتحاد المقاولون وحسن علام (كارفور - اسكندريه)',c:'2100001329',lat:31.1526536,lon:29.9255967,
+     rows:[['IC745','محمد على حسن حجاج'],['IC265','محمد حجازى محمد احمد'],['IC910','احمد محمد عبدالكريم عبدالحميد'],['IC1319','محمد سمير محمد أحمد عماد'],['IC608','محمود احمد فؤاد محمد على']]},
+    {n:'جو باص (الضبعه)',c:'2100001325',lat:31.049616,lon:28.432687,rows:[]},
+    {n:'دمياط YITONGE',c:'2100001223',lat:31.4468783,lon:31.7551718,
+     rows:[['IC191','شبل عبدالرحمن شبل ابراهيم'],['IC614','احمد محمد عبدالرحمن حسانين']]},
+    {n:'بالم هيلز باديه (6 أكتوبر)',c:'2100001161',lat:29.8501069,lon:30.9149841,
+     rows:[['IC295','مرزوق سعدالله احمد ابراهيم'],['IC949','احمد زكريا عبدالستار مصلحى'],['IC1316','سيد محمود سيد محمد نور']]},
+    {n:'اكرو مصر (وادي حوف)',c:'2100001208',lat:29.89413833618164,lon:31.309932708740234,
+     rows:[['IC260','محمد عبدالراضى حامد عبدالصادق'],['IC892','صابر السيد احمد ابو جحش'],['IC909','احمد محمد احمد مدبولى']]},
+    {n:'اصلاحات اوراسكوم سيرفيس يارد (مطروح)',c:'2100001190',lat:null,lon:null,rows:[]},
+    {n:'مشروع إصلاحات اوراسكوم وادي يم (مطروح)',c:'2100001174',lat:null,lon:null,rows:[]},
+    {n:'اصلاحات اتحاد اينوفو وريدكون (رأس الحكمه)',c:'2100001287',lat:null,lon:null,rows:[]},
+    {n:'إصلاحات ورلي (الضبعه)',c:'2100000352',lat:null,lon:null,
+     rows:[['IC1440','مؤمن احمد معروف على ابوطالب'],['IC253','اشرف صابر محمد الصغير'],['IC218','هانى محمد عبد الصمد'],['IC908','هانى محمد جابر يوسف']]}
+  ];
+  function tok(){try{return window.IK.token()||''}catch(e){return ''}}
+  function rpc(fn,a){try{return window.IK.rpc(fn,a)}catch(e){return Promise.reject(e)}}
+  function isAdmin(){try{return !!(window.IK&&window.IK.role&&window.IK.role()==='admin')}catch(e){return false}}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function toast(m){try{if(typeof window.toast==='function')return window.toast(m)}catch(e){}
+    var d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0b2136;color:#fff;padding:10px 16px;border-radius:10px;z-index:99999;font-size:13px;direction:rtl';
+    document.body.appendChild(d);setTimeout(function(){d.remove()},4500)}
+  var CACHE=null,CACHEAT=0;
+  function readAll(){
+    if(CACHE&&Date.now()-CACHEAT<15000)return Promise.resolve(CACHE);
+    return rpc('att_get',{p_token:tok()}).then(function(r){if(!r||!r.ok)throw new Error('read');CACHE={ver:r.ver,data:r.data};CACHEAT=Date.now();return CACHE});
+  }
+  function cfgOf(data){var d=(data&&data.d)||{};return Object.assign({sites:{},self:{}},d['settings/supatt']||{})}
+  function pjOf(data){var d=(data&&data.d)||{};var p=d['settings/projects']||{};return {list:(p.list||[]).slice(),transfers:(p.transfers||[]).slice()}}
+  function empsOf(data){
+    var out={};(function(){var ce=((data||{}).c||{}).employees||{};Object.keys(ce).forEach(function(k){var e=ce[k];if(e&&e.code)out[String(e.code)]=e})})();
+    (function(){var d=(data||{}).d||{};Object.keys(d).forEach(function(k){if(k.indexOf('employees/')!==0)return;var e=d[k];if(e&&e.code&&!out[String(e.code)])out[String(e.code)]=e})})();
+    return out}
+  function card(){
+    var host=document.getElementById('pjMgr');
+    if(!host||!isAdmin())host=document.getElementById('saSites');
+    if(!host||!isAdmin())return;
+    var box=document.getElementById('egProjBox');
+    if(!box){
+      box=document.createElement('div');box.id='egProjBox';
+      box.style.cssText='margin:8px 8px 10px;padding:11px 12px;border:2px solid #7c3aed;border-radius:11px;background:#fff;direction:rtl';
+      host.insertBefore(box,host.firstChild);
+      readAll().then(paint).catch(function(e){box.innerHTML='<b style="font-size:13px">مشاريع الشيت</b><div style="font-size:12px;color:#b31e2b">تعذر القراءة: '+esc(e&&e.message||e)+'</div>'});
+    }else paint();
+  }
+  function paint(){
+    var box=document.getElementById('egProjBox');if(!box||!CACHE)return;
+    var em=empsOf(CACHE.data),sites=cfgOf(CACHE.data).sites||{},pj=pjOf(CACHE.data);
+    var names=pj.list.map(function(x){return String(x.name||'')});
+    var totP=0,totE=0,newP=0,newE=0,miss=0;
+    var rows=P.map(function(g){
+      var hasSite=!!sites[g.n]||(g.lat!=null),inPj=names.indexOf(g.n)>=0;
+      totP++;if(!inPj)newP++;
+      if(g.lat==null)miss++;
+      var cnt=g.rows.filter(function(p){var e=em[p[0]];return e&&String(e.proj||'').trim()!==g.n}).length;
+      totE+=g.rows.length;newE+=cnt;
+      var st=(inPj?'<span style="color:#1b7f4b">مضاف</span>':'<span style="color:#7c3aed">جديد</span>')+
+        (g.lat==null?' · <span style="color:#b45309">محتاج نقطة على الخريطة</span>':' · <span style="color:#566478">'+g.lat.toFixed(5)+', '+g.lon.toFixed(5)+'</span>');
+      var ppl=g.rows.length?('<details style="margin-top:2px"><summary style="cursor:pointer;font-size:11.5px;color:#0b3f6d">'+g.rows.length+' موظف</summary>'+
+        '<div style="font-size:11.5px;color:#33475f;margin:3px 0 0 0">'+g.rows.map(function(p){var e=em[p[0]];return '<div>'+esc(p[0])+' — '+esc(e?e.name:p[1])+'</div>'}).join('')+'</div></details>'):'<span style="font-size:11.5px;color:#8a97a8">—</span>';
+      return '<tr><td style="padding:5px 6px;border-bottom:1px solid #eef2f7">'+esc(g.n)+'</td>'+
+        '<td style="padding:5px 6px;border-bottom:1px solid #eef2f7;direction:ltr">'+esc(g.c)+'</td>'+
+        '<td style="padding:5px 6px;border-bottom:1px solid #eef2f7;font-size:11.5px">'+st+'</td>'+
+        '<td style="padding:5px 6px;border-bottom:1px solid #eef2f7">'+ppl+'</td></tr>';
+    }).join('');
+    box.innerHTML='<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">'+
+      '<b style="font-size:13.5px">مشاريع شيت التنفيذ ('+P.length+') وتوزيع الموظفين</b>'+
+      '<span style="font-size:11.5px;color:#566478">'+newP+' مشروع جديد · '+newE+' موظف هيتعيّن · '+miss+' مشروع محتاج نقطة</span></div>'+
+      '<div style="margin-top:7px;overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr>'+
+      '<th style="text-align:right;padding:5px 6px;border-bottom:1px solid #d7e0ea">المشروع</th>'+
+      '<th style="text-align:right;padding:5px 6px;border-bottom:1px solid #d7e0ea;width:96px">الكود</th>'+
+      '<th style="text-align:right;padding:5px 6px;border-bottom:1px solid #d7e0ea">الإحداثيات / الحالة</th>'+
+      '<th style="text-align:right;padding:5px 6px;border-bottom:1px solid #d7e0ea;width:110px">الموظفين</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+      '<div style="margin-top:9px;display:flex;gap:9px;align-items:center;flex-wrap:wrap">'+
+      '<button type="button" id="egProjGo" style="padding:9px 15px;border:0;border-radius:9px;background:#7c3aed;color:#fff;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">أضف المشاريع وعيّن الموظفين ('+newE+')</button>'+
+      '<span style="font-size:11.5px;color:#566478">مفيش كتابة غير لما تدوس · الـ9 اللي مش في الشيت مش هيتلمسوا.</span></div>';
+    var go=box.querySelector('#egProjGo');
+    if(go)go.onclick=function(){apply(go)};
+  }
+  function apply(btn){
+    readAll().then(function(R){
+      var data=JSON.parse(JSON.stringify(R.data||{}));data.d=data.d||{};data.c=data.c||{};
+      var cfg=cfgOf(data);cfg.sites=cfg.sites||{};
+      var pj=pjOf(data);
+      var names=pj.list.map(function(x){return String(x.name||'')});
+      var addedP=0,addedS=0,n=0;
+      P.forEach(function(g){
+        if(names.indexOf(g.n)<0){pj.list.push({id:'egp'+g.c.slice(-5),name:g.n,active:true,code:g.c,lat:g.lat,lon:g.lon,rad:200});names.push(g.n);addedP++}
+        if(g.lat!=null&&!cfg.sites[g.n]){cfg.sites[g.n]={sup:'',lat:g.lat,lon:g.lon,rad:200,code:g.c,at:new Date().toISOString()};addedS++}
+        else if(g.lat!=null&&cfg.sites[g.n]&&!cfg.sites[g.n].code){cfg.sites[g.n].code=g.c;addedS++}
+      });
+      var want={};P.forEach(function(g){g.rows.forEach(function(p){want[p[0]]=g.n})});
+      if(!confirm('هيتضاف '+addedP+' مشروع جديد و'+addedS+' موقع بإحداثياتهم، وهيتعيّن '+Object.keys(want).length+' موظف:\n'+
+        P.filter(function(g){return g.rows.length}).map(function(g){return '• '+g.n+' — '+g.rows.length}).join('\n')+
+        '\n\nالمشاريع اللي من غير إحداثيات هتتضاف من غير موقع لحد ما تحدد نقطتها. تكمل؟'))return;
+      btn.disabled=true;btn.textContent='جاري الحفظ...';
+      data.d['settings/projects']=pj;
+      data.c.settings=data.c.settings||{};data.c.settings.projects=pj;
+      data.d['settings/supatt']=cfg;
+      if(data.c.settings.supatt)data.c.settings.supatt=cfg;
+      (function(){var ce=data.c.employees||{};Object.keys(ce).forEach(function(id){var e=ce[id];if(!e)return;var code=String(e.code||id.replace(/^e/,''));if(want[code]&&String(e.proj||'').trim()!==want[code]){e.proj=want[code];n++}})})();
+      (function(){Object.keys(data.d).forEach(function(k){if(k.indexOf('employees/')!==0)return;var e=data.d[k];if(!e)return;var code=String(e.code||k.slice(10));if(want[code]&&String(e.proj||'').trim()!==want[code])e.proj=want[code]})})();
+      rpc('att_put',{p_token:tok(),p_data:data,p_ver:R.ver}).then(function(r){
+        if(!r||!r.ok)throw new Error((r&&r.err)||'put');
+        CACHE=null;toast('اتضاف '+addedP+' مشروع و'+addedS+' موقع واتعيّن '+n+' موظف (نسخة '+r.ver+')');
+        setTimeout(function(){try{location.reload()}catch(e){}},1400);
+      }).catch(function(e){btn.disabled=false;btn.textContent='أضف المشاريع وعيّن الموظفين';toast('ما تمش: '+((e&&e.message)||e))});
+    }).catch(function(e){btn.disabled=false;btn.textContent='أضف المشاريع وعيّن الموظفين';toast('ما تمش: '+((e&&e.message)||e))});
   }
   function boot(){card();setInterval(card,4000);document.addEventListener('click',function(){setTimeout(card,500)},true)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();

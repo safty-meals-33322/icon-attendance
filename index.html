@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2634eg";
+ var VER="p2635eg";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -19633,6 +19633,107 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     setInterval(fix,3000);
     document.addEventListener('click',function(){setTimeout(fix,300)},true);
   }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+<script id="egSitesPrep">
+/* ===== Egypt: مواقع شيت التنفيذ جاهزة للإضافة (ضغطة) — مفيش كتابة غير بضغطته ===== */
+(function(){
+  'use strict';
+  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
+  if(!isEg())return;
+  function tok(){try{return window.IK.token()||''}catch(e){return ''}}
+  function rpc(fn,a){try{return window.IK.rpc(fn,a)}catch(e){return Promise.reject(e)}}
+  function isAdmin(){try{return !!(window.IK&&window.IK.role&&window.IK.role()==='admin')}catch(e){return false}}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function toast(m){try{if(typeof window.toast==='function')return window.toast(m)}catch(e){}
+    var d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0b2136;color:#fff;padding:10px 16px;border-radius:10px;z-index:99999;font-size:13px;direction:rtl';
+    document.body.appendChild(d);setTimeout(function(){d.remove()},4500)}
+  var SITES=[
+    {n:'مشروع ادكو B.B (رشيد - اسكندريه)',c:'2100000977',lat:31.3758866,lon:30.3347221},
+    {n:'مشروع اتحاد المقاولون وحسن علام (كارفور - اسكندريه)',c:'2100001329',lat:31.1526536,lon:29.9255967},
+    {n:'جو باص (الضبعه)',c:'2100001325',lat:31.049616,lon:28.432687},
+    {n:'دمياط YITONGE',c:'2100001223',lat:31.4468783,lon:31.7551718},
+    {n:'بالم هيلز باديه (6 أكتوبر)',c:'2100001161',lat:29.8501069,lon:30.9149841},
+    {n:'اصلاحات اوراسكوم سيرفيس يارد (مطروح)',c:'2100001190',lat:null,lon:null},
+    {n:'مشروع إصلاحات اوراسكوم وادي يم (مطروح)',c:'2100001174',lat:null,lon:null},
+    {n:'اصلاحات اتحاد اينوفو وريدكون (رأس الحكمه)',c:'2100001287',lat:null,lon:null},
+    {n:'إصلاحات ورلي (الضبعه)',c:'2100000352',lat:null,lon:null},
+    {n:'اكرو مصر (وادي حوف)',c:'2100001208',lat:null,lon:null}
+  ];
+  var CACHE=null,CACHEAT=0;
+  function readAll(){
+    if(CACHE&&Date.now()-CACHEAT<15000)return Promise.resolve(CACHE);
+    return rpc('att_get',{p_token:tok()}).then(function(r){if(!r||!r.ok)throw new Error('read');CACHE={ver:r.ver,data:r.data};CACHEAT=Date.now();return CACHE});
+  }
+  function cfgOf(data){var d=(data&&data.d)||{};return Object.assign({sites:{},self:{}},d['settings/supatt']||{})}
+  function card(){
+    var host=document.getElementById('saSites');if(!host||!isAdmin())return;
+    var box=document.getElementById('egPrepBox');
+    if(!box){
+      box=document.createElement('div');box.id='egPrepBox';
+      box.style.cssText='margin:8px 8px 10px;padding:11px 12px;border:1px solid #cdd7e3;border-radius:11px;background:#f8fafc;direction:rtl';
+      host.insertBefore(box,host.firstChild);
+      readAll().then(paint).catch(function(e){box.innerHTML='<b style="font-size:13px">مواقع شيت التنفيذ</b><div style="font-size:12px;color:#b31e2b">تعذر قراءة المواقع: '+esc(e&&e.message||e)+'</div>'});
+    }else paint();
+  }
+  function paint(){
+    var box=document.getElementById('egPrepBox');if(!box||!CACHE)return;
+    var cfg=cfgOf(CACHE.data),have=cfg.sites||{};
+    var withXY=SITES.filter(function(s){return s.lat!=null});
+    var rows=SITES.map(function(s){
+      var ex=!!have[s.n];
+      return '<tr><td style="padding:6px 8px;border-bottom:1px solid #e6ecf3">'+esc(s.n)+'</td>'+
+        '<td style="padding:6px 8px;border-bottom:1px solid #e6ecf3;direction:ltr">'+esc(s.c)+'</td>'+
+        '<td style="padding:6px 8px;border-bottom:1px solid #e6ecf3">'+(s.lat!=null?(s.lat.toFixed(5)+', '+s.lon.toFixed(5)):'<span style="color:#b31e2b">مفيش إحداثيات</span>')+'</td>'+
+        '<td style="padding:6px 8px;border-bottom:1px solid #e6ecf3">'+(ex?'<span style="color:#1b7f4b">مضاف</span>':'جديد')+'</td>'+
+        '<td style="padding:6px 8px;border-bottom:1px solid #e6ecf3">'+(ex?'':(s.lat!=null?'<button type="button" data-egprep="'+esc(s.c)+'" style="padding:5px 10px;border:1px solid #0b3f6d;background:#fff;color:#0b3f6d;border-radius:7px;font-family:inherit;font-size:12px;cursor:pointer">أضف</button>':''))+'</td></tr>';
+    }).join('');
+    var newXY=withXY.filter(function(s){return !have[s.n]}).length;
+    box.innerHTML='<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">'+
+      '<b style="font-size:13.5px">مواقع شيت التنفيذ ('+SITES.length+')</b>'+
+      '<span style="font-size:11.5px;color:#566478">نصف القطر 200 م · الكود بيتحفظ مع الموقع</span></div>'+
+      '<div style="margin-top:8px;overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr>'+
+      '<th style="text-align:right;padding:6px 8px;border-bottom:1px solid #d7e0ea">الموقع</th><th style="text-align:right;padding:6px 8px;border-bottom:1px solid #d7e0ea">الكود</th>'+
+      '<th style="text-align:right;padding:6px 8px;border-bottom:1px solid #d7e0ea">الإحداثيات</th><th style="text-align:right;padding:6px 8px;border-bottom:1px solid #d7e0ea">الحالة</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+      '<div style="margin-top:9px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+
+      '<button type="button" id="egPrepAll" '+(newXY?'':'disabled')+' style="padding:8px 13px;border:0;border-radius:9px;background:#0b3f6d;color:#fff;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;opacity:'+(newXY?'1':'.5')+'">أضف اللي عندهم إحداثيات ('+newXY+')</button>'+
+      '<span style="font-size:12px;color:#566478">الباقي محتاج تحدد مكانه على الخريطة الأول.</span></div>';
+    var all=box.querySelector('#egPrepAll');
+    if(all)all.onclick=function(){
+      var list=withXY.filter(function(s){return !have[s.n]});
+      if(!list.length)return;
+      if(!confirm('هيتضاف '+list.length+' موقع بإحداثياتهم ونصف قطر 200 متر:\n'+list.map(function(s){return '• '+s.n}).join('\n')+'\n\nتكمل؟'))return;
+      add(list);
+    };
+    Array.prototype.slice.call(box.querySelectorAll('[data-egprep]')).forEach(function(b){
+      b.onclick=function(){
+        var code=b.getAttribute('data-egprep');
+        var s=SITES.filter(function(x){return x.c===code})[0];
+        if(!s)return;
+        if(!confirm('إضافة الموقع «'+s.n+'» على '+s.lat.toFixed(5)+', '+s.lon.toFixed(5)+' بنصف قطر 200 متر؟'))return;
+        add([s]);
+      };
+    });
+  }
+  function add(list){
+    readAll().then(function(R){
+      var data=JSON.parse(JSON.stringify(R.data||{}));data.d=data.d||{};data.c=data.c||{};
+      var cfg=cfgOf(data);cfg.sites=cfg.sites||{};
+      list.forEach(function(s){
+        cfg.sites[s.n]=Object.assign({},cfg.sites[s.n]||{},{sup:(cfg.sites[s.n]||{}).sup||'',lat:s.lat,lon:s.lon,rad:200,code:s.c,at:new Date().toISOString()});
+      });
+      data.d['settings/supatt']=cfg;
+      if(data.c.settings&&data.c.settings.supatt)data.c.settings.supatt=cfg;
+      return rpc('att_put',{p_token:tok(),p_data:data,p_ver:R.ver}).then(function(p){
+        if(!p||!p.ok)throw new Error((p&&p.err)||'put');
+        CACHE=null;toast('اتضاف '+list.length+' موقع (نسخة '+p.ver+')');
+        setTimeout(function(){try{location.reload()}catch(e){}},1200);
+      });
+    }).catch(function(e){toast('ما تمش: '+((e&&e.message)||e))});
+  }
+  function boot(){card();setInterval(card,4000);document.addEventListener('click',function(){setTimeout(card,500)},true)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 

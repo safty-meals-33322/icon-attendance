@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2618eg";
+ var VER="p2625eg";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -19094,6 +19094,233 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     css();vars();sweep();
     try{new MutationObserver(run).observe(document.body,{childList:true,subtree:true})}catch(e){}
     setTimeout(function(){vars();sweep()},1500);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+<script id="saSound">
+/* ===== KSA: notification sound (short WhatsApp-like chime) + on/off switch ===== */
+(function(){
+  'use strict';
+  function isSa(){try{return (typeof COID!=='undefined'&&COID==='sa')||localStorage.getItem('icon_co')==='sa'}catch(e){return false}}
+  if(!isSa())return;
+  var KEY='icon_sa_sound';
+  function on(){try{var v=localStorage.getItem(KEY);return v===null?true:v==='1'}catch(e){return true}}
+  function setOn(v){try{localStorage.setItem(KEY,v?'1':'0')}catch(e){}}
+  var ctx=null,unlocked=false;
+  window.__saSoundPlays=0;
+  function ac(){
+    try{if(!ctx){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ctx=new C()}return ctx}catch(e){return null}
+  }
+  function unlock(){var c=ac();if(c&&c.state==='suspended'){try{c.resume()}catch(e){}}unlocked=true}
+  ['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,unlock,{once:false,passive:true})});
+  function tone(c,t0,freq,dur,gain){
+    var o=c.createOscillator(),g=c.createGain();
+    o.type='sine';o.frequency.setValueAtTime(freq,t0);
+    g.gain.setValueAtTime(0,t0);
+    g.gain.linearRampToValueAtTime(gain,t0+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0008,t0+dur);
+    o.connect(g);g.connect(c.destination);o.start(t0);o.stop(t0+dur+0.02);
+  }
+  function chime(){
+    if(!on())return;
+    var c=ac();if(!c)return;
+    if(c.state==='suspended'){try{c.resume()}catch(e){}}
+    var t=c.currentTime+0.01;
+    /* short two-note "ping" (WhatsApp-ish): E6 then A6 */
+    tone(c,t,1318.5,0.11,0.16);
+    tone(c,t+0.12,1760,0.16,0.13);
+    window.__saSoundPlays++;
+  }
+  window.__saChime=chime;
+  /* settings switch */
+  function card(){
+    var host=document.getElementById('p-setup');if(!host)return;
+    if(document.getElementById('saSoundCard'))return;
+    var box=document.createElement('div');box.id='saSoundCard';
+    box.style.cssText='margin:10px 0;padding:12px 14px;border:1px solid #d7dee8;border-radius:10px;background:#fff;display:flex;align-items:center;gap:12px;flex-wrap:wrap';
+    box.innerHTML='<div style="flex:1;min-width:180px"><b style="font-size:14px">صوت الإشعارات</b>'+
+      '<div style="font-size:12px;color:#566478;margin-top:2px">نغمة قصيرة تسمعها لما ييجي إشعار جديد والبرنامج مفتوح.</div></div>'+
+      '<label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">'+
+      '<input type="checkbox" id="saSoundOn" style="width:18px;height:18px"><span id="saSoundLbl">مفتوح</span></label>'+
+      '<button type="button" id="saSoundTest" style="padding:6px 12px;border:1px solid #0b2136;background:#0b2136;color:#fff;border-radius:8px;font-size:12.5px;cursor:pointer">تجربة الصوت</button>';
+    host.insertBefore(box,host.firstChild);
+    var cb=box.querySelector('#saSoundOn'),lb=box.querySelector('#saSoundLbl');
+    cb.checked=on();lb.textContent=on()?'مفتوح':'مقفول';
+    cb.addEventListener('change',function(){setOn(cb.checked);lb.textContent=cb.checked?'مفتوح':'مقفول';if(cb.checked){unlock();chime()}});
+    box.querySelector('#saSoundTest').addEventListener('click',function(){unlock();chime()});
+  }
+  /* fire on new notification nodes */
+  function looksNotif(n){
+    if(!n||n.nodeType!==1)return false;
+    var cls=(n.className||'')+'';
+    if(/toast|notif|alert-?box|snack/i.test(cls))return true;
+    if(n.id&&/toast|notif|snack/i.test(n.id))return true;
+    return false;
+  }
+  var last=0;
+  function boot(){
+    card();
+    try{
+      new MutationObserver(function(muts){
+        if(!on())return;
+        var hit=false;
+        for(var i=0;i<muts.length;i++){
+          var add=muts[i].addedNodes||[];
+          for(var j=0;j<add.length;j++){
+            var n=add[j];
+            if(looksNotif(n)||(n.querySelector&&n.querySelector('.toast,.notif,#toast'))){hit=true;break}
+          }
+          if(hit)break;
+        }
+        if(hit){var now=Date.now();if(now-last>1200){last=now;chime()}}
+      }).observe(document.body,{childList:true,subtree:true});
+    }catch(e){}
+    setInterval(card,2000);
+    document.addEventListener('click',function(){setTimeout(card,400)},true);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+<script id="saProj">
+/* ===== KSA: تحويل «غير محدد» → المصنع تبوك + افتراضي للموظف الجديد ===== */
+(function(){
+  'use strict';
+  function isSa(){try{return (typeof COID!=='undefined'&&COID==='sa')||localStorage.getItem('icon_co')==='sa'}catch(e){return false}}
+  if(!isSa())return;
+  var TARGET='مصنع تبوك';
+  function tok(){try{return window.IK.token()||''}catch(e){return ''}}
+  function rpc(fn,a){try{return window.IK.rpc(fn,a)}catch(e){return Promise.reject(e)}}
+  function emps(){var out=[];try{var st=window.__S&&window.__S.emps||{};Object.keys(st).forEach(function(k){var e=st[k];if(e&&e.active!==false)out.push(e)})}catch(e){}return out}
+  function isBlank(v){v=String(v==null?'':v).trim();return !v||v==='غير محدد'||v==='-'}
+  function unset(){return emps().filter(function(e){return isBlank(e.proj)})}
+  function toast(m){try{if(typeof window.toast==='function')return window.toast(m)}catch(e){}
+    var d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0b2136;color:#fff;padding:10px 16px;border-radius:10px;z-index:99999;font-size:13px';
+    document.body.appendChild(d);setTimeout(function(){d.remove()},4000)}
+  var KNOWN=null;
+  /* baseline of existing employees: captured once, from the first real data load.
+     Employees that show up later are new -> they get the default project. */
+  function seedKnown(){
+    if(KNOWN)return;
+    var s={},n=0;
+    try{
+      var m=(window.__S&&window.__S.emps)||{};
+      Object.keys(m).forEach(function(k){var e=m[k]||{};s[k]=1;if(e.code)s[e.code]=1;n++});
+      var st=(window.__ik&&window.__ik.ST)||{};
+      (st.emps||[]).forEach(function(e){if(!e)return;if(e.id)s[e.id]=1;s[e.code]=1;n++});
+    }catch(e){}
+    if(n)KNOWN=s;
+  }
+  function learnFrom(data){
+    if(KNOWN)return;
+    try{
+      var s={},n=0,d=(data&&data.d)||{},c=(data&&data.c)||{};
+      Object.keys(d).forEach(function(k){if(k.indexOf('employees/')!==0)return;var e=d[k]||{};s[k.slice(10)]=1;if(e.code)s[e.code]=1;n++});
+      Object.keys(c.employees||{}).forEach(function(id){var e=c.employees[id]||{};s[id]=1;if(e.code)s[e.code]=1;n++});
+      if(n)KNOWN=s;
+    }catch(e){}
+  }
+  /* auto-default for NEW employees only: patch outgoing att_put payloads */
+  function wrapPut(){
+    if(!window.IK||!window.IK.rpc||window.IK.__saProjWrapped)return;
+    var orig=window.IK.rpc.bind(window.IK);
+    window.IK.rpc=function(fn,a){
+      try{
+        if(fn==='att_put'&&a&&a.p_data&&KNOWN&&Object.keys(KNOWN).length){
+          var d=a.p_data.d||{},c=a.p_data.c||{},ch=false;
+          Object.keys(d).forEach(function(k){
+            if(k.indexOf('employees/')!==0)return;
+            var e=d[k];if(!e)return;
+            var id=k.slice(10);
+            if(!KNOWN[id]&&!KNOWN[e.code]&&isBlank(e.proj)){e.proj=TARGET;ch=true}
+          });
+          var ce=c.employees||{};
+          Object.keys(ce).forEach(function(id){var e=ce[id];if(e&&!KNOWN[id]&&!KNOWN[e.code]&&isBlank(e.proj)){e.proj=TARGET;ch=true}});
+          if(ch)window.__saProjAuto=(window.__saProjAuto||0)+1;
+        }
+      }catch(e){}
+      var p=orig(fn,a);
+      try{if(fn==='att_get'&&p&&typeof p.then==='function'){p.then(function(r){if(r&&r.ok)learnFrom(r.data)}).catch(function(){})}}catch(e){}
+      return p;
+    };
+    window.IK.__saProjWrapped=1;
+  }
+  function bar(){
+    seedKnown();
+    var host=document.getElementById('p-emps');if(!host)return;
+    var list=unset();
+    var b=document.getElementById('saProjBar');
+    if(!b){
+      b=document.createElement('div');b.id='saProjBar';
+      b.style.cssText='margin:8px 0;padding:10px 12px;border:1px solid #d7dee8;border-radius:10px;background:#fff;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+      b.innerHTML='<div style="flex:1;min-width:160px"><b style="font-size:13.5px">الموظفون بدون مشروع</b>'+
+        '<div id="saProjCnt" style="font-size:12px;color:#566478;margin-top:2px"></div></div>'+
+        '<button type="button" id="saProjGo" style="padding:7px 12px;border:1px solid #0b2136;background:#0b2136;color:#fff;border-radius:8px;font-size:12.5px;cursor:pointer">حوّل غير المحدد → '+TARGET+' (بتاريخ)</button>';
+      host.insertBefore(b,host.firstChild);
+      b.querySelector('#saProjGo').addEventListener('click',go);
+    }
+    var txt=list.length?('هيتغير '+list.length+' موظف · الهدف: '+TARGET+' · من تاريخ تختاره'):'مفيش حد ناقص مشروع — كل الموظفين عندهم مشروع';
+    var cnt=document.getElementById('saProjCnt');
+    if(cnt&&cnt.textContent!==txt)cnt.textContent=txt;
+    var btn=document.getElementById('saProjGo');
+    if(btn){var dis=!list.length;if(btn.disabled!==dis){btn.disabled=dis;btn.style.opacity=dis?'.5':'1';btn.style.cursor=dis?'default':'pointer'}}
+  }
+  function todayStr(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+  function go(){
+    var list=unset();if(!list.length)return;
+    var today=todayStr();
+    var ds=null;
+    try{ds=prompt('من تاريخ كام يبدأ التحويل؟ (YYYY-MM-DD)\n\n'+list.length+' موظف هيتحولوا لـ«'+TARGET+'» من التاريخ ده.\nالماضي ما بيتغيرش، ومفيش أي كتابة على خانة المشروع الأساسية.',today)}catch(e){ds=null}
+    if(ds===null)return;
+    ds=String(ds).trim();
+    if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(ds)){toast('التاريخ لازم يكون بالشكل YYYY-MM-DD');return}
+    if(ds<today){if(!confirm('التاريخ '+ds+' قبل النهاردة ('+today+'). متأكد؟'))return}
+    rpc('att_get',{p_token:tok()}).then(function(r){
+      if(!r||!r.ok)throw new Error('read');
+      var data=JSON.parse(JSON.stringify(r.data)),changed=0,seen={};
+      var c=data.c||{},d=data.d||{};
+      c.settings=c.settings||{};
+      var pl=c.settings.projects||{};
+      pl.list=Array.isArray(pl.list)?pl.list:[];
+      pl.transfers=Array.isArray(pl.transfers)?pl.transfers:[];
+      pl.periods=Array.isArray(pl.periods)?pl.periods:[];
+      c.settings.projects=pl;
+      if(!pl.list.some(function(x){return x&&String(x.name).trim()===TARGET})){
+        pl.list.push({id:'pmx'+Math.random().toString(36).slice(2,11),name:TARGET,active:true});
+      }
+      function add(code){
+        code=String(code||'').trim();if(!code||seen[code])return;
+        var dup=pl.periods.some(function(x){return String(x.emp)===code&&String(x.site||'').trim()===TARGET&&String(x.from)<=ds&&(!x.to||String(x.to)>=ds)});
+        if(dup)return;
+        pl.periods.push({id:'mv'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),emp:code,from:ds,to:'',site:TARGET});
+        seen[code]=1;changed++;
+      }
+      Object.keys(d).forEach(function(k){
+        if(k.indexOf('employees/')!==0)return;
+        var e=d[k];if(!e||e.active===false||!isBlank(e.proj))return;
+        add(e.code||k.slice(10));
+      });
+      var ce=c.employees||{};
+      Object.keys(ce).forEach(function(id){var e=ce[id];if(!e||e.active===false||!isBlank(e.proj))return;add(e.code||id)});
+      if(!changed)throw new Error('مفيش حد محتاج تحويل');
+      return rpc('att_put',{p_token:tok(),p_data:data,p_ver:r.ver}).then(function(p){
+        if(!p||!p.ok)throw new Error((p&&p.err)||'put');
+        return {changed:changed,ver:p.ver,ds:ds};
+      });
+    }).then(function(res){
+      toast('تم: '+res.changed+' موظف اتحولوا لـ«'+TARGET+'» من '+res.ds+' (نسخة '+res.ver+')');
+      try{window.__cacheClearAll&&window.__cacheClearAll()}catch(e){}
+      setTimeout(function(){try{location.reload()}catch(e){}},1400);
+    }).catch(function(e){toast('ما تمش: '+(e&&e.message||e))});
+  }
+  function boot(){
+    seedKnown();wrapPut();bar();
+    document.addEventListener('click',function(){setTimeout(bar,500)},true);
+    setInterval(bar,3000);
+    var tmr=null;
+    try{new MutationObserver(function(){if(tmr)return;tmr=setTimeout(function(){tmr=null;bar()},400)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2627eg";
+ var VER="p2633eg";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -19341,6 +19341,246 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     var tmr=null;
     try{new MutationObserver(function(){if(tmr)return;tmr=setTimeout(function(){tmr=null;bar()},400)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
   }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+<script id="egGrid">
+/* ===== 31-day grid (تقرير الـ31 يوم): equal day columns, sticky lead/total columns, clear marks ===== */
+(function(){
+  'use strict';
+  function $(q,r){return (r||document).querySelector(q)}
+  function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+  var BASE='#mGrid{overflow-x:auto;overflow-y:visible;position:relative;background:#fff;border:1px solid #e5eaf1;border-radius:8px}'+
+    '#mGrid .g{table-layout:fixed!important;width:auto!important;min-width:0!important;border-collapse:separate!important;border-spacing:0!important;font-size:11px!important}'+
+    '#mGrid .g th,#mGrid .g td{box-sizing:border-box;overflow:hidden;white-space:nowrap;text-align:center!important;padding:3px 0!important;border-bottom:1px solid #eef2f7}'+
+    '#mGrid .g thead th{background:#f4f7fb;color:#0f1c2b;font-weight:700;border-bottom:1px solid #d7dee8}'+
+    '#mGrid .g td.egNum{font-variant-numeric:tabular-nums}'+
+    '#mGrid .g td.egEmpty::after{content:"·";color:#b9c4d0;font-weight:700}'+
+    '#mGrid .g tr.egTot td{background:#f1f5f9!important;border-top:2px solid #cbd5e1;font-weight:700}'+
+    '#mGrid .g th.egFri{background:#fdf3e3!important;color:#6b3300!important}'+
+    '#mGrid .g td.egFri{background:#fffaf2!important;color:#6b3300!important}'+
+    '#mGrid .g th.egStick,#mGrid .g td.egStick{position:sticky;background:#fff;z-index:3}'+
+    '#mGrid .g thead th.egStick{z-index:5;background:#f4f7fb}'+
+    '#mGrid .g td.egTotCol{position:sticky;left:0;background:#fff;z-index:3;font-weight:700}'+
+    '#mGrid .g thead th.egTotCol{background:#f4f7fb;z-index:5}'+
+    '#mGrid .g tr.egTot td.egStick,#mGrid .g tr.egTot td.egTotCol{background:#f1f5f9!important}'+
+    '@media (max-width:760px){#mGrid .g th.egStick,#mGrid .g td.egStick{position:static!important}'+
+    '#mGrid .g th:nth-child(2),#mGrid .g td:nth-child(2){width:118px!important;min-width:118px!important;max-width:118px!important}'+
+    '#mGrid .g th:nth-child(3),#mGrid .g td:nth-child(3){width:104px!important;min-width:104px!important;max-width:104px!important}'+
+    '#mGrid .g th:nth-child(1),#mGrid .g td:nth-child(1){width:24px!important;min-width:24px!important;max-width:24px!important}'+
+    '#mGrid .g th,#mGrid .g td{font-size:10px!important}}'+
+    '@media print{@page{size:A4 landscape;margin:8mm}#mGrid .g{font-size:7px!important}.g thead{display:table-header-group}.g tr{page-break-inside:avoid}}';
+  var PRINT_CSS='@page{size:A4 landscape;margin:8mm}'+
+    '#mGrid .g{table-layout:fixed!important;border-collapse:collapse!important;font-size:7.5px!important;width:100%!important}'+
+    '#mGrid .g th,#mGrid .g td{border:1px solid #d7dee8!important;padding:1px 0!important;text-align:center!important;overflow:hidden}'+
+    '.g thead{display:table-header-group}.g tr{page-break-inside:avoid}'+
+    '.g th:nth-child(2),#mGrid .g td:nth-child(2),.g th:nth-child(3),#mGrid .g td:nth-child(3){text-align:right!important;padding-right:4px!important}'+
+    '#mGrid .g tr.egTot td{background:#f1f5f9!important;font-weight:700}';
+  function css(){if(document.getElementById('egGridCss'))return;var s=document.createElement('style');s.id='egGridCss';s.textContent=BASE;document.head.appendChild(s)}
+  function colCss(lead,days,tot,stickyR){
+    var c='',i,end=lead+days;
+    c+='#mGrid .g th:nth-child(1),#mGrid .g td:nth-child(1){width:32px!important}';
+    c+='#mGrid .g th:nth-child(2),#mGrid .g td:nth-child(2){width:170px!important;text-align:right!important;padding-right:6px!important;white-space:normal!important;line-height:1.25}';
+    c+='#mGrid .g th:nth-child(3),#mGrid .g td:nth-child(3){width:150px!important;text-align:right!important;padding-right:6px!important;white-space:normal!important;line-height:1.25}';
+    if(lead>=4)c+='#mGrid .g th:nth-child(4),#mGrid .g td:nth-child(4){width:76px!important}';
+    if(lead>4)c+='#mGrid .g th:nth-child(n+5):nth-child(-n+'+lead+'),#mGrid .g td:nth-child(n+5):nth-child(-n+'+lead+'){width:70px!important}';
+    if(days>0)c+='#mGrid .g th:nth-child(n+'+(lead+1)+'):nth-child(-n+'+end+'),#mGrid .g td:nth-child(n+'+(lead+1)+'):nth-child(-n+'+end+'){width:30px!important;min-width:30px!important}';
+    for(i=end+1;i<=end+tot;i++)c+='#mGrid .g th:nth-child('+i+'),#mGrid .g td:nth-child('+i+'){width:64px!important;font-weight:700}';
+    return c;
+  }
+  function fix(){
+    var host=document.getElementById('mGrid');if(!host)return;
+    var t=host.querySelector('table.g');if(!t)return;
+    var head=t.querySelector('thead tr')||t.querySelector('tr');if(!head)return;
+    var ths=[].slice.call(head.children),n=ths.length;if(n<8)return;
+    var lead=0,days=0;
+    ths.forEach(function(th,i){var x=(th.textContent||'').trim();if(/^\d+$/.test(x)){days++;}else if(!days)lead=i+1});
+    if(!days)return;
+    var tot=n-lead-days;
+    if(t.getAttribute('data-egcols')!==n+'-'+lead+'-'+days){
+      var st=document.getElementById('egGridCols')||document.createElement('style');
+      st.id='egGridCols';st.textContent=colCss(lead,days,tot);document.head.appendChild(st);
+      t.setAttribute('data-egcols',n+'-'+lead+'-'+days);
+    }
+    /* hard-set equal widths on every cell so no content can stretch a column */
+    var narrow=(window.innerWidth||1400)<=760;
+    var W=narrow?[24,118,104,60]:[32,170,150,76],DW=narrow?26:30,TW=narrow?56:64,w=[],i2;
+    for(i2=0;i2<n;i2++){
+      if(i2<lead)w[i2]=W[i2]||70;
+      else if(i2<lead+days)w[i2]=DW;
+      else w[i2]=TW;
+    }
+    var total=w.reduce(function(a,b){return a+b},0);
+    t.style.tableLayout='fixed';t.style.width=total+'px';t.style.minWidth=total+'px';
+    /* fixed layout takes widths from the first row; apply them to every row's cells by position */
+    $$('tr',t).forEach(function(tr){
+      var cells=[].slice.call(tr.children),k=0;
+      cells.forEach(function(c){
+        var span=parseInt(c.getAttribute('colspan')||'1',10)||1;
+        if(span>1)return;
+        if(k<n&&w[k]){c.style.setProperty('width',w[k]+'px','important');c.style.setProperty('min-width',w[k]+'px','important');c.style.setProperty('max-width',w[k]+'px','important')}
+        k+=span;
+      });
+    });
+    /* sticky lead columns (RTL: offsets from the right edge) */
+    var offs=[0,32,202];
+    for(var i=0;i<lead&&i<3;i++){
+      $$('tr > *:nth-child('+(i+1)+')',t).forEach(function(c){
+        c.classList.add('egStick');c.style.right=offs[i]+'px';
+      });
+    }
+    /* sticky last column (hours total) on the left */
+    if(!narrow)$$('tr > *:nth-child('+n+')',t).forEach(function(c){c.classList.add('egTotCol')});
+    /* Friday columns by the app's own tint, then neutralise it */
+    var sample=$$('tbody tr:first-child > td',t);
+    for(var k=0;k<n;k++){
+      var cell=sample[k];if(!cell)continue;
+      var bg=getComputedStyle(cell).backgroundColor;
+      if(bg==='rgb(255, 217, 160)'){$$('tr > *:nth-child('+(k+1)+')',t).forEach(function(c){c.classList.add('egFri')})}
+    }
+    /* empty day cells + total rows */
+    $$('tbody tr',t).forEach(function(tr){
+      var tds=[].slice.call(tr.children);
+      var label=(tds[1]?(tds[1].textContent||'').trim():'');
+      var isTot=/^إجمالي/.test(label)||/إجمالي/.test(label.slice(0,10));
+      if(isTot)tr.classList.add('egTot');
+      tds.forEach(function(td,idx){
+        if(idx>=lead&&idx<lead+days){
+          td.classList.add('egNum');
+          if(!(td.textContent||'').trim())td.classList.add('egEmpty');
+        }
+      });
+    });
+  }
+  var t=null;
+  function run(){clearTimeout(t);t=setTimeout(function(){try{css();fix()}catch(e){}},300)}
+  function hookPrint(){
+    if(window.__egGridOpen)return;window.__egGridOpen=1;
+    var op=window.open;
+    window.open=function(){
+      var w=op.apply(window,arguments);
+      try{setTimeout(function(){try{var d=w.document;if(!d)return;var s=d.getElementById('egGridPrint');if(!s){s=d.createElement('style');s.id='egGridPrint';s.textContent=PRINT_CSS;d.head.appendChild(s)}}catch(e){}},300)}catch(e){}
+      return w;
+    };
+  }
+  function boot(){
+    css();fix();hookPrint();
+    try{new MutationObserver(run).observe(document.body,{childList:true,subtree:true})}catch(e){}
+    document.addEventListener('click',function(){setTimeout(function(){css();fix()},700);setTimeout(function(){css();fix()},2000)},true);
+    setInterval(function(){try{fix()}catch(e){}},2500);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+<script id="egSlip2">
+/* ===== Egypt: كشف حضور موظف — بدلات اللائحة حسب المحافظة + توقيعات + اسم الشهر + حالة البصمة الناقصة ===== */
+(function(){
+  'use strict';
+  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
+  if(!isEg())return;
+  var ZONES={1:{name:'القاهرة الكبرى وضواحيها',sup:{alw:0,sahr:80},tech:{alw:0,sahr:70}},
+             2:{name:'الدلتا والإسكندرية ومدن القناة وبني سويف',sup:{alw:160,sahr:60},tech:{alw:140,sahr:50}},
+             3:{name:'الساحل الشمالي والوجه القبلي',sup:{alw:180,sahr:60},tech:{alw:160,sahr:50}},
+             4:{name:'البحر الأحمر وسيناء والواحات ومناطق البترول',sup:{alw:200,sahr:60},tech:{alw:180,sahr:50}}};
+  var DEFMAP={'القاهرة':1,'الجيزة':1,'القليوبية':1,'الإسكندرية':2,'البحيرة':2,'الغربية':2,'المنوفية':2,'كفر الشيخ':2,'الدقهلية':2,'الشرقية':2,'دمياط':2,'بورسعيد':2,'الإسماعيلية':2,'السويس':2,'بني سويف':2,'مطروح':3,'الفيوم':3,'المنيا':3,'أسيوط':3,'سوهاج':3,'قنا':3,'الأقصر':3,'أسوان':3,'البحر الأحمر':4,'جنوب سيناء':4,'شمال سيناء':4,'الوادي الجديد':4};
+  var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function st(){try{return window.__ik.ST.c||{}}catch(e){return {}}}
+  function mainCfg(){try{return (st().settings||{}).main||{}}catch(e){return {}}}
+  function zoneCfg(id){
+    var m=mainCfg(),base=ZONES[id]||ZONES[1],o=(m.egAllow||{})[id]||{};
+    return {id:id,name:base.name,
+      sup:{alw:o.sup&&o.sup.alw!=null?+o.sup.alw:base.sup.alw,sahr:o.sup&&o.sup.sahr!=null?+o.sup.sahr:base.sup.sahr},
+      tech:{alw:o.tech&&o.tech.alw!=null?+o.tech.alw:base.tech.alw,sahr:o.tech&&o.tech.sahr!=null?+o.tech.sahr:base.tech.sahr}};
+  }
+  function zoneOf(gov){var m=mainCfg().egGovMap||{},g=String(gov||'').trim();return +(m[g]||DEFMAP[g]||0)||0}
+  function money(n){var x=Math.round((+n||0)*100)/100;return x.toLocaleString('en-US')}
+  function txt(el){return (el&&el.textContent||'').replace(/\s+/g,' ').trim()}
+
+  function empInfo(){
+    var o=document.getElementById('esOv');if(!o)return null;
+    var sel=o.querySelector('select');var name='',code='';
+    if(sel&&sel.selectedIndex>=0){var t=txt(sel.options[sel.selectedIndex]);var m=t.match(/\(([^)]+)\)/);code=m?m[1]:'';name=t.replace(/\s*\([^)]*\).*$/,'').trim()}
+    if(!code){var t2=(o.innerText||'');var m2=t2.match(/كود\s*([A-Za-z0-9]{2,})/);if(m2)code=m2[1]}
+    var emps=[];try{emps=(window.__ik.ST.emps)||[]}catch(e){}
+    if(!emps||!emps.length){try{var st2=window.__S&&window.__S.emps;if(st2){emps=Object.keys(st2).map(function(k){return st2[k]})}}catch(e){}}
+    var e=null;for(var i=0;i<emps.length;i++){if(String(emps[i].code)===String(code)){e=emps[i];break}}
+    if(!e&&sel&&sel.selectedIndex>=0){var nm=txt(sel.options[sel.selectedIndex]).replace(/\s*\([^)]*\).*$/,'').trim();
+      for(var j=0;j<emps.length;j++){if(String(emps[j].name||'').trim()===nm){e=emps[j];break}}}
+    return {code:code,name:name,emp:e};
+  }
+  function daysPresent(o){
+    var n=0;o.querySelectorAll('table tbody tr').forEach(function(tr){
+      var c=tr.children;if(!c||c.length<9)return;
+      var s=txt(c[c.length-1]);
+      if(s.indexOf('حضور')===0)n++;
+    });return n;
+  }
+  function period(o){
+    var t=txt(o);
+    var m=t.match(/(\d{2})\/(\d{2})\/(\d{4})\s*—\s*(\d{2})\/(\d{2})\/(\d{4})/);
+    if(!m)return '';
+    return MONTHS[+m[2]-1]+' '+m[3]+(m[5]!==m[2]?' — '+MONTHS[+m[5]-1]+' '+m[6]:'');
+  }
+  function fixStatus(o){
+    o.querySelectorAll('table tbody tr').forEach(function(tr){
+      var c=tr.children;if(!c||c.length<9)return;
+      var inT=txt(c[2]),outT=txt(c[3]),stT=txt(c[c.length-1]);
+      if(stT.indexOf('حضور')!==0)return;
+      var dash=function(x){return !x||x==='—'||x==='-'||x==='–'};
+      if(!dash(inT)&&dash(outT)){c[c.length-1].innerHTML='<span style="color:#b4232c;font-weight:700">بدون بصمة انصراف</span>'}
+      else if(dash(inT)&&!dash(outT)){c[c.length-1].innerHTML='<span style="color:#b4232c;font-weight:700">بدون بصمة حضور</span>'}
+    });
+  }
+  function block(o){
+    if(o.querySelector('#egs2Block'))return;
+    var info=empInfo();if(!info||!info.emp)return;
+    var e=info.emp,mo='';
+    try{var f=document.getElementById('esFrom');if(f&&f.value)mo=String(f.value).slice(0,7)}catch(x){}
+    if(!mo){var mm=txt(o).match(/(\d{2})\/(\d{2})\/(\d{4})/);if(mm)mo=mm[3]+'-'+mm[2]}
+    var gov='';try{var gm=e.govM||{};if(mo&&gm[mo])gov=String(gm[mo]);else if(e.gov)gov=String(e.gov)}catch(x){gov=String(e.gov||'')}
+    var zid=zoneOf(gov),z=zoneCfg(zid||1);
+    var role=/مشرف|supervisor|head|engineer|مهندس/i.test(String(e.pos||'')+' '+String(e.job||''))?'sup':'tech';
+    var r=z[role],days=daysPresent(o);
+    var tbl=o.querySelector('table');if(!tbl)return;
+    var host=tbl.parentNode;
+    var box=document.createElement('div');box.id='egs2Block';
+    box.style.cssText='margin:8px 0;padding:10px 12px;border:1px solid #d7dee8;border-radius:8px;background:#f8fafc;font-size:12.5px;line-height:1.7';
+    var head='<div style="font-weight:700;margin-bottom:4px;color:#043E6D">البدلات حسب لائحة أيكون مصر</div>';
+    if(!gov){
+      box.innerHTML=head+
+        '<div>المحافظة: <b style="color:#b4232c">غير مسجّلة</b> · الفئة: <b>'+(role==='sup'?'مشرف':'فني')+'</b></div>'+
+        '<div>الإعاشة والسهر: <b style="color:#b4232c">معلّق — المحافظة غير مسجّلة</b></div>'+
+        '<div style="font-size:11.5px;color:#566478">مفيش أي مبلغ محسوب لحد ما تتسجّل محافظة الموظف وأساس البدل (يومي/شهري).</div>';
+    }else{
+      var perDay=(+r.alw||0)+(+r.sahr||0),total=perDay*days;
+      box.innerHTML=head+
+        '<div>المحافظة: <b>'+gov+'</b> · المنطقة: <b>'+z.name+'</b> · الفئة: <b>'+(role==='sup'?'مشرف':'فني')+'</b></div>'+
+        '<div>إعاشة: <b>'+money(r.alw)+' ج/يوم</b> · سهر: <b>'+money(r.sahr)+' ج/يوم</b> · أيام الحضور: <b>'+days+'</b></div>'+
+        '<div>إجمالي البدلات = ('+money(r.alw)+' + '+money(r.sahr)+') × '+days+' = <b>'+money(total)+' ج</b></div>';
+    }
+    host.insertBefore(box,tbl);
+    var per=period(o);
+    if(per){
+      var line=document.createElement('div');line.id='egs2Month';
+      line.style.cssText='font-size:12.5px;color:#41546b;margin:0 0 6px';
+      line.textContent='الشهر: '+per;
+      host.insertBefore(line,box);
+    }
+    var sig=document.createElement('div');sig.id='egs2Sign';
+    sig.style.cssText='display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 6px;font-size:12.5px';
+    sig.innerHTML='<div style="flex:1;min-width:180px"><div style="height:34px"></div><div style="border-top:1px solid #566478;padding-top:4px">توقيع الموظف</div></div>'+
+      '<div style="flex:1;min-width:180px"><div style="height:34px"></div><div style="border-top:1px solid #566478;padding-top:4px">الموارد البشرية</div></div>';
+    host.appendChild(sig);
+  }
+  function run(){
+    var o=document.getElementById('esOv');if(!o||o.hidden)return;
+    try{fixStatus(o);block(o)}catch(e){}
+  }
+  function boot(){run();document.addEventListener('click',function(){setTimeout(run,400);setTimeout(run,1200)},true);
+    try{new MutationObserver(function(){setTimeout(run,200)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+    setInterval(run,2500)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 

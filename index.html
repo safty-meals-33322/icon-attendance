@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2625eg";
+ var VER="p2627eg";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -2180,7 +2180,7 @@ function rebuild(){
 }
 try{window.__authUsers=function(){try{return (typeof AUTH!=='undefined'&&AUTH&&AUTH.users)||[]}catch(e){return []}}}catch(e){}
 const _pjAtDay=(e,ds)=>{try{if(typeof COID!=='undefined'&&COID==='eg')return String(e&&e.proj||'').trim();if(typeof pjAt==='function'){var _p=pjAt(e,ds);return String(_p||(e&&e.proj)||'').trim()}}catch(x){}return String(e&&e.proj||'').trim()};try{window._pjAtDay=_pjAtDay;window.pjAt=(typeof pjAt==='function')?pjAt:window.pjAt}catch(_e){}
-const activeEmps=()=>{let _a=S.emps.filter(e=>e.active!==false);try{const _s=(window.__supSite&&window.__supSite())||'';if(_s)_a=_a.filter(e=>_pjAtDay(e,TODAY)===_s)}catch(e){}return _a.sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'))};
+const activeEmps=()=>{let _a=S.emps.filter(e=>e.active!==false);try{const _s=(window.__supSite&&window.__supSite())||'';if(_s)_a=_a.filter(e=>_pjAtDay(e,TODAY)===_s)}catch(e){}return _a.sort(__cc)};
 /* ---------- exclusion (استبعاد) ---------- */
 const isExcl=e=>!!(e&&typeof e.excl==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.excl));
 const exclOn=(e,date)=>isExcl(e)&&String(date)>=e.excl;
@@ -2217,6 +2217,25 @@ const grpSort=(a,b)=>a.shift.localeCompare(b.shift)||PAY_ORD[a.pay]-PAY_ORD[b.pa
 const sumKeys=(arr,keys)=>arr.reduce((a,g)=>{keys.forEach(k=>{a[k]=(a[k]||0)+g[k]});return a},{});
 const fmtAt=iso=>{try{return new Date(iso).toLocaleString(LANG==='en'?'en-GB':'ar-EG',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 const recId=(d,s)=>d+'_'+s;
+/* ترتيب الموظفين بالكود: الأرقام رقميًا (2 قبل 10 قبل 141)، والكود اللي فيه حروف بيتحسب بالجزء الرقمي (IC905 = 905) */
+const __sp=v=>{const t=String(v==null?'':v).trim();const m=t.match(/^([^0-9]*)([0-9]+)(.*)$/);return m?{pre:m[1],num:parseInt(m[2],10),rest:m[3],raw:t}:{pre:t,num:null,rest:'',raw:t}};
+/* الأكواد الرقمية الأول تصاعديًا، وبعدها اللي فيها حروف مجمّعة بالبادئة (AC ثم SA) وكل بادئة برقمها */
+const __cs=(x,y)=>{
+  const ax=String(x==null?'':x).trim(), by=String(y==null?'':y).trim();
+  if(ax===''||by==='')return ax===by?0:(ax===''?1:-1);
+  const A=__sp(ax),B=__sp(by);
+  const aP=(A.pre===''&&A.rest===''&&A.num!==null), bP=(B.pre===''&&B.rest===''&&B.num!==null);
+  if(aP!==bP)return aP?-1:1;
+  if(aP&&bP)return A.num-B.num;
+  if(A.pre!==B.pre)return A.pre<B.pre?-1:1;
+  if(A.num!==null&&B.num!==null&&A.num!==B.num)return A.num-B.num;
+  if(A.num===null&&B.num!==null)return 1;
+  if(A.num!==null&&B.num===null)return -1;
+  return ax<by?-1:(ax>by?1:0);
+};
+const __cc=(a,b)=>__cs(a&&a.code!=null?a.code:'',b&&b.code!=null?b.code:'');
+const __ccE=(a,b)=>__cc(a&&a.emp?a.emp:a,b&&b.emp?b.emp:b);
+try{window.__cs=__cs;window.__cc=__cc;window.__ccE=__ccE}catch(e){}
 const money=v=>(Math.round((+v||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const rateOf=e=>(e&&+e.rate>0)?+e.rate:(+S.cfg.hrate>0?+S.cfg.hrate:0);
 const dec=min=>(Math.round((min||0)/60*100)/100).toFixed(2);
@@ -2501,7 +2520,7 @@ function dayStatus0(e,date){
 function dailyRows(skip){
   const q=($('#dQ').value||'').trim().toLowerCase(), dept=$('#dDept').value, ef=empFilter($('#dShift').value,$('#dPay').value), pjD=(($('#dProj')||{}).value||'');
   return activeEmps().filter(e=>brMatch(e)&&ef(e)&&(!pjD||pjOf(e)===pjD)&&(!dept||profOf(e)===dept)&&(dMode()==='all'||(dMode()==='ext')===(e.kind==='ext'))&&(skip||!S.jobF||jobOf(e)===S.jobF)&&(!q||String(e.name).toLowerCase().includes(q)||e.code.includes(q)))
-    .sort((a,b)=>String(a.code).localeCompare(String(b.code),undefined,{numeric:true}))
+    .sort(__cc)
     .map(e=>dayStatus(e,S.date));
 }
 function renderDaily(){const __r=renderDaily0();try{window.__laborDaily&&window.__laborDaily()}catch(e){console.error(e)}try{dTrNote()}catch(e){}return __r}
@@ -2587,7 +2606,7 @@ function renderDaily0(){
 function sumRows(){
   const q=($('#dQ').value||'').trim().toLowerCase(), dept=$('#dDept').value, ef=empFilter($('#dShift').value,$('#dPay').value), pjD=(($('#dProj')||{}).value||'');
   return activeEmps().filter(e=>brMatch(e)&&ef(e)&&(!pjD||pjOf(e)===pjD)&&(!dept||profOf(e)===dept)&&(!q||String(e.name).toLowerCase().includes(q)||e.code.includes(q)))
-    .sort((a,b)=>String(a.code).localeCompare(String(b.code),undefined,{numeric:true}))
+    .sort(__cc)
     .map(e=>dayStatus(e,S.date)).filter(r=>r.key!=='future');
 }
 function sumSec(rows){
@@ -3391,7 +3410,7 @@ function egPayRows(m,rng){
     var _shift=Math.max(60,(EG_OUT-EG_IN)),_dedAmt=Math.round(dedMin*(dr/_shift)*_egDcg.factor*100)/100;
     out.push({e:e,dr:dr,nr:nr,nd:nd,dayAmt:dayAmt,nh:nh,namt:namt,miss:miss,oo:oo,tot:Math.round((dayAmt+namt-_dedAmt)*100)/100,mins:mins,dedMin:dedMin,dedAmt:_dedAmt});
   });
-  out.sort(function(a,b){var x=String(a.e.code||''),y=String(b.e.code||'');return x.localeCompare(y,'en',{numeric:true})||String(a.e.name).localeCompare(String(b.e.name),'ar')});
+  out.sort(__ccE);
   return out;
 }
 /* ---- فاتورة المقاول في مصر: أيام × يومية + سهر، من البصمات مباشرة ---- */
@@ -6306,7 +6325,7 @@ function egStmtB(d){
   var deptTotal='<tr class="tot"><td></td><td></td><td class="t">الإجمالي</td><td class="num">'+tn+'</td><td class="num">'+tdays+'</td>'
     +'<td class="num">'+money(tb)+'</td><td class="num">'+money(tcomm)+'</td><td class="num">'+money(tct)+'</td>'
     +'<td class="num">'+money(tins)+'</td><td class="num">'+money(ttax)+'</td><td class="num">'+money(twi)+'</td><td class="num">'+money(twn)+'</td></tr>';
-  var _detArr=rows.slice().sort(function(a,b){return (b.days>0)-(a.days>0)||String(a.dept).localeCompare(String(b.dept),'ar')||String(a.name).localeCompare(String(b.name),'ar')}).map(function(r,i){
+  var _detArr=rows.slice().sort(function(a,b){return (b.days>0)-(a.days>0)||String(a.dept).localeCompare(String(b.dept),'ar')||__cc(a,b)}).map(function(r,i){
     var ip=egIncGet(r.code);
     tinc+=Math.round((+r.dayAmt||0)*ip)/100;
     return '<tr><td class="num">'+(i+1)+'</td><td class="num">'+esc(r.code)+'</td><td class="t">'+esc(r.name)+'</td>'
@@ -6392,7 +6411,7 @@ function egStmtHtml(d){
     return '<tr><td>'+(i+1)+'</td><td style="font-size:9px;line-height:1.35">'+esc(ccLabel(k))+'</td><td class="r">'+esc(k)+'</td><td>'+g.n+'</td><td>'+g.days+'</td><td>'+money(base)+'</td><td>'+money(comm)+'</td><td>'+money(ct)+'</td><td>'+money(ins)+'</td><td>'+money(tax)+'</td><td class="b">'+money(wi)+'</td><td>'+money(nn)+'</td></tr>';
   }).join('');
   gbody+='<tr class="tot"><td></td><td></td><td class="r">الإجمالي</td><td>'+tn+'</td><td>'+tdays+'</td><td>'+money(tb)+'</td><td>'+money(tcomm)+'</td><td>'+money(tct)+'</td><td>'+money(tins)+'</td><td>'+money(ttax)+'</td><td>'+money(twi)+'</td><td>'+money(twn)+'</td></tr>';
-  var det=rows.slice().sort(function(a,b){return (b.days>0)-(a.days>0)||String(a.dept).localeCompare(String(b.dept),'ar')||String(a.name).localeCompare(String(b.name),'ar')}).map(function(r,i){
+  var det=rows.slice().sort(function(a,b){return (b.days>0)-(a.days>0)||String(a.dept).localeCompare(String(b.dept),'ar')||__cc(a,b)}).map(function(r,i){
     return '<tr><td>'+(i+1)+'</td><td>'+esc(r.code)+'</td><td class="r">'+esc(r.name)+'</td><td>'+esc(r.job)+'</td><td class="r">'+esc(r.dept)+'</td><td>'+money(r.drate)+'</td><td>'+r.days+'</td><td>'+money(r.dayAmt)+'</td><td>'+money(r.namt)+'</td><td>'+r.lateMin+'</td><td>'+money(r.dedAmt)+'</td><td><input class="egIncW" data-egcode="'+esc(r.code)+'" type="number" min="0" step="0.01" value="'+(egIncGet(r.code)||'')+'" placeholder="0" style="width:52px;border:1px solid #c9d4e0;border-radius:4px;padding:1px 3px;font-size:10px;text-align:center"></td><td class="b">'+money(r.total)+'</td></tr>';
   }).join('');
   var siLab=(c.siMode==='fixed')?('تأمينات (مبلغ ثابت)'):('تأمينات '+c.siVal+'%');
@@ -6592,7 +6611,7 @@ function invCmp(d){
 }
 function invDet(d){
   if(!d.ws.length)return '';
-  const ws=d.ws.slice().sort((a,b)=>String(a.e.job||'').localeCompare(String(b.e.job||''),'ar')||String(a.e.name).localeCompare(String(b.e.name),'ar'));
+  const ws=d.ws.slice().sort((a,b)=>String(a.e.job||'').localeCompare(String(b.e.job||''),'ar')||__ccE(a,b));
   const amt=x=>x.m/60*rateOf(x.e),exact=ws.reduce((a,x)=>a+amt(x),0),hh=ws.reduce((a,x)=>a+x.m,0);
   const rows=ws.map(x=>[x.e.name,x.e.job||'—',x.e.sup||'—',x.d,rateOf(x.e),hrs(x.m),money(amt(x))]);
   rows.push(['الإجمالي','','',ws.reduce((a,x)=>a+x.d,0),'',hrs(hh),money(exact)]);
@@ -6766,7 +6785,7 @@ function mealCalc(emps,f,t){
 function mealData(){
   const f=$('#gFrom').value,t=$('#gTo').value,sup=$('#gSup').value,emps=activeEmps().filter(e=>e.kind==='ext'&&(!sup||String(e.sup||'').trim()===sup));
   const mc=mealCalc(emps,f,t),cm=(a,b)=>String(a||'').localeCompare(String(b||''),'ar');
-  mc.rows.sort((a,b)=>cm(a.e.sup,b.e.sup)||cm(a.e.job,b.e.job)||cm(a.e.name,b.e.name));
+  mc.rows.sort((a,b)=>cm(a.e.sup,b.e.sup)||cm(a.e.job,b.e.job)||__ccE(a,b));
   return{byDay:mc.byDay,f:f,t:t,rest:($('#gRest')?$('#gRest').value:(S.mc.rest||'')),rows:mc.rows,days:mc.days,cnt:mc.cnt,P:mc.P,total:mc.amt,all:emps.length,pct:+S.mc.vat||0};
 }
 function mealTbl(d){
@@ -7487,13 +7506,13 @@ function movesAccess(){
 function mvEmps(){
   if(COID==='sa'){
     const a=movesAccess();if(!a.kind)return [];
-    return (S.emps||[]).filter(e=>e.active!==false&&(a.kind==='admin'||pjAt(e,TODAY)===a.site)).sort((x,y)=>String(x.name||'').localeCompare(String(y.name||''),'ar'));
+    return (S.emps||[]).filter(e=>e.active!==false&&(a.kind==='admin'||pjAt(e,TODAY)===a.site)).sort(__cc);
   }
   var site=(window.__supSite&&window.__supSite())||'';
   var sup=false;try{sup=(typeof role==='function'&&role()==='supervisor')}catch(e){}
   var all=(S.emps||[]).filter(function(e){return e.active!==false});
   if(sup&&site)all=all.filter(function(e){return String(e.proj||'').trim()===site||pjPeriodSite(e.code,TODAY)===site});
-  return all.sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''),'ar')});
+  return all.sort(__cc);
 }
 function mvCanEdit(){if(COID==='sa')return movesAccess().kind==='admin';try{return typeof role==='function'&&role()==='admin'}catch(e){return false}}
 function renderMoves(box){
@@ -7671,7 +7690,7 @@ function pjTrOpts(q){
   q=String(q||'').trim().toLowerCase();
   let list=activeEmps();
   if(q)list=list.filter(function(e){return [e.name,e.code,e.iqama].some(function(v){return v!=null&&String(v).toLowerCase().indexOf(q)>=0})});
-  list=list.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
+  list=list.slice().sort(__cc);
   return list.map(e=>'<option value="'+esc(e.code)+'">'+esc(e.name)+' — '+L2('حاليًا: ','now: ')+esc(pjCur(e))+'</option>').join('');
 }
 function pjInvRisk(ds){  const m=String(ds||'').slice(0,7);if(!/^\d{4}-\d{2}$/.test(m))return null;  try{const L=(window.IK&&window.IK.locks)?window.IK.locks():[];if(L&&L.some(function(x){return x&&x.status==='closed'&&String(x.month)===m}))return{kind:'closed',month:m}}catch(e){}  let hit=null;  try{(S.invs||[]).forEach(function(x){if(hit||!x)return;if(invSt(x)!=='approved')return;const f=String(x.from||''),t=String(x.to||'');if(f&&t&&ds>=f&&ds<=t)hit={kind:'inv',month:m,no:String(x.no||'')}})}catch(e){}  return hit;}
@@ -7857,7 +7876,7 @@ function alCompute(){
     if(R.absent.on&&abs.length>=R.absent.v)abs.forEach(d=>T('absent','absent|'+e.code+'|'+d,d,e,L2('غياب بدون إذن','Absence without notice')+(abs.length>1?' ('+abs.length+' '+L2('في الفترة','in window')+')':'')));
   });
   expRows().forEach(x=>T(x.type,'exp|'+x.e.code+'|'+(x.f||x.type)+'|'+x.date,x.date,x.e,(x.label?x.label+': ':'')+expReason(x)));
-  out.sort((a,b)=>b.date.localeCompare(a.date)||String(a.e.name).localeCompare(String(b.e.name)));
+  out.sort((a,b)=>b.date.localeCompare(a.date)||__ccE(a,b));
   alMemo={sig:sig,list:out};return out;
 }
 function renderArRules(){
@@ -8384,11 +8403,11 @@ function exProfTable(C,pr){
 }
 function exEmpHead(){return[L2('م','#'),L2('الكود','Code'),L2('الاسم','Name'),L2('الوظيفة / المهنة','Job / Profession'),L2('المشروع','Project'),L2('الوردية','Shift'),L2('النظام','System'),L2('حضور','Present'),L2('غياب','Absent'),L2('إضافي','OT'),L2('ساعات العمل','Hours'),L2('التكلفة','Cost')+' ('+exSar()+')']}
 function exEmpRow(t,i){return['<td>'+(i+1)+'</td>','<td>'+esc(t.emp.code)+'</td>','<td class="ex-nm nm">'+esc(t.emp.name)+(isExcl(t.emp)?' <span class="ex-dl dn">'+L2('مستبعد من ','Excl. from ')+dmy(t.emp.excl)+'</span>':'')+(houseOn(t.emp)?' <span class="ex-dl" style="color:var(--accent)">'+L2('حضور دائم','Resident, no punch')+'</span>':'')+'</td>','<td class="ex-nm nm">'+esc(exLbl(exVal(t.emp,'job')))+'</td>','<td class="ex-nm nm">'+esc(exLbl(exVal(t.emp,'proj')))+'</td>','<td>'+(shiftOf(t.emp)==='2'?L2('الثانية','2nd'):L2('الأولى','1st'))+'</td>','<td>'+exPayL(payOf(t.emp))+(t.ext?' · '+L2('خارجية','Ext.'):'')+'</td>','<td>'+t.present+'</td>','<td>'+t.absent+'</td>','<td>'+hrs(t.ot)+'</td>','<td>'+hrs(t.tot)+'</td>','<td class="ex-b b">'+(t.pays?money(t.amt):'—')+'</td>'].join('')}
-const exSortEmps=l=>l.slice().sort((a,b)=>exLbl(exVal(a.emp,'job')).localeCompare(exLbl(exVal(b.emp,'job')),'ar')||String(a.emp.name).localeCompare(String(b.emp.name),'ar'));
+const exSortEmps=l=>l.slice().sort((a,b)=>exLbl(exVal(a.emp,'job')).localeCompare(exLbl(exVal(b.emp,'job')),'ar')||__ccE(a,b));
 function exDrill(C,BJ){
   if(!EX.drill)return '';
   const _src=BJ||C.byJob,o=_src.find(x=>x.k===EX.drill);if(!o){EX.drill='';return ''}
-  const rows=o.rows.slice().sort((a,b)=>b.amt-a.amt||String(a.emp.name).localeCompare(String(b.emp.name),'ar')),s=rows.reduce((a,t)=>({h:a.h+t.tot,a:a.a+t.amt,ot:a.ot+t.ot,ab:a.ab+t.absent,pr:a.pr+t.present}),{h:0,a:0,ot:0,ab:0,pr:0});
+  const rows=o.rows.slice().sort((a,b)=>b.amt-a.amt||__ccE(a,b)),s=rows.reduce((a,t)=>({h:a.h+t.tot,a:a.a+t.amt,ot:a.ot+t.ot,ab:a.ab+t.absent,pr:a.pr+t.present}),{h:0,a:0,ot:0,ab:0,pr:0});
   const ok=s.h===o.h&&Math.abs(s.a-o.a)<0.005;
   return '<div class="ex-card ex-drill" id="exDrillBox"><div class="ex-dh"><h3>'+L2('تفاصيل الموظفين: ','Employee details: ')+esc(exLbl(o.k))+' <span class="ex-badge '+(ok?'ok':'bad')+'">'+(ok?'✔ '+L2('المجموع يطابق جدول المهن','Total matches the profession table'):'✖ '+L2('فرق في المجموع','Total mismatch'))+'</span></h3><button class="btn sm" data-exclose="1">'+L2('إغلاق','Close')+'</button></div><div class="tablebox"><table class="ex-tbl"><thead><tr>'+exEmpHead().map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map((t,i)=>'<tr>'+exEmpRow(t,i)+'</tr>').join('')+'<tr class="ex-tot"><td colspan="7">'+L2('الإجمالي','Total')+' ('+rows.length+')</td><td>'+s.pr+'</td><td>'+s.ab+'</td><td>'+hrs(s.ot)+'</td><td>'+hrs(s.h)+'</td><td class="ex-b">'+money(s.a)+'</td></tr></tbody></table></div></div>';
 }
@@ -9261,7 +9280,7 @@ function renderLv(){
   sel.innerHTML='<option value="*">'+L2('كل المعينين','All salaried')+'</option>'+list.map(x=>'<option value="'+esc(x.code)+'">'+esc(x.name)+' ('+esc(x.code)+')</option>').join('');
   sel.value=Array.from(sel.options).some(o=>o.value===cur)?cur:'*';
   const q=(($('#lvQ')||{}).value||'').trim().toLowerCase(),all=activeEmps(),comp=x=>String(x.rc||x.sup||'').trim();
-  const rows=all.filter(x=>!q||[x.code,x.name,comp(x)].some(v=>String(v==null?'':v).toLowerCase().indexOf(q)>=0)).sort((a,b)=>(lvElig(b)-lvElig(a))||String(a.name).localeCompare(String(b.name)));
+  const rows=all.filter(x=>!q||[x.code,x.name,comp(x)].some(v=>String(v==null?'':v).toLowerCase().indexOf(q)>=0)).sort((a,b)=>(lvElig(b)-lvElig(a))||__cc(a,b));
   const cnt=document.getElementById('lvCnt');if(cnt)cnt.textContent=rows.length+L2(' من ',' of ')+all.length+L2(' موظف',' workers');
   el2.innerHTML=rows.length?'<div class="tablebox"><table><thead><tr><th>الكود</th><th>الاسم</th><th>الشركة / الجهة</th><th>الرصيد المضاف</th><th>المستخدم</th><th>المتبقي</th></tr></thead><tbody>'+rows.map(x=>{const u=lvUsed(x.code);if(!lvElig(x))return '<tr><td>'+esc(x.code)+'</td><td data-nt="1">'+esc(x.name)+'</td><td data-nt="1">'+esc(comp(x)||'—')+'</td><td>—</td><td>'+lvF(u)+'</td><td class="muted">لا يوجد رصيد</td></tr>';const b=lvBal(x);return '<tr><td>'+esc(x.code)+'</td><td data-nt="1">'+esc(x.name)+'</td><td data-nt="1">'+esc(L2('جهة التعيين: ','Employer: ')+x.rc)+'</td><td>'+lvF(+x.lvb||0)+'</td><td>'+lvF(u)+'</td><td><b'+(b<0?' style="color:#c2332b"':'')+'>'+lvF(b)+'</b></td></tr>'}).join('')+'</tbody></table></div>':'<div class="muted">لا توجد نتائج.</div>';
 }
@@ -9883,7 +9902,7 @@ function badgeHtml(list){
   return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>body{margin:0;background:#fff}table{border-collapse:collapse;width:100%}</style></head><body><table><tbody>'+rows.join('')+'</tbody></table></body></html>';
 }
 $('#eBadge').addEventListener('click',()=>{
-  const ids=Array.from(S.sel),list=S.emps.filter(e=>ids.indexOf(e.id)>=0).sort((a,b)=>String(a.code).localeCompare(String(b.code),undefined,{numeric:true}));
+  const ids=Array.from(S.sel),list=S.emps.filter(e=>ids.indexOf(e.id)>=0).sort(__cc);
   if(!list.length){toast('حدد موظفاً أو أكثر من القائمة أولاً');return}
   sendPdf(badgeHtml(list),'worker-badges-'+list.length+'.pdf',false,true);
 });
@@ -11623,7 +11642,7 @@ if(EGM){
       if(!d||!d.ok||!d.data){bmsg('تعذر قراءة البيانات من السيرفر',1);if(ex)ex.disabled=false;return}
       var emps=(d.data.c||{}).employees||{};
       var list=Object.keys(emps).map(function(k){return emps[k]||{}}).filter(function(e){return e&&e.pay==='monthly'&&e.active!==false});
-      list.sort(function(a,b){return String(a.code).localeCompare(String(b.code),'en',{numeric:true})});
+      list.sort(__cc);
       var H=['Code 2','Sub Comp .Org','Arabic Name','Sector','Department','Section','Sub - Section','Team','Job position'];
       var aoa=[H].concat(list.map(function(e){return [e.code||'',e.rc||'',e.name||'',e.sector||'',e.dept||'',e.sec||'',e.subsec||'',e.team||'',e.pos||'']}));
       if(window.__lib)await window.__lib('xlsx');
@@ -17780,7 +17799,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     }
     try{loadEmps(false).catch(function(){})}catch(e){}
     var by=byCode();
-    var codes=Object.keys(by).sort(function(a,b){return a.localeCompare(b)});
+    var codes=Object.keys(by).sort(__cs);
     var th='style="background:#f4f7fb;padding:7px;text-align:right;font-size:12px"';
     var h='<h2 style="margin:0 0 4px;font-size:15.5px">صور الموظفين</h2>'
       +'<p style="margin:0 0 10px;font-size:12px;color:#5c6b7f">ارفع صورة شخصية لكل موظف — بتتصغّر تلقائيًا (220 بكسل) قبل الحفظ، وبتظهر في كارت الموظف. من غير صورة يظهر أول حرف من الاسم.</p>'
@@ -18176,7 +18195,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     try{
       var S=window.__S||{},em=S.emps||{};
       Object.keys(em).forEach(function(k){var e=em[k];if(e&&e.code!=null&&e.active!==false)out.push(e)});
-      out.sort(function(a,b){return String(a.code).localeCompare(String(b.code))});
+      out.sort(__cc);
     }catch(e){}
     return out;
   }
@@ -18408,7 +18427,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     try{
       var S=window.__S||{},em=S.emps||{};
       Object.keys(em).forEach(function(k){var e=em[k];if(e&&e.code!=null&&e.active!==false)out.push(e)});
-      out.sort(function(a,b){return String(a.code).localeCompare(String(b.code))});
+      out.sort(__cc);
     }catch(e){}
     return out;
   }
@@ -19976,8 +19995,8 @@ setInterval(ensure,5000);
     var m={};(c.emps||[]).forEach(function(e){if(e.active===false)return;var p=pjOf(e);m[p||'']=(m[p||'']||0)+1});
     return Object.keys(m).filter(function(k){return k}).sort(function(a,b){return m[b]-m[a]}).map(function(k){return {name:k,n:m[k]}});
   }
-  function empsOf(c,site){return (c.emps||[]).filter(function(e){return e.active!==false&&pjOf(e)===site}).sort(function(a,b){return String(a.name).localeCompare(String(b.name),'ar')})}
-  function empsNoPj(c){return (c.emps||[]).filter(function(e){return e.active!==false&&!pjOf(e)}).sort(function(a,b){return String(a.name).localeCompare(String(b.name),'ar')})}
+  function empsOf(c,site){return (c.emps||[]).filter(function(e){return e.active!==false&&pjOf(e)===site}).sort(__cc)}
+  function empsNoPj(c){return (c.emps||[]).filter(function(e){return e.active!==false&&!pjOf(e)}).sort(__cc)}
   function hadjOf(c,code,date){return (c.hadj||[]).filter(function(h){return String(h.code)===String(code)&&String(h.date)===String(date)})[0]||null}
 
   /* ---------- config (due time per site) ---------- */
@@ -20807,7 +20826,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     var us=(function(){try{var a=(window.__authUsers&&window.__authUsers())||[];if(a&&a.length)return a}catch(e){}return (c.users||[])})();
     var sups=us.filter(function(u){return u&&u.role==='supervisor'});
     function siteOf(name){var hit='';Object.keys(CFG.sites||{}).forEach(function(k){if(String(((CFG.sites||{})[k]||{}).sup||'')===String(name))hit=k});return hit}
-    var empOpts=function(sel){return '<option value="">— مش موظف —</option>'+(c.emps||[]).filter(function(e){return e.active!==false}).sort(function(a,b){return String(a.name).localeCompare(String(b.name),'ar')}).map(function(e){return '<option value="'+esc(e.code)+'"'+(String(sel||'')===String(e.code)?' selected':'')+'>'+esc(e.name)+' ('+esc(e.code)+')</option>'}).join('')};
+    var empOpts=function(sel){return '<option value="">— مش موظف —</option>'+(c.emps||[]).filter(function(e){return e.active!==false}).sort(__cc).map(function(e){return '<option value="'+esc(e.code)+'"'+(String(sel||'')===String(e.code)?' selected':'')+'>'+esc(e.name)+' ('+esc(e.code)+')</option>'}).join('')};
     el.innerHTML='<div class="saHd"><b>المشرفون</b><span class="sp"></span><button type="button" class="x" data-close="1">إغلاق</button></div>'
       +'<div class="saStep">كل مشرف بيدخل باسمه والباسورد ويشوف موقعه بس:</div>'
       +'<div class="saLst">'+(sups.length?sups.map(function(u){
@@ -21066,7 +21085,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     var sites=siteList(c).map(function(x){return x.name});
     var list=(c.emps||[]).filter(function(e){return e.active!==false});
     if(AS.q){var q=AS.q.toLowerCase();list=list.filter(function(e){return String(e.name||'').toLowerCase().indexOf(q)>=0||String(e.code||'').indexOf(q)>=0||String(e.job||'').toLowerCase().indexOf(q)>=0})}
-    list=list.sort(function(a,b){return String(a.name).localeCompare(String(b.name),'ar')});
+    list=list.sort(__cc);
     var nsel=Object.keys(AS.sel).length;
     var chips='<button type="button" class="saChip'+(AS.target===''?' on':'')+'" data-t="">بدون موقع</button>'
       +sites.map(function(n){return '<button type="button" class="saChip'+(AS.target===n?' on':'')+'" data-t="'+esc(n)+'">'+esc(n)+'</button>'}).join('');
@@ -21125,7 +21144,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     var list=(c.emps||[]).filter(function(e){return e.active!==false});
     if(AS.site!=='__all')list=list.filter(function(e){return pjOf(e)===AS.site});
     if(AS.q){var q=AS.q.toLowerCase();list=list.filter(function(e){return String(e.name||'').toLowerCase().indexOf(q)>=0||String(e.code||'').indexOf(q)>=0||String(e.job||'').toLowerCase().indexOf(q)>=0})}
-    list=list.sort(function(a,b){return String(a.name).localeCompare(String(b.name),'ar')});
+    list=list.sort(__cc);
     var chips='<button type="button" class="saChip'+(AS.site==='__all'?' on':'')+'" data-f="__all">الكل <b>'+Object.keys(counts).reduce(function(a,k){return a+counts[k]},0)+'</b></button>'
       +sites.map(function(n){return '<button type="button" class="saChip'+(AS.site===n?' on':'')+'" data-f="'+esc(n)+'">'+esc(n)+' <b>'+counts[n]+'</b></button>'}).join('')
       +'<button type="button" class="saChip'+(AS.site===''?' on':'')+'" data-f="">بدون مشروع <b>'+counts['']+'</b></button>';

@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2633eg";
+ var VER="p2634eg";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -19581,6 +19581,58 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
   function boot(){run();document.addEventListener('click',function(){setTimeout(run,400);setTimeout(run,1200)},true);
     try{new MutationObserver(function(){setTimeout(run,200)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
     setInterval(run,2500)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+<script id="egNoProj">
+/* ===== Egypt: مفيش قسم مشاريع خالص (لا كارت الإعدادات ولا فلاتر ولا أزرار) ===== */
+(function(){
+  'use strict';
+  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
+  if(!isEg())return;
+  var CSS='[data-egnoproj]{display:none!important}';
+  function tag(el){try{if(el)el.setAttribute('data-egnoproj','1')}catch(e){}}
+  function fix(){
+    try{
+      /* 1) كارت المشاريع في الإعدادات */
+      var m=document.getElementById('pjMgr');
+      if(m){tag(m);tag(m.closest('.card')||m.closest('section.card')||m.parentNode)}
+      Array.prototype.slice.call(document.querySelectorAll('#p-setup h2,#p-setup h3,#p-setup .collhdr')).forEach(function(h){
+        if(/المشاريع|المشروع/.test(h.textContent||'')){
+          var c=h.closest('.card')||h.parentNode;
+          tag(c);
+          if(c&&c.parentNode&&c.parentNode.classList&&/cc-body|collapsible/.test(c.parentNode.className))tag(c.parentNode);
+        }
+      });
+      /* 2) فلاتر المشروع في اليومي والشهري */
+      ['dProj','mProj','eFProj'].forEach(function(id){
+        var el=document.getElementById(id);
+        if(!el)return;
+        var f=el.closest('.field')||el.parentNode;
+        tag(f);
+      });
+      /* 3) أزرار وتبويبات المشاريع */
+      Array.prototype.slice.call(document.querySelectorAll('#p-emps button,#p-emps [role=button],#tabs button,#subTabs button,#p-dash button')).forEach(function(b){
+        var t=(b.textContent||'').replace(/\s+/g,' ').trim();
+        if(/تعيين المشروع|التنقل بين المشاريع|المشاريع/.test(t))tag(b);
+      });
+      /* 4) أعمدة/خلايا عنوانها المشروع في أي جدول */
+      Array.prototype.slice.call(document.querySelectorAll('#p-emps th,#p-monthly th,#p-dash th')).forEach(function(th){
+        if(/^المشروع$|^المشاريع$/.test((th.textContent||'').trim()))tag(th);
+      });
+    }catch(e){}
+  }
+  function css(){if(document.getElementById('egNoProjCss'))return;
+    var st=document.createElement('style');st.id='egNoProjCss';st.textContent=CSS;document.head.appendChild(st)}
+  function boot(){
+    css();
+    fix();
+    var t=null;
+    try{new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;fix()},400)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+    setInterval(fix,3000);
+    document.addEventListener('click',function(){setTimeout(fix,300)},true);
+  }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 

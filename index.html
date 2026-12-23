@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2642eg";
+ var VER="p2643eg";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -19970,6 +19970,105 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
         setTimeout(function(){try{location.reload()}catch(e){}},1300);
       });
     }).catch(function(e){btn.disabled=false;btn.textContent='أضف الموقع وعيّن';toast('ما تمش: '+((e&&e.message)||e))});
+  }
+  function boot(){card();setInterval(card,4000);document.addEventListener('click',function(){setTimeout(card,500)},true)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+<script id="egMapAll">
+/* ===== Egypt: توزيع كل موظفين الشيت على مواقعهم (ضغطة واحدة) ===== */
+(function(){
+  'use strict';
+  function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
+  if(!isEg())return;
+  var MAP=[
+    {site:'مشروع ادكو B.B (رشيد - اسكندريه)',rows:[['IC1309','أحمد فهر محمد عبدالحميد الشبراوى'],['IC1530','محمد صلاح محمود احمد محيسن'],['IC275','باسم عادل عطيه الحاوى'],['IC905','احمد امبابى توفيق امبابى'],['IC609','احمد سعيد احمد سليمان'],['IC900','احمد مجدى عبده الشحات'],['IC525','اسلام احمد فؤاد محمد على'],['IC677','محمد محى الدين زكريا محمد'],['IC859','مصطفى محمد احمد على'],['IC898','محمد جمال على موسى نعيم']]},
+    {site:'مشروع اتحاد المقاولون وحسن علام (كارفور - اسكندريه)',rows:[['IC745','محمد على حسن حجاج'],['IC265','محمد حجازى محمد احمد'],['IC910','احمد محمد عبدالكريم عبدالحميد'],['IC1319','محمد سمير محمد أحمد عماد'],['IC608','محمود احمد فؤاد محمد على']]},
+    {site:'إصلاحات ورلي (الضبعه)',rows:[['IC1440','مؤمن احمد معروف على ابوطالب'],['IC253','اشرف صابر محمد الصغير'],['IC218','هانى محمد عبد الصمد'],['IC908','هانى محمد جابر يوسف']]},
+    {site:'دمياط YITONGE',rows:[['IC191','شبل عبدالرحمن شبل ابراهيم'],['IC614','احمد محمد عبدالرحمن حسانين']]},
+    {site:'بالم هيلز باديه (6 أكتوبر)',rows:[['IC295','مرزوق سعدالله احمد ابراهيم'],['IC949','احمد زكريا عبدالستار مصلحى'],['IC1316','سيد محمود سيد محمد نور']]},
+    {site:'اكرو مصر (وادي حوف)',rows:[['IC260','محمد عبدالراضى حامد عبدالصادق'],['IC892','صابر السيد احمد ابو جحش'],['IC909','احمد محمد احمد مدبولى']]},
+    {site:'حضور ايكون وادي حوف',rows:[['IC944','علاء عاطف عبدالعال عبدالحميد']]}
+  ];
+  function tok(){try{return window.IK.token()||''}catch(e){return ''}}
+  function rpc(fn,a){try{return window.IK.rpc(fn,a)}catch(e){return Promise.reject(e)}}
+  function isAdmin(){try{return !!(window.IK&&window.IK.role&&window.IK.role()==='admin')}catch(e){return false}}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function toast(m){try{if(typeof window.toast==='function')return window.toast(m)}catch(e){}
+    var d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0b2136;color:#fff;padding:10px 16px;border-radius:10px;z-index:99999;font-size:13px;direction:rtl';
+    document.body.appendChild(d);setTimeout(function(){d.remove()},4500)}
+  var CACHE=null,CACHEAT=0;
+  function readAll(){
+    if(CACHE&&Date.now()-CACHEAT<15000)return Promise.resolve(CACHE);
+    return rpc('att_get',{p_token:tok()}).then(function(r){if(!r||!r.ok)throw new Error('read');CACHE={ver:r.ver,data:r.data};CACHEAT=Date.now();return CACHE});
+  }
+  function cfgOf(data){var d=(data&&data.d)||{};return Object.assign({sites:{},self:{}},d['settings/supatt']||{})}
+  function empsOf(data){
+    var out={};(function(){var ce=((data||{}).c||{}).employees||{};Object.keys(ce).forEach(function(k){var e=ce[k];if(e&&e.code)out[String(e.code)]=e})})();
+    (function(){var d=(data||{}).d||{};Object.keys(d).forEach(function(k){if(k.indexOf('employees/')!==0)return;var e=d[k];if(e&&e.code&&!out[String(e.code)])out[String(e.code)]=e})})();
+    return out}
+  function card(){
+    var host=document.getElementById('saSites');if(!host||!isAdmin())return;
+    var box=document.getElementById('egMapBox');
+    if(!box){
+      box=document.createElement('div');box.id='egMapBox';
+      box.style.cssText='margin:8px 8px 10px;padding:11px 12px;border:2px solid #0f766e;border-radius:11px;background:#fff;direction:rtl';
+      host.insertBefore(box,host.firstChild);
+      readAll().then(paint).catch(function(e){box.innerHTML='<b style="font-size:13px">توزيع الموظفين حسب الشيت</b><div style="font-size:12px;color:#b31e2b">تعذر القراءة: '+esc(e&&e.message||e)+'</div>'});
+    }else paint();
+  }
+  function paint(){
+    var box=document.getElementById('egMapBox');if(!box||!CACHE)return;
+    var em=empsOf(CACHE.data),have=cfgOf(CACHE.data).sites||{};
+    var ready=[],missing=[],tot=0,readyN=0;
+    MAP.forEach(function(g){
+      var exists=!!have[g.site];
+      if(exists)ready.push(g);else missing.push(g);
+      g.rows.forEach(function(p){tot++;var e=em[p[0]];if(exists&&e&&String(e.proj||'').trim()!==g.site)readyN++});
+    });
+    function tbl(g,ok){
+      return '<div style="margin-top:8px"><b style="font-size:12.5px;color:'+(ok?'#0b3f6d':'#b45309')+'">'+esc(g.site)+' — '+g.rows.length+' موظف'+(ok?'':' · الموقع مش في البرنامج')+'</b>'+
+        '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:3px"><tbody>'+g.rows.map(function(p){
+          var e=em[p[0]],cur=e?String(e.proj||'').trim():'';
+          var st=!e?'<span style="color:#b31e2b">مش في البرنامج</span>':(cur===g.site?'<span style="color:#1b7f4b">✓ على الموقع</span>':(cur?'<span style="color:#b45309">حالياً: '+esc(cur)+'</span>':'<span style="color:#0b3f6d">'+(ok?'هيتعيّن':'مستني الموقع')+'</span>'));
+          return '<tr><td style="padding:4px 6px;border-bottom:1px solid #eef2f7;width:74px;direction:ltr">'+esc(p[0])+'</td>'+
+            '<td style="padding:4px 6px;border-bottom:1px solid #eef2f7">'+esc(e?e.name:p[1])+'</td>'+
+            '<td style="padding:4px 6px;border-bottom:1px solid #eef2f7">'+st+'</td></tr>';
+        }).join('')+'</tbody></table></div>';
+    }
+    var noSheet=Object.keys(em).filter(function(c){return !MAP.some(function(g){return g.rows.some(function(p){return p[0]===c})})}).length;
+    box.innerHTML='<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">'+
+      '<b style="font-size:13.5px">توزيع الموظفين حسب شيت التنفيذ ('+tot+' موظف على '+MAP.length+' مواقع)</b>'+
+      '<span style="font-size:11.5px;color:#566478">'+(ready.length===1?'موقع واحد موجود':ready.length+' مواقع موجودة')+(missing.length?(' · '+missing.length+' لسه مش في البرنامج'):' · كل المواقع موجودة')+'</span></div>'+
+      ready.map(function(g){return tbl(g,true)}).join('')+
+      (missing.length?('<div style="margin-top:10px;padding:8px 10px;background:#fff8ed;border:1px dashed #e0a94a;border-radius:9px">'+
+        '<b style="font-size:12.5px;color:#92400e">مستنيين مواقعهم تتضاف في البرنامج ('+missing.reduce(function(a,g){return a+g.rows.length},0)+' موظف)</b>'+
+        missing.map(function(g){return tbl(g,false)}).join('')+'</div>'):'')+
+      '<div style="margin-top:10px;display:flex;gap:9px;align-items:center;flex-wrap:wrap">'+
+      '<button type="button" id="egMapGo" '+(readyN?'':'disabled')+' style="padding:9px 15px;border:0;border-radius:9px;background:#0f766e;color:#fff;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;opacity:'+(readyN?'1':'.5')+'">عيّن الكل على مواقعه ('+readyN+')</button>'+
+      '<span style="font-size:11.5px;color:#566478">'+noSheet+' موظف مش في الشيت — مش هيتلمسوا خالص.</span></div>';
+    var go=box.querySelector('#egMapGo');
+    if(go)go.onclick=function(){apply(go)};
+  }
+  function apply(btn){
+    readAll().then(function(R){
+      var data=JSON.parse(JSON.stringify(R.data||{}));data.d=data.d||{};data.c=data.c||{};
+      var have=cfgOf(data).sites||{};
+      var want={},n=0,skipped=0;
+      MAP.forEach(function(g){g.rows.forEach(function(p){if(have[g.site])want[p[0]]=g.site;else skipped++})});
+      var names=Object.keys(want).map(function(c){return '• '+c+' — '+want[c]});
+      if(!confirm('هيتعيّن '+Object.keys(want).length+' موظف على مواقعهم ('+Object.keys(have).filter(function(s){return MAP.some(function(g){return g.site===s})}).length+' مواقع):\n'+names.slice(0,30).join('\n')+'\n\n'+skipped+' موظف مستنيين مواقعهم. تكمل؟'))return;
+      btn.disabled=true;btn.textContent='جاري الحفظ...';
+      (function(){var ce=data.c.employees||{};Object.keys(ce).forEach(function(id){var e=ce[id];if(!e)return;var code=String(e.code||id.replace(/^e/,''));if(want[code]&&String(e.proj||'').trim()!==want[code]){e.proj=want[code];n++}})})();
+      (function(){Object.keys(data.d).forEach(function(k){if(k.indexOf('employees/')!==0)return;var e=data.d[k];if(!e)return;var code=String(e.code||k.slice(10));if(want[code]&&String(e.proj||'').trim()!==want[code])e.proj=want[code]})})();
+      if(!n){btn.disabled=false;btn.textContent='عيّن الكل على مواقعه';toast('كل الناس أصلاً على مواقعهم');return}
+      rpc('att_put',{p_token:tok(),p_data:data,p_ver:R.ver}).then(function(r){
+        if(!r||!r.ok)throw new Error((r&&r.err)||'put');
+        CACHE=null;toast('اتعيّن '+n+' موظف على مواقعهم (نسخة '+r.ver+')');
+        setTimeout(function(){try{location.reload()}catch(e){}},1300);
+      }).catch(function(e){btn.disabled=false;btn.textContent='عيّن الكل على مواقعه';toast('ما تمش: '+((e&&e.message)||e))});
+    }).catch(function(e){btn.disabled=false;btn.textContent='عيّن الكل على مواقعه';toast('ما تمش: '+((e&&e.message)||e))});
   }
   function boot(){card();setInterval(card,4000);document.addEventListener('click',function(){setTimeout(card,500)},true)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();

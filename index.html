@@ -24,7 +24,7 @@ window.__lib=function(n){
 
 <script>/* build tag + update prompt + sw boot */
 (function(){
- var VER="p2644eg";
+ var VER="p2645eg";
  function tag(){
    if(document.getElementById("bvTag"))return;
    return;
@@ -20108,7 +20108,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
       '<th style="text-align:right;padding:5px 6px;border-bottom:1px solid #d7e0ea">الإحداثيات / الحالة</th>'+
       '<th style="text-align:right;padding:5px 6px;border-bottom:1px solid #d7e0ea;width:110px">الموظفين</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
       '<div style="margin-top:9px;display:flex;gap:9px;align-items:center;flex-wrap:wrap">'+
-      '<button type="button" id="egProjGo" style="padding:9px 15px;border:0;border-radius:9px;background:#7c3aed;color:#fff;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">أضف المشاريع وعيّن الموظفين ('+newE+')</button>'+
+      '<div role="button" tabindex="0" id="egProjGo" style="display:inline-block;padding:9px 15px;border:0;border-radius:9px;background:#7c3aed;color:#fff;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;line-height:1.6">أضف المشاريع وعيّن الموظفين ('+newE+')</div>'+
       '<span style="font-size:11.5px;color:#566478">مفيش كتابة غير لما تدوس · الـ9 اللي مش في الشيت مش هيتلمسوا.</span></div>';
     var go=box.querySelector('#egProjGo');
     if(go)go.onclick=function(){apply(go)};
@@ -20129,7 +20129,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
       if(!confirm('هيتضاف '+addedP+' مشروع جديد و'+addedS+' موقع بإحداثياتهم، وهيتعيّن '+Object.keys(want).length+' موظف:\n'+
         P.filter(function(g){return g.rows.length}).map(function(g){return '• '+g.n+' — '+g.rows.length}).join('\n')+
         '\n\nالمشاريع اللي من غير إحداثيات هتتضاف من غير موقع لحد ما تحدد نقطتها. تكمل؟'))return;
-      btn.disabled=true;btn.textContent='جاري الحفظ...';
+      btn.disabled=true;if(btn)btn.textContent='جاري الحفظ...';
       data.d['settings/projects']=pj;
       data.c.settings=data.c.settings||{};data.c.settings.projects=pj;
       data.d['settings/supatt']=cfg;

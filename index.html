@@ -20835,6 +20835,8 @@ if(!ok){if(t<240)setTimeout(boot,250);return;}
   }
 
   /* ---------- overview screen ---------- */
+  var LASTN=-1,LASTP=-1;
+  function dataSig(){var n=0,pn=0;try{n=emps().length}catch(e){}try{pn=Object.keys(docs()).length}catch(e){}return n+':'+pn}
   function renderHome(){
     var host=document.getElementById('xhome'); if(!host)return;
     var D=compute(STATE.ym,'all'), P=compute(prevYm(STATE.ym),'all'), t=D.tot, pv=P.tot;
@@ -20997,8 +20999,14 @@ if(!ok){if(t<240)setTimeout(boot,250);return;}
     show(b.getAttribute('data-x'));
   });
 
+  setTimeout(function(){try{renderHome()}catch(e){}},2500);
+  setTimeout(function(){try{renderHome()}catch(e){}},7000);
   setInterval(function(){
-    if(!window.__xPay)return;
+    if(!window.__xPay){
+      var sig=dataSig();
+      if(sig!==LASTN+':'+LASTP){LASTN=+sig.split(':')[0];LASTP=+sig.split(':')[1];try{renderHome()}catch(e){}}
+      return;
+    }
     var p=document.getElementById('p-paydash');
     if(p&&p.hidden)document.querySelectorAll('.panel').forEach(function(x){x.hidden=(x.id!=='p-paydash')});
   },400);

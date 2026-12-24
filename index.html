@@ -20639,10 +20639,11 @@ if(!ok){if(t<240)setTimeout(boot,250);return;}
   /* ---------- data ---------- */
   function docs(){return (window.__ik&&window.__ik.ST&&window.__ik.ST.c&&window.__ik.ST.c.punches)||{}}
   function emps(){
-    var c=S.emps||(window.__ik&&window.__ik.ST&&window.__ik.ST.c&&window.__ik.ST.c.employees)||{};
+    var live=(window.__ik&&window.__ik.ST&&window.__ik.ST.c&&window.__ik.ST.c.employees)||null;
+    var c=(live&&Object.keys(live).length?live:(S.emps||live||{}));
     var out=[];Object.keys(c).forEach(function(k){var e=c[k];if(!e)return;if(e.active===false||e.active==='false')return;out.push(e)});return out;
   }
-  function cfg(){return S.cfg||{}}
+  function cfg(){return (window.__ik&&window.__ik.ST&&window.__ik.ST.c&&window.__ik.ST.c.cfg)||S.cfg||{}}
   function adjOf(code,date){var h=S.hadj||{};return h[String(code)+'_'+date]||null}
 
   function punchesOf(code,date){

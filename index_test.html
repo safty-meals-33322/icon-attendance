@@ -1796,15 +1796,7 @@ var PENDING={};
 var RO_READ={att_get:1,att_public:1,att_locks_get:1,att_backup_list:1,att_login_log_list:1,att_inv_file_list:1,att_inv_file_get:1,att_meals_src:1,att_login2:1,att_logout:1};
 function roDeny(fn){try{var _r=(typeof ROLE!=='undefined'&&ROLE)||null;if(!_r){try{_r=(AUTH&&AUTH.user&&AUTH.user.role)||null}catch(e2){}}return _r==='full'&&!RO_READ[fn]}catch(e){return false}}
 try{window.__roDeny=roDeny}catch(e){}
-var __CR={att_get:1,att_public:1,att_locks_get:1,att_backup_list:1,att_login_log_list:1,att_inv_file_list:1,att_inv_file_get:1,att_meals_src:1},__INFL={};
 function rpc(fn,args){
-  var _k=fn+'|'+JSON.stringify(args||{});
-  if(__CR[fn]&&__INFL[_k])return __INFL[_k];
-  var _p=_rpcBase(fn,args);
-  if(__CR[fn]){__INFL[_k]=_p;var _c=function(){try{delete __INFL[_k]}catch(e){}};_p.then(_c,_c);}
-  return _p;
-}
-function _rpcBase(fn,args){
   if(roDeny(fn)){try{toast('حسابك للمشاهدة الكاملة: لا يمكن التعديل')}catch(e){}return Promise.resolve({ok:false,err:'ro'})}
   var SB=CO.sb, KEY=CO.key;
 return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})})
@@ -1812,7 +1804,7 @@ return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':KEY,'Authori
 }
 function dev(){try{return localStorage.getItem('did')||''}catch(e){return ''}}
 function devLabel(){try{var u=navigator.userAgent||'';var m=/iPhone|iPad|Android|Mobile/i.test(u)?'موبايل':'كمبيوتر';var b=/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':/Firefox\//.test(u)?'Firefox':'متصفح';return m+' · '+b}catch(e){return ''}}
-function notify(k){var __a=subs[k]||[];if(!__a.length)return;var __t0=performance.now(),__s=null,__c=k.charAt(0)==='c';__a.slice().forEach(function(f){try{if(__s===null)__s=__c?snapCol(k.slice(2)):snapDoc(k.slice(2));f(__s)}catch(e){}});try{var __d=performance.now()-__t0;if(__d>15)console.log('[notify] '+k+' '+Math.round(__d)+'ms n='+__a.length)}catch(e){}}
+function notify(k){var __a=subs[k]||[];if(!__a.length)return;var __t0=performance.now(),__s=null,__c=k.charAt(0)==='c';__a.slice().forEach(function(f){try{if(__s===null)__s=__c?snapCol(k.slice(2)):snapDoc(k.slice(2));f(__s)}catch(e){}});try{(window.__NT=window.__NT||[]).push([k,Math.round(performance.now()-__t0),__a.length])}catch(e){}}
 function notifyAll(){Object.keys(subs).forEach(notify)}
 function persistTok(t){TOKEN=t;try{if(t)localStorage.setItem('iktok',t);else localStorage.removeItem('iktok')}catch(e){}}
 function banner(msg){
@@ -1826,10 +1818,10 @@ function applyData(d){
   try{window.__hsRefresh&&document.getElementById('hsEmp')&&window.__hsRefresh()}catch(e){}
   try{window.__slipRefresh&&document.getElementById('slipEmp')&&window.__slipRefresh()}catch(e){}
   try{if(typeof PENDING!=='undefined'&&Object.keys(PENDING).length){Object.keys(PENDING).forEach(function(k){var t=k.slice(0,2),pp=k.slice(2);if(t==='c:'){var a=pp.split('/'),cn=a[0],id=a.slice(1).join('/');if(_pc&&_pc[cn]&&_pc[cn][id]!==undefined){ST.c[cn]=ST.c[cn]||{};ST.c[cn][id]=_pc[cn][id]}if(_pd&&_pd[pp]!==undefined){ST.d[pp]=_pd[pp]}}})}}catch(e){}
-  notifyAll();
+  var __ta=performance.now();notifyAll();
+  try{(window.__NA=window.__NA||[]).push(Math.round(performance.now()-__ta))}catch(e){}
   /* بعد وصول البيانات: أعد رسم الشاشة الظاهرة كذا مرة عشان الأرقام تظهر من غير تنقل بين التابات */
-  try{refreshVisible()}catch(e){}
-  try{setTimeout(function(){try{refreshVisible()}catch(e){}},900)}catch(e){}
+  try{[0,350,900,1600].forEach(function(ms){setTimeout(function(){try{var __tr=performance.now();refreshVisible();(window.__NR=window.__NR||[]).push([ms,Math.round(performance.now()-__tr)])}catch(e){}},ms)})}catch(e){}
 }
 function refreshVisible(){
   try{
@@ -10280,10 +10272,6 @@ function startDb(){
 (function(){
   setTimeout(async function(){
     try{
-      var _last=0;try{_last=+(localStorage.getItem('ikchk')||0)}catch(e){}
-      if(Date.now()-_last<21600000)return;
-      try{if(navigator.connection&&navigator.connection.saveData)return}catch(e){}
-      try{localStorage.setItem('ikchk',String(Date.now()))}catch(e){}
       const r=await fetch('index.html?cb='+Date.now(),{cache:'no-store'});
       const t=await r.text();
       const m=/BUILD_ID='([^']+)'/.exec(t);

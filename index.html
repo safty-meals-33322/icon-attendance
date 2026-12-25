@@ -20680,11 +20680,16 @@ if(!ok){if(t<240)setTimeout(boot,250);return;}
   function cycleYm(){var d=new Date(TODAY+'T00:00:00');var y=d.getFullYear(),m=d.getMonth();if(d.getDate()<21){m--;if(m<0){m=11;y--}}return y+'-'+pad(m+1)}
   function cycleRange(ym){var p=/^(\d{4})-(\d{2})$/.exec(ym);if(!p)return [];var y=+p[1],m=+p[2];var a=new Date(y,m-2,21),b=new Date(y,m-1,20);return [ymd(a),ymd(b)]}
   function cycleLabel(ym){var r=cycleRange(ym);if(!r.length)return '';function g(x){var q=x.split('-');return q[2]+'/'+q[1]+'/'+q[0]}return g(r[0])+' → '+g(r[1])}
+  function monthRange(ym){var p=/^(\d{4})-(\d{2})$/.exec(ym);if(!p)return [];var y=+p[1],m=+p[2];return [y+'-'+pad(m)+'-01',ymd(new Date(y,m,0))]}
+  function monthLabel(ym){var p=/^(\d{4})-(\d{2})$/.exec(ym);if(!p)return '';var mn=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];var r=monthRange(ym);function g(x){var q=x.split('-');return q[2]+'/'+q[1]}return 'شهر '+mn[+p[2]-1]+' '+p[1]+' ('+g(r[0])+' → '+g(r[1])+')'}
+  function monYm(){var d=new Date(TODAY+'T00:00:00');var y=d.getFullYear(),m=d.getMonth()+1;var last=new Date(y,m,0).getDate();if(d.getDate()<last){m--;if(m<1){m=12;y--}}return y+'-'+pad(m)}
+  function firstPunchDay(){var c=docs(),ks=Object.keys(c).sort();for(var i=0;i<ks.length;i++){var d=c[ks[i]];if(d&&d.items&&d.items.length)return ks[i]}return ''}
+  function mdelta(cur,prev,ymPrev){var fp=firstPunchDay(),r=monthRange(ymPrev);if(fp&&r.length&&r[0]<fp)return '';return delta(cur,prev)}
   function daysBetween(a,b){var o=[],d=new Date(a+'T00:00:00'),e=new Date(b+'T00:00:00');while(d<=e){o.push(ymd(d));d.setDate(d.getDate()+1)}return o}
 
   /* ---------- compute ---------- */
-  function compute(ym,scope){
-    var rng=cycleRange(ym), days=daysBetween(rng[0],rng[1]).filter(function(d){return d<=TODAY});
+  function compute(ym,scope,kind){
+    var rng=kind==='month'?monthRange(ym):cycleRange(ym), days=daysBetween(rng[0],rng[1]).filter(function(d){return d<=TODAY});
     var list=emps().filter(function(e){
       if(scope==='staff')return isStaff(e)&&!isSau(e)&&!isRiyadh(e);
       if(scope==='ext')return !isStaff(e);
@@ -20793,19 +20798,21 @@ if(!ok){if(t<240)setTimeout(boot,250);return;}
   }
 
   /* ---------- state ---------- */
-  var STATE={ym:cycleYm(),scope:'all'};
+  var STATE={ym:cycleYm(),scope:'all',mon:monYm()};
 
   /* ---------- payroll screen ---------- */
   function renderPay(){
     var host=document.getElementById('xpBody'); if(!host)return;
     var D=compute(STATE.ym,STATE.scope), P=compute(prevYm(STATE.ym),STATE.scope), t=D.tot, pv=P.tot;
+    var MT=compute(STATE.mon,STATE.scope,'month'), MTP=compute(prevYm(STATE.mon),STATE.scope,'month'), mt=MT.tot, mtp=MTP.tot;
+    var mlab=monthLabel(STATE.mon), clab=cycleLabel(STATE.ym);
     var ratio=t.pay?t.otAmt/t.pay*100:0, pratio=pv.pay?pv.otAmt/pv.pay*100:0;
     var cards=[
       {l:'عدد الموظفين',v:money(t.headcount),s:(t.staff+' معين · '+t.ext+' عمالة خارجية'),d:delta(t.headcount,pv.headcount),sp:D.daily.pres,c:'#F0B441',ic:'users'},
-      {l:'تكلفة العمالة الخارجية',v:money(t.pay)+' <small>'+CUR+'</small>',s:'ساعات × سعر الساعة من البصمات',d:delta(t.pay,pv.pay),sp:D.daily.pay,c:'#FFD37A',ic:'cash'},
-      {l:'إضافي المعيّنين',v:money(t.otAmt)+' <small>'+CUR+'</small>',s:hm(t.otMin)+' ساعة · 10 للمصري · 5 لغير المصري',d:delta(t.otAmt,pv.otAmt),sp:D.daily.ot,c:'#4FD1C5',ic:'bolt'},
-      {l:'إجمالي المستحق من البصمات',v:money(t.pay+t.otAmt)+' <small>'+CUR+'</small>',s:'عمالة خارجية + إضافي المعيّنين',d:delta(t.pay+t.otAmt,pv.pay+pv.otAmt),sp:D.daily.pay,c:'#E879A6',ic:'pct'},
-      {l:'أيام الحضور',v:money(t.presDays)+' <small>يوم</small>',s:'من بصمات الفترة',d:delta(t.presDays,pv.presDays),sp:D.daily.pres,c:'#8FA9B6',ic:'clock'}
+      {l:'تكلفة العمالة الخارجية',v:money(mt.pay)+' <small>'+CUR+'</small>',s:mlab+' · ساعات × سعر الساعة',d:mdelta(mt.pay,mtp.pay,prevYm(STATE.mon)),sp:MT.daily.pay,c:'#FFD37A',ic:'cash'},
+      {l:'إضافي المعيّنين',v:money(t.otAmt)+' <small>'+CUR+'</small>',s:'دورة '+clab+' · '+hm(t.otMin)+' ساعة',d:delta(t.otAmt,pv.otAmt),sp:D.daily.ot,c:'#4FD1C5',ic:'bolt'},
+      {l:'إجمالي الشهر',v:money(mt.pay+mt.otAmt)+' <small>'+CUR+'</small>',s:mlab+' · عمالة خارجية + إضافي المعيّنين',d:mdelta(mt.pay+mt.otAmt,mtp.pay+mtp.otAmt,prevYm(STATE.mon)),sp:MT.daily.pay,c:'#E879A6',ic:'pct'},
+      {l:'أيام الحضور',v:money(mt.presDays)+' <small>يوم</small>',s:mlab+' · على الدورة: '+money(t.presDays)+' يوم',d:mdelta(mt.presDays,mtp.presDays,prevYm(STATE.mon)),sp:MT.daily.pres,c:'#8FA9B6',ic:'clock'}
     ];
     var deptArr=Object.keys(D.byDept).map(function(k){return {l:k,pres:D.byDept[k].pres,ot:D.byDept[k].otMin}}).sort(function(a,b){return b.pres-a.pres});
     var dData=deptArr.slice(0,6).map(function(d,i){return {l:d.l,v:d.pres,c:PAL[i%PAL.length]}});
@@ -20823,7 +20830,7 @@ if(!ok){if(t<240)setTimeout(boot,250);return;}
           '<div class="xfoot">'+c.d+sparkline(c.sp,110,26)+'</div></div>';
       }).join('')+'</div>'+
       '<div class="xgrid">'+
-        '<div class="xcard"><div class="xch"><h3>الحضور حسب الإدارة</h3><span>'+money(totalPres)+' يوم حضور</span></div>'+
+        '<div class="xcard"><div class="xch"><h3>الحضور حسب الإدارة</h3><span>دورة '+clab+' · '+money(totalPres)+' يوم</span></div>'+
           '<div class="xdonut"><div class="xdl">'+donut(dData,180)+'<div class="xdc"><b>'+money(totalPres)+'</b><small>يوم حضور</small></div></div>'+
           '<div class="xleg">'+dData.map(function(d){return '<div class="xlr"><i style="background:'+d.c+'"></i><span>'+esc(d.l)+'</span><b>'+pct(d.v,totalPres)+'٪</b></div>'}).join('')+'</div></div></div>'+
         '<div class="xcard"><div class="xch"><h3>الإضافي حسب الإدارة</h3><span>ساعة</span></div>'+(otItems.length?vbars(otItems,190):'<div class="xempty">لا يوجد إضافي في الفترة دي</div>')+'</div>'+
@@ -20832,7 +20839,7 @@ if(!ok){if(t<240)setTimeout(boot,250);return;}
         '<div class="xcard xwide"><div class="xch"><h3>أعلى الناس في الإضافي</h3><span>ساعة · '+CUR+'</span></div>'+
           (top.length?('<div class="xtop">'+top.map(function(r,i){return '<div class="xtr"><span class="xtn">'+(i+1)+'</span><span class="xtname">'+esc(r.e.name)+'<small>'+esc(r.e.code||'')+' · '+esc(r.e.dept||r.e.sector||'')+'</small></span><span class="xth">'+hm(r.otMin)+'</span><span class="xta">'+money(r.otAmt)+'</span></div>'}).join('')+'</div>'):'<div class="xempty">لا يوجد إضافي في الفترة دي</div>')+'</div>'+
       '</div>'+
-      '<p class="xnote">محسوبة من بصمات البرنامج — دورة '+cycleLabel(STATE.ym)+' · اليوم = آخر بصمة خروج − أول بصمة دخول · الإضافي للمعينين بعد 10 ساعات فعلية (10 ريال للمصري و5 لغير المصري) · العمالة الخارجية ساعات × سعر الساعة (الجمعة ×'+(cfg().fmult||2)+') · مرتبات المعيّنين الشهرية مش مسجّلة في البرنامج ومش داخلة في أي رقم هنا.</p>';
+      '<p class="xnote">محسوبة من بصمات البرنامج — المعيّنون وإضافيهم على دورة '+clab+' · العمالة الخارجية (المقاول) على '+mlab+' بالشهر الميلادي · للمقارنة: العمالة الخارجية على الدورة نفسها = '+money(t.pay)+' '+CUR+' · اليوم = آخر بصمة خروج − أول بصمة دخول · الإضافي للمعينين بعد 10 ساعات فعلية (10 ريال للمصري و5 لغير المصري) · العمالة الخارجية ساعات × سعر الساعة (الجمعة ×'+(cfg().fmult||2)+') · مرتبات المعيّنين الشهرية مش مسجّلة في البرنامج ومش داخلة في أي رقم هنا.</p>';
   }
 
   /* ---------- overview screen ---------- */
@@ -20943,7 +20950,7 @@ if(!ok){if(t<240)setTimeout(boot,250);return;}
   var panel=document.createElement('section');
   panel.className='panel xpanel'; panel.id='p-paydash'; panel.hidden=true;
   panel.innerHTML='<div class="xhead"><div><h1>الرواتب</h1><p id="xpSub"></p></div>'+
-    '<div class="xfilt"><label>الفترة<select id="xpCycle"></select></label><label>الفئة<select id="xpScope"><option value="all">الكل</option><option value="staff">المعينون</option><option value="ext">العمالة الخارجية</option></select></label></div></div>'+
+    '<div class="xfilt"><label>دورة المعيّنين<select id="xpCycle"></select></label><label>شهر المقاول<select id="xpMonth"></select></label><label>الفئة<select id="xpScope"><option value="all">الكل</option><option value="staff">المعينون</option><option value="ext">العمالة الخارجية</option></select></label></div></div>'+
     '<div id="xpBody"></div>';
   wrap.appendChild(panel);
 
@@ -21016,11 +21023,14 @@ if(!ok){if(t<240)setTimeout(boot,250);return;}
   var cy=document.getElementById('xpCycle');
   cy.innerHTML=cycles(6).map(function(ym){return '<option value="'+ym+'">'+cycleLabel(ym)+'</option>'}).join('');
   cy.value=STATE.ym;
+  var mn2=document.getElementById('xpMonth');
+  if(mn2){mn2.innerHTML=cycles(8).map(function(ym){return '<option value="'+ym+'">'+monthLabel(ym)+'</option>'}).join('');mn2.value=STATE.mon;
+    mn2.addEventListener('change',function(){STATE.mon=mn2.value;renderPay();var s2=document.getElementById('xpSub');if(s2)s2.textContent=(ISEG?'ICON Egypt':'ICON KSA')+' · دورة '+cycleLabel(STATE.ym)+' · مقاول '+monthLabel(STATE.mon)});}
   cy.addEventListener('change',function(){STATE.ym=cy.value;renderPay();var s=document.getElementById('xpSub');if(s)s.textContent=(ISEG?'ICON Egypt':'ICON KSA')+' · دورة '+cycleLabel(STATE.ym)+' · من البصمات مباشرة'});
   var sc=document.getElementById('xpScope');
   sc.addEventListener('change',function(){STATE.scope=sc.value;renderPay()});
   var sub=document.getElementById('xpSub');
-  if(sub)sub.textContent=(ISEG?'ICON Egypt':'ICON KSA')+' · دورة '+cycleLabel(STATE.ym)+' · من البصمات مباشرة';
+  if(sub)sub.textContent=(ISEG?'ICON Egypt':'ICON KSA')+' · دورة '+cycleLabel(STATE.ym)+' · مقاول '+monthLabel(STATE.mon);
 
   /* ---------- styles ---------- */
   var css=document.createElement('style'); css.id='xdark';

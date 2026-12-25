@@ -20695,6 +20695,8 @@ if(!ok){if(t<240)setTimeout(boot,250);return;}
   function monthRange(ym){var p=/^(\d{4})-(\d{2})$/.exec(ym);if(!p)return [];var y=+p[1],m=+p[2];return [y+'-'+pad(m)+'-01',ymd(new Date(y,m,0))]}
   function monthLabel(ym){var p=/^(\d{4})-(\d{2})$/.exec(ym);if(!p)return '';var mn=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];var r=monthRange(ym);function g(x){var q=x.split('-');return q[2]+'/'+q[1]}return 'شهر '+mn[+p[2]-1]+' '+p[1]+' ('+g(r[0])+' → '+g(r[1])+')'}
   function monYm(){var d=new Date(TODAY+'T00:00:00');var y=d.getFullYear(),m=d.getMonth()+1;var last=new Date(y,m,0).getDate();if(d.getDate()<last){m--;if(m<1){m=12;y--}}return y+'-'+pad(m)}
+  function firstPunchDay(){var c=docs(),ks=Object.keys(c).sort();for(var i=0;i<ks.length;i++){var d=c[ks[i]];if(d&&d.items&&d.items.length)return ks[i]}return ''}
+  function mdelta(cur,prev,ymPrev){var fp=firstPunchDay(),r=monthRange(ymPrev);if(fp&&r.length&&r[0]<fp)return '';return delta(cur,prev)}
   function daysBetween(a,b){var o=[],d=new Date(a+'T00:00:00'),e=new Date(b+'T00:00:00');while(d<=e){o.push(ymd(d));d.setDate(d.getDate()+1)}return o}
 
   /* ---------- compute ---------- */
@@ -20819,10 +20821,10 @@ if(!ok){if(t<240)setTimeout(boot,250);return;}
     var ratio=t.pay?t.otAmt/t.pay*100:0, pratio=pv.pay?pv.otAmt/pv.pay*100:0;
     var cards=[
       {l:'عدد الموظفين',v:money(t.headcount),s:(t.staff+' معين · '+t.ext+' عمالة خارجية'),d:delta(t.headcount,pv.headcount),sp:D.daily.pres,c:'#F0B441',ic:'users'},
-      {l:'تكلفة العمالة الخارجية',v:money(mt.pay)+' <small>'+CUR+'</small>',s:mlab+' · ساعات × سعر الساعة',d:delta(mt.pay,mtp.pay),sp:MT.daily.pay,c:'#FFD37A',ic:'cash'},
+      {l:'تكلفة العمالة الخارجية',v:money(mt.pay)+' <small>'+CUR+'</small>',s:mlab+' · ساعات × سعر الساعة',d:mdelta(mt.pay,mtp.pay,prevYm(STATE.mon)),sp:MT.daily.pay,c:'#FFD37A',ic:'cash'},
       {l:'إضافي المعيّنين',v:money(t.otAmt)+' <small>'+CUR+'</small>',s:'دورة '+clab+' · '+hm(t.otMin)+' ساعة',d:delta(t.otAmt,pv.otAmt),sp:D.daily.ot,c:'#4FD1C5',ic:'bolt'},
-      {l:'إجمالي '+mlab,v:money(mt.pay+mt.otAmt)+' <small>'+CUR+'</small>',s:'عمالة خارجية + إضافي المعيّنين · نفس الشهر',d:delta(mt.pay+mt.otAmt,mtp.pay+mtp.otAmt),sp:MT.daily.pay,c:'#E879A6',ic:'pct'},
-      {l:'أيام الحضور',v:money(mt.presDays)+' <small>يوم</small>',s:mlab+' · على الدورة: '+money(t.presDays)+' يوم',d:delta(mt.presDays,mtp.presDays),sp:MT.daily.pres,c:'#8FA9B6',ic:'clock'}
+      {l:'إجمالي الشهر',v:money(mt.pay+mt.otAmt)+' <small>'+CUR+'</small>',s:mlab+' · عمالة خارجية + إضافي المعيّنين',d:mdelta(mt.pay+mt.otAmt,mtp.pay+mtp.otAmt,prevYm(STATE.mon)),sp:MT.daily.pay,c:'#E879A6',ic:'pct'},
+      {l:'أيام الحضور',v:money(mt.presDays)+' <small>يوم</small>',s:mlab+' · على الدورة: '+money(t.presDays)+' يوم',d:mdelta(mt.presDays,mtp.presDays,prevYm(STATE.mon)),sp:MT.daily.pres,c:'#8FA9B6',ic:'clock'}
     ];
     var deptArr=Object.keys(D.byDept).map(function(k){return {l:k,pres:D.byDept[k].pres,ot:D.byDept[k].otMin}}).sort(function(a,b){return b.pres-a.pres});
     var dData=deptArr.slice(0,6).map(function(d,i){return {l:d.l,v:d.pres,c:PAL[i%PAL.length]}});

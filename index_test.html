@@ -1812,7 +1812,7 @@ return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':KEY,'Authori
 }
 function dev(){try{return localStorage.getItem('did')||''}catch(e){return ''}}
 function devLabel(){try{var u=navigator.userAgent||'';var m=/iPhone|iPad|Android|Mobile/i.test(u)?'موبايل':'كمبيوتر';var b=/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':/Firefox\//.test(u)?'Firefox':'متصفح';return m+' · '+b}catch(e){return ''}}
-function notify(k){(subs[k]||[]).slice().forEach(function(f){try{f(k.charAt(0)==='c'?snapCol(k.slice(2)):snapDoc(k.slice(2)))}catch(e){}})}
+function notify(k){var __a=subs[k]||[];if(!__a.length)return;var __t0=performance.now(),__s=null,__c=k.charAt(0)==='c';__a.slice().forEach(function(f){try{if(__s===null)__s=__c?snapCol(k.slice(2)):snapDoc(k.slice(2));f(__s)}catch(e){}});try{var __d=performance.now()-__t0;if(__d>15)console.log('[notify] '+k+' '+Math.round(__d)+'ms n='+__a.length)}catch(e){}}
 function notifyAll(){Object.keys(subs).forEach(notify)}
 function persistTok(t){TOKEN=t;try{if(t)localStorage.setItem('iktok',t);else localStorage.removeItem('iktok')}catch(e){}}
 function banner(msg){

@@ -11159,7 +11159,7 @@ if(!ok){if(t<240)setTimeout(boot,250);return;}
     var dtxt='';
     try{dtxt=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){dtxt=TODAY}
     var head=document.createElement('div'); head.id='xhead';
-    head.innerHTML='<div class="xh-l"><h1>نظرة عامة</h1><p>كل الإدارات في نظرة واحدة · '+esc(dtxt)+'</p></div><div class="xh-r"></div>';
+    head.innerHTML='<div class="xh-l"><h1>'+(ISEG?'نظرة عامة':'لوحة المعلومات')+'</h1><p>كل الإدارات في نظرة واحدة · '+esc(dtxt)+'</p></div><div class="xh-r"></div>';
     pc.insertBefore(head,pc.firstChild);
     var acts=pc.querySelector('.hh-acts');
     if(acts)head.querySelector('.xh-r').appendChild(acts);
@@ -11170,7 +11170,7 @@ if(!ok){if(t<240)setTimeout(boot,250);return;}
   })();
 
   /* ---------- top tabs ---------- */
-  var TABS=[['overview','نظرة عامة','grid'],['att','الحضور','cal'],['pay','الرواتب','cash'],['people','الموظفون','users'],['ops','العمليات','flow'],['reports','التقارير','chart'],['setup','الإعدادات','gear']];
+  var TABS=[['overview',(ISEG?'نظرة عامة':'لوحة المعلومات'),'grid'],['att','الحضور','cal'],['pay','الرواتب','cash'],['people','الموظفون','users'],['ops','العمليات','flow'],['reports','التقارير','chart'],['setup','الإعدادات','gear']];
   var GRP={att:'reports',reports:'reports',people:'emps',ops:'exec',setup:'setup'};
   var SUB={att:'daily',reports:'monthly',people:'emps',ops:'exec',setup:'setup'};
 

@@ -10751,10 +10751,11 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
   var NAME='أحمد صفتي', TITLE='مدير الموارد البشرية والشؤون الإدارية';
   function isAdmin(){try{return !!(window.IK&&window.IK.role&&window.IK.role()==='admin')}catch(e){return false}}
   function block(){
-    return '<div class="egsig" style="margin-top:16px;display:flex;align-items:flex-end;gap:16px;page-break-inside:avoid;break-inside:avoid">'+
-      '<div style="text-align:center;min-width:230px">'+
+    return '<style>@font-face{font-family:RuqaaKSA;src:url(https://safty-meals-33322.github.io/icon-attendance/fonts/ArefRuqaa-Regular.ttf) format(truetype)}</style>'+'<div class="egsig" style="margin-top:16px;display:flex;align-items:flex-end;gap:16px;page-break-inside:avoid;break-inside:avoid">'+
+      '<div style="text-align:center;min-width:240px;background:#f4f8fb;border:1px solid #dde6ee;border-top-color:#fff;border-bottom-color:#c6d3df;border-radius:8px;box-shadow:0 1px 2px rgba(9,26,45,.12);padding:10px 14px">'+
         '<img src="'+SIG+'" alt="توقيع" style="height:46px;width:auto;display:block;margin:0 auto 2px">'+
-        '<div style="border-top:1px solid #0f1c2b;padding-top:4px;font-weight:800;font-size:12.5px;color:#0f1c2b">'+NAME+'</div>'+
+        '<div style="font-family:RuqaaKSA,serif;font-size:18px;line-height:1.45;color:#0f1c2b">'+NAME+'</div>'+
+        '<div style="height:3px;border-top:1px solid #b9c8d6;border-bottom:1px solid #b9c8d6;margin:5px 0 4px"></div>'+
         '<div style="font-size:11px;color:#566478">'+TITLE+'</div>'+
       '</div>'+
     '</div>';
@@ -11428,6 +11429,14 @@ html[data-theme="dark"] #mKpi .kpi,html[data-theme="dark"] #dTiles .tile,html[da
 })();
 
 })();})();
+</script>
+<script id="ksaTabCss">
+(function(){
+  function isSa(){try{return (typeof COID!=='undefined'&&COID==='sa')||localStorage.getItem('icon_co')==='sa'}catch(e){return false}}
+  if(!isSa())return;
+  if(document.getElementById('ksaTabCssTag'))return;
+  var st=document.createElement('style');st.id='ksaTabCssTag';st.textContent="@font-face{font-family:RuqaaKSA;src:url(https://safty-meals-33322.github.io/icon-attendance/fonts/ArefRuqaa-Regular.ttf) format(truetype);font-display:swap}#xtabs .xtab.on{font-family:RuqaaKSA,serif;font-weight:400;font-size:15px;line-height:1.25;padding:7px 24px;position:relative;box-shadow:inset 0 -2px 0 #F0B441,inset 0 1px 0 rgba(255,255,255,.30),inset 1px 0 0 rgba(255,255,255,.12),inset -1px 0 0 rgba(0,0,0,.18),0 2px 3px rgba(0,0,0,.35)}#xtabs .xtab.on::before,#xtabs .xtab.on::after{content:'◆';position:absolute;top:50%;transform:translateY(-50%);font-size:8px;line-height:1;opacity:.85;font-family:system-ui,sans-serif}#xtabs .xtab.on::before{inset-inline-start:7px}#xtabs .xtab.on::after{inset-inline-end:7px}";document.head.appendChild(st);
+})();
 </script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */

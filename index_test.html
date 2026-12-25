@@ -1828,7 +1828,8 @@ function applyData(d){
   try{if(typeof PENDING!=='undefined'&&Object.keys(PENDING).length){Object.keys(PENDING).forEach(function(k){var t=k.slice(0,2),pp=k.slice(2);if(t==='c:'){var a=pp.split('/'),cn=a[0],id=a.slice(1).join('/');if(_pc&&_pc[cn]&&_pc[cn][id]!==undefined){ST.c[cn]=ST.c[cn]||{};ST.c[cn][id]=_pc[cn][id]}if(_pd&&_pd[pp]!==undefined){ST.d[pp]=_pd[pp]}}})}}catch(e){}
   notifyAll();
   /* بعد وصول البيانات: أعد رسم الشاشة الظاهرة كذا مرة عشان الأرقام تظهر من غير تنقل بين التابات */
-  try{[0,350,900,1600].forEach(function(ms){setTimeout(function(){try{refreshVisible()}catch(e){}},ms)})}catch(e){}
+  try{refreshVisible()}catch(e){}
+  try{setTimeout(function(){try{refreshVisible()}catch(e){}},900)}catch(e){}
 }
 function refreshVisible(){
   try{

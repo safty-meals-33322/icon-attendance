@@ -957,7 +957,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     return 'staff';
   }
   var LAYOUT={
-    staff:{base:['eNameF','eCodeF','eNatF','eCTypeF'],work:['eBrF','eSectorF','eDeptF','ePosF','eJobF']},
+    staff:{base:['eNameF','eCodeF','eNatF','eCTypeF'],work:['eBrF','eSectorF','eDeptF','ePosF','eJobF','eHireF']},
     daily:{base:['eNameF','eCodeF','eJobF','eNatF'],work:['eSupF','eProjF','eRateF','eDrateF','eHireF','ePayF']}
   };
   var ALWAYS_STAFF_HIDE=['eStartF','eEndF','eShiftF','eHouseF','eHouseFromF','eBrF','eSectorF','eDeptF','ePosF','eCTypeF'];
@@ -983,10 +983,11 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
       ['eSupF','eProjF','eRateF','eDrateF','eHireF','ePayF'].forEach(function(id){place(document.getElementById(id),work)});
     }else{
       var jb2=document.getElementById('eJobF');place(jb2,work);
-      ['eSupF','eProjF','eRateF','eDrateF','eHireF','ePayF'].forEach(function(id){
+      ['eSupF','eProjF','eRateF','eDrateF','ePayF'].forEach(function(id){
         var el=document.getElementById(id),h=home[id];if(!el)return;
         if(h&&h.p){if(h.n&&h.n.parentNode===h.p)h.p.insertBefore(el,h.n);else h.p.appendChild(el)}
       });
+      place(document.getElementById('eHireF'),work);
     }
     // order inside grids
     L.base.forEach(function(id,i){var el=document.getElementById(id);if(el)el.style.order=String(i)});
@@ -1077,6 +1078,253 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
   setInterval(bind,1500);
 })();
 </script>
+<style id="wizKsaCss">
+#p-emps .eform .wzBar{display:flex;align-items:center;flex-wrap:wrap;margin:2px 0 10px}
+#p-emps .eform .wzS{display:flex;align-items:center;gap:6px}
+#p-emps .eform .wzS .n{width:22px;height:22px;border-radius:50%;border:1px solid #d7dee8;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:#7a8a9c;background:#f7fafd;flex:0 0 auto}
+#p-emps .eform .wzS .t{font-size:11.5px;font-weight:700;color:#7a8a9c;white-space:nowrap}
+#p-emps .eform .wzS.on .n{background:#0b2136;border-color:#0b2136;color:#fff}
+#p-emps .eform .wzS.on .t{color:#0b2136}
+#p-emps .eform .wzS.done .n{background:#e8f1fb;border-color:#b9cfe6;color:#0b2136}
+#p-emps .eform .wzS.done .t{color:#3d5a78}
+#p-emps .eform .wzL{flex:1 1 16px;min-width:10px;height:2px;background:#e3ebf4;margin:0 8px;border-radius:2px}
+#p-emps .eform .wzL.done{background:#b9cfe6}
+#p-emps .eform .wzStep{padding:2px 0 0}
+#p-emps .eform .wzHint{font-size:11px;color:#7a8a9c;margin:2px 0 8px;line-height:1.7}
+#p-emps .eform .wzFoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #e3ebf4;margin-top:10px;padding-top:10px}
+#p-emps .eform .wzCnt{font-size:11.5px;color:#7a8a9c;margin-inline-start:auto}
+#p-emps .eform .wzFoot .btn{min-width:86px}
+#p-emps .eform .wzSaveRow[hidden]{display:none!important}
+#p-emps .eform .wzExtra{border:1px solid #e3ebf4;border-radius:10px;background:#f9fbfd;margin-top:10px;padding:0 12px}
+#p-emps .eform .wzExtra>summary{cursor:pointer;font-size:12px;font-weight:800;color:#3d5a78;padding:8px 0;list-style:none}
+#p-emps .eform .wzExtra>summary::-webkit-details-marker{display:none}
+#p-emps .eform .wzExtra>summary:before{content:"\FF0B";font-weight:800;color:#0b2136;margin-inline-end:6px}
+#p-emps .eform .wzExtra[open]>summary:before{content:"\FF0D"}
+#p-emps .eform .wzExtra .esec{border-top:0;padding-top:0;margin-bottom:8px}
+#p-emps .eform .wzExtra .egrid{padding-bottom:6px}
+#p-emps .eform .field.wzCombo{position:relative}
+#p-emps .eform .wzList{position:absolute;z-index:60;inset-inline:0;top:calc(100% + 2px);background:#fff;border:1px solid #d7dee8;border-radius:9px;box-shadow:0 10px 22px rgba(11,33,54,.16);max-height:190px;overflow:auto;display:none;padding:3px}
+#p-emps .eform .wzList.open{display:block}
+#p-emps .eform .wzList button{display:block;width:100%;text-align:start;border:0;background:none;font:inherit;font-size:12px;padding:6px 8px;border-radius:6px;cursor:pointer;color:#0f1c2b;box-shadow:none}
+#p-emps .eform .wzList button:hover{background:#eef4fb}
+#p-emps .eform .wzList .cap{font-size:10.5px;color:#7a8a9c;padding:4px 8px 2px}
+#p-emps .eform .wzList .new{color:#0b5ea8;font-weight:800;border-top:1px solid #eef2f7;margin-top:2px}
+@media (max-width:640px){
+ #p-emps .eform .wzL{display:none}
+ #p-emps .eform .wzBar{gap:4px 12px}
+ #p-emps .eform .wzS .t{font-size:11px}
+}
+</style>
+<script id="empWizardKsa">
+/* ===== السعودية: إدخال الموظف على ٣ خطوات + قوايم منسدلة من البيانات ===== */
+(function(){
+'use strict';
+function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'||document.documentElement.classList.contains('egd')}catch(e){return false}}
+function start(){
+if(isEg())return;
+var form=document.querySelector('#p-emps .eform');
+if(!form||form.getAttribute('data-wz'))return;
+form.setAttribute('data-wz','1');
+function id(x){return document.getElementById(x)}
+function txt(n){return String(n==null?'':n).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function secOf(node){var p=node;while(p&&p!==form){if(p.classList&&p.classList.contains('esec'))return p;p=p.parentNode}return null}
+
+/* خلية الفورم تاخد عرض الكارت كامل (زي المعاينة) */
+try{var g2=form.closest('.grid2');if(g2)g2.style.gridTemplateColumns='1fr'}catch(e){}
+
+var kindSec=form.querySelector('.esec.ekind');
+var secBase=secOf(id('eBaseGrid')),secWork=secOf(id('eWorkGrid'));
+var secDawam=id('eDawamSec'),secAppt=id('eApptSec'),secDates=id('eDatesSec'),secDocs=id('empDocsSec');
+var secContact=secOf(id('eMail'));
+var fCType=id('eCTypeF'),fRc=id('eRcF'),fPay=id('ePayF'),fHire=id('eHireF'),fScx=id('eScx'),fProjDate=id('eProjDate');
+
+/* ---- شريط الخطوات ---- */
+var bar=document.createElement('div');bar.className='wzBar';
+bar.innerHTML='<div class="wzS on" data-s="1"><span class="n">\u0661</span><span class="t">البيانات الأساسية</span></div>'
+ +'<div class="wzL"></div>'
+ +'<div class="wzS" data-s="2"><span class="n">\u0662</span><span class="t">الوظيفة والراتب</span></div>'
+ +'<div class="wzL"></div>'
+ +'<div class="wzS" data-s="3"><span class="n">\u0663</span><span class="t">الأوراق والتواريخ</span></div>';
+form.insertBefore(bar,kindSec||form.firstChild);
+
+/* ---- حاويات الخطوات ---- */
+function mkStep(n){var d=document.createElement('div');d.className='wzStep';d.setAttribute('data-wz-step',String(n));if(n!==1)d.hidden=true;return d}
+var st1=mkStep(1),st2=mkStep(2),st3=mkStep(3);
+bar.parentNode.insertBefore(st1,bar.nextSibling);
+st1.parentNode.insertBefore(st2,st1.nextSibling);
+st2.parentNode.insertBefore(st3,st2.nextSibling);
+
+function mv(el,to){if(el&&to)to.appendChild(el)}
+/* خطوة ١ */
+mv(kindSec,st1);mv(secBase,st1);
+/* خطوة ٢ */
+mv(secWork,st2);mv(secAppt,st2);
+/* خطوة ٣ */
+mv(secDates,st3);mv(secDocs,st3);
+
+/* نوع العقد يروح مع الوظيفة (خطوة ٢) */
+try{if(fCType&&secAppt){var apGrid=secAppt.querySelector('.egrid');if(apGrid){apGrid.insertBefore(fCType,apGrid.firstChild||null);fCType.style.order='0'}}}catch(e){}
+
+/* دمج النوع مع نظام الحساب، ونوع العقد مع جهة التعيين */
+try{if(fPay)fPay.style.setProperty('display','none','important')}catch(e){}
+try{if(fRc)fRc.style.setProperty('display','none','important')}catch(e){}
+var eK=id('eKind'),ePay=id('ePay'),eCT=id('eCType'),eRC=id('eRc');
+function modeNow(){var p=ePay?ePay.value:'';var k=eK?eK.value:'';if(p==='monthly')return 'staff';if(p==='daily'||k==='ext')return 'daily';return 'staff'}
+function syncPay(){if(!eK||!ePay)return;ePay.value=(eK.value==='ext')?'daily':'monthly'}
+function syncRC(){if(eCT&&eRC)eRC.value=eCT.value||''}
+if(eK)eK.addEventListener('change',function(){syncPay();paint()});
+if(eCT)eCT.addEventListener('change',syncRC);
+document.addEventListener('click',function(ev){
+  var b=ev.target&&ev.target.closest?ev.target.closest('#eSave'):null;
+  if(!b)return;
+  var adding=(id('eFormTitle')||{}).textContent||'';
+  if(adding.indexOf('إضافة')>=0){syncPay();syncRC()}
+},true);
+
+/* ---- حقول إضافية ---- */
+var ext=document.createElement('details');ext.className='wzExtra';ext.id='wzExtra';
+ext.innerHTML='<summary>حقول إضافية (اختياري)</summary>';
+var extBody=document.createElement('div');extBody.className='wzExtraBody';ext.appendChild(extBody);
+st3.parentNode.insertBefore(ext,st3.nextSibling);
+mv(secDawam,extBody);mv(secContact,extBody);
+/* كارنيه المهندسين + تاريخ النقل من قسم المستندات */
+try{
+  var datesGrid=secDates?secDates.querySelector('.egrid'):null;
+  if(datesGrid&&fScx&&fScx.closest('.field'))datesGrid.removeChild(fScx.closest('.field'));
+  if(datesGrid&&fProjDate&&fProjDate.closest('.field'))datesGrid.removeChild(fProjDate.closest('.field'));
+  var eg=document.createElement('div');eg.className='egrid';
+  if(fScx&&fScx.closest('.field')){/* already detached */ }
+  extBody.appendChild(eg);
+  if(fScx){var w=fScx.closest?fScx.closest('.field'):null;if(w)eg.appendChild(w)}
+  if(fProjDate){var w2=fProjDate.closest?fProjDate.closest('.field'):null;if(w2)eg.appendChild(w2)}
+}catch(e){}
+
+/* ---- أزرار التنقل ---- */
+var saveRow=id('eSave')?id('eSave').closest('.row'):null;
+var foot=document.createElement('div');foot.className='wzFoot';
+var bPrev=document.createElement('button');bPrev.type='button';bPrev.className='btn';bPrev.id='wzPrev';bPrev.textContent='رجوع';
+var bNext=document.createElement('button');bNext.type='button';bNext.className='btn primary';bNext.id='wzNext';bNext.textContent='التالي';
+var cnt=document.createElement('span');cnt.className='wzCnt';cnt.id='wzCnt';
+foot.appendChild(bPrev);foot.appendChild(bNext);foot.appendChild(cnt);
+if(saveRow){saveRow.classList.add('wzSaveRow');saveRow.parentNode.insertBefore(foot,saveRow)}
+else{form.appendChild(foot)}
+
+var NOTES={1:'اسم الموظف وكوده وجنسيته — والباقي في الخطوتين اللي بعدها.',
+           2:'الوظيفة والقطاع والإدارة وجهة التعيين — أو المشروع والمقاول وسعر الساعة لليومية.',
+           3:'أرقام الإقامة وتواريخ الانتهاء. أي خانة مش متاحة سيبها فاضية.'};
+var hint=document.createElement('p');hint.className='wzHint';hint.id='wzHint';
+bar.parentNode.insertBefore(hint,st1);
+
+var cur=1;
+function paint(){
+  [].forEach.call(form.querySelectorAll('[data-wz-step]'),function(d){d.hidden=(+d.getAttribute('data-wz-step')!==cur)});
+  [].forEach.call(bar.querySelectorAll('.wzS'),function(s){var v=+s.getAttribute('data-s');s.className='wzS'+(v===cur?' on':(v<cur?' done':''))});
+  [].forEach.call(bar.querySelectorAll('.wzL'),function(l,i){l.className='wzL'+(i<cur-1?' done':'')});
+  bPrev.style.visibility=(cur===1)?'hidden':'visible';
+  bNext.hidden=(cur===3);
+  if(saveRow)saveRow.hidden=(cur!==3);
+  cnt.textContent='خطوة '+['\u0661','\u0662','\u0663'][cur-1]+' من 3';
+  hint.textContent=NOTES[cur]||'';
+}
+function go(n){if(n<1||n>3)return;cur=n;paint();try{if(window.innerWidth<900){var c=form.closest('.card');if(c&&c.scrollIntoView)c.scrollIntoView({block:'start'})}}catch(e){}}
+function badField(w,inp){try{w.classList.add('miss')}catch(e){}try{inp.focus()}catch(e){}}
+function checkStep(n){
+  var step=form.querySelector('[data-wz-step="'+n+'"]');if(!step)return true;
+  var m=modeNow(),bad=null;
+  [].forEach.call(step.querySelectorAll('.field[data-req]'),function(w){
+    if(bad)return;
+    if(w.offsetParent===null)return;
+    var need=String(w.getAttribute('data-req')||'').split(/\s+/);
+    if(need.indexOf(m)<0)return;
+    var inp=w.querySelector('input,select');if(!inp)return;
+    if(inp.id==='eCode'&&m==='daily')return;
+    if(!String(inp.value||'').trim())bad={w:w,inp:inp,name:(w.querySelector('label')||{}).textContent||''};
+  });
+  if(!bad)return true;
+  badField(bad.w,bad.inp);
+  try{toast('لازم تكمّل: '+String(bad.name).replace(/\*/g,'').trim())}catch(e){}
+  return false;
+}
+bNext.addEventListener('click',function(){if(cur<3&&checkStep(cur))go(cur+1)});
+bPrev.addEventListener('click',function(){if(cur>1)go(cur-1)});
+form.addEventListener('input',function(ev){try{var w=ev.target.closest?ev.target.closest('.field'):null;if(w)w.classList.remove('miss')}catch(e){}});
+form.addEventListener('change',function(ev){try{var w=ev.target.closest?ev.target.closest('.field'):null;if(w)w.classList.remove('miss')}catch(e){}});
+
+/* بعد الحفظ: رجوع لأول خطوة */
+document.addEventListener('click',function(ev){
+  var b=ev.target&&ev.target.closest?ev.target.closest('#eSave'):null;if(!b)return;
+  setTimeout(function(){
+    var t=(id('eFormTitle')||{}).textContent||'';
+    if(t.indexOf('إضافة')>=0){try{ext.open=false}catch(e){};go(1)}
+  },900);
+},true);
+/* عند فتح تعديل: نبدأ من الخطوة ١ */
+document.addEventListener('click',function(ev){
+  var b=ev.target&&ev.target.closest?ev.target.closest('[data-edit]'):null;if(!b)return;
+  setTimeout(function(){try{ext.open=false}catch(e){};go(1)},250);
+},true);
+
+/* ---- قوايم منسدلة من البيانات ---- */
+function empsMap(){try{return (window.__ik&&window.__ik.ST&&window.__ik.ST.c&&window.__ik.ST.c.employees)||{}}catch(e){return {}}}
+function distinct(field){
+  var o={},e=empsMap();
+  Object.keys(e).forEach(function(k){
+    var v=e[k]&&e[k][field];
+    if(v!=null&&String(v).trim()!=='')o[String(v).trim()]=1;
+  });
+  return Object.keys(o).sort(function(a,b){return a.localeCompare(b)});
+}
+function combo(inpId,field,label){
+  var inp=id(inpId);if(!inp)return;
+  var w=inp.closest('.field');if(!w)return;
+  w.classList.add('wzCombo');
+  var list=document.createElement('div');list.className='wzList';w.appendChild(list);
+  function draw(all){
+    var vals=distinct(field);
+    var q=all?'':String(inp.value||'').trim().toLowerCase();
+    var shown=vals.filter(function(v){return !q||v.toLowerCase().indexOf(q)>=0});
+    var h='<div class="cap">'+label+' ('+vals.length+')</div>';
+    h+=shown.map(function(v){return '<button type="button" data-v="'+txt(v)+'">'+txt(v)+'</button>'}).join('');
+    var curV=String(inp.value||'').trim();
+    if(curV&&vals.indexOf(curV)<0)h+='<button type="button" class="new" data-v="'+txt(curV)+'">\uFF0B إضافة «'+txt(curV)+'» كقيمة جديدة</button>';
+    if(!vals.length)h+='<div class="cap">مفيش قيم مسجلة لسه — اكتب اللي تحتاجه</div>';
+    list.innerHTML=h;list.classList.add('open');
+    [].forEach.call(list.querySelectorAll('button'),function(b){
+      b.addEventListener('mousedown',function(ev){ev.preventDefault()});
+      b.addEventListener('click',function(){
+        inp.value=b.getAttribute('data-v');list.classList.remove('open');
+        try{inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){}
+      });
+    });
+  }
+  inp.setAttribute('autocomplete','off');
+  inp.addEventListener('focus',function(){draw(true)});
+  inp.addEventListener('input',function(){draw(false)});
+  inp.addEventListener('blur',function(){setTimeout(function(){list.classList.remove('open')},160)});
+  inp.addEventListener('keydown',function(ev){if(ev.key==='Escape')list.classList.remove('open')});
+}
+combo('eSector','sector','من بيانات السعودية');
+combo('eDept','dept','من بيانات السعودية');
+combo('ePos','pos','من بيانات السعودية');
+combo('eSup','sup','المقاولين المسجلين');
+
+/* المشروع: نكمّل خيارات القايمة من المشاريع الموجودة في بيانات الموظفين */
+function fillProj(){
+  var sel=id('eProj');if(!sel)return;
+  var have={};[].forEach.call(sel.options,function(o){have[String(o.value).trim()]=1});
+  var add=distinct('proj').filter(function(v){return !have[v]});
+  if(!add.length)return;
+  add.forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)});
+}
+try{fillProj();setTimeout(fillProj,1500)}catch(e){}
+
+paint();
+try{setInterval(function(){if(form.getAttribute('data-wz'))paint()},2500)}catch(e){}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+
         <div class="row" style="margin-top:12px">
           <button class="btn primary" id="eSave">حفظ</button>
           <button class="btn" id="eCancel" hidden>إلغاء التعديل</button>

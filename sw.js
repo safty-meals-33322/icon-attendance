@@ -1,5 +1,5 @@
 /* ICON attendance — service worker (network-first for the app, cache as fallback) */
-const VERSION = 'p2365sup';
+const VERSION = 'p2673nav';
 const CACHE = 'icon-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './i-entry.png', './i-approval.png', './i-assign.png', './i-sites.png'];
 
@@ -31,6 +31,17 @@ self.addEventListener('fetch', function (e) {
       }).catch(function () {
         return caches.match('./index.html').then(function (r) { return r || caches.match('./'); });
       })
+    );
+    return;
+  }
+  var netFirst = (req.destination === 'script' || req.destination === 'style' ||
+                  /\.(js|css|json)(\?|$)/.test(url.pathname + url.search));
+  if (netFirst) {
+    e.respondWith(
+      fetch(req, { cache: 'no-store' }).then(function (r) {
+        try { var cp = r.clone(); caches.open(CACHE).then(function (c) { c.put(req, cp); }); } catch (err) {}
+        return r;
+      }).catch(function () { return caches.match(req); })
     );
     return;
   }

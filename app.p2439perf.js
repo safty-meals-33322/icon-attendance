@@ -2152,7 +2152,7 @@ if(NAV2){
     const setL=function(k,l){const r=TABS.filter(function(x){return x[0]===k})[0];if(r)r[1]=l};
     setL('daily','يومي');setL('monthly','شهري');setL('emps','الموظفون');setL('events','الإجازات والمأموريات');
     setL('inv','فاتورة المقاول');setL('invlog','سجل الفواتير');setL('meal','الوجبات');
-    const G2=[['home',['center']],['emps',['emps','slip','moves','events']],['ext',['ext']],['exec',['exec']],['reports',['daily','monthly']],['inv',['inv','meal','invlog']],['setup',['setup','import','alerts']]];
+    const G2=[['home',['center']],['emps',['emps','slip','moves','events']],['ext',['ext']],['exec',['exec']],['reports',['daily','monthly','empsheet']],['inv',['inv','meal','invlog']],['setup',['setup','import','alerts']]];
     GROUPS.length=0;G2.forEach(function(g){GROUPS.push(g)});
     const LBL={dash:'الداشبورد',home:'الرئيسية',emps:'الموظفين',ext:'عمالة خارجية',exec:'لوحة المتابعة',reports:'التقارير',inv:'فواتير المقاولين',setup:'الإدارة'};
     document.querySelectorAll('#tabs button[data-grp]').forEach(function(b){if(LBL[b.dataset.grp])b.textContent=LBL[b.dataset.grp]});
@@ -6605,7 +6605,8 @@ function stOtModel(){
 
 /* ---------- كشف الموظف اليومي ---------- */
 (function(){try{if(typeof COID!=='undefined'&&COID!=='sa')return;if(document.getElementById('repNumCss'))return;var st=document.createElement('style');st.id='repNumCss';st.textContent='.panel table td{color:#0b1a2b!important;font-weight:600!important;font-variant-numeric:tabular-nums}.panel table td.n,.panel table td.nm{font-weight:700!important}.panel table td .num{color:#0b1a2b!important;font-weight:700!important}';document.head.appendChild(st)}catch(e){}})();
-function empSheetMount(){try{var host=document.getElementById('exStOt');if(!host)return false;if(document.getElementById('empSheetWrap'))return true;var d=document.createElement('div');d.id='empSheetWrap';host.parentNode.insertBefore(d,host);return true}catch(e){return false}}
+try{if(typeof COID!=='undefined'&&COID==='eg'){var __pv=document.querySelector('#tabProbe [data-tab="empsheet"]');if(__pv)__pv.style.display='none'}}catch(e){}
+function empSheetMount(){try{var h0=document.getElementById('empSheetHost');if(h0){if(!document.getElementById('empSheetWrap')){var d=document.createElement('div');d.id='empSheetWrap';h0.appendChild(d)}return true}var host=document.getElementById('exStOt');if(!host)return false;if(document.getElementById('empSheetWrap'))return true;var d2=document.createElement('div');d2.id='empSheetWrap';host.parentNode.insertBefore(d2,host);return true}catch(e){return false}}
 function empSheetEmpList(){try{return activeEmps().filter(function(e){return e&&e.code!=null}).sort(function(a,b){return String(a.code).localeCompare(String(b.code),'en',{numeric:true})})}catch(e){return []}}
 function empSheetReason(e,d,r){
   if(!r)return '';
@@ -6658,11 +6659,12 @@ function empSheetRender(){
   var a=S.esFrom||(defR&&defR[0])||(String(TODAY).slice(0,8)+'01');
   var b=S.esTo||(defR&&defR[1])||TODAY;
   if(String(b)>String(TODAY))b=TODAY;
+  S.esFrom=a;S.esTo=b;
   if(!S.esCode||!list.filter(function(x){return String(x.code)===String(S.esCode)}).length)S.esCode=String(list[0].code);
   var opts=list.map(function(x){return '<option value="'+esc(String(x.code))+'"'+(String(x.code)===String(S.esCode)?' selected':'')+'>'+esc(String(x.code)+' — '+(x.name||''))+'</option>'}).join('');
   var M=empSheetCalc(S.esCode,a,b);
   var head='<div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px">'
-    +'<div><div class="muted" style="font-size:12px">الموظف</div><select id="esEmp" style="min-width:260px;max-width:360px">'+opts+'</select></div>'
+    +'<div style="position:relative"><div class="muted" style="font-size:12px">الموظف</div><input id="esQ" type="text" autocomplete="off" placeholder="اكتب كود أو اسم أو رقم إقامة…" value="'+esc(S.esQ||'')+'" style="min-width:300px;max-width:380px"><div id="esRes" style="display:none;position:absolute;top:100%;right:0;margin-top:4px;z-index:60;background:#fff;border:1px solid #cfd9e4;border-radius:8px;box-shadow:0 8px 22px rgba(4,62,109,.18);max-height:300px;overflow:auto;min-width:380px;text-align:right"></div><div class="muted" style="font-size:12px;margin-top:4px">المختار: <b id="esSel" style="color:#0B3A66">'+esc(String(S.esCode)+' — '+((list.filter(function(x){return String(x.code)===String(S.esCode)})[0]||{}).name||''))+'</b></div></div>'
     +'<div><div class="muted" style="font-size:12px">من</div><input type="date" id="esFrom" value="'+esc(a)+'" style="max-width:150px"></div>'
     +'<div><div class="muted" style="font-size:12px">إلى</div><input type="date" id="esTo" value="'+esc(b)+'" style="max-width:150px"></div>'
     +'<button class="btn sm" id="esGo">عرض</button>'
@@ -6682,7 +6684,20 @@ function empSheetRender(){
   }).join('');
   var style='<style>#empSheetWrap table.es{width:100%;border-collapse:collapse;background:#fff;font-variant-numeric:tabular-nums}#empSheetWrap table.es thead th{background:#043E6D;color:#fff;font-size:12px;font-weight:800;padding:9px 8px;text-align:center;border-bottom:3px solid #D71F27;white-space:nowrap}#empSheetWrap table.es td{padding:7px 8px;border-bottom:1px solid #E3E9F0;text-align:center;font-size:12.5px;color:#0b1a2b;font-weight:600}#empSheetWrap{padding-top:4px;scroll-margin-top:96px}#empSheetWrap .card{scroll-margin-top:96px}#empSheetWrap .eswrap{overflow-x:auto;border-radius:10px;box-shadow:0 1px 3px rgba(4,62,109,.10)}</style>';
   box.innerHTML='<div class="card" style="margin-top:12px"><h2 style="margin:0 0 4px;font-size:17px">كشف الموظف — يوم بيوم</h2><div class="muted" style="font-size:12.5px;margin-bottom:10px">'+esc((M&&M.e&&M.e.name)||'')+' · كود '+esc(String(S.esCode))+' · من '+esc(a)+' إلى '+esc(b)+'</div>'+head+cards+style+'<div class="eswrap"><table class="es"><thead><tr><th>التاريخ</th><th>اليوم</th><th>دخول</th><th>خروج</th><th>ساعات بعد 5</th><th>محسوب</th><th>السبب</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7">مفيش أيام في الفترة</td></tr>')+'</tbody></table></div></div>';
-  var se=document.getElementById('esEmp');if(se)se.onchange=function(){S.esCode=se.value;empSheetRender()};
+  var q=document.getElementById('esQ'),res=document.getElementById('esRes');
+  if(q&&res){
+    var norm=function(s){return String(s==null?'':s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647').replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-1632)}).replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-1776)}).replace(/\s+/g,' ').trim()};
+    var fill=function(){
+      var t=norm(q.value);
+      var hit=list.filter(function(x){if(!t)return true;return norm(x.code).indexOf(t)>=0||norm(x.name).indexOf(t)>=0||norm(x.iqama).indexOf(t)>=0});
+      if(!hit.length){res.innerHTML='<div style="padding:10px 12px;color:#a11;font-size:12.5px">مفيش نتايج — جرّب كود أو اسم أو رقم إقامة تاني</div>'}
+      else{res.innerHTML=hit.slice(0,50).map(function(x){return '<div class="esrow" data-code="'+esc(String(x.code))+'" style="padding:7px 12px;border-bottom:1px solid #eef2f6;cursor:pointer;font-size:12.5px"><b style="color:#0B3A66;display:inline-block;min-width:40px">'+esc(String(x.code))+'</b>'+esc(String(x.name||''))+(x.iqama?'<span style="color:#6b7b8c;font-size:11px"> · إقامة '+esc(String(x.iqama))+'</span>':'')+'</div>'}).join('')}
+      res.style.display='block';
+    };
+    q.onfocus=fill;q.oninput=fill;
+    q.onkeydown=function(ev){if(ev.key==='Enter'){var f=res.querySelector('.esrow');if(f){f.click();ev.preventDefault()}}else if(ev.key==='Escape'){res.style.display='none'}};
+    res.onclick=function(ev){var r=ev.target.closest?ev.target.closest('.esrow'):null;if(!r)return;S.esCode=r.getAttribute('data-code');S.esQ='';res.style.display='none';empSheetRender()};
+  }
   var sf=document.getElementById('esFrom');if(sf)sf.onchange=function(){S.esFrom=sf.value||a;empSheetRender()};
   var st=document.getElementById('esTo');if(st)st.onchange=function(){S.esTo=st.value||b;empSheetRender()};
   var sg=document.getElementById('esGo');if(sg)sg.onclick=function(){empSheetRender()};
@@ -6690,13 +6705,37 @@ function empSheetRender(){
 }
 function empSheetPrint(){
   var M=empSheetCalc(S.esCode,S.esFrom,S.esTo);if(!M)return;
-  var w=window.open('','_blank');if(!w)return;
+  var e=M.e||{};
+  var logo='';try{var lg=document.querySelector('#brandLogos img.on')||document.querySelector('#brandLogos img[data-co="sa"]')||document.querySelector('.logo');logo=lg?lg.src:''}catch(x){}
+  var now=new Date();function p2(n){return ('0'+n).slice(-2)}
+  var dt=p2(now.getDate())+'/'+p2(now.getMonth()+1)+'/'+now.getFullYear()+' '+p2(now.getHours())+':'+p2(now.getMinutes());
   var rows=M.rows.map(function(r){var wdn=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][r.wd];
-    return '<tr><td>'+r.d+'</td><td>'+wdn+'</td><td>'+(r.i!=null?stMinTxt(r.i):'—')+'</td><td>'+(r.o!=null?stMinTxt(r.o):'—')+'</td><td>'+(r.ot>0?hrs(r.ot):'0:00')+'</td><td>'+(r.ok?'✔':'—')+'</td><td>'+(r.why||'—')+'</td></tr>'}).join('');
-  w.document.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>كشف الموظف</title><style>body{font-family:Arial;direction:rtl;padding:14px}h2{margin:0 0 6px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #999;padding:4px 6px;text-align:center}th{background:#043E6D;color:#fff}</style></head><body><h2>كشف الموظف — '+esc((M.e&&M.e.name)||'')+' (كود '+esc(String(S.esCode))+')</h2><div>من '+esc(S.esFrom)+' إلى '+esc(S.esTo)+' · حضور '+M.present+' · غياب '+M.absent+' · جمع '+M.wk+' · إضافي '+hrs(M.tot)+' · '+money(M.amt)+'</div><table><thead><tr><th>التاريخ</th><th>اليوم</th><th>دخول</th><th>خروج</th><th>ساعات بعد 5</th><th>محسوب</th><th>السبب</th></tr></thead><tbody>'+rows+'</tbody></table></body></html>');
-  w.document.close();try{w.print()}catch(e){}
+    var cls=(!r.ok&&r.key!=='future')?' class="off"':'';
+    return '<tr'+cls+'><td>'+esc(r.d)+'</td><td>'+wdn+'</td><td>'+(r.i!=null?stMinTxt(r.i):'—')+'</td><td>'+(r.o!=null?stMinTxt(r.o):'—')+'</td><td>'+(r.ot>0?hrs(r.ot):'0:00')+'</td><td>'+(r.ok?'✔':'—')+'</td><td class="why">'+esc(r.why||'—')+'</td></tr>'}).join('');
+  var css='@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font:12.5px Tahoma,Arial,sans-serif;color:#0f1c2b;margin:0;direction:rtl}'
+   +'.hd{background:#043E6D;color:#fff;padding:12px 14px;border-radius:6px 6px 0 0}.hd .co{font-size:15px;font-weight:800;letter-spacing:.6px}'
+   +'.hd .ttl{font-size:18px;font-weight:800;margin-top:4px}.hd .meta{font-size:11.5px;opacity:.93;margin-top:5px}'
+   +'.rule{height:3px;background:#D71F27}'
+   +'.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}'
+   +'.chips div{border:1px solid #dbe4ec;border-radius:6px;padding:4px 9px;font-size:10.5px;color:#566478}.chips b{color:#0b2136;font-size:11.5px;margin-inline-start:4px}'
+   +'table{width:100%;border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums}'
+   +'thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}'
+   +'th{background:#043E6D;color:#fff;font-size:10.5px;padding:6px 5px;text-align:center;border-bottom:2px solid #D71F27}'
+   +'td{padding:3.2px 5px;border-bottom:1px solid #E3E9F0;text-align:center;font-size:10.5px}'
+   +'tr.off td{background:#fdecec}td.why{text-align:right;color:#566478}'
+   +'.ft{margin-top:10px;font-size:10.5px;color:#566478}';
+  var html='<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>كشف الموظف — '+esc(String(e.name||''))+'</title><style>'+css+'</style></head><body>'
+   +'<div class="hd"><div style="display:flex;align-items:center;gap:14px">'+(logo?'<img src="'+logo+'" alt="ICON" style="height:52px;width:auto;background:#fff;border-radius:6px;padding:4px 7px;flex:0 0 auto">':'')+'<div style="flex:1"><div class="co">ICON KSA</div><div class="ttl">كشف الموظف — يوم بيوم</div></div></div>'
+   +'<div class="meta">'+esc(String(e.name||''))+' &nbsp;·&nbsp; كود '+esc(String(S.esCode))+(e.dept?' &nbsp;·&nbsp; '+esc(String(e.dept)):'')+(e.nat?' &nbsp;·&nbsp; '+esc(String(e.nat)):'')+' &nbsp;·&nbsp; من '+esc(String(S.esFrom))+' إلى '+esc(String(S.esTo))+' &nbsp;·&nbsp; تاريخ الطباعة: '+dt+'</div></div><div class="rule"></div>'
+   +'<div class="chips"><div>أيام الحضور<b>'+M.present+'</b></div><div>أيام الغياب<b>'+M.absent+'</b></div><div>جُمع (راحة)<b>'+M.wk+'</b></div><div>إجمالي الإضافي<b>'+hrs(M.tot)+'</b></div><div>المبلغ<b>'+money(M.amt)+'</b></div></div>'
+   +'<table style="margin-top:8px"><thead><tr><th style="width:88px">التاريخ</th><th style="width:66px">اليوم</th><th style="width:64px">دخول</th><th style="width:64px">خروج</th><th style="width:84px">ساعات بعد 5</th><th style="width:58px">محسوب</th><th>السبب</th></tr></thead><tbody>'+rows+'</tbody></table>'
+   +((typeof __ksaSigLine==='function')?__ksaSigLine():'')
+   +'</body></html>';
+  var w=window.open('','_blank');if(!w)return;
+  w.document.write(html);w.document.close();w.focus();setTimeout(function(){try{w.print()}catch(x){}},500);
 }
 try{$('#tabs').addEventListener('click',function(e){var b=e.target.closest('button[data-tab]');if(b&&b.dataset.tab==='empsheet'){try{empSheetRender()}catch(x){}}});}catch(e){}
+try{var __stEs=setTab;setTab=function(t){__stEs.apply(null,arguments);if(t==='empsheet'){try{empSheetRender()}catch(x){}}};}catch(e){}
 function stOtRender(){
   var box=$('#exStOt');if(!box||S.tab!=='exec')return;
   try{empSheetRender()}catch(_e){}
@@ -6741,9 +6780,10 @@ function stOtTableHtml(){
   return '<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;font:13px Arial;direction:rtl;width:100%"><thead>'+t.tHead.innerHTML+'</thead><tbody>'+t.tBodies[0].innerHTML+'</tbody><tfoot>'+t.tFoot.innerHTML+'</tfoot></table>';
 }
 
-function __ksaSigLine(){try{if(typeof COID!=='undefined'&&COID!=='sa')return '';var d=new Date();function p2(n){return ('0'+n).slice(-2)}var dt=p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear();return '<style>@font-face{font-family:GVibes;src:url(\'https://safty-meals-33322.github.io/icon-attendance/fonts/AlexBrush-Regular.ttf\') format(\'truetype\')}</style>'+'<div style="margin-top:18px;border:1px solid #e3e8ee;padding:14px 18px;position:relative;direction:ltr;text-align:left;font-family:Arial,Helvetica,sans-serif;background:#fff">'+'<div style="position:absolute;left:0;top:12px;bottom:12px;width:4px;background:#D71F27"></div>'+'<div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="padding-left:14px">'+'<div style="font-size:16px;font-weight:700;color:#0B3A66">Ahmed Alsafty</div>'+'<div style="font-size:11px;color:#6b7b8c;margin-top:3px">HRBP</div>'+'<div style="font-size:11.5px;font-weight:700;color:#0B3A66;margin-top:4px">ICON Egypt &amp; Tatweer Saudi</div>'+'</div><div style="font-family:GVibes;font-size:40px;color:#111;line-height:1;padding-top:2px">A.Safty</div></div>'+'<div style="height:1px;background:#d9e0e8;margin:10px 0 8px 14px"></div>'+'<div style="font-size:10.5px;color:#0B3A66;margin:3px 0 0 14px"><span style="color:#D71F27;font-weight:700;display:inline-block;width:14px">E</span> Ahmed.safty@iconegypt.com</div>'+'<div style="font-size:10.5px;color:#0B3A66;margin:2px 0 0 14px"><span style="color:#D71F27;font-weight:700;display:inline-block;width:14px">M</span> 0537372669 <span style="color:#6b7b8c">(Saudi)</span></div>'+'<div style="font-size:10.5px;color:#0B3A66;margin:2px 0 0 14px"><span style="color:#D71F27;font-weight:700;display:inline-block;width:14px">M</span> +20 115 780 0333 <span style="color:#6b7b8c">(Egypt)</span></div>'+'<div style="font-size:9.5px;color:#6b7b8c;margin:8px 0 0 14px">Date: '+dt+'</div>'+'</div>'}catch(e){return ''}};
+function __ksaSigLine(){try{if(typeof COID!=='undefined'&&COID!=='sa')return '';var d=new Date();function p2(n){return ('0'+n).slice(-2)}var dt=p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear();return '<style>@font-face{font-family:GVibes;src:url(\'https://safty-meals-33322.github.io/icon-attendance/fonts/AlexBrush-Regular.ttf\') format(\'truetype\')}</style>'+'<div style="margin-top:16px;border:1px solid #e3e8ee;padding:14px 18px;position:relative;direction:ltr;text-align:left;font-family:Arial,Helvetica,sans-serif;background:#fff;page-break-inside:avoid;break-inside:avoid">'+'<div style="position:absolute;left:0;top:12px;bottom:12px;width:4px;background:#D71F27"></div>'+'<div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="padding-left:14px">'+'<div style="font-size:16px;font-weight:700;color:#0B3A66">Ahmed Alsafty</div>'+'<div style="font-size:11px;color:#6b7b8c;margin-top:3px">HRBP</div>'+'<div style="font-size:11.5px;font-weight:700;color:#0B3A66;margin-top:4px">ICON Egypt &amp; Tatweer Saudi</div>'+'</div><div style="font-family:GVibes;font-size:40px;color:#111;line-height:1;padding-top:2px">A.Safty</div></div>'+'<div style="height:1px;background:#d9e0e8;margin:10px 0 8px 14px"></div>'+'<div style="font-size:10.5px;color:#0B3A66;margin:3px 0 0 14px"><span style="color:#D71F27;font-weight:700;display:inline-block;width:14px">E</span> Ahmed.safty@iconegypt.com</div>'+'<div style="font-size:10.5px;color:#0B3A66;margin:2px 0 0 14px"><span style="color:#D71F27;font-weight:700;display:inline-block;width:14px">M</span> 0537372669 <span style="color:#6b7b8c">(Saudi)</span></div>'+'<div style="font-size:10.5px;color:#0B3A66;margin:2px 0 0 14px"><span style="color:#D71F27;font-weight:700;display:inline-block;width:14px">M</span> +20 115 780 0333 <span style="color:#6b7b8c">(Egypt)</span></div>'+'<div style="font-size:9.5px;color:#6b7b8c;margin:8px 0 0 14px">Date: '+dt+'</div>'+'</div>'}catch(e){return ''}};
 function stOtPrintSa(){
   var M=stOtModel(),tot=M.tot,now=new Date();
+  var logo='';try{var lg=document.querySelector('#brandLogos img.on')||document.querySelector('#brandLogos img[data-co="sa"]')||document.querySelector('.logo');logo=lg?lg.src:''}catch(e){}
   function pad(n){return ('0'+n).slice(-2)}
   var dt=pad(now.getDate())+'/'+pad(now.getMonth()+1)+'/'+now.getFullYear()+' '+pad(now.getHours())+':'+pad(now.getMinutes());
   function sec(e){var v=String((e&&(e.dept||e.sector))||'').trim();return v?v:'بدون إدارة'}
@@ -6765,7 +6805,7 @@ function stOtPrintSa(){
    +'tfoot td{background:#E8EFF6;font-weight:800;border-top:2px solid #043E6D;border-bottom:none;font-size:12px}'
    +'.ft{margin-top:10px;font-size:10.5px;color:#566478}';
   var html='<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>تقرير الإضافي — المعينين</title><style>'+css+'</style></head><body>'
-   +'<div class="hd"><div class="co">ICON KSA</div><div class="ttl">تقرير الإضافي — المعينين</div>'
+   +'<div class="hd"><div style="display:flex;align-items:center;gap:14px">'+(logo?'<img src="'+logo+'" alt="ICON" style="height:52px;width:auto;background:#fff;border-radius:6px;padding:4px 7px;flex:0 0 auto">':'')+'<div style="flex:1"><div class="co">ICON KSA</div><div class="ttl">تقرير الإضافي — المعينين</div></div></div>'
    +'<div class="meta">الدورة: '+esc(M.label)+' &nbsp;·&nbsp; تاريخ الطباعة: '+dt+' &nbsp;·&nbsp; الإضافي بعد 17:00 (آخر الشيفت)</div></div><div class="rule"></div>'
    +'<table><thead><tr><th style="width:52px">كود</th><th>اسم الموظف</th><th style="width:112px">قطاع / إدارة</th><th style="width:84px">الجنسية</th><th style="width:76px">أيام الحضور</th><th style="width:86px">ساعات الإضافي</th><th style="width:92px">القيمة (ريال)</th></tr></thead><tbody>'+rowsHtml+'</tbody>'
    +'<tfoot><tr><td colspan="4">الإجمالي ('+M.rows.length+' معين)</td><td class="n">'+totPres+'</td><td class="n">'+hrs(tot)+'</td><td class="n">'+money(totAmt)+'</td></tr></tfoot></table>'

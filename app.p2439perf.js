@@ -1646,8 +1646,8 @@ window.__dash={renderDash:renderDash,data:dhData};
 /* ---------- EGYPT: قائمة تابات خاصة + إخفاء الحقول السعودية ---------- */
 (function(){
   if(typeof COID==='undefined'||COID!=='eg')return;
-  var L={dash:'الداشبورد',emps:'الموظفين',att:'الحضور/البصمات',egpay:'حساب اليومية والسهر',reports:'التقارير',inv:'فاتورة المقاول',ext:'عمالة التوريد',setup:'الإعدادات'};
-  var G=[['dash',['dash']],['emps',['emps']],['att',['daily','egimp']],['egpay',['egpay']],['reports',['monthly']],['inv',['inv','invlog']],['ext',['ext']],['setup',['setup']]];
+  var L={dash:'الرئيسية',emps:'الموظفون',att:'الحضور',egpay:'اليومية والسهر',reports:'التقارير',inv:'الفواتير',ext:'عمالة التوريد',setup:'الإعدادات'};
+  var G=[['dash',['dash']],['emps',['emps','ext']],['att',['egpay','egimp']],['reports',['daily','monthly']],['inv',['inv','invlog']],['setup',['setup']]];
   function egApplyTabs(){if(typeof COID!=='undefined'&&COID!=='eg')return;
     try{
       GROUPS.length=0;G.forEach(function(g){GROUPS.push(g)});
@@ -2142,8 +2142,8 @@ function renderKill(){
 function renderAll(){renderDaily();renderEmps();renderExt();renderInv();renderMeal();renderInvLog();renderTicker();renderLinks();renderMgmt();renderCtl();renderTrades();renderProjects();renderAlerts();bkRenderInfo();renderEvents();renderMonthly();renderSetup();renderKill();if(window.__hsRefresh)window.__hsRefresh();if(typeof renderExec==="function")renderExec()}
 
 /* ---------- tabs (grouped) ---------- */
-const TABS=[['egimp','استيراد بصمات'],['dash','الداشبورد'],['center','الرئيسية'],['emps','الموظفين'],['moves','التنقل بين المشاريع'],['slip','الرواتب والكشوف'],['daily','التقرير اليومي'],['monthly','التقرير الشهري'],['ext','عمالة خارجية'],['inv','فاتورة المقاول'],['meal','الوجبات'],['invlog','سجل الفواتير'],['setup','الإعدادات'],['import','البصمات'],['alerts','التنبيهات'],['events','إجازات ومأموريات'],['exec','لوحة المتابعة'],['empsheet','كشف الموظف']];
-const GROUPS=[['home',['center']],['emps',['emps','slip','moves','events']],['exec',['exec']],['ext',['ext']],['inv',['inv','meal','invlog']],['reports',['daily','monthly','empsheet']],['setup',['setup','import','alerts']]];
+const TABS=[['egimp','استيراد بصمات'],['dash','الرئيسية'],['center','الرئيسية'],['emps','الموظفين'],['moves','التنقل بين المشاريع'],['slip','الرواتب والكشوف'],['pay','الرواتب'],['daily','التقرير اليومي'],['monthly','التقرير الشهري'],['ext','عمالة خارجية'],['inv','فاتورة المقاول'],['meal','الوجبات'],['invlog','سجل الفواتير'],['setup','الإعدادات'],['import','البصمات'],['alerts','التنبيهات'],['events','إجازات ومأموريات'],['exec','لوحة المتابعة'],['ot','تقرير الإضافي'],['empsheet','كشف الموظف']];
+const GROUPS=[['home',['center']],['emps',['emps','slip','moves','events','pay']],['exec',['exec','ext']],['inv',['inv','meal','invlog']],['reports',['daily','monthly','empsheet','ot']],['setup',['setup','import','alerts']]];
 const tabLabel=t=>{const f=TABS.filter(x=>x[0]===t)[0];return f?f[1]:t};
 /* ---------- preview: merged nav (?nav=v2) ---------- */
 const NAV2=true;/* merged nav is now the default; ?nav=v2 still works */
@@ -2152,7 +2152,7 @@ if(NAV2){
     const setL=function(k,l){const r=TABS.filter(function(x){return x[0]===k})[0];if(r)r[1]=l};
     setL('daily','يومي');setL('monthly','شهري');setL('emps','الموظفون');setL('events','الإجازات والمأموريات');
     setL('inv','فاتورة المقاول');setL('invlog','سجل الفواتير');setL('meal','الوجبات');
-    const G2=[['home',['center']],['emps',['emps','slip','moves','events']],['ext',['ext']],['exec',['exec']],['reports',['daily','monthly','empsheet']],['inv',['inv','meal','invlog']],['setup',['setup','import','alerts']]];
+    const G2=[['home',['center']],['emps',['emps','slip','moves','events','pay']],['exec',['exec','ext']],['reports',['daily','monthly','empsheet','ot']],['inv',['inv','meal','invlog']],['setup',['setup','import','alerts']]];
     GROUPS.length=0;G2.forEach(function(g){GROUPS.push(g)});
     const LBL={dash:'الداشبورد',home:'الرئيسية',emps:'الموظفين',ext:'عمالة خارجية',exec:'لوحة المتابعة',reports:'التقارير',inv:'فواتير المقاولين',setup:'الإدارة'};
     document.querySelectorAll('#tabs button[data-grp]').forEach(function(b){if(LBL[b.dataset.grp])b.textContent=LBL[b.dataset.grp]});
@@ -6735,9 +6735,16 @@ function empSheetPrint(){
   w.document.write(html);w.document.close();w.focus();setTimeout(function(){try{w.print()}catch(x){}},500);
 }
 try{$('#tabs').addEventListener('click',function(e){var b=e.target.closest('button[data-tab]');if(b&&b.dataset.tab==='empsheet'){try{empSheetRender()}catch(x){}}});}catch(e){}
-try{var __stEs=setTab;setTab=function(t){__stEs.apply(null,arguments);if(t==='empsheet'){try{empSheetRender()}catch(x){}}};}catch(e){}
+try{var __stEs=setTab;setTab=function(t){__stEs.apply(null,arguments);
+  try{window.__xPay=(t==='pay')}catch(x){}
+  if(t==='empsheet'){try{empSheetRender()}catch(x){}}
+  if(t==='ot'){try{stOtRender()}catch(x){}}
+  if(t==='pay'){try{document.querySelectorAll('.panel').forEach(function(p){p.hidden=(p.id!=='p-paydash')});if(typeof renderPay==='function')renderPay()}catch(x){}}
+};}catch(e){}
+/* شريط التابات الفرعية بقى بره #tabs — لازم يستقبل الكليك بنفسه */
+try{var __sbEl=document.getElementById('subTabs');if(__sbEl&&!__sbEl.__bound){__sbEl.__bound=1;__sbEl.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('button[data-tab]'):null;if(!b)return;e.preventDefault();var t=b.getAttribute('data-tab');try{setTab(t)}catch(x){}try{location.hash=t}catch(x){}});}}catch(e){}
 function stOtRender(){
-  var box=$('#exStOt');if(!box||S.tab!=='exec')return;
+  var box=$('#exStOt');if(!box||(S.tab!=='exec'&&S.tab!=='ot'))return;
   try{empSheetRender()}catch(_e){}
   var M=stOtModel(),c=M.c;
   var _bl=stOtBanList(),_btxt=_bl.map(function(cd){var _e=activeEmps().filter(function(x){return String(x.code)===String(cd)})[0];return String(cd)+(_e?(' — '+_e.name):'')}).join(' \u00b7 ');

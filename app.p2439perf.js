@@ -2142,8 +2142,8 @@ function renderKill(){
 function renderAll(){renderDaily();renderEmps();renderExt();renderInv();renderMeal();renderInvLog();renderTicker();renderLinks();renderMgmt();renderCtl();renderTrades();renderProjects();renderAlerts();bkRenderInfo();renderEvents();renderMonthly();renderSetup();renderKill();if(window.__hsRefresh)window.__hsRefresh();if(typeof renderExec==="function")renderExec()}
 
 /* ---------- tabs (grouped) ---------- */
-const TABS=[['egimp','استيراد بصمات'],['dash','الداشبورد'],['center','الرئيسية'],['emps','الموظفين'],['moves','التنقل بين المشاريع'],['slip','الرواتب والكشوف'],['daily','التقرير اليومي'],['monthly','التقرير الشهري'],['ext','عمالة خارجية'],['inv','فاتورة المقاول'],['meal','الوجبات'],['invlog','سجل الفواتير'],['setup','الإعدادات'],['import','البصمات'],['alerts','التنبيهات'],['events','إجازات ومأموريات'],['exec','لوحة المتابعة']];
-const GROUPS=[['home',['center']],['emps',['emps','slip','moves','events']],['exec',['exec']],['ext',['ext']],['inv',['inv','meal','invlog']],['reports',['daily','monthly']],['setup',['setup','import','alerts']]];
+const TABS=[['egimp','استيراد بصمات'],['dash','الداشبورد'],['center','الرئيسية'],['emps','الموظفين'],['moves','التنقل بين المشاريع'],['slip','الرواتب والكشوف'],['daily','التقرير اليومي'],['monthly','التقرير الشهري'],['ext','عمالة خارجية'],['inv','فاتورة المقاول'],['meal','الوجبات'],['invlog','سجل الفواتير'],['setup','الإعدادات'],['import','البصمات'],['alerts','التنبيهات'],['events','إجازات ومأموريات'],['exec','لوحة المتابعة'],['empsheet','كشف الموظف']];
+const GROUPS=[['home',['center']],['emps',['emps','slip','moves','events']],['exec',['exec']],['ext',['ext']],['inv',['inv','meal','invlog']],['reports',['daily','monthly','empsheet']],['setup',['setup','import','alerts']]];
 const tabLabel=t=>{const f=TABS.filter(x=>x[0]===t)[0];return f?f[1]:t};
 /* ---------- preview: merged nav (?nav=v2) ---------- */
 const NAV2=true;/* merged nav is now the default; ?nav=v2 still works */
@@ -6596,15 +6596,110 @@ function stOtModel(){
   var rows=stOtRows(S.stOtDate);
   return {mode:'d',ym:ym,date:S.stOtDate,c:c,rows:rows,tot:rows.reduce(function(a,r){return a+r.m},0)};
 }
+
+/* ---------- كشف الموظف اليومي ---------- */
+(function(){try{if(document.getElementById('repNumCss'))return;var st=document.createElement('style');st.id='repNumCss';st.textContent='.panel table td{color:#0b1a2b!important;font-weight:600!important;font-variant-numeric:tabular-nums}.panel table td.n,.panel table td.nm{font-weight:700!important}.panel table td .num{color:#0b1a2b!important;font-weight:700!important}';document.head.appendChild(st)}catch(e){}})();
+function empSheetMount(){try{var host=document.getElementById('exStOt');if(!host)return false;if(document.getElementById('empSheetWrap'))return true;var d=document.createElement('div');d.id='empSheetWrap';host.parentNode.insertBefore(d,host);return true}catch(e){return false}}
+function empSheetEmpList(){try{return activeEmps().filter(function(e){return e&&e.code!=null}).sort(function(a,b){return String(a.code).localeCompare(String(b.code),'en',{numeric:true})})}catch(e){return []}}
+function empSheetReason(e,d,r){
+  if(!r)return '';
+  if(r.key==='present'){
+    var ot=(typeof r.ot==='number'&&isFinite(r.ot))?r.ot:0;
+    if(ot>0)return '';
+    if(r.noOut)return 'بصمة دخول بدون خروج';
+    if(r.noIn)return 'بصمة خروج بدون دخول';
+    if(r.in!=null&&r.out!=null&&r.out<r.in)return 'خروج بعد منتصف الليل (مش محسوب)';
+    return 'خرج قبل 17:00';
+  }
+  if(r.key==='weekend')return 'راحة أسبوعية (جمعة)';
+  if(r.key==='absent')return 'غياب';
+  if(r.key==='holiday')return 'إجازة/عطلة';
+  if(r.key==='future')return 'لم يأتِ بعد';
+  if(r.key==='excluded')return 'مستثنى';
+  if(r.note)return String(r.note);
+  return 'غياب';
+}
+function empSheetCalc(code,a,b){
+  var e=empSheetEmpList().filter(function(x){return String(x.code)===String(code)})[0]||null;
+  if(!e)return null;
+  var out={e:e,rows:[],present:0,absent:0,wk:0,tot:0,amt:0,counted:0};
+  var d=new Date(String(a)+'T00:00:00'),end=new Date(String(b)+'T00:00:00');
+  if(isNaN(d.getTime())||isNaN(end.getTime())||end<d)return out;
+  var guard=0;
+  while(d<=end&&guard<400){
+    var ds=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+    var r=null;try{r=dayStatus(e,ds)}catch(x){r=null}
+    var ot=(r&&typeof r.ot==='number'&&isFinite(r.ot))?r.ot:0;
+    var reason=empSheetReason(e,ds,r);
+    var counted=(ot>0);
+    if(counted){out.tot+=ot;out.counted++;out.present++;}
+    else if(r&&r.key==='present'){out.present++;}
+    else if(r&&r.key==='weekend'){out.wk++;}
+    else if(r&&r.key==='future'){}
+    else {out.absent++;}
+    out.rows.push({d:ds,wd:d.getDay(),i:(r&&r.in!=null)?r.in:null,o:(r&&r.out!=null)?r.out:null,ot:ot,ok:counted,why:reason,key:(r&&r.key)||''});
+    d.setDate(d.getDate()+1);guard++;
+  }
+  out.amt=Math.round((out.tot/60)*stRate(e));
+  return out;
+}
+function empSheetRender(){
+  empSheetMount();
+  var box=document.getElementById('empSheetWrap');if(!box)return;
+  var list=empSheetEmpList();
+  if(!list.length){box.innerHTML='<div class="card" style="margin-top:12px"><p class="muted" style="margin:0">مفيش موظفين نشطين.</p></div>';return}
+  var defR=(COID==='sa'&&typeof stOtCycleRange==='function')?stOtCycleRange(stOtCycleYm()):null;
+  var a=S.esFrom||(defR&&defR[0])||(String(TODAY).slice(0,8)+'01');
+  var b=S.esTo||(defR&&defR[1])||TODAY;
+  if(String(b)>String(TODAY))b=TODAY;
+  if(!S.esCode||!list.filter(function(x){return String(x.code)===String(S.esCode)}).length)S.esCode=String(list[0].code);
+  var opts=list.map(function(x){return '<option value="'+esc(String(x.code))+'"'+(String(x.code)===String(S.esCode)?' selected':'')+'>'+esc(String(x.code)+' — '+(x.name||''))+'</option>'}).join('');
+  var M=empSheetCalc(S.esCode,a,b);
+  var head='<div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px">'
+    +'<div><div class="muted" style="font-size:12px">الموظف</div><select id="esEmp" style="min-width:260px;max-width:360px">'+opts+'</select></div>'
+    +'<div><div class="muted" style="font-size:12px">من</div><input type="date" id="esFrom" value="'+esc(a)+'" style="max-width:150px"></div>'
+    +'<div><div class="muted" style="font-size:12px">إلى</div><input type="date" id="esTo" value="'+esc(b)+'" style="max-width:150px"></div>'
+    +'<button class="btn sm" id="esGo">عرض</button>'
+    +'<button class="btn sm" id="esPrint">طباعة</button>'
+    +'</div>';
+  var cards='<div class="ctl-grid" style="margin-bottom:10px">'
+    +stTile('أيام الحضور',String(M.present),'')
+    +stTile('أيام الغياب',String(M.absent),'')
+    +stTile('جُمع (راحة)',String(M.wk),'')
+    +stTile('إجمالي ساعات الإضافي',hrs(M.tot),'')
+    +stTile('المبلغ',money(M.amt)+' <small>'+CURLBL+'</small>','')
+    +'</div>';
+  var rows=M.rows.map(function(r){
+    var wdn=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][r.wd];
+    var bg=r.ok?'':(r.key==='weekend'?' style="background:#f2f5f9"':(r.key==='future'?'':' style="background:#fdecec"'));
+    return '<tr'+bg+'><td>'+esc(r.d)+'</td><td>'+wdn+'</td><td>'+(r.i!=null?stMinTxt(r.i):'—')+'</td><td>'+(r.o!=null?stMinTxt(r.o):'—')+'</td><td>'+(r.ot>0?hrs(r.ot):'0:00')+'</td><td>'+(r.ok?'✔':'—')+'</td><td>'+esc(r.why||'—')+'</td></tr>';
+  }).join('');
+  var style='<style>#empSheetWrap table.es{width:100%;border-collapse:collapse;background:#fff;font-variant-numeric:tabular-nums}#empSheetWrap table.es thead th{background:#043E6D;color:#fff;font-size:12px;font-weight:800;padding:9px 8px;text-align:center;border-bottom:3px solid #D71F27;white-space:nowrap}#empSheetWrap table.es td{padding:7px 8px;border-bottom:1px solid #E3E9F0;text-align:center;font-size:12.5px;color:#0b1a2b;font-weight:600}#empSheetWrap{padding-top:4px;scroll-margin-top:96px}#empSheetWrap .card{scroll-margin-top:96px}#empSheetWrap .eswrap{overflow-x:auto;border-radius:10px;box-shadow:0 1px 3px rgba(4,62,109,.10)}</style>';
+  box.innerHTML='<div class="card" style="margin-top:12px"><h2 style="margin:0 0 4px;font-size:17px">كشف الموظف — يوم بيوم</h2><div class="muted" style="font-size:12.5px;margin-bottom:10px">'+esc((M&&M.e&&M.e.name)||'')+' · كود '+esc(String(S.esCode))+' · من '+esc(a)+' إلى '+esc(b)+'</div>'+head+cards+style+'<div class="eswrap"><table class="es"><thead><tr><th>التاريخ</th><th>اليوم</th><th>دخول</th><th>خروج</th><th>ساعات بعد 5</th><th>محسوب</th><th>السبب</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7">مفيش أيام في الفترة</td></tr>')+'</tbody></table></div></div>';
+  var se=document.getElementById('esEmp');if(se)se.onchange=function(){S.esCode=se.value;empSheetRender()};
+  var sf=document.getElementById('esFrom');if(sf)sf.onchange=function(){S.esFrom=sf.value||a;empSheetRender()};
+  var st=document.getElementById('esTo');if(st)st.onchange=function(){S.esTo=st.value||b;empSheetRender()};
+  var sg=document.getElementById('esGo');if(sg)sg.onclick=function(){empSheetRender()};
+  var sp=document.getElementById('esPrint');if(sp)sp.onclick=function(){try{empSheetPrint()}catch(e){}};
+}
+function empSheetPrint(){
+  var M=empSheetCalc(S.esCode,S.esFrom,S.esTo);if(!M)return;
+  var w=window.open('','_blank');if(!w)return;
+  var rows=M.rows.map(function(r){var wdn=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][r.wd];
+    return '<tr><td>'+r.d+'</td><td>'+wdn+'</td><td>'+(r.i!=null?stMinTxt(r.i):'—')+'</td><td>'+(r.o!=null?stMinTxt(r.o):'—')+'</td><td>'+(r.ot>0?hrs(r.ot):'0:00')+'</td><td>'+(r.ok?'✔':'—')+'</td><td>'+(r.why||'—')+'</td></tr>'}).join('');
+  w.document.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>كشف الموظف</title><style>body{font-family:Arial;direction:rtl;padding:14px}h2{margin:0 0 6px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #999;padding:4px 6px;text-align:center}th{background:#043E6D;color:#fff}</style></head><body><h2>كشف الموظف — '+esc((M.e&&M.e.name)||'')+' (كود '+esc(String(S.esCode))+')</h2><div>من '+esc(S.esFrom)+' إلى '+esc(S.esTo)+' · حضور '+M.present+' · غياب '+M.absent+' · جمع '+M.wk+' · إضافي '+hrs(M.tot)+' · '+money(M.amt)+'</div><table><thead><tr><th>التاريخ</th><th>اليوم</th><th>دخول</th><th>خروج</th><th>ساعات بعد 5</th><th>محسوب</th><th>السبب</th></tr></thead><tbody>'+rows+'</tbody></table></body></html>');
+  w.document.close();try{w.print()}catch(e){}
+}
+try{$('#tabs').addEventListener('click',function(e){var b=e.target.closest('button[data-tab]');if(b&&b.dataset.tab==='empsheet'){try{empSheetRender()}catch(x){}}});}catch(e){}
 function stOtRender(){
   var box=$('#exStOt');if(!box||S.tab!=='exec')return;
+  try{empSheetRender()}catch(_e){}
   var M=stOtModel(),c=M.c;
   var _bl=stOtBanList(),_btxt=_bl.map(function(cd){var _e=activeEmps().filter(function(x){return String(x.code)===String(cd)})[0];return String(cd)+(_e?(' — '+_e.name):'')}).join(' \u00b7 ');
   var stAmt=function(r){return Math.round((r.m/60)*stRate(r.e))},totAmt=M.rows.reduce(function(a,r){return a+stAmt(r)},0);
   var head='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h2 style="margin:0;font-size:17px">'+esc(L2('تقرير الإضافي — المعينين','Overtime report — appointed staff'))+'</h2>'+(COID==='sa'?'<div class="muted" style="font-size:12.5px;margin-top:3px" id="exStOtCyc">'+esc((M.mode==='r'?'الفترة: ':'الدورة: ')+M.label+(M.mode==='r'?' · من تاريخ لتاريخ':' · آخر دورة كاملة افتراضيًا'))+'</div>':'')
       +(COID==='sa'&&M.excl?'<div style="font-size:12px;margin-top:4px;color:#8a5a00;background:#fff7e6;border:1px solid #ffe1a8;border-radius:8px;padding:5px 9px;display:inline-block" id="exStOtExcl">'+esc('مستثنى بالقاعدة (مش داخلين في التقرير): '+M.excl+' — فرع الرياض '+M.exclRyd+' · سعودي '+M.exclSau)+'</div>':'')
-    +(COID==='sa'&&_bl.length?'<div style="font-size:12px;margin-top:4px;color:#7a1f1f;background:#fdecec;border:1px solid #f3c6c6;border-radius:8px;padding:5px 9px;display:inline-block" id="exStOtBan">'+esc('مستثنى من تقرير الإضافي بقرار ('+_bl.length+'): '+_btxt)+' <button class="btn sm" id="exStOtBanE" style="margin-inline-start:6px">تعديل</button></div>':'')
-    +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="muted" style="font-size:12.5px">'+(COID==='sa'?esc(L2('بعد 17:00 (آخر الشيفت)','After 17:00 (shift end)')):esc(L2('بعد','after'))+' '+esc(c.ot))+'</label>'
+    +(COID==='sa'?'<button class="btn sm" id="exStOtBanE" title="إدارة قائمة المستثنين" style="font-size:12px">إدارة المستثنين</button>':'')+'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="muted" style="font-size:12.5px">'+(COID==='sa'?esc(L2('بعد 17:00 (آخر الشيفت)','After 17:00 (shift end)')):esc(L2('بعد','after'))+' '+esc(c.ot))+'</label>'
     +(M.mode==='d'
       ?'<input type="date" id="exStOtDay" value="'+esc(M.date)+'" style="max-width:150px">'
       :'<input type="month" id="exStOtMon" value="'+esc(M.ym)+'" style="max-width:150px">')

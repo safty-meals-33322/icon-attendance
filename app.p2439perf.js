@@ -288,7 +288,7 @@ function projectShiftMarkup(projects,ifts,admin,from){
   return os.length?os.map(x=>[p.name,x.start,x.end,x.from]):[[p.name,'دوام العامل / الشركة','دوام العامل / الشركة','غير محدد']];
  }).flat();
  const labels=['المشروع','حضور متوقع','انصراف متوقع','يبدأ من تاريخ'];
- return '<h2>جدول دوام المشاريع</h2><p class="muted">يُطبّق على المعينين حسب مشروعهم يوم البصمة. من غير وردية محفوظة، النظام يفضل زي ما هو. الإضافي بعد 10 ساعات عمل فعلية.</p>'
+ return '<h2>جدول دوام المشاريع</h2><p class="muted">يُطبّق على المعينين حسب مشروعهم يوم البصمة. من غير وردية محفوظة، النظام يفضل زي ما هو. الإضافي بعد 17:00 (آخر الشيفت).</p>'
   +'<div class="tablebox">'+tbl(labels,rows)+'</div>'+(admin&&projects.length?'<form id="ksaShiftForm"><div class="row"><label class="field">المشروع<select name="project" required>'+projects.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')+'</select></label>'
   +'<label class="field">حضور متوقع<input name="start" type="time" required></label><label class="field">انصراف متوقع<input name="end" type="time" required></label><label class="field">يبدأ من تاريخ<input name="from" type="date" min="'+esc(from)+'" value="'+esc(from)+'" required></label></div>'
   +'<p class="muted">التغيير يبدأ من بكرة أو تاريخ بعده. لا يتغير أي يوم سابق. المعاينة تدعم الوردية داخل نفس اليوم.</p><button class="btn primary" type="submit">إضافة وردية</button><p aria-live="polite" id="ksaShiftHint"></p></form>':'');
@@ -6759,7 +6759,7 @@ function stOtPrintSa(){
    +'.ft{margin-top:10px;font-size:10.5px;color:#566478}';
   var html='<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>تقرير الإضافي — المعينين</title><style>'+css+'</style></head><body>'
    +'<div class="hd"><div class="co">ICON KSA</div><div class="ttl">تقرير الإضافي — المعينين</div>'
-   +'<div class="meta">الدورة: '+esc(M.label)+' &nbsp;·&nbsp; تاريخ الطباعة: '+dt+' &nbsp;·&nbsp; الإضافي بعد 10 ساعات عمل فعلية</div></div><div class="rule"></div>'
+   +'<div class="meta">الدورة: '+esc(M.label)+' &nbsp;·&nbsp; تاريخ الطباعة: '+dt+' &nbsp;·&nbsp; الإضافي بعد 17:00 (آخر الشيفت)</div></div><div class="rule"></div>'
    +'<table><thead><tr><th style="width:52px">كود</th><th>اسم الموظف</th><th style="width:112px">قطاع / إدارة</th><th style="width:84px">الجنسية</th><th style="width:76px">أيام الحضور</th><th style="width:86px">ساعات الإضافي</th><th style="width:92px">القيمة (ريال)</th></tr></thead><tbody>'+rowsHtml+'</tbody>'
    +'<tfoot><tr><td colspan="4">الإجمالي ('+M.rows.length+' معين)</td><td class="n">'+totPres+'</td><td class="n">'+hrs(tot)+'</td><td class="n">'+money(totAmt)+'</td></tr></tfoot></table>'
    +((M.excl)?'<div class="ft">مستثنى بالقاعدة (فرع الرياض '+M.exclRyd+' · سعودي '+M.exclSau+'): '+M.excl+' موظف — مش داخلين في التقرير</div>':'')+'<div class="ft">سعر الساعة: 10 ريال للمصري، 5 لغير المصري &nbsp;·&nbsp; الإجمالي أعلاه يشمل كل من له إضافي في الدورة</div>'

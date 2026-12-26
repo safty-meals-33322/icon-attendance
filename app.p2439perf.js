@@ -6770,7 +6770,7 @@ function stOtPrintSa(){
    +'<table><thead><tr><th style="width:52px">كود</th><th>اسم الموظف</th><th style="width:112px">قطاع / إدارة</th><th style="width:84px">الجنسية</th><th style="width:76px">أيام الحضور</th><th style="width:86px">ساعات الإضافي</th><th style="width:92px">القيمة (ريال)</th></tr></thead><tbody>'+rowsHtml+'</tbody>'
    +'<tfoot><tr><td colspan="4">الإجمالي ('+M.rows.length+' معين)</td><td class="n">'+totPres+'</td><td class="n">'+hrs(tot)+'</td><td class="n">'+money(totAmt)+'</td></tr></tfoot></table>'
    +((M.excl)?'<div class="ft">مستثنى بالقاعدة (فرع الرياض '+M.exclRyd+' · سعودي '+M.exclSau+'): '+M.excl+' موظف — مش داخلين في التقرير</div>':'')+'<div class="ft">سعر الساعة: 10 ريال للمصري، 5 لغير المصري &nbsp;·&nbsp; الإجمالي أعلاه يشمل كل من له إضافي في الدورة</div>'
-   +((window.__egsigBlock)?window.__egsigBlock():'')+((typeof __ksaSigLine==='function')?__ksaSigLine():'')
+   +((typeof __ksaSigLine==='function')?__ksaSigLine():'')
    +'</body></html>';
   var w=window.open('','_blank');
   if(!w){toast('المتصفح منع فتح نافذة الطباعة');return}
@@ -6783,7 +6783,7 @@ function stOtPrint(){
   var sub=(COID==='sa'&&M.label?('\u0627\u0644\u062f\u0648\u0631\u0629 '+M.label):(M.mode==='m'?M.ym:M.date))+' \u00b7 '+(COID==='sa'?L2('\u0627\u0644\u0625\u0636\u0627\u0641\u064a \u0628\u0639\u062f 10 \u0633\u0627\u0639\u0627\u062a \u0639\u0645\u0644 \u0641\u0639\u0644\u064a\u0629','Overtime after 10 hours actually worked'):(L2('\u0627\u0644\u0625\u0636\u0627\u0641\u064a \u064a\u0628\u062f\u0623 \u0628\u0639\u062f ','overtime starts after ')+M.c.ot));
   var w=window.open('','_blank');
   if(!w){toast(L2('\u0627\u0644\u0645\u062a\u0635\u0641\u062d \u0645\u0646\u0639 \u0641\u062a\u062d \u0646\u0627\u0641\u0630\u0629 \u0627\u0644\u0637\u0628\u0627\u0639\u0629','The browser blocked the print window'));return}
-  w.document.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>'+title+'</title></head><body><h2 style="font:16px Arial">'+title+'</h2><p style="font:12px Arial;color:#555">'+sub+'</p>'+stOtTableHtml()+((COID==='sa'&&window.__egsigBlock)?window.__egsigBlock():'')+((typeof __ksaSigLine==='function')?__ksaSigLine():'')+'</body></html>');
+  w.document.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>'+title+'</title></head><body><h2 style="font:16px Arial">'+title+'</h2><p style="font:12px Arial;color:#555">'+sub+'</p>'+stOtTableHtml()+((typeof __ksaSigLine==='function')?__ksaSigLine():'')+'</body></html>');
   w.document.close();w.focus();setTimeout(function(){try{w.print()}catch(e){}},400);
 }
 function stOtXls(){

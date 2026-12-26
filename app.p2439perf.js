@@ -6598,7 +6598,7 @@ function stOtModel(){
 }
 
 /* ---------- كشف الموظف اليومي ---------- */
-(function(){try{if(document.getElementById('repNumCss'))return;var st=document.createElement('style');st.id='repNumCss';st.textContent='.panel table td{color:#0b1a2b!important;font-weight:600!important;font-variant-numeric:tabular-nums}.panel table td.n,.panel table td.nm{font-weight:700!important}.panel table td .num{color:#0b1a2b!important;font-weight:700!important}';document.head.appendChild(st)}catch(e){}})();
+(function(){try{if(typeof COID!=='undefined'&&COID!=='sa')return;if(document.getElementById('repNumCss'))return;var st=document.createElement('style');st.id='repNumCss';st.textContent='.panel table td{color:#0b1a2b!important;font-weight:600!important;font-variant-numeric:tabular-nums}.panel table td.n,.panel table td.nm{font-weight:700!important}.panel table td .num{color:#0b1a2b!important;font-weight:700!important}';document.head.appendChild(st)}catch(e){}})();
 function empSheetMount(){try{var host=document.getElementById('exStOt');if(!host)return false;if(document.getElementById('empSheetWrap'))return true;var d=document.createElement('div');d.id='empSheetWrap';host.parentNode.insertBefore(d,host);return true}catch(e){return false}}
 function empSheetEmpList(){try{return activeEmps().filter(function(e){return e&&e.code!=null}).sort(function(a,b){return String(a.code).localeCompare(String(b.code),'en',{numeric:true})})}catch(e){return []}}
 function empSheetReason(e,d,r){

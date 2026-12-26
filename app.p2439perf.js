@@ -6555,7 +6555,7 @@ function ksaStaffOt(e,date,r){
   if(end==null)end=17*60;
   return Math.max(0,out-end);
 }
-function stOtExcl(e){return COID==='sa'&&!!e&&(brOf(e)==='riyadh'||isSau(e))}function stOtBanList(){var d=['5057','13','IC1267'];try{var v=localStorage.getItem('icon_otban');if(v){var a=JSON.parse(v);if(a&&a.length!=null)return a.map(String)}}catch(e){}return d}function stOtBanSave(a){try{localStorage.setItem('icon_otban',JSON.stringify(a.map(String)))}catch(e){}}function stOtBanned(e){return COID==='sa'&&!!e&&stOtBanList().indexOf(String(e.code))>=0}
+function stOtExcl(e){return COID==='sa'&&!!e&&(brOf(e)==='riyadh'||isSau(e))}function stOtBanList(){var d=['5057','13','IC1267'];try{var v=localStorage.getItem('icon_otban');if(v){var a=JSON.parse(v);if(a&&a.length)return a.map(String)}}catch(e){}return d}function stOtBanSave(a){try{localStorage.setItem('icon_otban',JSON.stringify(a.map(String)))}catch(e){}}function stOtBanned(e){return COID==='sa'&&!!e&&stOtBanList().indexOf(String(e.code))>=0}
 function stOtMin(e,date){
   if(COID==='sa')return (ksaStaff(e)&&!stOtExcl(e))?dayStatus(e,date).ot:0;
   if(!stCfg().on)return 0;

@@ -6542,7 +6542,7 @@ function renderExec(){
 }
 function stCfg(){var c=(S.cfg&&S.cfg.st)||{};return {start:c.start||'08:00',end:c.end||'17:00',ot:c.ot||'17:00',on:c.on!==false}}
 function stLim(){var m=/^(\d{1,2}):(\d{2})$/.exec(String(stCfg().ot||''));return m?(+m[1]*60+ +m[2]):null}
-function stRate(e){return /^egyptian$/i.test(String((e&&e.nat)||'').trim())?10:5}
+function stOtRateSpecial(e){return COID==='sa'&&!!e&&['11','17','24'].indexOf(String(e.code))>=0?8:null}function stRate(e){var _o=stOtRateSpecial(e);if(_o!=null)return _o;return /^egyptian$/i.test(String((e&&e.nat)||'').trim())?10:5}
 function ksaStaff(e){return COID==='sa'&&!!e&&e.kind!=='ext'&&payOf(e)==='monthly'}
 function ksaStaffOt(e,date,r){
   if(!stCfg().on||r.key!=='present')return 0;

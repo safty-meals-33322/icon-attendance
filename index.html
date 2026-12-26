@@ -714,9 +714,9 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <button role="tab" data-grp="reports" aria-selected="true">التقارير</button>
     <button role="tab" data-grp="inv" aria-selected="false">الفواتير</button>
     <button role="tab" data-grp="setup" aria-selected="false">الإعدادات</button>
-  <div id="subTabs" role="tablist" hidden></div>
   </div>
-  <div id="tabProbe" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"><span data-tab="dash"></span><span data-tab="egpay"></span><span data-tab="egimp"></span><span data-tab="center"></span><span data-tab="emps"></span><span data-tab="moves"></span><span data-tab="slip"></span><span data-tab="daily"></span><span data-tab="monthly"></span><span data-tab="ext"></span><span data-tab="inv"></span><span data-tab="meal"></span><span data-tab="invlog"></span><span data-tab="setup"></span><span data-tab="import"></span><span data-tab="alerts"></span><span data-tab="events"></span><span data-tab="exec"></span><span data-tab="empsheet"></span></div>
+  <div id="subTabs" role="tablist" hidden></div>
+  <div id="tabProbe" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"><span data-tab="dash"></span><span data-tab="egpay"></span><span data-tab="egimp"></span><span data-tab="center"></span><span data-tab="emps"></span><span data-tab="moves"></span><span data-tab="slip"></span><span data-tab="daily"></span><span data-tab="monthly"></span><span data-tab="ext"></span><span data-tab="inv"></span><span data-tab="meal"></span><span data-tab="invlog"></span><span data-tab="setup"></span><span data-tab="import"></span><span data-tab="alerts"></span><span data-tab="events"></span><span data-tab="exec"></span><span data-tab="ot"></span><span data-tab="pay"></span><span data-tab="empsheet"></span></div>
 
   <!-- MOVES -->
   <section class="panel" id="p-moves" hidden>
@@ -1823,8 +1823,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     <div id="exProf"></div>
     <div id="exDrill"></div>
     <div id="exPlan"></div>
-    <div id="exStOt"></div>
   </section>
+  <section class="panel" id="p-ot" hidden><div id="exStOt"></div></section>
   <section class="panel" id="p-empsheet" hidden>
     <div id="empSheetHost"></div>
   </section>
@@ -2337,7 +2337,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app.p2439perf.js?v=2681"></script>
+<script src="app.p2439perf.js?v=2682"></script>
 
 <style id="polish">
 /* POLISH */
@@ -11175,9 +11175,13 @@ if(!ok){if(t<240)setTimeout(boot,250);return;}
   })();
 
   /* ---------- top tabs ---------- */
-  var TABS=[['overview',(ISEG?'نظرة عامة':'لوحة المعلومات'),'grid'],['att','الحضور','cal'],['pay','الرواتب','cash'],['people','الموظفون','users'],['ops','العمليات','flow'],['reports','التقارير','chart'],['setup','الإعدادات','gear']];
-  var GRP={att:'reports',reports:'reports',people:'emps',ops:'exec',setup:'setup'};
-  var SUB={att:'daily',reports:'monthly',people:'emps',ops:'exec',setup:'setup'};
+  var TABS=ISEG
+    ? [['home','الرئيسية','grid'],['people','الموظفون','users'],['att','الحضور','cal'],['reports','التقارير','chart'],['inv','الفواتير','cash'],['setup','الإعدادات','gear']]
+    : [['home','الرئيسية','grid'],['people','الموظفون','users'],['ops','العمليات','flow'],['reports','التقارير','chart'],['inv','الفواتير','cash'],['setup','الإعدادات','gear']];
+  var GRP=ISEG?{home:'dash',people:'emps',att:'att',reports:'reports',inv:'inv',setup:'setup'}
+               :{home:'home',people:'emps',ops:'exec',reports:'reports',inv:'inv',setup:'setup'};
+  var SUB=ISEG?{home:'dash',people:'emps',att:'egpay',reports:'monthly',inv:'inv',setup:'setup'}
+               :{home:'center',people:'emps',ops:'exec',reports:'daily',inv:'inv',setup:'setup'};
 
   var tabsEl=document.createElement('div'); tabsEl.id='xtabs';
   tabsEl.innerHTML='<div class="xtin">'+TABS.map(function(t,i){
@@ -11188,7 +11192,7 @@ if(!ok){if(t<240)setTimeout(boot,250);return;}
   else wrap.insertBefore(tabsEl,wrap.firstChild);
 
   function show(tab){
-    if(tab==='overview'){
+    if(tab==='home'){
       window.__xPay=false;
       document.querySelectorAll('.panel').forEach(function(p){p.hidden=(p.id!=='p-center')});
       renderHome(); return;
@@ -11210,6 +11214,26 @@ if(!ok){if(t<240)setTimeout(boot,250);return;}
     tabsEl.querySelectorAll('.xtab').forEach(function(x){x.classList.toggle('on',x===b)});
     show(b.getAttribute('data-x'));
   });
+
+  /* --- شريط التابات الفرعية ظاهر جوه شريط التنقل (كان مخفي مع body.smReps) --- */
+  var xsub=document.createElement('div');xsub.id='xsub';xsub.className='xsub';tabsEl.appendChild(xsub);
+  function xsubSync(){
+    var st=document.getElementById('subTabs');if(!st)return;
+    var btns=[].slice.call(st.querySelectorAll('button[data-tab]'));
+    if(btns.length<2){xsub.innerHTML='';xsub.style.display='none';return}
+    xsub.style.display='';
+    var html=btns.map(function(b){return '<button type="button" class="xsubtab'+(b.getAttribute('aria-selected')==='true'?' on':'')+'" data-t="'+b.getAttribute('data-tab')+'">'+b.textContent+'</button>'}).join('');
+    if(xsub.getAttribute('data-sig')!==html){xsub.setAttribute('data-sig',html);xsub.innerHTML=html}
+  }
+  xsub.addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-t]');if(!b)return;
+    var st=document.getElementById('subTabs');if(!st)return;
+    var t=st.querySelector('button[data-tab="'+b.getAttribute('data-t')+'"]');
+    if(t)t.click();
+    setTimeout(xsubSync,60);
+  });
+  try{var st0=document.getElementById('subTabs');if(st0){new MutationObserver(function(){xsubSync()}).observe(st0,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected']})}}catch(e){}
+  setInterval(xsubSync,700);
 
   setTimeout(function(){try{renderHome()}catch(e){}},2500);
   setTimeout(function(){try{renderHome()}catch(e){}},7000);
@@ -11267,6 +11291,10 @@ html[data-theme="dark"] #bellBtn svg{stroke:#C6D8E0}
 #xtabs .xtab{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:#8FA9B6;font:600 13px "IBM Plex Sans Arabic","Cairo",Tahoma,sans-serif;padding:9px 14px;border-radius:10px;cursor:pointer;white-space:nowrap}
 #xtabs .xtab:hover{background:#0C2532;color:#DCE9EE}
 #xtabs .xtab.on{background:#123B4A;color:#FFD37A;box-shadow:inset 0 -2px 0 #F0B441}
+#xtabs .xsub{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 8px;margin-top:-2px}
+#xtabs .xsubtab{border:1px solid #1d4a5c;background:#0A2029;color:#A9C2CE;font:600 12px "IBM Plex Sans Arabic","Cairo",Tahoma,sans-serif;padding:5px 12px;border-radius:999px;cursor:pointer}
+#xtabs .xsubtab:hover{background:#123B4A;color:#E4EFF3}
+#xtabs .xsubtab.on{background:#F0B441;color:#1A1200;border-color:#F0B441}
 #xtabs .xti{width:17px;height:17px;display:inline-flex}
 #xtabs .xti svg{width:17px;height:17px}
 

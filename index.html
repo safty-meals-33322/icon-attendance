@@ -2116,23 +2116,38 @@ function diffLog(cn,id,oldV,newV){
     }
   }catch(e){}
 }
+function rpcAbort(fn,args,reg){
+  var SB=CO.sb,KEY=CO.key,c=new AbortController();try{reg(c)}catch(e){}
+  return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',signal:c.signal,headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})})
+    .then(function(r){return r.text().then(function(t){if(!r.ok)throw new Error(fn+' '+r.status+' '+t.slice(0,120));try{return JSON.parse(t)}catch(e){return null}})});
+}
 function push(){
   if(window.__holdPush)return;
   if(!TOKEN||(ROLE!=='admin'&&ROLE!=='supervisor')||pushing||STALE)return;
   pushing=true;
-  rpc('att_put',{p_token:TOKEN,p_data:payload(),p_ver:lastVer}).then(function(r){
-    pushing=false;
+  var _ab=null,_tmo=setTimeout(function(){try{_ab&&_ab.abort()}catch(e){}},15000);
+  rpcAbort('att_put',{p_token:TOKEN,p_data:payload(),p_ver:lastVer},function(c){_ab=c}).then(function(r){
+    clearTimeout(_tmo);pushing=false;
     if(r&&r.ok){dirty=false;lastVer=r.ver;try{PENDING={};window.__pushFails=0}catch(e){};try{saveOk(r.ver)}catch(e){}}
-    else if(r&&r.err==='stale'){STALE=true;dirty=false;lastVer=r.ver;try{PENDING={}}catch(e){};try{saveFail('البيانات اتغيرت من جهاز آخر — التعديل الأخير مش محفوظ')}catch(e){}
-      banner('البيانات عُدّلت من جهاز آخر. جاري تحديث الصفحة تلقائياً...');
+    else if(r&&r.err==='stale'){STALE=true;dirty=false;lastVer=r.ver;try{PENDING={}}catch(e){}
+      try{saveFail('البيانات اتغيرت من جهاز آخر — بنحدّث ونعيد المحاولة')}catch(e){}
+      banner('البيانات عُدّلت من جهاز آخر. جاري التحديث وإعادة المحاولة تلقائياً...');
+      var _gw=setTimeout(function(){try{saveResolve(false,'البيانات اتغيرت من جهاز آخر — جرّب تاني')}catch(e){}},12000);
       loadState().then(function(ok){
-        if(ok){STALE=false;banner('تم تحديث البيانات لأنها عُدّلت من جهاز آخر. آخر تغيير لم يُحفظ، من فضلك أعد إدخاله.');setTimeout(function(){var el=document.querySelector('#netNote');if(el&&!STALE&&/تم تحديث البيانات/.test(el.textContent))el.hidden=true},20000)}
-        else banner('تعذر تحديث البيانات. أعد تحميل الصفحة وسجل الدخول ثم أعد المحاولة.')
-      }).catch(function(){banner('تعذر تحديث البيانات. أعد تحميل الصفحة ثم أعد المحاولة.')});
+        if(ok){STALE=false;dirty=true;banner('تم تحديث البيانات — بيعاد حفظ التعديل الأخير...');setTimeout(function(){try{push()}catch(e){}},400);setTimeout(function(){var el=document.querySelector('#netNote');if(el&&!STALE&&/بيعاد حفظ/.test(el.textContent))el.hidden=true},9000)}
+        else{clearTimeout(_gw);banner('تعذر تحديث البيانات. أعد تحميل الصفحة وسجل الدخول ثم أعد المحاولة.');try{saveResolve(false,'تعذر تحديث البيانات — أعد تحميل الصفحة')}catch(e){}}
+      }).catch(function(){clearTimeout(_gw);banner('تعذر تحديث البيانات. أعد تحميل الصفحة ثم أعد المحاولة.');try{saveResolve(false,'تعذر تحديث البيانات — أعد تحميل الصفحة')}catch(e){}});
       return}
-    else{console.warn('att_put',r);try{saveFail('فشل الحفظ على السيرفر'+(r&&r.err?(' — '+r.err):''))}catch(e){};try{window.__pushFails=(window.__pushFails||0)+1;if(window.__pushFails>=2)banner('⚠ الحفظ على السيرفر فاشل — تعديلاتك مش محفوظة (محاولة '+window.__pushFails+')')}catch(e){}setTimeout(push,4000);return}
+    else if(r&&r.err==='ro'){try{saveFail('الحساب للقراءة فقط — مينفعش تحفظ')}catch(e){};try{saveResolve(false,'الحساب للقراءة فقط — مينفعش تحفظ')}catch(e){};return}
+    else if(r&&r.err==='auth'){try{saveFail('انتهت الجلسة — سجّل الدخول من جديد')}catch(e){};try{saveResolve(false,'انتهت الجلسة — سجّل الدخول من جديد')}catch(e){};return}
+    else{console.warn('att_put',r);var _m='فشل الحفظ على السيرفر'+(r&&r.err?(' — '+r.err):'');try{saveFail(_m)}catch(e){};try{saveResolve(false,_m)}catch(e){};try{window.__pushFails=(window.__pushFails||0)+1;if(window.__pushFails>=2)banner('⚠ '+_m+' (محاولة '+window.__pushFails+')')}catch(e){}setTimeout(push,4000);return}
     if(dirty&&!STALE)schedule();
-  }).catch(function(e){pushing=false;if(e&&/LOCKED\|/.test(String(e.message))){onLocked(e);return}console.warn('att_put failed',e);try{saveFail('تعذر الحفظ على السيرفر ('+String((e&&e.message)||e).slice(0,70)+')')}catch(e2){};setTimeout(push,4000)});
+  }).catch(function(e){clearTimeout(_tmo);pushing=false;
+    if(e&&/LOCKED\|/.test(String(e.message))){onLocked(e);try{saveResolve(false,'الشهر مغلق — مينفعش يتعدّل')}catch(e2){};return}
+    console.warn('att_put failed',e);
+    var _msg=String((e&&e.message)||e);
+    var _fr=/abort/i.test(_msg)?'السيرفر ماردّش في الوقت المحدد — بنحاول تاني':('تعذر الحفظ على السيرفر ('+_msg.slice(0,70)+')');
+    try{saveFail(_fr)}catch(e2){};try{saveResolve(false,_fr)}catch(e3){};setTimeout(push,4000)});
 }
 function schedule(){dirty=true;clearTimeout(tm);tm=setTimeout(push,900)}
 /* ===== honest saves: success only after the server confirms ===== */
@@ -2337,7 +2352,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app.p2439perf.js?v=2682"></script>
+<script src="app.p2439perf.js?v=2684"></script>
 
 <style id="polish">
 /* POLISH */
@@ -12819,15 +12834,21 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
           var card=b.closest('.saCard'),batch=card.getAttribute('data-b'),ok=b.getAttribute('data-do')==='1';
           var g=gs.filter(function(x){return x.batch===batch})[0];if(!g)return;
           b.disabled=true;
-          var chain=Promise.resolve();
-          g.items.forEach(function(h){
-            chain=chain.then(function(){
-              return c.db.collection('hadj').doc(String(h.code)+'_'+h.date).set(Object.assign({},h,{status:ok?'approved':'rejected',approvedBy:me(),approvedAt:new Date().toISOString()}));
+          var chain=Promise.resolve(),doneN=0,failMsg='';
+          function _one(h){return c.db.collection('hadj').doc(String(h.code)+'_'+h.date).set(Object.assign({},h,{status:ok?'approved':'rejected',approvedBy:me(),approvedAt:new Date().toISOString()}))}
+          function _saveOne(h){
+            return _one(h).then(function(){doneN++},function(e){
+              failMsg=String((e&&e.message)||e);
+              return new Promise(function(res){setTimeout(res,1500)}).then(function(){return _one(h)}).then(function(){doneN++},function(e2){failMsg=String((e2&&e2.message)||e2)});
             });
-          });
+          }
+          g.items.forEach(function(h){chain=chain.then(function(){return _saveOne(h)})});
           chain.then(function(){return loadCtx(true)}).then(function(){
-            refreshApp()
-            openAppr();toast(ok?'تم اعتماد '+g.items.length+' يوم':'تم رفض '+g.items.length+' يوم');
+            refreshApp();
+            if(doneN>=g.items.length){openAppr();toast(ok?'تم اعتماد '+doneN+' يوم':'تم رفض '+doneN+' يوم');return}
+            b.disabled=false;
+            openAppr();
+            alert('اتحفظ '+(ok?'اعتماد':'رفض')+' '+doneN+' من '+g.items.length+' يوم.\nالسبب: '+failMsg+'\nافتح الصفحة من جديد (تحديث) وجرب تاني — الأيام اللي اتحفظت مش هتتكرر.');
           }).catch(function(e){b.disabled=false;alert('تعذر الحفظ: '+e)});
         }});
       });

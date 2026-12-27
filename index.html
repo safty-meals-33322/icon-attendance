@@ -2352,7 +2352,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app.p2439perf.js?v=2685"></script>
+<script src="app.p2439perf.js?v=2686"></script>
 
 <style id="polish">
 /* POLISH */
@@ -10935,7 +10935,11 @@ if(!ok){if(t<240)setTimeout(boot,250);return;}
         worked+=w.worked; daily.hrs[ix]+=w.worked/60;
         if(isStaff(e)){
           if(isSau(e)||isRiyadh(e))return;
-          var ot=Math.max(0,w.worked-600);
+          var ot=0;
+          try{
+            if(typeof stOtMin==='function'){ot=(typeof stOtBanned==='function'&&stOtBanned(e))?0:(+stOtMin(e,d)||0)}
+            else{ot=Math.max(0,w.worked-600)}
+          }catch(_x){ot=Math.max(0,w.worked-600)}
           otMin+=ot; daily.ot[ix]+=ot;
         }else{
           var fri=(new Date(d+'T00:00:00').getDay()===5);
@@ -10945,7 +10949,7 @@ if(!ok){if(t<240)setTimeout(boot,250);return;}
           if(ISEG&&w.out!=null&&w.out>990)otMin+=Math.max(0,Math.floor((w.out-990)/60)*60);
         }
       });
-      var otAmt=otMin/60*(ISEG?(+e.nrate||+e.rate||0):otRate(e));
+      var otAmt=otMin/60*(ISEG?(+e.nrate||+e.rate||0):((typeof stRate==='function')?stRate(e):otRate(e)));
       rows.push({e:e,pres:pres,worked:worked,pay:pay,otMin:otMin,otAmt:otAmt});
       if(isStaff(e))tot.staff++;else tot.ext++;
       tot.pay+=pay;tot.otMin+=otMin;tot.otAmt+=otAmt;tot.worked+=worked;
@@ -11067,7 +11071,7 @@ if(!ok){if(t<240)setTimeout(boot,250);return;}
         '<div class="xcard xwide"><div class="xch"><h3>أعلى الناس في الإضافي</h3><span>ساعة · '+CUR+'</span></div>'+
           (top.length?('<div class="xtop">'+top.map(function(r,i){return '<div class="xtr"><span class="xtn">'+(i+1)+'</span><span class="xtname">'+esc(r.e.name)+'<small>'+esc(r.e.code||'')+' · '+esc(r.e.dept||r.e.sector||'')+'</small></span><span class="xth">'+hm(r.otMin)+'</span><span class="xta">'+money(r.otAmt)+'</span></div>'}).join('')+'</div>'):'<div class="xempty">لا يوجد إضافي في الفترة دي</div>')+'</div>'+
       '</div>'+
-      '<p class="xnote">محسوبة من بصمات البرنامج — المعيّنون وإضافيهم على دورة '+clab+' · العمالة الخارجية (المقاول) على '+mlab+' بالشهر الميلادي · للمقارنة: العمالة الخارجية على الدورة نفسها = '+money(t.pay)+' '+CUR+' · اليوم = آخر بصمة خروج − أول بصمة دخول · الإضافي للمعينين بعد 10 ساعات فعلية (10 ريال للمصري و5 لغير المصري) · العمالة الخارجية ساعات × سعر الساعة (الجمعة ×'+(cfg().fmult||2)+') · مرتبات المعيّنين الشهرية مش مسجّلة في البرنامج ومش داخلة في أي رقم هنا.</p>';
+      '<p class="xnote">محسوبة من بصمات البرنامج — المعيّنون وإضافيهم على دورة '+clab+' · العمالة الخارجية (المقاول) على '+mlab+' بالشهر الميلادي · للمقارنة: العمالة الخارجية على الدورة نفسها = '+money(t.pay)+' '+CUR+' · اليوم = آخر بصمة خروج − أول بصمة دخول · الإضافي للمعينين بعد 17:00 (آخر الشيفت) — 10 ريال للمصري و5 لغير المصري و8 لأكواد 11 و17 و24 · العمالة الخارجية ساعات × سعر الساعة (الجمعة ×'+(cfg().fmult||2)+') · مرتبات المعيّنين الشهرية مش مسجّلة في البرنامج ومش داخلة في أي رقم هنا.</p>';
   }
 
   /* ---------- overview screen ---------- */
@@ -11494,6 +11498,25 @@ html[data-theme="dark"] #mKpi .kpi,html[data-theme="dark"] #dTiles .tile,html[da
   var st=document.createElement('style');st.id='ksaTabCssTag';st.textContent="@font-face{font-family:RuqaaKSA;src:url(https://safty-meals-33322.github.io/icon-attendance/fonts/ArefRuqaa-Regular.ttf) format(truetype);font-display:swap}#xtabs .xtab.on{font-family:RuqaaKSA,serif;font-weight:400;font-size:15px;line-height:1.25;padding:7px 24px;position:relative;box-shadow:inset 0 -2px 0 #F0B441,inset 0 1px 0 rgba(255,255,255,.30),inset 1px 0 0 rgba(255,255,255,.12),inset -1px 0 0 rgba(0,0,0,.18),0 2px 3px rgba(0,0,0,.35)}#xtabs .xtab.on::before,#xtabs .xtab.on::after{content:'◆';position:absolute;top:50%;transform:translateY(-50%);font-size:8px;line-height:1;opacity:.85;font-family:system-ui,sans-serif}#xtabs .xtab.on::before{inset-inline-start:7px}#xtabs .xtab.on::after{inset-inline-end:7px}";document.head.appendChild(st);
 })();
 </script>
+<script id="otTabBtnJs">(function(){
+function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
+function ensure(){
+  if(isEg())return;
+  try{
+    var tabs=document.getElementById('tabs');if(!tabs)return;
+    var b=document.getElementById('otTabBtn');
+    if(!b){
+      b=document.createElement('button');b.type='button';b.id='otTabBtn';b.setAttribute('data-tab','ot');b.textContent='الإضافي';
+      b.style.cssText='margin-inline-start:6px;font-weight:800';
+      b.addEventListener('click',function(e){e.preventDefault();try{setTab('ot')}catch(x){}try{location.hash='ot'}catch(x){}});
+      tabs.appendChild(b);
+    }else if(b.parentNode!==tabs){tabs.appendChild(b)}
+  }catch(e){}
+}
+setTimeout(ensure,900);setTimeout(ensure,2500);setTimeout(ensure,6000);
+document.addEventListener('click',function(){setTimeout(ensure,200)},true);
+setInterval(ensure,5000);
+})();</script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){

@@ -1376,7 +1376,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       <div id="orgTree"></div>
       <p class="org-note" id="orgNote"></p>
     </div>
-    <div class="tablebox"><table id="eTbl"><thead><tr><th><input type="checkbox" class="chk" id="eAll" aria-label="تحديد الكل"></th><th class="ecode">الكود</th><th class="ename">الاسم</th><th>القطاع</th><th>الإدارة</th><th>الوظيفة</th><th>نوع العقد</th><th>الجنسية</th><th>رقم الإقامة</th><th>بدء العمل</th><th data-x="exp">سنين الخبرة</th><th>الوردية</th><th>النظام</th><th>سعر الساعة</th><th>الدوام</th><th>الإيميل</th><th></th></tr></thead><tbody id="eBody"></tbody></table></div>
+    <div class="tablebox"><table id="eTbl"><thead><tr><th><input type="checkbox" class="chk" id="eAll" aria-label="تحديد الكل"></th><th class="ecode">الكود</th><th class="ename">الاسم</th><th>القطاع</th><th>الإدارة</th><th class="eproj">المشروع</th><th>الوظيفة</th><th>نوع العقد</th><th>الجنسية</th><th>رقم الإقامة</th><th>بدء العمل</th><th data-x="exp">سنين الخبرة</th><th>الوردية</th><th>النظام</th><th>سعر الساعة</th><th>الدوام</th><th>الإيميل</th><th></th></tr></thead><tbody id="eBody"></tbody></table></div>
     <div id="ePager" class="row" style="display:none;align-items:center;gap:8px;margin:10px 0 0"></div>
     <div id="pjTrHost"></div>
     </div>
@@ -2352,7 +2352,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app.p2439perf.js?v=2686"></script>
+<script src="app.p2439perf.js?v=2688"></script>
 
 <style id="polish">
 /* POLISH */
@@ -3059,6 +3059,25 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
   #eTbl td.ename small{display:block;white-space:normal}
   #eTbl td.ename .pill{font-size:10.5px;padding:1px 5px;line-height:1.5}
 }
+</style>
+
+
+<style id="empNameProj">
+/* شاشة الموظفين: الاسم واضح أول الخلية، والمشروع في عمود مستقل */
+#p-emps .tablebox tbody td{color:#12293f!important}
+#p-emps .tablebox tbody td:first-child{color:#12293f!important}
+html:not([data-theme="dark"]) #p-daily .tablebox tbody td{color:#12293f!important}
+#p-emps .tablebox tbody td.ename{white-space:normal;overflow-wrap:anywhere;line-height:1.35;min-width:170px}
+#p-emps .tablebox tbody td.ename .enm{display:block;font-weight:700;font-size:13px;color:#0b2136!important}
+#p-emps .tablebox tbody td.ename small{display:block;font-size:11px;color:#5c6b7f!important;font-weight:400;margin-top:1px}
+#p-emps .tablebox tbody td.ename .epills{display:block;margin-top:3px;line-height:1.7}
+#p-emps .tablebox tbody td.ename .epills .pill{white-space:normal;max-width:100%;font-size:10.5px!important;padding:1px 6px!important;line-height:1.6;vertical-align:middle;margin-inline-end:3px}
+#p-emps .tablebox tbody td.eproj{white-space:normal;font-size:12px;color:#41546b!important;line-height:1.35;max-width:190px}
+#p-emps .tablebox thead th.eproj{white-space:nowrap}
+</style>
+<style id="egNoExt">
+/* شركة مصر: معينون فقط — إخفاء تاب/فلتر «العمالة الخارجية» */
+html.egd [data-tab="ext"],html.egd [data-grp="ext"],html.egd [data-dk="ext"],html.egd [data-hk="ext"],html.egd [data-jk="ext"],html.egd #p-ext{display:none!important}
 </style>
 
 <!-- ===== اختيار الشركة ===== -->
@@ -4855,7 +4874,7 @@ setInterval(sync,2000);})();</script>
     if(b.getAttribute('data-sacache')!=='1'&&b.children.length)return;
     var o=null;try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
     if(!o||!o.v||!o.v.length)return;
-    var pad='';for(var i=0;i<15;i++)pad+='<td></td>';
+    var pad='';for(var i=0;i<16;i++)pad+='<td></td>';
     b.setAttribute('data-sacache','1');
     b.innerHTML='<tr><td colspan="18" style="background:#fff8e6;color:#8a6d1f;font-size:12.5px">قائمة محفوظة من آخر تشغيل \u2014 بيتم تحديثها دلوقتي\u2026</td></tr>'
       +o.v.filter(function(r){return r[5]!==0}).map(function(r){

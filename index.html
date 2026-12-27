@@ -493,11 +493,11 @@ pre{direction:ltr;text-align:left;overflow-x:auto;background:color-mix(in srgb,v
 .viewer:not(.sup) [data-tab="ext"],.viewer:not(.sup) [data-tab="slip"],.viewer:not(.sup) #cc-slip,.viewer:not(.sup) #slipNavBtn{display:none!important}
 .viewer:not(.sup) #p-events>.card:first-child,.viewer:not(.sup) #lvBox{display:none!important}
 .viewer [data-tab="inv"],.viewer [data-tab="invlog"],.viewer [data-tab="meal"],.viewer [data-tab="emps"],.viewer [data-tab="import"],.viewer [data-tab="setup"],.viewer #bkBtn,.viewer #bkFull,.viewer #rsBtn,.viewer #bkInfo{display:none!important}
-.viewer:not(.sup) [data-tab="exec"],.viewer:not(.sup) [data-tab="decide"],.viewer:not(.sup) [data-tab="center"],.viewer:not(.sup) [data-tab="dash"],.viewer:not(.sup) [data-tab="alerts"],.viewer:not(.sup) [data-tab="invlog"],.viewer:not(.sup) [data-tab="meal"],.viewer:not(.sup) [data-tab="inv"],.viewer:not(.sup) [data-tab="ext"],.viewer:not(.sup) [data-tab="egpay"],.viewer:not(.sup) [data-tab="egimp"]{display:none!important}
+.viewer:not(.sup) [data-tab="decide-x"],.viewer:not(.sup) [data-tab="decide"],.viewer:not(.sup) [data-tab="center"],.viewer:not(.sup) [data-tab="dash"],.viewer:not(.sup) [data-tab="alerts"],.viewer:not(.sup) [data-tab="invlog"],.viewer:not(.sup) [data-tab="meal"],.viewer:not(.sup) [data-tab="inv"],.viewer:not(.sup) [data-tab="ext"],.viewer:not(.sup) [data-tab="egpay"],.viewer:not(.sup) [data-tab="egimp"]{display:none!important}
 .viewer:not(.sup) [data-tab="moves"]{display:none!important}
 .viewer:not(.sup) #vFormCard,.viewer:not(.sup) [data-vdel],.viewer:not(.sup) #vSave{display:none!important}
 .viewer:not(.sup) #mEmpSheet,.viewer:not(.sup) #mMgmt,.viewer:not(.sup) #mInv,.viewer:not(.sup) #mCopy,.viewer:not(.sup) #mPrint,.viewer:not(.sup) #mPdf,.viewer:not(.sup) #mXls,.viewer:not(.sup) #dPrint,.viewer:not(.sup) #dPdf,.viewer:not(.sup) #dCopy{display:none!important}
-.viewer:not(.sup) #p-decide,.viewer:not(.sup) #p-exec,.viewer:not(.sup) #p-invlog,.viewer:not(.sup) #p-meal,.viewer:not(.sup) #p-inv,.viewer:not(.sup) #p-emps,.viewer:not(.sup) #p-setup,.viewer:not(.sup) #p-ext,.viewer:not(.sup) #p-slip,.viewer:not(.sup) #p-alerts,.viewer:not(.sup) #p-import,.viewer:not(.sup) #p-dash,.viewer:not(.sup) #p-center{display:none!important}.viewer.invapv [data-tab="inv"],.viewer.invapv [data-tab="invlog"]{display:revert!important}.viewer.invapv #iPdf,.viewer.invapv #iSend{display:none!important}
+.viewer:not(.sup) #p-decide,.viewer:not(.sup) #p-exec-x,.viewer:not(.sup) #p-invlog,.viewer:not(.sup) #p-meal,.viewer:not(.sup) #p-inv,.viewer:not(.sup) #p-emps,.viewer:not(.sup) #p-setup,.viewer:not(.sup) #p-ext,.viewer:not(.sup) #p-slip,.viewer:not(.sup) #p-alerts,.viewer:not(.sup) #p-import,.viewer:not(.sup) #p-dash,.viewer:not(.sup) #p-center{display:none!important}.viewer.invapv [data-tab="inv"],.viewer.invapv [data-tab="invlog"]{display:revert!important}.viewer.invapv #iPdf,.viewer.invapv #iSend{display:none!important}
 
 .ticker{display:flex;align-items:stretch;background:#13324d;color:#fff;overflow:hidden;font-size:15px;border-block:1px solid #0b2136}
 .tk-lbl{cursor:pointer;background:#2f7fd1;color:#fff;font-weight:800;padding:8px 14px;white-space:nowrap;position:relative;z-index:1}
@@ -2352,7 +2352,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app.p2439perf.js?v=2684"></script>
+<script src="app.p2439perf.js?v=2685"></script>
 
 <style id="polish">
 /* POLISH */
@@ -6991,6 +6991,15 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
   }
   function maskMoney(){
     if(!isViewer())return;
+    var _ex=document.getElementById('p-exec');
+    if(_ex&&!_ex.hidden){
+      var w2=document.createTreeWalker(_ex,NodeFilter.SHOW_TEXT),n2;
+      while(n2=w2.nextNode()){
+        var v2=n2.nodeValue;
+        if(!v2||!/[\d,]+\.\d{2}/.test(v2))continue;
+        n2.nodeValue=v2.replace(/[\d,]+\.\d{2}/g,'\u2014');
+      }
+    }
     ['p-monthly','p-daily','p-events'].forEach(function(id){
       var p=document.getElementById(id);if(!p)return;
       var w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),n;

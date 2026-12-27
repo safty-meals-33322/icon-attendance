@@ -443,7 +443,41 @@ function dailyRows(skip){
     .sort(__cc)
     .map(e=>dayStatus(e,S.date));
 }
-function renderDaily(){const __r=renderDaily0();try{window.__laborDaily&&window.__laborDaily()}catch(e){console.error(e)}try{dTrNote()}catch(e){}return __r}
+function dPagerSync(){
+  try{
+    var body=document.getElementById('dBody');if(!body)return;
+    var box=body.closest('.tablebox')||body.parentNode;
+    var host=document.getElementById('dPager');
+    if(!host){
+      host=document.createElement('div');host.id='dPager';
+      host.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 2px 2px;font-size:13px;direction:rtl';
+      box.parentNode.insertBefore(host,box.nextSibling);
+      host.addEventListener('click',function(e){
+        var b=e.target.closest?e.target.closest('[data-dpg]'):null;if(!b)return;
+        var d=b.getAttribute('data-dpg');
+        var t=window.__dShown||0,p=window.__dPer||10,cur=window.__dPage||0;
+        var pgs=Math.max(1,Math.ceil(t/p));
+        var nx=(d==='next')?cur+1:cur-1;
+        if(nx<0||nx>pgs-1)return;
+        window.__dPage=nx;
+        try{S.dPage=nx}catch(x){}
+        try{renderDaily()}catch(x){}
+        try{var bb=document.getElementById('dBody');var bx=bb?bb.closest('.tablebox'):null;if(bx&&bx.scrollIntoView)bx.scrollIntoView({block:'start'})}catch(x){}
+      });
+    }
+    var total=window.__dShown||0,per=window.__dPer||10,pg=window.__dPage||0;
+    if(!total){host.innerHTML='';host.style.display='none';return}
+    host.style.display='';
+    if(total<=per){host.innerHTML='<span class="muted" style="font-size:12.5px">عدد الصفوف: <b>'+total+'</b></span>';return}
+    var pages=Math.ceil(total/per);
+    var from=pg*per+1,to=Math.min(total,(pg+1)*per);
+    host.innerHTML='<button type="button" class="btn sm" data-dpg="prev"'+(pg<=0?' disabled':'')+'>السابق</button>'
+      +'<span style="font-weight:800">صفحة '+(pg+1)+' من '+pages+'</span>'
+      +'<span class="muted" style="font-size:12.5px">('+from+'–'+to+' من '+total+' صف)</span>'
+      +'<button type="button" class="btn sm" data-dpg="next"'+(pg>=pages-1?' disabled':'')+'>التالي</button>';
+  }catch(e){}
+}
+function renderDaily(){const __r=renderDaily0();try{window.__laborDaily&&window.__laborDaily()}catch(e){console.error(e)}try{dTrNote()}catch(e){}try{dPagerSync()}catch(e){}return __r}
 function dTrNote(){
   const body=document.getElementById('dBody');if(!body)return;
   const box=body.closest('.tablebox')||body.parentNode;
@@ -496,12 +530,19 @@ function renderDaily0(){
   $('#dCost').innerHTML='';
   const f=S.filter;
   const shown=rows.filter(r=>f==='all'||(f==='late'?(r.key==='present'&&r.late>0):r.key===f));
+  const PER=10;
+  var __sig='';try{__sig=[S.date,dMode(),S.filter,S.jobF||'',(document.getElementById('dDept')||{}).value||'',(document.getElementById('dShift')||{}).value||''].join('|')}catch(e){}
+  if(window.__dPageSig!==__sig){window.__dPageSig=__sig;S.dPage=0}
+  const __pages=Math.max(1,Math.ceil(shown.length/PER));
+  let __pg=Math.min(Math.max(0,S.dPage||0),__pages-1);S.dPage=__pg;
+  const shownPage=shown.slice(__pg*PER,__pg*PER+PER);
+  window.__dShown=shown.length;window.__dPer=PER;window.__dPage=__pg;
   const body=$('#dBody');
   if(!S.emps.length){
     body.innerHTML='<tr><td colspan="8" class="empty">لا يوجد موظفون بعد. ابدأ بإضافة الموظفين من «مركز التحكم ← الموظفين»، ثم استورد البصمات. </td></tr>';return;
   }
   if(!shown.length){body.innerHTML='<tr><td colspan="8" class="empty">لا توجد نتائج لهذا الفلتر.</td></tr>';return}
-  body.innerHTML=shown.map((r,i)=>{
+  body.innerHTML=shownPage.map((r,i)=>{
     const s=ST[r.key];
     const extra=[];
     if(!r.ext&&payOf(r.emp)==='daily'&&r.worked)extra.push('<span class="hrsdup">إجمالي الساعات '+hrs(r.worked)+'</span>');
@@ -511,7 +552,7 @@ function renderDaily0(){
     if(r.noOut&&!(S.date===TODAY&&r.in!=null))extra.push('بدون بصمة انصراف');
     if(r.noIn)extra.push('بدون بصمة حضور');
     if(r.note)extra.push(esc(r.note));if(r.est)extra.push('<span class="pill" style="--c:#b45309">مُقدّر</span>');if(r.man&&r.man.src==='sup'){const _mc=r.man.s==='approved'?'#0f766e':(r.man.s==='pending'?'#b45309':'#9b1c1c');extra.push('<span class="pill" style="--c:'+_mc+'">'+(r.man.s==='approved'?(r.man.abs?'غياب يدوي':'يدوي ✓'):(r.man.s==='pending'?'معلّق':'مرفوض'))+(r.man.by?' · '+esc(r.man.by):'')+'</span>')}
-    const _nm=hideId()?'<b>#'+(i+1)+'</b>':esc(r.emp.name);
+    const _nm=hideId()?'<b>#'+(i+1+__pg*PER)+'</b>':esc(r.emp.name);
     const _st='<span class="pill" style="--c:var('+s.c+')">'+s.label+'</span>';
     const _op=S.date===TODAY;
     const _inT=fmt(r.in), _outT=(r.out!=null?fmt(r.out):(_op&&r.in!=null?'بانتظار الانصراف':'—'));
@@ -712,9 +753,9 @@ function renderEmps(){
   $('#eCount').textContent=(S.empTab==='excl'?'المستبعدون':'المسجلون')+' ('+(list.length===all.length?all.length:list.length+' من '+all.length)+')';
   $('#eBody').innerHTML=pageRows.length?pageRows.map(e=>{
     const s2=shiftOf(e)==='2';
-    return '<tr><td><input type="checkbox" class="chk" data-sel="'+esc(e.id)+'"'+(S.sel.has(e.id)?' checked':'')+' aria-label="تحديد"></td><td class="ecode">'+esc(e.code)+'</td><td class="ename">'+esc(e.name)+(e.kind==='ext'&&(e.job||e.sup)?'<small>'+esc([e.job,e.sup].filter(Boolean).join(' · '))+'</small>':'')+(e.kind==='ext'?' <span class="pill" style="--c:var(--mission)">عمالة خارجية</span>':'')+(e.proj?' <span class="pill" style="--c:#0b2136">'+esc(e.proj)+'</span>':'')+(isExcl(e)?' '+exclBadge(e):'')+(houseOn(e)?' '+houseBadge(e):'')+'</td><td>'+esc(e.sector||'')+'</td><td>'+esc(e.dept||'')+'</td><td>'+esc(e.pos||'')+'</td><td>'+esc(ctypeTxt(e.ctype))+'</td><td>'+esc(e.nat||'')+'</td><td>'+(isSau(e)?'<span class="muted">'+SAU_NA+'</span>':esc(e.iqama||''))+'</td><td>'+esc(e.hire||'')+'</td><td data-x="exp">'+expTxt(e)+'</td><td>'+(s2?'الثانية':'الأولى')+'</td><td>'+esc(payLabel(e))+'</td><td>'+(e.rate?money(e.rate):'—')+'</td><td>'+(e.kind==='ext'?'حسب البصمة':esc(e.start||(s2?S.cfg.s2start:S.cfg.start))+' – '+esc(e.end||(s2?S.cfg.s2end:S.cfg.end)))+'</td>'+'<td dir="ltr" style="font-size:12px">'+(e.email?esc(e.email):'<span class="muted">—</span>')+'</td>'+
+    return '<tr><td><input type="checkbox" class="chk" data-sel="'+esc(e.id)+'"'+(S.sel.has(e.id)?' checked':'')+' aria-label="تحديد"></td><td class="ecode">'+esc(e.code)+'</td><td class="ename"><span class="enm">'+esc(e.name)+'</span>'+(e.kind==='ext'&&(e.job||e.sup)?'<small>'+esc([e.job,e.sup].filter(Boolean).join(' · '))+'</small>':'')+((e.kind==='ext'||isExcl(e)||houseOn(e))?'<span class="epills">'+(e.kind==='ext'?'<span class="pill" style="--c:var(--mission)">عمالة خارجية</span>':'')+(isExcl(e)?exclBadge(e):'')+(houseOn(e)?houseBadge(e):'')+'</span>':'')+'</td><td>'+esc(e.sector||'')+'</td><td>'+esc(e.dept||'')+'</td><td class="eproj">'+esc(e.proj||'')+'</td><td>'+esc(e.pos||'')+'</td><td>'+esc(ctypeTxt(e.ctype))+'</td><td>'+esc(e.nat||'')+'</td><td>'+(isSau(e)?'<span class="muted">'+SAU_NA+'</span>':esc(e.iqama||''))+'</td><td>'+esc(e.hire||'')+'</td><td data-x="exp">'+expTxt(e)+'</td><td>'+(s2?'الثانية':'الأولى')+'</td><td>'+esc(payLabel(e))+'</td><td>'+(e.rate?money(e.rate):'—')+'</td><td>'+(e.kind==='ext'?'حسب البصمة':esc(e.start||(s2?S.cfg.s2start:S.cfg.start))+' – '+esc(e.end||(s2?S.cfg.s2end:S.cfg.end)))+'</td>'+'<td dir="ltr" style="font-size:12px">'+(e.email?esc(e.email):'<span class="muted">—</span>')+'</td>'+
     '<td><button class="btn sm" data-edit="'+esc(e.id)+'">تعديل</button> <button class="btn sm'+(isExcl(e)?'':' danger')+'" data-excl="'+esc(e.id)+'">'+(isExcl(e)?'رجّع للموظفين':'استبعاد')+'</button> <button class="btn sm danger" data-del="'+esc(e.id)+'">'+(S.confirm===e.id?'تأكيد الحذف':'حذف')+'</button></td></tr>';
-  }).join(''):'<tr><td colspan="17" class="empty">لا يوجد موظفون. أضف موظفاً أو الصق قائمة جماعية.</td></tr>';
+  }).join(''):'<tr><td colspan="18" class="empty">لا يوجد موظفون. أضف موظفاً أو الصق قائمة جماعية.</td></tr>';
   updateSelInfo();
   try{const bd=$('#eBProjDate');if(bd&&!bd.value)bd.value=PJBD||pjToday()}catch(e){}
   try{pjTrFill()}catch(e){}
@@ -3884,7 +3925,7 @@ function dayDash(rows,print){
   if(typeof EGM!=='undefined'&&EGM){
     const _na2=rows.filter(r=>r.key==='noatt').length;
     const kp2=(l,v,sub,col)=>'<div class="kpi" style="border-inline-start:4px solid '+col+'"><small>'+l+'</small><b>'+v+'</b>'+(sub?'<span class="egk-sub">'+sub+'</span>':'')+'</div>';
-    return '<div class="card egDayCard"><div class="egDayHead"><h2>العمالة الخارجية</h2><span class="muted">'+tot+' عامل</span>'+(S.jobF?'<span class="pill" style="--c:var(--accent)">'+esc(S.jobF)+'</span><button class="btn sm" data-job="'+esc(S.jobF)+'">إلغاء التصفية</button>':'')+'</div>'
+    return '<div class="card egDayCard"><div class="egDayHead"><h2>المعينون</h2><span class="muted">'+tot+' عامل</span>'+(S.jobF?'<span class="pill" style="--c:var(--accent)">'+esc(S.jobF)+'</span><button class="btn sm" data-job="'+esc(S.jobF)+'">إلغاء التصفية</button>':'')+'</div>'
       +'<div class="kpis egDayKpis">'+kp2('حضور',pres,'من '+tot+' · '+p1(pc)+'%','#17803c')+kp2('غياب',abs,'','#d62b34')+kp2('ساعات العمل',_opn?hrs(0):hrs(T.h),'','#4A7FA3')+kp2('تكلفة اليوم ('+CURLBL+')',(function(){var c=0;rows.forEach(function(r){if(r.key!=='present'||r.in==null)return;c+=(+r.emp.drate||0);if(r.out!=null){var nh=(window.__egNm?window.__egNm(r.in,r.out):0)/60;if(nh>0)c+=nh*(+r.emp.nrate||0)}});return money(c)})(),'','#5B21B6')+'</div>'
       +(_na2?'<div class="egDayNote"><span>بدون بصمات: <b>'+_na2+'</b></span></div>':'')+'</div>'
       +(list.length?'':'<div class="empty">لا توجد بيانات لهذه الفئة.</div>');
@@ -9258,7 +9299,7 @@ window.__morning=function(){
 window.__egLog=[];
 function egPanelOf(el){try{var p=el.closest&&el.closest('.panel');if(p)return p.id||'-';var h=el.closest&&el.closest('#ticker,header,#tabs,#subTabs,#topbar');return h?(h.id||'header'):'body'}catch(e){return '-'}}
 function egDeep(el){for(var j=0;j<el.children.length;j++){var c=el.children[j];if((c.textContent||'').indexOf('معين')>=0)return true}return false}
-function egScrub(){
+function egScrub(){return 0;
   if(!EGM)return 0;
   var els=document.body.querySelectorAll('*'),n=0;
   for(var i=0;i<els.length;i++){

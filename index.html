@@ -716,7 +716,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <button role="tab" data-grp="setup" aria-selected="false">الإعدادات</button>
   </div>
   <div id="subTabs" role="tablist" hidden></div>
-  <div id="tabProbe" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"><span data-tab="dash"></span><span data-tab="egpay"></span><span data-tab="egimp"></span><span data-tab="center"></span><span data-tab="emps"></span><span data-tab="moves"></span><span data-tab="slip"></span><span data-tab="daily"></span><span data-tab="monthly"></span><span data-tab="ext"></span><span data-tab="inv"></span><span data-tab="meal"></span><span data-tab="invlog"></span><span data-tab="setup"></span><span data-tab="import"></span><span data-tab="alerts"></span><span data-tab="events"></span><span data-tab="exec"></span><span data-tab="ot"></span><span data-tab="pay"></span><span data-tab="empsheet"></span></div>
+  <div id="tabProbe" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"><span data-tab="dash"></span><span data-tab="egpay"></span><span data-tab="egimp"></span><span data-tab="center"></span><span data-tab="emps"></span><span data-tab="moves"></span><span data-tab="slip"></span><span data-tab="daily"></span><span data-tab="monthly"></span><span data-tab="punct"></span><span data-tab="ext"></span><span data-tab="inv"></span><span data-tab="meal"></span><span data-tab="invlog"></span><span data-tab="setup"></span><span data-tab="import"></span><span data-tab="alerts"></span><span data-tab="events"></span><span data-tab="exec"></span><span data-tab="ot"></span><span data-tab="pay"></span><span data-tab="empsheet"></span></div>
 
   <!-- MOVES -->
   <section class="panel" id="p-moves" hidden>
@@ -1765,6 +1765,18 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     <p class="muted" style="font-size:13px">غ = غياب، إ = إجازة، م = مأمورية، س = سفر. العمالة الخارجية: الراتب = ساعات العمل × سعر الساعة (العمالة الخارجية من أول بصمة لآخر بصمة، والجمعة بالمضاعف لليومية والعمالة الخارجية، والعمود «الساعات المحتسبة» فيه الساعات بعد المضاعف). المعيّن بدون راتب محسوب.</p>
   </section>
 
+  <section class="panel" id="p-punct" hidden>
+    <div class="card dbar"><div class="dfilt mf">
+      <div class="field"><label for="pctMonth">الشهر</label><input type="month" id="pctMonth"></div>
+      <div class="field"><label for="pctDept">القسم</label><select id="pctDept"><option value="">كل الأقسام</option></select></div>
+      <div class="field"><label for="pctProj">المشروع</label><select id="pctProj"><option value="">كل المشاريع</option></select></div>
+      <div class="field"><label for="pctKind">الفئة</label><select id="pctKind"><option value="staff">المعينون</option><option value="ext">العمالة الخارجية</option><option value="all">الكل</option></select></div>
+    </div></div>
+    <div id="pctKpi"></div>
+    <div id="pctBody"></div>
+    <p class="muted" style="font-size:13px">مصدر الأرقام: بصمات الماكينة اليومية + السجلات المعتمدة من المشرفين (المعتمد فقط، والمعلّق لا يُحسب). التأخير = أول بصمة دخول ناقص بداية الوردية بعد سماحية الإعدادات؛ الغياب لا يشمل العطلة الأسبوعية ولا الإجازات الرسمية ولا الإجازات/المأموريات المسجلة. الحساب من نفس محرك التقرير الشهري، وده عرض للقراءة فقط.</p>
+  </section>
+
   <section class="panel" id="p-slip" hidden>
 <div class="cc-body">
     <style>
@@ -2353,7 +2365,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app.p2439perf.js?v=2689"></script>
+<script src="app_v2693.js?v=2693"></script>
 
 <style id="polish">
 /* POLISH */

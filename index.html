@@ -716,7 +716,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
     <button role="tab" data-grp="setup" aria-selected="false">الإعدادات</button>
   </div>
   <div id="subTabs" role="tablist" hidden></div>
-  <div id="tabProbe" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"><span data-tab="dash"></span><span data-tab="egpay"></span><span data-tab="egimp"></span><span data-tab="center"></span><span data-tab="emps"></span><span data-tab="moves"></span><span data-tab="slip"></span><span data-tab="daily"></span><span data-tab="monthly"></span><span data-tab="punct"></span><span data-tab="ext"></span><span data-tab="inv"></span><span data-tab="meal"></span><span data-tab="invlog"></span><span data-tab="setup"></span><span data-tab="import"></span><span data-tab="alerts"></span><span data-tab="events"></span><span data-tab="exec"></span><span data-tab="ot"></span><span data-tab="pay"></span><span data-tab="empsheet"></span></div>
+  <div id="tabProbe" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"><span data-tab="dash"></span><span data-tab="egpay"></span><span data-tab="egimp"></span><span data-tab="center"></span><span data-tab="emps"></span><span data-tab="moves"></span><span data-tab="slip"></span><span data-tab="daily"></span><span data-tab="monthly"></span><span data-tab="punct"></span><span data-tab="exp"></span><span data-tab="ext"></span><span data-tab="inv"></span><span data-tab="meal"></span><span data-tab="invlog"></span><span data-tab="setup"></span><span data-tab="import"></span><span data-tab="alerts"></span><span data-tab="events"></span><span data-tab="exec"></span><span data-tab="ot"></span><span data-tab="pay"></span><span data-tab="empsheet"></span></div>
 
   <!-- MOVES -->
   <section class="panel" id="p-moves" hidden>
@@ -1777,6 +1777,19 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     <p class="muted" style="font-size:13px">مصدر الأرقام: بصمات الماكينة اليومية + السجلات المعتمدة من المشرفين (المعتمد فقط، والمعلّق لا يُحسب). التأخير = أول بصمة دخول ناقص بداية الوردية بعد سماحية الإعدادات؛ الغياب لا يشمل العطلة الأسبوعية ولا الإجازات الرسمية ولا الإجازات/المأموريات المسجلة. الحساب من نفس محرك التقرير الشهري، وده عرض للقراءة فقط.</p>
   </section>
 
+  <section class="panel" id="p-exp" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px"><div style="font-weight:800;font-size:16px">تقرير الانتهاءات</div><div class="muted" style="font-size:12.5px">الإقامات ورخص العمل والجوازات · حتى <span id="expToday"></span></div></div>
+    <div class="card dbar"><div class="dfilt mf">
+      <div class="field"><label for="expType">النوع</label><select id="expType"><option value="">كل الأنواع</option><option value="iqx">انتهاء الإقامة</option><option value="pmx">انتهاء رخصة العمل</option><option value="passportEx">انتهاء الجواز</option></select></div>
+      <div class="field"><label for="expRange">النطاق</label><select id="expRange"><option value="30">المنتهي + داخل ٣٠ يوم</option><option value="exp">المنتهي فقط</option><option value="90">داخل ٩٠ يوم</option><option value="all">الكل</option></select></div>
+      <div class="field"><label for="expKind">الفئة</label><select id="expKind"><option value="staff">المعينون</option><option value="ext">العمالة الخارجية</option><option value="all">الكل</option></select></div>
+      <div class="field"><label for="expDept">القسم</label><select id="expDept"><option value="">كل الأقسام</option></select></div>
+    </div></div>
+    <div id="expKpi"></div>
+    <div id="expBody"></div>
+    <p class="muted" style="font-size:13px">مصدر الأرقام: تواريخ الانتهاء المسجلة في ملف كل معين (انتهاء الإقامة، انتهاء رخصة العمل، انتهاء الجواز) — الأيام المتبقية تُحسب من تاريخ اليوم، والسالب معناه منتهي. الإقامة ورخصة العمل لا تُحسب للسعوديين (زي ما البرنامج بيعمل في التنبيهات). المعينون المستبعدون/غير النشطين مش داخلين في «المعينون». قراءة فقط — والتأمين الطبي مش مسجل كتاريخ في بيانات المعينين.</p>
+  </section>
+
   <section class="panel" id="p-slip" hidden>
 <div class="cc-body">
     <style>
@@ -2365,7 +2378,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2693.js?v=2693"></script>
+<script src="app_v2694.js?v=2694"></script>
 
 <style id="polish">
 /* POLISH */

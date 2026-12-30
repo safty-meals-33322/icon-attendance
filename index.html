@@ -2123,7 +2123,7 @@ if __name__ == '__main__':
 
 var LOCKS=[],ST={c:{},d:{}},USERS=[],TOKEN=null,ROLE=null,SCOPE=null,subs={},dirty=false,pushing=false,tm=null,lastVer=0,FIRST=false,STALE=false;
 var PENDING={};
-var RO_READ={att_get:1,att_public:1,att_locks_get:1,att_backup_list:1,att_login_log_list:1,att_inv_file_list:1,att_inv_file_get:1,att_meals_src:1,att_login2:1,att_logout:1};
+var RO_READ={att_get:1,att_public:1,att_locks_get:1,att_backup_list:1,att_login_log_list:1,att_inv_file_list:1,att_inv_file_get:1,att_meals_src:1,att_login2:1,att_logout:1,att_pwchange:1,att_devreq:1,att_punch_req:1};
 function roDeny(fn){try{var _r=(typeof ROLE!=='undefined'&&ROLE)||null;if(!_r){try{_r=(AUTH&&AUTH.user&&AUTH.user.role)||null}catch(e2){}}if(_r==='full'&&!RO_READ[fn]){try{if(fn==='att_put'&&window.__egSelfCode)return false}catch(e3){}return true}return false}catch(e){return false}}
 try{window.__roDeny=roDeny}catch(e){}
 var __CR={att_get:1,att_public:1,att_locks_get:1,att_backup_list:1,att_login_log_list:1,att_inv_file_list:1,att_inv_file_get:1,att_meals_src:1},__INFL={};
@@ -2397,7 +2397,7 @@ window.IK={
    if(r&&r.token){persistTok(r.token);ROLE='admin';paintFromCache(u);cachePruneKeep(u);return afterAuth().then(function(){return {ok:true}}) }
    return {ok:false,err:(r&&r.err)||'err'}}).catch(function(e){return {ok:false,err:'net'}})},
  login:function(u,p){return rpc('att_login2',{p_u:u,p_p:p,p_dev:devLabel()}).then(function(r){
-   if(r&&r.token){persistTok(r.token);ROLE=r.role;paintFromCache(u);cachePruneKeep(u);return afterAuth().then(function(){return {ok:true,role:r.role}}) }
+   if(r&&r.token){persistTok(r.token);ROLE=r.role;paintFromCache(u);cachePruneKeep(u);return afterAuth().then(function(){return {ok:true,role:r.role,must_change:!!r.must_change}}) }
    return {ok:false,err:(r&&r.err)||'bad'}}).catch(function(e){return {ok:false,err:'net'}})},
  adduser:function(u,p,role,sk,sv){return rpc('att_adduser',{p_token:TOKEN,p_u:u,p_p:p,p_role:role||'viewer',p_sk:sk||null,p_sv:sv||null}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},
  deluser:function(u){return rpc('att_deluser',{p_token:TOKEN,p_u:u}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},
@@ -2432,7 +2432,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2695.js?v=2722"></script>
+<script src="app_v2695.js?v=2723"></script>
 
 <style id="polish">
 /* POLISH */
@@ -6659,6 +6659,7 @@ html[data-theme="dark"] .btn.primary{color:#0b2136}
 
 <div id="bellPop"></div>
 <div id="fcBox"><div class="card"><h2 style="margin:0 0 8px">لازم تغيّر الباسورد</h2><p class="muted" style="font-size:12.5px;margin:0 0 10px">الباسورد اللي دخلت بيه مؤقت. اختار باسورد جديد (6 أحرف على الأقل) قبل ما تكمل.</p>
+<div class="field" id="fcOldWrap" hidden><label for="fcOld">الباسورد الحالي (اللي من الـHR)</label><input id="fcOld" type="password" autocomplete="current-password"></div>
 <div class="field"><label for="fcNew">الباسورد الجديد</label><input id="fcNew" type="password" autocomplete="new-password"></div>
 <div class="field"><label for="fcNew2">تأكيد الباسورد</label><input id="fcNew2" type="password" autocomplete="new-password"></div>
 <p id="fcMsg" class="muted" style="font-size:12px;margin:8px 0 0"></p>
@@ -6673,16 +6674,20 @@ html[data-theme="dark"] .btn.primary{color:#0b2136}
   function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   /* ---------- forced password change ---------- */
   var pendingOld='';
-  function fcOpen(oldPw){pendingOld=oldPw||'';el('fcBox').classList.add('on');try{el('fcNew').value='';el('fcNew2').value='';el('fcMsg').textContent='';el('fcNew').focus()}catch(e){}}
+  function fcOpen(oldPw){pendingOld=oldPw||'';el('fcBox').classList.add('on');
+    try{var ow=el('fcOldWrap');if(ow)ow.hidden=!!pendingOld;var oi=el('fcOld');if(oi)oi.value='';}catch(e){}
+    try{el('fcNew').value='';el('fcNew2').value='';el('fcMsg').textContent='';el('fcNew').focus()}catch(e){}}
   function fcMsg(t,bad){var m=el('fcMsg');if(!m)return;m.textContent=t;m.style.color=bad?'#c2332b':'#1f7a45'}
   document.addEventListener('click',function(e){
     if(e.target&&e.target.id==='fcGo'){
       var a=(el('fcNew')||{}).value||'',b=(el('fcNew2')||{}).value||'';
+      var cur=String(pendingOld||'');
+      if(!cur){cur=((el('fcOld')||{}).value||'');if(!cur){fcMsg('اكتب الباسورد الحالي',true);return}}
       if(a.length<6){fcMsg('6 أحرف على الأقل',true);return}
       if(a!==b){fcMsg('التأكيد مش مطابق',true);return}
       fcMsg('جاري الحفظ...',false);
-      rpc('att_pwchange',{p_token:tok(),p_old:pendingOld,p_new:a}).then(function(r){
-        if(r&&r.ok){el('fcBox').classList.remove('on');try{toast('تم تغيير الباسورد')}catch(e){}
+      rpc('att_pwchange',{p_token:tok(),p_old:cur,p_new:a}).then(function(r){
+        if(r&&r.ok){el('fcBox').classList.remove('on');try{localStorage.removeItem('pwMust')}catch(e){};try{toast('تم تغيير الباسورد')}catch(e){}
           try{if(window.__pwReqLoad)window.__pwReqLoad()}catch(e){}
         } else {fcMsg('تعذر التغيير: '+((r&&r.err)||'خطأ'),true)}
       }).catch(function(){fcMsg('تعذر الاتصال',true)});
@@ -6695,7 +6700,7 @@ html[data-theme="dark"] .btn.primary{color:#0b2136}
       var orig=window.IK.login.bind(window.IK);
       window.IK.login=function(u,p){
         return orig(u,p).then(function(r){
-          if(r&&r.ok&&r.must_change){setTimeout(function(){fcOpen(p)},700)}
+          if(r&&r.ok&&r.must_change){try{localStorage.setItem('pwMust',String(u||''))}catch(e){}setTimeout(function(){fcOpen(p)},700)}
           return r;
         });
       };
@@ -6703,6 +6708,9 @@ html[data-theme="dark"] .btn.primary{color:#0b2136}
     }catch(e){}
   }
   setInterval(wrapLogin,1500);wrapLogin();
+  /* لو الصفحة اتعملها تحديث قبل ما يغيّر الباسورد: نفتح الشاشة تاني */
+  (function(){function reopen(){try{if(!localStorage.getItem('pwMust'))return;if(!tok())return;var b=el('fcBox');if(b&&!b.classList.contains('on'))fcOpen('')}catch(e){}}
+    reopen();setInterval(reopen,2000);})();
   /* ---------- notifications bell (admin) ---------- */
   var READKEY='icon_bell_read';
   function readSet(){try{return JSON.parse(ls(READKEY)||'{}')}catch(e){return {}}}

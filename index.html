@@ -2416,7 +2416,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2695.js?v=2715"></script>
+<script src="app_v2695.js?v=2716"></script>
 
 <style id="polish">
 /* POLISH */
@@ -13833,29 +13833,46 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
 <style>#toast{z-index:10050}</style><style id="invPrevDarkFix">:root[data-theme="dark"] #p-inv #iPrev{background:#fff!important;border-radius:10px;padding:8px}:root[data-theme="dark"] #p-inv #iPrev table,:root[data-theme="dark"] #p-inv #iPrev thead th,:root[data-theme="dark"] #p-inv #iPrev tbody td,:root[data-theme="dark"] #p-inv #iPrev tbody tr{background:#fff!important;color:#12233b!important;border-color:#dbe3ec!important}:root[data-theme="dark"] #p-inv #iPrev tbody td *{color:#12233b!important}</style>
 <style id="tabs3d">:root{--tb3-hi:rgba(255,255,255,.18);--tb3-lo:rgba(0,0,0,.35)}#tabs{background:linear-gradient(180deg,#0e2740,#0a1b2c)!important;border-radius:14px!important;padding:6px 8px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -2px 6px rgba(0,0,0,.45),0 4px 14px rgba(6,17,29,.35)!important}#tabs>button[data-grp]{position:relative;border-radius:10px!important;border:1px solid rgba(255,255,255,.10)!important;background:linear-gradient(180deg,#1b3a58,#12293f)!important;color:#dbe7f3!important;box-shadow:inset 0 1px 0 var(--tb3-hi),inset 0 -2px 0 var(--tb3-lo),0 3px 6px rgba(4,12,20,.45)!important;transition:transform .12s ease,box-shadow .12s ease,background .12s ease!important}#tabs>button[data-grp]:hover{background:linear-gradient(180deg,#22486b,#16324c)!important;transform:translateY(-1px)!important}#tabs>button[data-grp]:active{transform:translateY(1px)!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.55)!important}#tabs>button[data-grp][aria-selected="true"]{background:linear-gradient(180deg,#f3c860,#d9a52f)!important;color:#12293f!important;border-color:#f6d585!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 0 rgba(140,96,10,.45),0 4px 10px rgba(217,165,47,.35)!important;transform:translateY(-1px)!important}#subTabs button{border-radius:9px!important;border:1px solid rgba(255,255,255,.10)!important;background:linear-gradient(180deg,#1b3a58,#12293f)!important;color:#dbe7f3!important;box-shadow:inset 0 1px 0 var(--tb3-hi),inset 0 -2px 0 var(--tb3-lo),0 2px 5px rgba(4,12,20,.4)!important}#subTabs button[aria-selected="true"]{background:linear-gradient(180deg,#2f7fd1,#1f5f9f)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.35),0 3px 8px rgba(31,95,159,.45)!important}@media(max-width:760px){#tabs{gap:5px!important;padding:5px 6px!important}#tabs>button[data-grp]{border-radius:9px!important}}</style>
 
-<script id="coSwapJs">(function(){
+<style id="lgCoPickCss">
+#lgCoCap{text-align:center;font:800 12.5px Tahoma,Arial;color:#5c6b7f;margin:0 0 6px;letter-spacing:.2px}
+#lgCos{gap:10px!important;margin-bottom:14px!important}
+#lgCos .lgco{border:2px solid #e2e9f1!important;background:#fbfcfe;min-width:118px;padding:8px 10px!important}
+#lgCos .lgco.on{border-color:#0b3f6d!important;background:#eef4fb!important;box-shadow:0 4px 14px rgba(11,63,109,.14)}
+#lgCos .lgco div{font-weight:800!important}
+@media(max-width:520px){#lgCos .lgco{min-width:0;flex:1 1 0!important;padding:7px 4px!important}#lgCos .lgco img{width:72px}}
+</style>
+<script id="lgCoPickJs">(function(){
   'use strict';
-  function role(){try{return (window.IK&&IK.role&&IK.role())||''}catch(e){return ''}}
-  function co(){try{return (typeof COID!=='undefined'&&COID)||localStorage.getItem('icon_co')||'eg'}catch(e){return 'eg'}}
-  function worker(){try{return document.documentElement.classList.contains('egworker')}catch(e){return false}}
-  var btn=null;
-  function paint(){
-    try{
-      if(role()!=='admin'||worker()){if(btn)btn.style.display='none';return}
-      if(!btn){
-        btn=document.createElement('button');btn.id='coSwap';btn.type='button';
-        btn.style.cssText='position:fixed;bottom:14px;left:14px;z-index:9997;display:flex;align-items:center;gap:7px;padding:9px 14px;border:0;border-radius:12px;background:#0b3f6d;color:#fff;font:800 12.5px Tahoma,Arial,sans-serif;box-shadow:0 6px 18px rgba(11,63,109,.35);cursor:pointer;direction:rtl';
-        btn.addEventListener('click',function(){
-          var to=(co()==='eg')?'sa':'eg';
-          try{localStorage.setItem('icon_co_saved',to);localStorage.setItem('icon_co',to)}catch(e){}
-          location.href=location.pathname+'?co='+to+'&t='+Date.now();
-        });
-        document.body.appendChild(btn);
+  function cur(){try{return (typeof COID!=='undefined'&&COID)||localStorage.getItem('icon_co')||'eg'}catch(e){return 'eg'}}
+  function isWorker(){try{return document.documentElement.classList.contains('egworker')||!!localStorage.getItem('egSelfCodeLS')||localStorage.getItem('egSelfDevice')==='1'}catch(e){return false}}
+  function show(w){try{w.style.setProperty('display','flex','important')}catch(e){w.style.display='flex'}}
+  function run(){
+    var wrap=document.getElementById('lgCos');if(!wrap)return;
+    if(isWorker()){try{wrap.style.setProperty('display','none','important')}catch(e){wrap.style.display='none'}var c0=document.getElementById('lgCoCap');if(c0)c0.style.display='none';return}
+    show(wrap);
+    if(!document.getElementById('lgCoCap')){
+      var cap=document.createElement('div');cap.id='lgCoCap';cap.textContent='اختر الشركة';
+      wrap.parentNode.insertBefore(cap,wrap);
+    }
+    var k=cur();
+    [].forEach.call(wrap.querySelectorAll('.lgco'),function(el){
+      el.classList.toggle('on',el.getAttribute('data-co')===k);
+      if(!el.__coSaved){
+        el.__coSaved=1;
+        el.addEventListener('click',function(){try{localStorage.setItem('icon_co_saved',el.getAttribute('data-co'))}catch(e){}},true);
       }
-      btn.style.display='flex';
-      btn.innerHTML='<span style="font-size:14px">&#8646;</span><span>'+(co()==='eg'?'التبديل إلى السعودية':'التبديل إلى مصر')+'</span>';
-    }catch(e){}
+    });
   }
-  paint();setInterval(paint,2500);
-  document.addEventListener('click',function(){setTimeout(paint,700)},true);
+  run();setTimeout(run,600);setTimeout(run,1800);
+  document.addEventListener('click',function(ev){
+    var t=ev.target&&ev.target.closest?ev.target.closest('#lgCos .lgco'):null;
+    if(t){
+      ev.preventDefault();ev.stopPropagation();
+      var to=t.getAttribute('data-co');
+      try{localStorage.setItem('icon_co_saved',to);localStorage.setItem('icon_co',to)}catch(e){}
+      location.href=location.pathname+'?co='+to+'&t='+Date.now();
+      return;
+    }
+    setTimeout(run,300);
+  },true);
 })();</script>

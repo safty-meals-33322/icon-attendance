@@ -2431,7 +2431,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2695.js?v=2720"></script>
+<script src="app_v2695.js?v=2721"></script>
 
 <style id="polish">
 /* POLISH */
@@ -10260,6 +10260,27 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
         '</div>'+
         '<div id="egSelfMsg" style="margin-top:8px;font-size:12px;color:#566478">'+esc(window.__egPunchMsg||(mode==='radius'?'البصمة بتتقبل جوه نطاق الموقع بس.':'البصمة بتتقبل من أي مكان (مسجّل معاه الموقع).'))+'</div>'+
         '';
+      function devId(){try{return localStorage.getItem('did')||''}catch(e){return ''}}
+      function devOk(R){try{var a=(R.data.c&&R.data.c.access)||{};var d=a[devId()];return !!(d&&d.status==='approved')}catch(e){return false}}
+      function pendOf(R,cd){try{var lg=(R.data.c&&R.data.c.logs)||{};var done={};Object.keys(lg).forEach(function(k){var v=lg[k];if(v&&v.kind==='punchdone'){try{var d0=JSON.parse(v.txt||'{}');if(d0.pid)done[d0.pid]=1}catch(e){}}});
+        var out=null;Object.keys(lg).forEach(function(k){var v=lg[k];if(!v||v.kind!=='punchpend')return;var j={};try{j=JSON.parse(v.txt||'{}')}catch(e){return}
+        if(String(j.code)===String(cd)&&j.dev===devId()&&!done[k]){j.pid=k;out=j}});return out}catch(e){return null}}
+      function askPending(kind,pick,la,lo,dd,inRad){
+        return readAll().then(function(R){
+          var data=JSON.parse(JSON.stringify(R.data||{}));data.c=data.c||{};
+          var ds2=today(),hm=nowHM();
+          var rec={code:code,name:(empsOf(R.data)[code]||{}).name||'',site:pick,kind:kind,date:ds2,hm:hm,at:new Date().toISOString(),lat:la,lon:lo,dist:dd,inRad:inRad?1:0,dev:devId(),user:me(),ua:navigator.userAgent.slice(0,90)};
+          data.c.logs=data.c.logs||{};
+          var lid='P'+Date.now()+Math.floor(Math.random()*900+100);
+          data.c.logs[lid]={id:lid,at:new Date().toISOString(),by:me(),kind:'punchpend',ref:String(code),txt:JSON.stringify(rec)};
+          return rpc('att_put',{p_token:tok(),p_data:data,p_ver:R.ver}).then(function(r){
+            if(!r||!r.ok)throw new Error((r&&r.err)||'put');
+            try{rpc('att_devreq',{p_token:tok(),p_dev:devId(),p_name:rec.name+' · '+code,p_ua:rec.ua})}catch(e){}
+            CACHE=null;toast('البصمة اتسجلت بانتظار موافقة الإدارة');
+            setTimeout(function(){try{location.reload()}catch(e){}},900);
+          });
+        });
+      }
       function punch(kind){
         var sel=document.getElementById('egSitePick');
         var pick=sel?String(sel.value||''):site0;
@@ -10283,6 +10304,18 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
             });
           }).catch(function(e){egSay('ما تمش: '+((e&&e.message)||e));toast('ما تمش: '+((e&&e.message)||e))});
         }
+        if(!devOk({data:CACHE?CACHE.data:{c:{}}})){
+          if(!navigator.geolocation){askPending(kind,pick,null,null,null,0).catch(function(e){toast('ما تمش: '+((e&&e.message)||e))});return}
+          if(msg)msg.textContent='بنجيب موقعك...';
+          navigator.geolocation.getCurrentPosition(function(pos){
+            var la=pos.coords.latitude,lo=pos.coords.longitude,dd=scp?dist(la,lo,+scp.lat,+scp.lon):null;
+            var inRad=dd!=null&&dd<=(+((scp&&scp.rad)||200));
+            askPending(kind,pick,la,lo,dd,inRad).catch(function(e){toast('ما تمش: '+((e&&e.message)||e))});
+          },function(err){
+            askPending(kind,pick,null,null,null,0).catch(function(e){toast('ما تمش: '+((e&&e.message)||e))});
+          },{enableHighAccuracy:true,timeout:12000});
+          return;
+        }
         if(!navigator.geolocation){toast('الجهاز مش بيدعم تحديد الموقع');return}
         egSay('بنجيب موقعك...');
         navigator.geolocation.getCurrentPosition(function(pos){
@@ -10292,14 +10325,89 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
           send(la,lo,inRad,dd);
         },function(err){egSay('تعذر قراءة الموقع: '+(err&&err.message||''));toast('تعذر قراءة الموقع')},{enableHighAccuracy:true,timeout:12000});
       }
+      var _pend=pendOf(R,code);
+      if(_pend){
+        var pbox=document.getElementById('egSelfPend');
+        if(!pbox){pbox=document.createElement('div');pbox.id='egSelfPend';
+          pbox.style.cssText='margin:0 0 10px;padding:10px 12px;border-radius:11px;background:#fff7e6;border:1px solid #f0c26b;color:#7a4b00;font-size:13px;font-weight:800;line-height:1.5';
+          box.insertBefore(pbox,box.firstChild.nextSibling);}
+        pbox.textContent='⏳ في انتظار موافقة الإدارة — بصمة '+(_pend.kind==='I'?'دخول':'خروج')+' '+(_pend.hm||'')+' على '+(_pend.site||'')+'. مش محتاج تعيد؛ هتتحسب أول ما الإدارة توافق.';
+      }else{var pb0=document.getElementById('egSelfPend');if(pb0)pb0.remove()}
       var pk=document.getElementById('egSitePick');
       if(pk)pk.onchange=function(){try{localStorage.setItem('egSitePick',String(pk.value))}catch(e){}
         var z=SITES[pk.value]||{};var h=document.getElementById('egSiteHint');
         if(h)h.textContent=(z.lat==null||z.lon==null)?('الموقع «'+pk.value+'» مش متسجّل بإحداثيات — البصمة مش هتتقبل عليه.'):('نطاق '+pk.value+': '+((z.rad||200))+' م من نقطة الموقع.');};
       var bi=document.getElementById('egSelfIn'),bo=document.getElementById('egSelfOut');
+      if(_pend){if(bi){bi.disabled=true;bi.style.opacity=.5}if(bo){bo.disabled=true;bo.style.opacity=.5}}
       if(bi&&!lastIn)bi.onclick=function(){punch('I')};
       if(bo&&!lastOut)bo.onclick=function(){punch('O')};
     }).catch(function(){});
+  }
+  /* ---------- كارت الإدارة: طابور بصمات في انتظار الموافقة ---------- */
+  function pendList(R){
+    var lg=(R.data.c&&R.data.c.logs)||{},done={},out=[];
+    Object.keys(lg).forEach(function(k){var v=lg[k];if(v&&v.kind==='punchdone'){try{var d0=JSON.parse(v.txt||'{}');if(d0.pid)done[d0.pid]=1}catch(e){}}});
+    Object.keys(lg).forEach(function(k){var v=lg[k];if(!v||v.kind!=='punchpend')return;if(done[k])return;var j={};try{j=JSON.parse(v.txt||'{}')}catch(e){return}j.pid=k;out.push(j)});
+    return out.sort(function(a,b){return String(b.at||'').localeCompare(String(a.at||''))});
+  }
+  function pendQueue(){
+    if(role()!=='admin')return;
+    var _d=document.getElementById('p-dash'),_c=document.getElementById('p-center'),_s=document.getElementById('saSites');
+    var host=(_d&&!_d.hidden)?_d:((_c&&!_c.hidden)?_c:(_s||_d||_c));if(!host)return;
+    readAll().then(function(R){
+      var list=pendList(R),em=empsOf(R.data);
+      var box=document.getElementById('egPendQueue');
+      if(!box){box=document.createElement('div');box.id='egPendQueue';
+        box.style.cssText='margin:8px;padding:11px 12px;border:1px solid #f0c26b;border-radius:11px;background:#fffdf7;direction:rtl';
+        host.insertBefore(box,host.firstChild);}
+      if(!list.length){box.innerHTML='<div style="font-size:12.5px;color:#566478">مفيش بصمات في انتظار الموافقة.</div>';return}
+      var rows=list.map(function(j){
+        var e=em[String(j.code)]||{};
+        return '<tr><td style="padding:6px 7px;border-bottom:1px solid #f3ead6">'+esc(e.name||j.name||j.code)+'</td>'+
+          '<td style="padding:6px 7px;border-bottom:1px solid #f3ead6">'+esc(j.code)+'</td>'+
+          '<td style="padding:6px 7px;border-bottom:1px solid #f3ead6">'+esc(j.site||'—')+'</td>'+
+          '<td style="padding:6px 7px;border-bottom:1px solid #f3ead6">'+esc(j.date||'')+' '+esc(j.hm||'')+' '+(j.kind==='I'?'دخول':'خروج')+'</td>'+
+          '<td style="padding:6px 7px;border-bottom:1px solid #f3ead6">'+(j.dist!=null?esc(j.dist)+' م':'—')+'</td>'+
+          '<td style="padding:6px 7px;border-bottom:1px solid #f3ead6;font-size:11px;color:#5a6a85">'+esc(j.dev||'')+'</td>'+
+          '<td style="padding:6px 7px;border-bottom:1px solid #f3ead6;white-space:nowrap"><button data-pend="'+esc(j.pid)+'" data-act="ok" style="padding:5px 10px;border:0;border-radius:8px;background:#1b7f4b;color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer">موافقة</button> '+
+          '<button data-pend="'+esc(j.pid)+'" data-act="no" style="padding:5px 10px;border:0;border-radius:8px;background:#b4232c;color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer">رفض</button></td></tr>';
+      }).join('');
+      box.innerHTML='<b style="font-size:13px;color:#7a4b00">بصمات في انتظار الموافقة ('+list.length+')</b>'+
+        '<div style="margin-top:7px;overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr>'+
+        '<th style="text-align:right;padding:5px 7px">الموظف</th><th style="text-align:right;padding:5px 7px">الكود</th><th style="text-align:right;padding:5px 7px">الموقع</th><th style="text-align:right;padding:5px 7px">الوقت</th><th style="text-align:right;padding:5px 7px">المسافة</th><th style="text-align:right;padding:5px 7px">الجهاز</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+      box.querySelectorAll('button[data-pend]').forEach(function(b){
+        b.onclick=function(){
+          var pid=b.getAttribute('data-pend'),act=b.getAttribute('data-act');
+          var j=list.filter(function(x){return x.pid===pid})[0];if(!j)return;
+          if(act==='no'&&!confirm('رفض بصمة '+j.code+' '+j.hm+'؟'))return;
+          decide(j,act).catch(function(e){toast('ما تمش: '+((e&&e.message)||e))});
+        };
+      });
+    }).catch(function(){});
+  }
+  function decide(j,act){
+    return readAll().then(function(R){
+      var data=JSON.parse(JSON.stringify(R.data||{}));data.c=data.c||{};data.d=data.d||{};
+      if(act==='ok'){
+        var ds=j.date||today();
+        var item=j.code+'@'+j.hm+'@'+(j.kind||'I')+'@'+(j.lat!=null?j.lat:'')+'@'+(j.lon!=null?j.lon:'')+'@'+(j.site||'')+'@'+(j.inRad?1:0)+'@'+(j.user||me());
+        var doc=(data.c.punches||{})[ds]||{date:ds,items:[]};doc.items=doc.items||[];
+        if(doc.items.indexOf(item)<0)doc.items.push(item);
+        data.c.punches=data.c.punches||{};data.c.punches[ds]=doc;
+        data.d['punches/'+ds]=Object.assign({},(data.d['punches/'+ds]||{}),{date:ds,items:doc.items.slice()});
+        if(data.c.access&&data.c.access[j.dev])data.c.access[j.dev].status='approved';
+      }else{
+        if(data.c.access&&data.c.access[j.dev])data.c.access[j.dev].status='rejected';
+      }
+      data.c.logs=data.c.logs||{};
+      var lid='D'+Date.now()+Math.floor(Math.random()*900+100);
+      data.c.logs[lid]={id:lid,at:new Date().toISOString(),by:me(),kind:'punchdone',ref:String(j.code),txt:JSON.stringify({pid:j.pid,act:act,dev:j.dev,hm:j.hm,date:j.date})};
+      return rpc('att_put',{p_token:tok(),p_data:data,p_ver:R.ver}).then(function(r){
+        if(!r||!r.ok)throw new Error((r&&r.err)||'put');
+        CACHE=null;toast(act==='ok'?'تمت الموافقة وتسجيل البصمة':'تم الرفض');
+        setTimeout(function(){try{location.reload()}catch(e){}},800);
+      });
+    });
   }
   /* ---------- كارت الإدارة: بصمات اليوم ---------- */
   function adminCard(){
@@ -10346,7 +10454,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
       };
     }).catch(function(){});
   }
-  function run(){try{empCard()}catch(e){};try{adminCard()}catch(e){}}
+  function run(){try{empCard()}catch(e){};try{adminCard()}catch(e){};try{pendQueue()}catch(e){}}
   function boot(){run();setInterval(run,5000);document.addEventListener('click',function(){setTimeout(run,600)},true)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

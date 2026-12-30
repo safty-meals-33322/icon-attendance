@@ -1,4 +1,19 @@
-<!doctype html><html><head><script>try{function __g(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}function __s(k,v){try{localStorage.setItem(k,v)}catch(e){}}var _m=(location.search||'').match(/[?&](?:co|c)=(eg|ksa|sa)(?:&|$)/i);var _url=_m?(_m[1].toLowerCase()==='eg'?'eg':'sa'):'';var _sv=__g('icon_co_saved'),_bt=__g('co_boot_v2');if(!_sv&&!_bt){var _lg=__g('icon_co');_sv=(_lg==='eg'||_lg==='sa')?_lg:'eg';__s('icon_co_saved',_sv)}__s('co_boot_v2','1');var _co=_url||_sv||'eg';if(_co!=='eg'&&_co!=='sa')_co='eg';__s('icon_co',_co);if(_url)__s('icon_co_saved',_co);window.__coBoot=_co;}catch(e){}</script>
+<!doctype html><html><head><script id="egEarlySelfJs">(function(){try{
+  function css(){
+    if(document.getElementById('egEarlySelf'))return;
+    var st=document.createElement('style');st.id='egEarlySelf';
+    st.textContent='html.egworker #tabs,html.egworker #xtabs,html.egworker #subTabs,html.egworker #ticker,html.egworker #saSites,html.egworker #saSearchWrap,html.egworker #bellBtn,html.egworker #coBtn,html.egworker #langBtn,html.egworker #smBtn,html.egworker #brandLogos{display:none!important}html.egworker #p-dash>*:not(#egSelfBox){display:none!important}';
+    (document.head||document.documentElement).appendChild(st);
+  }
+  function u(){try{return (window.__authUser&&window.__authUser.u)||sessionStorage.getItem('sess')||''}catch(e){return ''}}
+  function map(){try{return JSON.parse(localStorage.getItem('egSelfMap')||'{}')}catch(e){return {}}}
+  var t=setInterval(function(){
+    var m=map(),x=String(u()||'');
+    if(x&&m[x]){css();document.documentElement.classList.add('egworker');try{localStorage.setItem('egSelfCodeLS',String(m[x]))}catch(e){}}
+  },90);
+  setTimeout(function(){clearInterval(t)},20000);
+}catch(e){}})();</script>
+<script>try{function __g(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}function __s(k,v){try{localStorage.setItem(k,v)}catch(e){}}var _m=(location.search||'').match(/[?&](?:co|c)=(eg|ksa|sa)(?:&|$)/i);var _url=_m?(_m[1].toLowerCase()==='eg'?'eg':'sa'):'';var _sv=__g('icon_co_saved'),_bt=__g('co_boot_v2');if(!_sv&&!_bt){var _lg=__g('icon_co');_sv=(_lg==='eg'||_lg==='sa')?_lg:'eg';__s('icon_co_saved',_sv)}__s('co_boot_v2','1');var _co=_url||_sv||'eg';if(_co!=='eg'&&_co!=='sa')_co='eg';__s('icon_co',_co);if(_url)__s('icon_co_saved',_co);window.__coBoot=_co;}catch(e){}</script>
 <script>
 window.__libs={};
 window.__lib=function(n){
@@ -2416,7 +2431,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2695.js?v=2716"></script>
+<script src="app_v2695.js?v=2720"></script>
 
 <style id="polish">
 /* POLISH */
@@ -10209,6 +10224,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
       try{localStorage.setItem('egSelfDevice','1')}catch(e){}
       try{localStorage.setItem('egSelfCodeLS',String(code))}catch(e){}
       try{window.__egSelfCode=String(code)}catch(e){}
+      try{localStorage.setItem('egSelfMap',JSON.stringify(cfg.self||{}))}catch(e){}
       var em=empsOf(R.data)[code]||{};
       var box=document.getElementById('egSelfBox');
       if(!box){box=document.createElement('div');box.id='egSelfBox';

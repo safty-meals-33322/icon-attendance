@@ -2393,7 +2393,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2695.js?v=2708"></script>
+<script src="app_v2695.js?v=2709"></script>
 
 <style id="polish">
 /* POLISH */
@@ -12334,11 +12334,14 @@ setInterval(ensure,5000);
       return null;
     }catch(e){return null}
   }
+  function mappedSites(u){
+    try{var sites=(CFG&&CFG.sites)||{};var out=[];if(!u)return out;
+      Object.keys(sites).forEach(function(k){if(String((sites[k]||{}).sup||'')===String(u))out.push(k)});
+      return out;
+    }catch(e){return []}
+  }
   function mappedSite(u){
-    try{var sites=(CFG&&CFG.sites)||{};var hit='';if(!u)return '';
-      Object.keys(sites).forEach(function(k){if(String((sites[k]||{}).sup||'')===String(u))hit=k});
-      return hit;
-    }catch(e){return ''}
+    try{var a=mappedSites(u);return a.length?a[a.length-1]:''}catch(e){return ''}
   }
   window.__supSite=function(){try{if(role()!=='supervisor')return '';var m=mappedSite(me());if(m)return m;var s=myScope();return s?s.site:''}catch(e){return ''}};
   function pjOf(e){try{if(typeof pjCur==='function'){var _s=String(pjCur(e)||'').trim();if(_s&&_s!=='\u063a\u064a\u0631 \u0645\u062d\u062f\u062f')return _s}}catch(x){}return String((e&&e.proj)||'').trim()}
@@ -12720,6 +12723,10 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     box.setAttribute('style',base+';background:#f5f7fa;border:1px solid #dbe4ef;color:#41586e');box.textContent=l.t+' · آخر قراءة '+hh;
   }
   function openEntry(site){
+    if(role()==='supervisor'&&!site){
+      var _ms=(typeof mappedSites==='function')?mappedSites(me()):[];
+      if(_ms.length>1){ pickThenEnter(_ms); return; }
+    }
     if(role()==='supervisor'&&!(site||window.__supSite())){alert('حسابك مش مربوط بموقع. كلّم الإدارة تربطه بموقعك الأول.');return}
     css();
     loadCtx(true).then(function(c){
@@ -12727,6 +12734,15 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       try{getLoc().then(function(l){if(l&&!l.err)window.__locCache={l:l,at:Date.now()}}).catch(function(){})}catch(e){}
       return loadCfg(c.db).then(function(){renderEntry(c);ov('saEntry').hidden=false;try{watchStart(E.site)}catch(e){}});
     }).catch(function(e){alert('تعذر فتح الشاشة: '+e)});
+  }
+  function pickThenEnter(names){
+    css();
+    loadCtx(true).then(function(c){
+      var cnt={};(typeof siteList==='function'?siteList(c):[]).forEach(function(x){cnt[x.name]=x.n});
+      var all=names.map(function(n){return {name:n,n:cnt[n]||0}});
+      var el=ov('saPick');
+      sitePicker(el, all, function(){ el.hidden=true; });
+    }).catch(function(e){alert('تعذر فتح اختيار الموقع: '+e)});
   }
   function renderEntry(c){
     var el=ov('saEntry'),site=E.site;

@@ -10439,4 +10439,7 @@ function renderExpTab(){
   }).join('');
   box.innerHTML='<div class="tablebox"><table><thead><tr><th>م</th><th>الموظف</th><th>القسم</th><th>النوع</th><th>تاريخ الانتهاء</th><th>المتبقي</th><th>الحالة</th></tr></thead><tbody>'+body+'</tbody></table></div>';
 }
+
+/* v2697: إتاحة setTab لأزرار شاشة الموظفين */
+try{window.setTab=setTab}catch(e){}
 })();

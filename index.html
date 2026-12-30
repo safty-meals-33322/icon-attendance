@@ -2393,7 +2393,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2695.js?v=2706"></script>
+<script src="app_v2695.js?v=2707"></script>
 
 <style id="polish">
 /* POLISH */
@@ -6292,7 +6292,7 @@ html body #ticker.ticker.tkhold #tkTrack,html body #ticker.ticker.tkhold #tkTrac
   function role(){try{return (ik().IK&&ik().IK.role&&ik().IK.role())||null}catch(e){return null}}
   function token(){try{return (ik().IK&&ik().IK.token&&ik().IK.token())||null}catch(e){return null}}
   function rpc(fn,a){try{return ik().IK.rpc(fn,a)}catch(e){return Promise.resolve(null)}}
-  function me(){try{return sessionStorage.getItem('sess')||''}catch(e){return ''}}
+  function me(){try{var v=sessionStorage.getItem('sess')||'';if(v)return v;var a=window.__authUser;if(a&&a.u)return String(a.u);return ''}catch(e){return ''}}
   function ua(){var u=navigator.userAgent||'';var b=/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'متصفح';var m=/Android/i.test(u)?'Android':/iPhone|iPad|iPod/i.test(u)?'iOS':/Windows/i.test(u)?'Windows':/Mac OS X/i.test(u)?'Mac':'Linux';return m+' · '+b}
   function acc(){try{var st=ik().ST;return (st&&st.c&&st.c.access)||{}}catch(e){return {}}}
   function rec(){var a=acc();return a[DEV]||null}

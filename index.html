@@ -384,7 +384,22 @@ function egIssOk(e){var f=egIssF();if(!f)return true;if(typeof COID==='undefined
  .hhRoot .hh-sync{margin-inline-start:0;flex:1 1 auto;justify-content:center}
 }
 </style>
-</head><body class="locked">
+</head><body class="locked"><script id="egSelfDeviceJs">(function(){try{
+  var q=String(location.search||'');
+  var urlEg=/(?:[?&])co=eg(?:&|$)/.test(q);
+  if(localStorage.getItem('egSelfDevice')==='1'||urlEg){
+    document.documentElement.classList.add('egselfdevice');
+    localStorage.setItem('icon_co','eg');
+    var fix=function(){
+      try{
+        var lk=document.getElementById('slgLock');
+        if(lk){var im=lk.querySelector('img');if(im&&/KSA/i.test(im.alt||'')){im.src='img/em1.jpg';im.alt='ICON Egypt';im.style.display=''}}
+        document.querySelectorAll('#slgLock img[alt="ICON KSA"],#brandLogos img[alt="ICON KSA"]').forEach(function(x){x.style.display='none'});
+      }catch(e){}
+    };
+    if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',fix);setTimeout(fix,1200)}else{fix();setTimeout(fix,1200)}
+  }
+}catch(e){}})();</script><style id="egSelfDeviceCss">html.egselfdevice #coPick,html.egselfdevice #coSwitch,html.egselfdevice #slgSeg,html.egselfdevice #egCoSeg,html.egselfdevice #lgCos{display:none!important}html.egselfdevice #brandLogos img[alt="ICON KSA"],html.egselfdevice #coPick img[alt="ICON KSA"]{display:none!important}</style>
 <title>ICON KSA</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
@@ -2385,7 +2400,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2695.js?v=2703"></script>
+<script src="app_v2695.js?v=2704"></script>
 
 <style id="polish">
 /* POLISH */
@@ -10093,6 +10108,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
       var cfg=cfgOf(R.data),code=myCode(cfg);
       if(!code){workerMode(false);try{window.__egSelfCode=''}catch(e){};return;}    /* مش حساب موظف مربوط */
       workerMode(!isAdminRole());             /* الموظف يشوف كارت البصمة بس */
+      try{localStorage.setItem('egSelfDevice', isAdminRole()?'0':'1')}catch(e){}
       try{window.__egSelfCode=String(code)}catch(e){}
       var em=empsOf(R.data)[code]||{};
       var box=document.getElementById('egSelfBox');

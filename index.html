@@ -2393,7 +2393,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2695.js?v=2709"></script>
+<script src="app_v2695.js?v=2711"></script>
 
 <style id="polish">
 /* POLISH */
@@ -10096,6 +10096,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     'html.egworker #saSearchWrap,html.egworker #brandLogos,html.egworker #subtitle,html.egworker #bellBtn,',
     'html.egworker #coPick,html.egworker #coSwitch,html.egworker #coSeg,html.egworker #egCoSeg,html.egworker #slgSeg,',
     'html.egworker #smBtn,html.egworker #navBar,html.egworker .tabs,html.egworker .ticker{display:none!important}',
+    'html.egworker #dvFab,html.egworker #dvAdmin{display:none!important}',
     'html.egworker #p-dash>*:not(#egSelfBox){display:none!important}',
     'html.egworker #p-dash{padding:10px 8px 16px!important}',
     'html.egworker header.brand{padding:8px 10px!important}',
@@ -10144,6 +10145,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
   function myCode(cfg){var u=me();return String((cfg.self||{})[u]||'').trim()}
   function itemsOf(data,ds){var d=(data||{}).d||{};var doc=d['punches/'+ds]||d[ds]||null;if(doc&&doc.items)return doc.items.slice();
     var c=(data||{}).c||{};var p=(c.punches||{})[ds];if(p&&p.items)return p.items.slice();return []}
+  function egSay(t){try{window.__egPunchMsg=String(t||'')}catch(e){}var m=document.getElementById('egSelfMsg');if(m)m.textContent=String(t||'')}
   /* ---------- كارت الموظف ---------- */
   function empCard(){
     var _d=document.getElementById('p-dash'),_c=document.getElementById('p-center');
@@ -10165,7 +10167,11 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
       var ds=today(),its=itemsOf(R.data,ds),mine=its.filter(function(x){return String(x).split('@')[0]===code}).map(function(x){return String(x).split('@')});
       var lastIn='',lastOut='';
       mine.forEach(function(p){if(p[2]==='I')lastIn=p[1];if(p[2]==='O')lastOut=p[1]});
-      var site=String(em.proj||'').trim(),sc=(cfg.sites||{})[site]||null;
+      var site=String(em.proj||'').trim();
+      var SITES=cfg.sites||{},siteNames=Object.keys(SITES);
+      var savedPick='';try{savedPick=localStorage.getItem('egSitePick')||''}catch(e){}
+      var site0=(SITES[savedPick]?savedPick:(SITES[site]?site:(siteNames.filter(function(n){var z=SITES[n];return z&&z.lat!=null&&z.lon!=null})[0]||'')));
+      var sc=SITES[site0]||null;
       var mode=(cfg.selfPunch||{}).mode||'radius';
       var hist=[];
       for(var i=1;i<=5;i++){var d2=new Date();d2.setDate(d2.getDate()-i);var s2=d2.getFullYear()+'-'+pad(d2.getMonth()+1)+'-'+pad(d2.getDate());
@@ -10174,7 +10180,9 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
         var fi='',fo='';p2.forEach(function(p){if(p[2]==='I'&&!fi)fi=p[1];if(p[2]==='O')fo=p[1]});
         hist.push([s2,fi||'—',fo||'—']);}
       box.innerHTML='<div style="font-size:15px;font-weight:800;color:#043E6D;margin-bottom:2px">بصمة الحضور — '+esc(em.name||me())+'</div>'+
-        '<div style="font-size:12px;color:#566478;margin-bottom:10px">'+esc(code)+' · الموقع: '+esc(site||'بدون موقع')+(sc?(' · نطاق '+esc(sc.rad||200)+' م'):'')+'</div>'+
+        '<div style="font-size:12px;color:#566478;margin-bottom:8px">'+esc(code)+' · نطاق القبول '+esc((sc&&sc.rad)||200)+' م</div>'+
+        (siteNames.length?'<div style="margin-bottom:10px"><label for="egSitePick" style="display:block;font-size:12.5px;font-weight:800;color:#043E6D;margin-bottom:4px">الموقع اللي أنت فيه دلوقتي</label><select id="egSitePick" style="width:100%;height:auto;min-height:48px;padding:12px 10px;line-height:1.5;border:1.5px solid #0b3f6d;border-radius:10px;font-family:inherit;font-size:14.5px;font-weight:700;background:#f7fafd;color:#043E6D;box-sizing:border-box">'+siteNames.map(function(n){var z=SITES[n]||{};var bad=(z.lat==null||z.lon==null);return '<option value="'+esc(n)+'"'+(n===site0?' selected':'')+'>'+esc(n)+(bad?' — بدون إحداثيات':'')+'</option>'}).join('')+'</select><div id="egSiteHint" style="font-size:11px;color:#566478;margin-top:4px">اختار الموقع اللي أنت واقف فيه — البصمة بتتقبل جوه نطاقه'+((sc&&sc.rad)?(' ('+esc(sc.rad)+' م)'):'')+'.</div></div>':('<div style="margin-bottom:10px;font-size:12px;color:#b4232c">مفيش مواقع مسجّلة بإحداثيات — كلّم الإدارة.</div>'))+
+
         '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">'+
           '<div style="flex:1 1 130px;background:#f3f6fb;border-radius:10px;padding:9px 12px"><div style="font-size:11.5px;color:#5a6a85">الدخول النهاردة</div><div style="font-size:18px;font-weight:800">'+esc(lastIn||'—')+'</div></div>'+
           '<div style="flex:1 1 130px;background:#f3f6fb;border-radius:10px;padding:9px 12px"><div style="font-size:11.5px;color:#5a6a85">الخروج النهاردة</div><div style="font-size:18px;font-weight:800">'+esc(lastOut||'—')+'</div></div>'+
@@ -10183,10 +10191,14 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
           '<button type="button" id="egSelfIn" '+(lastIn?'disabled':'')+' style="flex:1 1 150px;padding:12px;border:0;border-radius:11px;background:'+(lastIn?'#c7d2dd':'#1b7f4b')+';color:#fff;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer">تسجيل دخول</button>'+
           '<button type="button" id="egSelfOut" '+(lastOut?'disabled':'')+' style="flex:1 1 150px;padding:12px;border:0;border-radius:11px;background:'+(lastOut?'#c7d2dd':'#b4232c')+';color:#fff;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer">تسجيل خروج</button>'+
         '</div>'+
-        '<div id="egSelfMsg" style="margin-top:8px;font-size:12px;color:#566478">'+(mode==='radius'?'البصمة بتتقبل جوه نطاق الموقع بس.':'البصمة بتتقبل من أي مكان (مسجّل معاه الموقع).')+'</div>'+
+        '<div id="egSelfMsg" style="margin-top:8px;font-size:12px;color:#566478">'+esc(window.__egPunchMsg||(mode==='radius'?'البصمة بتتقبل جوه نطاق الموقع بس.':'البصمة بتتقبل من أي مكان (مسجّل معاه الموقع).'))+'</div>'+
         '';
       function punch(kind){
-        if(!sc&&mode==='radius'){toast('مفيش موقع متسجّل ليك بإحداثيات — كلّم الإدارة');return}
+        var sel=document.getElementById('egSitePick');
+        var pick=sel?String(sel.value||''):site0;
+        var scp=SITES[pick]||null;
+        if(scp&&(scp.lat==null||scp.lon==null))scp=null;
+        if(mode==='radius'&&!scp){toast('الموقع «'+pick+'» مش متسجّل بإحداثيات — كلّم الإدارة');egSay('الموقع «'+pick+'» مش متسجّل بإحداثيات، فمش بنقدر نتأكد إنك جواه. كلّم الإدارة.');return}
         var msg=document.getElementById('egSelfMsg');
         function send(la,lo,inRad,dd){
           readAll().then(function(R2){
@@ -10194,7 +10206,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
             var ds2=today(),hm=nowHM();
             var key='punches/'+ds2,doc=data.d[key]||((data.c.punches||{})[ds2])||{date:ds2,items:[]};
             doc.items=doc.items||[];
-            var item=code+'@'+hm+'@'+kind+'@'+(la!=null?la:'')+'@'+(lo!=null?lo:'')+'@'+site+'@'+(inRad?1:0)+'@'+me();
+            var item=code+'@'+hm+'@'+kind+'@'+(la!=null?la:'')+'@'+(lo!=null?lo:'')+'@'+pick+'@'+(inRad?1:0)+'@'+me();
             doc.items.push(item);
             data.d[key]=doc;data.c.punches=data.c.punches||{};data.c.punches[ds2]=doc;
             return rpc('att_put',{p_token:tok(),p_data:data,p_ver:R2.ver}).then(function(r){
@@ -10202,17 +10214,21 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
               CACHE=null;toast('تم تسجيل '+(kind==='I'?'الدخول':'الخروج')+' '+hm+(dd!=null?(' · بُعدك عن الموقع '+dd+' م'):''));
               setTimeout(function(){try{location.reload()}catch(e){}},1100);
             });
-          }).catch(function(e){if(msg)msg.textContent='ما تمش: '+((e&&e.message)||e);toast('ما تمش: '+((e&&e.message)||e))});
+          }).catch(function(e){egSay('ما تمش: '+((e&&e.message)||e));toast('ما تمش: '+((e&&e.message)||e))});
         }
         if(!navigator.geolocation){toast('الجهاز مش بيدعم تحديد الموقع');return}
-        if(msg)msg.textContent='بنجيب موقعك...';
+        egSay('بنجيب موقعك...');
         navigator.geolocation.getCurrentPosition(function(pos){
-          var la=pos.coords.latitude,lo=pos.coords.longitude,dd=sc?dist(la,lo,+sc.lat,+sc.lon):null;
-          var inRad=dd!=null&&dd<=(+sc.rad||200);
-          if(mode==='radius'&&!inRad){if(msg)msg.textContent='أنت بره نطاق الموقع ('+(dd!=null?dd+' م':'—')+') — البصمة ما اتقبلتش.';toast('بره نطاق الموقع: '+(dd!=null?dd+' م':''));return}
+          var la=pos.coords.latitude,lo=pos.coords.longitude,dd=scp?dist(la,lo,+scp.lat,+scp.lon):null;
+          var inRad=dd!=null&&dd<=(+((scp&&scp.rad)||200));
+          if(mode==='radius'&&!inRad){egSay('أنت بره نطاق «'+pick+'» — بُعدك '+(dd!=null?dd+' م':'—')+' والنطاق '+((scp&&scp.rad)||200)+' م. البصمة ما اتقبلتش.');toast('بره نطاق '+pick+': '+(dd!=null?dd+' م':''));return}
           send(la,lo,inRad,dd);
-        },function(err){if(msg)msg.textContent='تعذر قراءة الموقع: '+(err&&err.message||'');toast('تعذر قراءة الموقع')},{enableHighAccuracy:true,timeout:12000});
+        },function(err){egSay('تعذر قراءة الموقع: '+(err&&err.message||''));toast('تعذر قراءة الموقع')},{enableHighAccuracy:true,timeout:12000});
       }
+      var pk=document.getElementById('egSitePick');
+      if(pk)pk.onchange=function(){try{localStorage.setItem('egSitePick',String(pk.value))}catch(e){}
+        var z=SITES[pk.value]||{};var h=document.getElementById('egSiteHint');
+        if(h)h.textContent=(z.lat==null||z.lon==null)?('الموقع «'+pk.value+'» مش متسجّل بإحداثيات — البصمة مش هتتقبل عليه.'):('نطاق '+pk.value+': '+((z.rad||200))+' م من نقطة الموقع.');};
       var bi=document.getElementById('egSelfIn'),bo=document.getElementById('egSelfOut');
       if(bi&&!lastIn)bi.onclick=function(){punch('I')};
       if(bo&&!lastOut)bo.onclick=function(){punch('O')};
@@ -13764,3 +13780,4 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
 
 </script>
 <style>#toast{z-index:10050}</style><style id="invPrevDarkFix">:root[data-theme="dark"] #p-inv #iPrev{background:#fff!important;border-radius:10px;padding:8px}:root[data-theme="dark"] #p-inv #iPrev table,:root[data-theme="dark"] #p-inv #iPrev thead th,:root[data-theme="dark"] #p-inv #iPrev tbody td,:root[data-theme="dark"] #p-inv #iPrev tbody tr{background:#fff!important;color:#12233b!important;border-color:#dbe3ec!important}:root[data-theme="dark"] #p-inv #iPrev tbody td *{color:#12233b!important}</style>
+<style id="tabs3d">:root{--tb3-hi:rgba(255,255,255,.18);--tb3-lo:rgba(0,0,0,.35)}#tabs{background:linear-gradient(180deg,#0e2740,#0a1b2c)!important;border-radius:14px!important;padding:6px 8px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -2px 6px rgba(0,0,0,.45),0 4px 14px rgba(6,17,29,.35)!important}#tabs>button[data-grp]{position:relative;border-radius:10px!important;border:1px solid rgba(255,255,255,.10)!important;background:linear-gradient(180deg,#1b3a58,#12293f)!important;color:#dbe7f3!important;box-shadow:inset 0 1px 0 var(--tb3-hi),inset 0 -2px 0 var(--tb3-lo),0 3px 6px rgba(4,12,20,.45)!important;transition:transform .12s ease,box-shadow .12s ease,background .12s ease!important}#tabs>button[data-grp]:hover{background:linear-gradient(180deg,#22486b,#16324c)!important;transform:translateY(-1px)!important}#tabs>button[data-grp]:active{transform:translateY(1px)!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.55)!important}#tabs>button[data-grp][aria-selected="true"]{background:linear-gradient(180deg,#f3c860,#d9a52f)!important;color:#12293f!important;border-color:#f6d585!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 0 rgba(140,96,10,.45),0 4px 10px rgba(217,165,47,.35)!important;transform:translateY(-1px)!important}#subTabs button{border-radius:9px!important;border:1px solid rgba(255,255,255,.10)!important;background:linear-gradient(180deg,#1b3a58,#12293f)!important;color:#dbe7f3!important;box-shadow:inset 0 1px 0 var(--tb3-hi),inset 0 -2px 0 var(--tb3-lo),0 2px 5px rgba(4,12,20,.4)!important}#subTabs button[aria-selected="true"]{background:linear-gradient(180deg,#2f7fd1,#1f5f9f)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.35),0 3px 8px rgba(31,95,159,.45)!important}@media(max-width:760px){#tabs{gap:5px!important;padding:5px 6px!important}#tabs>button[data-grp]{border-radius:9px!important}}</style>

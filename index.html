@@ -809,6 +809,13 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 
   <!-- EMPLOYEES (own tab) -->
   <section class="panel" id="p-emps" hidden>
+    <div class="card" id="empQuickBar" style="margin:0 0 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span class="muted" style="font-size:12.5px">شاشات الموظفين:</span>
+      <button class="btn sm" type="button" onclick="window.setTab&&window.setTab('emps')">الموظفون</button>
+      <button class="btn sm" type="button" onclick="window.setTab&&window.setTab('events')">الإجازات والمأموريات</button>
+      <button class="btn sm" type="button" onclick="window.setTab&&window.setTab('moves')">التنقل بين المشاريع</button>
+      <button class="btn sm" type="button" onclick="window.setTab&&window.setTab('empsheet')">كشف الموظف</button>
+    </div>
     <div class="cc-body">
     <div class="grid2">
       <div class="card">
@@ -2378,7 +2385,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2695.js?v=2695"></script>
+<script src="app_v2695.js?v=2697"></script>
 
 <style id="polish">
 /* POLISH */
@@ -5931,6 +5938,45 @@ html:not([data-theme="dark"]) #p-inv #iPrev table td{border-bottom:1px solid #ee
     }).catch(function(){if(++n<40)setTimeout(apply,700)});
   }
   apply();
+})();
+</script>
+<style id="saIsoCss">
+/* عزل + تقليم شركة السعودية (مصر زي ما هي) */
+html.sad #coSwitch{display:none!important}
+html.sadlock #coPick{display:none!important}
+html.sad #brandLogos img[data-co="eg"]{display:none!important}
+html.egd #empQuickBar{display:none!important}
+/* تابات السعودية: المدموجة تتشال من الشريط وتتفتح من شاشة الموظفين */
+html.sad #subTabs button[data-tab="moves"],
+html.sad #subTabs button[data-tab="events"],
+html.sad #subTabs button[data-tab="empsheet"],
+html.sad #tabs button[data-grp="moves"],
+html.sad #tabs button[data-grp="ext"]{display:none!important}
+</style>
+<script id="saIsoJs">
+(function(){
+  function co(){try{var l=localStorage.getItem('icon_co')||'';return l==='eg'?'eg':'sa'}catch(e){return 'sa'}}
+  function lk(){try{return localStorage.getItem('icon_co_lock')||''}catch(e){return ''}}
+  function apply(){
+    var c=co(),k=lk();
+    if(c==='eg'){document.documentElement.classList.remove('sad','sadlock');return}
+    document.documentElement.classList.add('sad');
+    if(k==='sa'){document.documentElement.classList.add('sadlock')}else{document.documentElement.classList.remove('sadlock')}
+    if(k==='sa'){var b=document.getElementById('coSwitch');if(b)b.hidden=true;var p=document.getElementById('coPick');if(p)p.hidden=true}
+  }
+  var HIDE_T=['كشف الموظف','التنقل بين المشاريع','الإجازات والمأموريات','إجازات ومأموريات'];
+  function hideTabs(){
+    try{
+      if(co()!=='sa')return;
+      var x=document.getElementById('xtabs');if(!x)return;
+      var bs=x.querySelectorAll('button');
+      for(var i=0;i<bs.length;i++){var t=(bs[i].textContent||'').trim();if(HIDE_T.indexOf(t)>=0)bs[i].style.display='none'}
+    }catch(e){}
+  }
+  apply();
+  try{document.addEventListener('DOMContentLoaded',apply)}catch(e){}
+  setInterval(apply,1200);
+  setInterval(hideTabs,700);
 })();
 </script>
 <style id="invlogCss">

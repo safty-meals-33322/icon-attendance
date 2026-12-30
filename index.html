@@ -2393,7 +2393,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2695.js?v=2711"></script>
+<script src="app_v2695.js?v=2712"></script>
 
 <style id="polish">
 /* POLISH */
@@ -8603,6 +8603,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     var out=[];
     try{
       var S=window.__S||{},em=S.emps||{};
+      if(!Object.keys(em).length){var st=(window.__ik&&window.__ik.ST)||{};em=(st.c&&st.c.employees)||{}}
       Object.keys(em).forEach(function(k){var e=em[k];if(e&&e.code!=null&&e.active!==false)out.push(e)});
       out.sort(__cc);
     }catch(e){}
@@ -8682,16 +8683,40 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     var inpS='width:76px;border:1px solid #cdd7e3;border-radius:8px;padding:3px 6px;font:inherit;font-size:12px';
     var head='<h2 style="margin:0 0 4px;font-size:15.5px;color:#0b2136">الإعاشة والسهر (لائحة)</h2>'
       +'<p style="margin:0 0 10px;font-size:12px;color:#5c6b7f">القيمة من لائحة البدلات حسب منطقة الموظف وفئته. تقدر تعدّل قيمة أي موظف استثناءً.</p>';
-    var rowsHtml=[],stackHtml=[],totA=0,totS=0;
-    emps().forEach(function(e){
+    var rowsHtml=[],stackHtml=[],totA=0,totS=0,totO=0;
+    function PK(){var S=window.__S||{};if(S.punchDocs&&Object.keys(S.punchDocs).length)return S.punchDocs;
+      var st=(window.__ik&&window.__ik.ST)||{},out={};try{Object.keys(st.d||{}).forEach(function(k){if(k.indexOf('punches/')===0)out[k.slice(8)]=st.d[k]})}catch(e){}
+      return out}
+    var endHM=((window.stCfg&&window.stCfg().end)||'16:00');var _em=String(endHM).split(':');var endMin=(+_em[0]||16)*60+(+_em[1]||0);
+    emps().forEach(function(e){try{
       var code=String(e.code);
       var zid=+e.zone||0;
       var cat=(e.cat==='sup'||e.cat==='tech'||e.cat==='out')?e.cat:catOf(e);
       var z=sch.filter(function(x){return x.id===zid})[0]||null;
       var baseAlw=(z&&cat!=='out')?z[cat].alw:0, baseSahr=(z&&cat!=='out')?z[cat].sahr:0;
       var alw=e.alw!=null?+e.alw:baseAlw, sahr=e.sahr!=null?+e.sahr:baseSahr;
-      var days=punchDays(code,mv);
-      var ta=days*alw, ts=days*sahr;totA+=ta;totS+=ts;
+      var rate=10;
+      var PKD=PK(),HADJ=(window.__S&&window.__S.hadj)||((window.__ik&&window.__ik.ST&&window.__ik.ST.c&&window.__ik.ST.c.hadj)||{});
+      function toMinL(t){var m=/^(\d{1,2}):(\d{2})/.exec(String(t||''));return m?(+m[1])*60+(+m[2]):null}
+      function dayTimes(cd,ds){
+        var items=((PKD[ds]||{}).items)||[],ins=[],outs=[];
+        for(var i=0;i<items.length;i++){var p=String(items[i]).split('@');if(p[0]!==String(cd))continue;var m=toMinL(p[1]);if(m==null)continue;if(p[2]==='I')ins.push(m);else if(p[2]==='O')outs.push(m)}
+        var h=HADJ[String(cd)+'_'+ds];
+        if(h&&typeof h.mins==='number'&&h.status!=='pending'&&h.status!=='rejected'){if(h.tin&&!ins.length)ins.push(toMinL(h.tin));if(h.tout&&!outs.length)outs.push(toMinL(h.tout))}
+        if(!ins.length&&!outs.length)return null;
+        return {in:ins.length?Math.min.apply(null,ins):null,out:outs.length?Math.max.apply(null,outs):null};
+      }
+      var alwDays=0,sahrDays=0,otMin=0;
+      (function(){var pp=String(mv||'').split('-'),y=+pp[0],m=+pp[1];if(!y||!m)return;var last=new Date(y,m,0).getDate();
+        for(var dd=1;dd<=last;dd++){var ds=y+'-'+('0'+m).slice(-2)+'-'+('0'+dd).slice(-2);
+          var tt=dayTimes(code,ds);if(!tt)continue;
+          alwDays+=1;
+          if(tt.out!=null){var night=Math.max(0,tt.out-endMin);sahrDays+=Math.min(night,180)/180}
+          if(tt.in!=null&&tt.out!=null&&tt.out>tt.in)otMin+=Math.max(0,(tt.out-tt.in)-480);
+        }})();
+      alwDays=Math.round(alwDays*100)/100;sahrDays=Math.round(sahrDays*100)/100;
+      var days=alwDays;
+      var ta=alwDays*alw, ts=sahrDays*sahr, totOt=otMin/60*rate;totA+=ta;totS+=ts;totO+=totOt;
       var zopt='<option value="">—</option>'+sch.map(function(x){return '<option value="'+x.id+'"'+(x.id===zid?' selected':'')+'>'+x.id+'</option>'}).join('');
       var zoneSel='<select data-ecode="'+esc(code)+'" data-ef="zone" style="min-width:64px;'+selS+'">'+zopt+'</select>';
       var catSel='<select data-ecode="'+esc(code)+'" data-ef="cat" style="min-width:104px;'+selS+'">'
@@ -8704,7 +8729,8 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
         +'<td '+td+'>'+zoneSel+'</td><td '+td+'>'+catSel+'</td>'
         +'<td '+td+'>'+alwIn+'</td><td '+td+'>'+ta.toFixed(2)+'</td>'
         +'<td '+td+'>'+sahrIn+'</td><td '+td+'>'+ts.toFixed(2)+'</td>'
-        +'<td '+td+'><b>'+(ta+ts).toFixed(2)+'</b></td></tr>');
+        +'<td '+td+'>'+Math.floor(otMin/60)+':'+('0'+(otMin%60)).slice(-2)+'</td><td '+td+'>'+totOt.toFixed(2)+'</td>'
+        +'<td '+td+'><b>'+(ta+ts+totOt).toFixed(2)+'</b></td></tr>');
       stackHtml.push('<div style="border-bottom:1px solid #eef2f7;padding:8px 0">'
         +'<div style="font-size:12.5px"><b>'+esc(e.name||'')+'</b> · <span style="color:#5c6b7f">'+esc(code)+'</span> · أيام <b>'+days+'</b></div>'
         +'<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px">'
@@ -8713,18 +8739,19 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
         +'<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px">'
         +'<span style="font-size:11.5px;color:#5c6b7f">إعاشة/يوم</span>'+alwIn+'<span style="font-size:12px">= '+ta.toFixed(2)+'</span>'
         +'<span style="font-size:11.5px;color:#5c6b7f;margin-inline-start:8px">سهر/يوم</span>'+sahrIn+'<span style="font-size:12px">= '+ts.toFixed(2)+'</span></div>'
-        +'<div style="margin-top:6px;font-size:12.5px">الإجمالي: <b>'+(ta+ts).toFixed(2)+'</b></div></div>');
-    });
+        +'<div style="margin-top:6px;font-size:12.5px">إضافي: '+Math.floor(otMin/60)+':'+('0'+(otMin%60)).slice(-2)+' = <b>'+totOt.toFixed(2)+'</b></div>'
+        +'<div style="margin-top:4px;font-size:12.5px">الإجمالي: <b>'+(ta+ts+totOt).toFixed(2)+'</b></div></div>');
+    }catch(err){}});
     var h=head;
     if(narrow){
       h+='<div>'+stackHtml.join('')+'</div>'
-        +'<div style="margin-top:10px;padding:8px;background:#f4f7fb;border-radius:10px;font-size:13px"><b>الإجمالي:</b> إعاشة <b>'+totA.toFixed(2)+'</b> · سهر <b>'+totS.toFixed(2)+'</b> · المجموع <b>'+(totA+totS).toFixed(2)+'</b></div>';
+        +'<div style="margin-top:10px;padding:8px;background:#f4f7fb;border-radius:10px;font-size:13px"><b>الإجمالي:</b> إعاشة <b>'+totA.toFixed(2)+'</b> · سهر <b>'+totS.toFixed(2)+'</b> · إضافي <b>'+totO.toFixed(2)+'</b> · المجموع <b>'+(totA+totS+totO).toFixed(2)+'</b></div>';
     }else{
       h+='<div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr>'
         +'<th '+th+'>الموظف</th><th '+th+'>الكود</th><th '+th+'>أيام</th><th '+th+'>المنطقة</th><th '+th+'>الفئة</th>'
-        +'<th '+th+'>إعاشة/يوم</th><th '+th+'>إجمالي الإعاشة</th><th '+th+'>سهر/يوم</th><th '+th+'>إجمالي السهر</th><th '+th+'>الإجمالي</th>'
+        +'<th '+th+'>إعاشة/يوم</th><th '+th+'>إجمالي الإعاشة</th><th '+th+'>سهر/يوم</th><th '+th+'>إجمالي السهر</th><th '+th+'>ساعات الإضافي</th><th '+th+'>قيمة الإضافي</th><th '+th+'>الإجمالي</th>'
         +'</tr></thead><tbody>'+rowsHtml.join('')
-        +'<tr><td '+td+' colspan="6"><b>الإجمالي</b></td><td '+td+'><b>'+totA.toFixed(2)+'</b></td><td '+td+'></td><td '+td+'><b>'+totS.toFixed(2)+'</b></td><td '+td+'><b>'+(totA+totS).toFixed(2)+'</b></td></tr>'
+        +'<tr><td '+td+' colspan="6"><b>الإجمالي</b></td><td '+td+'><b>'+totA.toFixed(2)+'</b></td><td '+td+'></td><td '+td+'><b>'+totS.toFixed(2)+'</b></td><td '+td+'></td><td '+td+'><b>'+totO.toFixed(2)+'</b></td><td '+td+'><b>'+(totA+totS+totO).toFixed(2)+'</b></td></tr>'
         +'</tbody></table></div>';
     }
     card.innerHTML=h;

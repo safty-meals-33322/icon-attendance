@@ -1,4 +1,4 @@
-<!doctype html><html><head><script>try{var _m=(location.search||'').match(/[?&]c=(eg|sa)/i);if(_m){localStorage.setItem('icon_co',_m[1].toLowerCase())}}catch(e){}</script>
+<!doctype html><html><head><script>try{function __g(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}function __s(k,v){try{localStorage.setItem(k,v)}catch(e){}}var _m=(location.search||'').match(/[?&](?:co|c)=(eg|ksa|sa)(?:&|$)/i);var _url=_m?(_m[1].toLowerCase()==='eg'?'eg':'sa'):'';var _sv=__g('icon_co_saved'),_bt=__g('co_boot_v2');if(!_sv&&!_bt){var _lg=__g('icon_co');_sv=(_lg==='eg'||_lg==='sa')?_lg:'eg';__s('icon_co_saved',_sv)}__s('co_boot_v2','1');var _co=_url||_sv||'eg';if(_co!=='eg'&&_co!=='sa')_co='eg';__s('icon_co',_co);window.__coBoot=_co;}catch(e){}</script>
 <script>
 window.__libs={};
 window.__lib=function(n){
@@ -61,7 +61,7 @@ window.__lib=function(n){
 
 <script>/* الشركات — معرّفة قبل أي استخدام */
 var COMPANIES={sa:{id:'sa',name:'ICON KSA',cur:'SAR',curName:'ريال سعودي',sb:'https://fvyslgkikgkuvuqpuuhd.supabase.co',key:'sb_publishable_cLLCxoru5p5DfXjzP6cohQ_qgsnUX2r'},eg:{id:'eg',name:'ICON Egypt',cur:'EGP',curName:'جنيه مصري',logo:'img/em1.jpg',sb:'https://thatwqcgwxkoygovknbx.supabase.co',key:'sb_publishable_4qLGSk64fehv2tBO546EUw_RDCD7Rxp'}};
-var COID=(function(){try{return localStorage.getItem('icon_co')||'sa'}catch(e){return 'sa'}})();
+var COID=(function(){try{return window.__coBoot||localStorage.getItem('icon_co')||'eg'}catch(e){return window.__coBoot||'eg'}})();
 var CO=COMPANIES[COID]||COMPANIES.sa;var CURLBL=CO.curName;
 var EGM=(typeof COID!=='undefined'&&COID==='eg');var EGCUR=(typeof EGM!=='undefined'&&EGM)?CURLBL:'ريال';
 var EG_CUR='ج.م';
@@ -384,22 +384,7 @@ function egIssOk(e){var f=egIssF();if(!f)return true;if(typeof COID==='undefined
  .hhRoot .hh-sync{margin-inline-start:0;flex:1 1 auto;justify-content:center}
 }
 </style>
-</head><body class="locked"><script id="egSelfDeviceJs">(function(){try{
-  var q=String(location.search||'');
-  var urlEg=/(?:[?&])co=eg(?:&|$)/.test(q);
-  if(localStorage.getItem('egSelfDevice')==='1'||urlEg){
-    document.documentElement.classList.add('egselfdevice');
-    localStorage.setItem('icon_co','eg');
-    var fix=function(){
-      try{
-        var lk=document.getElementById('slgLock');
-        if(lk){var im=lk.querySelector('img');if(im&&/KSA/i.test(im.alt||'')){im.src='img/em1.jpg';im.alt='ICON Egypt';im.style.display=''}}
-        document.querySelectorAll('#slgLock img[alt="ICON KSA"],#brandLogos img[alt="ICON KSA"]').forEach(function(x){x.style.display='none'});
-      }catch(e){}
-    };
-    if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',fix);setTimeout(fix,1200)}else{fix();setTimeout(fix,1200)}
-  }
-}catch(e){}})();</script><style id="egSelfDeviceCss">html.egselfdevice #coPick,html.egselfdevice #coSwitch,html.egselfdevice #slgSeg,html.egselfdevice #egCoSeg,html.egselfdevice #lgCos{display:none!important}html.egselfdevice #brandLogos img[alt="ICON KSA"],html.egselfdevice #coPick img[alt="ICON KSA"]{display:none!important}</style>
+</head><body class="locked"><script id="coBootDom">(function(){try{var co=window.__coBoot||'eg';document.documentElement.classList.add(co==='eg'?'coeg':'cosa');var q=String(location.search||''),urlEg=/(?:[?&])co=eg(?:&|$)/.test(q);try{if(localStorage.getItem('egSelfDevice')==='1'||urlEg){document.documentElement.classList.add('egselfdevice')}}catch(e){}function fix(){try{ if(co==='eg'){  var lk0=document.getElementById('slgLock');  if(lk0){var im0=lk0.querySelector('img');if(im0&&/KSA/i.test(im0.alt||'')){im0.src='img/em1.jpg';im0.alt='ICON Egypt';im0.style.display=''}}  document.querySelectorAll('#slgLock img[alt="ICON KSA"],#brandLogos img[alt="ICON KSA"]').forEach(function(x){x.style.display='none'});  if(document.title&&document.title.indexOf('ICON KSA')>=0)document.title=document.title.split('ICON KSA').join('ICON Egypt'); } var lk=document.getElementById('egLgLock')||document.getElementById('slgLock'); if(lk&&!lk.querySelector('.coNameLine')){  var nm=document.createElement('div');nm.className='coNameLine';  nm.textContent=(co==='eg'?'ICON Egypt':'ICON KSA');  nm.style.cssText='font:800 17px Tahoma,Arial,sans-serif;line-height:1.1;margin:2px 0 0;letter-spacing:.3px;color:'+(co==='eg'?'#043e6d':'#0f1c2b');  var sb=lk.querySelector('.eg-sb,.sa-sb');  if(sb)lk.insertBefore(nm,sb);else lk.appendChild(nm); }}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);fix();[400,1200,2500].forEach(function(t){setTimeout(fix,t)});var n=0,t2=setInterval(function(){try{if(window.__authUser&&window.__authUser.u){try{localStorage.setItem('icon_co_saved',co)}catch(e){};clearInterval(t2)}}catch(e){}if(++n>150)clearInterval(t2)},2000);}catch(e){}})();</script><style id="coBootCss">#lgCos,#egCoSeg,#slgSeg,#egCoSwitch{display:none!important}html.coeg #brandLogos img[alt="ICON KSA"],html.coeg #coPick #coSa,html.coeg #slgLock img[alt="ICON KSA"]{display:none!important}html.cosa #brandLogos img[alt="ICON Egypt"],html.cosa #coPick #coEg{display:none!important}html.coeg #coSwitch{display:none!important}</style>
 <title>ICON KSA</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
@@ -1886,7 +1871,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   
 <div id="lgCos">
   <div class="lgco" data-co="sa"><img alt="ICON KSA" src="img/em2.jpg"><div>ICON KSA</div></div>
-  <div class="lgco" data-co="eg"><img id="lgEgLogo" alt="ICON Egypt" src="img/em2.jpg"><div>ICON Egypt</div></div>
+  <div class="lgco" data-co="eg"><img id="lgEgLogo" alt="ICON Egypt" src="img/em1.jpg"><div>ICON Egypt</div></div>
 </div>
 <h2 id="lgTitle">تسجيل الدخول</h2>
   <div id="lgReq" hidden>
@@ -2400,7 +2385,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2695.js?v=2704"></script>
+<script src="app_v2695.js?v=2705"></script>
 
 <style id="polish">
 /* POLISH */
@@ -3162,7 +3147,7 @@ html.egd [data-tab="ext"],html.egd [data-grp="ext"],html.egd [data-dk="ext"],htm
         <div class="coCur">ريال سعودي</div>
       </div>
       <div class="coCard" id="coEg">
-        <img id="coEgLogo" alt="ICON" src="img/em2.jpg">
+        <img id="coEgLogo" alt="ICON" src="img/em1.jpg">
         <div class="coName">ICON Egypt</div>
         <div class="coSub">مصر</div>
         <div class="coCur">جنيه مصري</div>
@@ -5943,7 +5928,7 @@ html:not([data-theme="dark"]) #p-inv #iPrev table td{border-bottom:1px solid #ee
     Promise.resolve(window.claude.use('db')).then(function(db){return db.doc('settings/company').get()}).then(function(d){
       var v=(d&&d.exists&&d.data)?d.data():null,map=(v&&v.users)||{},co=String(map[u]||'');
       if(co==='eg'||co==='sa'){
-        try{localStorage.setItem('icon_co_lock',co)}catch(e){}
+        try{localStorage.setItem('icon_co_lock',co)}catch(e){}try{localStorage.setItem('icon_co_saved',co)}catch(e){}
         var cur=(g('icon_co')==='eg')?'eg':'sa';
         if(cur!==co){try{localStorage.setItem('icon_co',co)}catch(e){}try{window.__cacheClearAll&&window.__cacheClearAll()}catch(e){}try{var done=sessionStorage.getItem('__coApp')||'';if(done!==co){sessionStorage.setItem('__coApp',co);location.reload();return}}catch(e){}}
         else{try{sessionStorage.removeItem('__coApp')}catch(e){}}

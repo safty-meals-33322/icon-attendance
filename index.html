@@ -2151,7 +2151,7 @@ function push(){
   if(window.__holdPush)return;
   if(!TOKEN||(ROLE!=='admin'&&ROLE!=='supervisor')||pushing||STALE)return;
   pushing=true;
-  var _ab=null,_tmo=setTimeout(function(){try{_ab&&_ab.abort()}catch(e){}},15000);
+  var _ab=null,_tmo=setTimeout(function(){try{_ab&&_ab.abort()}catch(e){}},60000);
   rpcAbort('att_put',{p_token:TOKEN,p_data:payload(),p_ver:lastVer},function(c){_ab=c}).then(function(r){
     clearTimeout(_tmo);pushing=false;
     if(r&&r.ok){dirty=false;lastVer=r.ver;try{PENDING={};window.__pushFails=0}catch(e){};try{saveOk(r.ver)}catch(e){}}
@@ -2183,7 +2183,7 @@ function pushWait(){
   var p=new Promise(function(res,rej){
     var w={res:res,rej:rej};
     SAVEWAIT.push(w);
-    setTimeout(function(){var i=SAVEWAIT.indexOf(w);if(i>=0){SAVEWAIT.splice(i,1);try{rej(new Error('لا يوجد تأكيد من السيرفر'))}catch(e){}}},20000);
+    setTimeout(function(){var i=SAVEWAIT.indexOf(w);if(i>=0){SAVEWAIT.splice(i,1);try{rej(new Error('لا يوجد تأكيد من السيرفر'))}catch(e){}}},70000);
   });
   try{p.catch(function(){})}catch(e){}
   return p;
@@ -2378,7 +2378,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2694.js?v=2694"></script>
+<script src="app_v2695.js?v=2695"></script>
 
 <style id="polish">
 /* POLISH */

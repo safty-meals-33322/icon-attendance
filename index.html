@@ -2078,7 +2078,7 @@ if __name__ == '__main__':
 var LOCKS=[],ST={c:{},d:{}},USERS=[],TOKEN=null,ROLE=null,SCOPE=null,subs={},dirty=false,pushing=false,tm=null,lastVer=0,FIRST=false,STALE=false;
 var PENDING={};
 var RO_READ={att_get:1,att_public:1,att_locks_get:1,att_backup_list:1,att_login_log_list:1,att_inv_file_list:1,att_inv_file_get:1,att_meals_src:1,att_login2:1,att_logout:1};
-function roDeny(fn){try{var _r=(typeof ROLE!=='undefined'&&ROLE)||null;if(!_r){try{_r=(AUTH&&AUTH.user&&AUTH.user.role)||null}catch(e2){}}return _r==='full'&&!RO_READ[fn]}catch(e){return false}}
+function roDeny(fn){try{var _r=(typeof ROLE!=='undefined'&&ROLE)||null;if(!_r){try{_r=(AUTH&&AUTH.user&&AUTH.user.role)||null}catch(e2){}}if(_r==='full'&&!RO_READ[fn]){try{if(fn==='att_put'&&window.__egSelfCode)return false}catch(e3){}return true}return false}catch(e){return false}}
 try{window.__roDeny=roDeny}catch(e){}
 var __CR={att_get:1,att_public:1,att_locks_get:1,att_backup_list:1,att_login_log_list:1,att_inv_file_list:1,att_inv_file_get:1,att_meals_src:1},__INFL={};
 function rpc(fn,args){
@@ -2385,7 +2385,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2695.js?v=2700"></script>
+<script src="app_v2695.js?v=2703"></script>
 
 <style id="polish">
 /* POLISH */
@@ -10033,6 +10033,29 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
 /* ===== Egypt: بصمة ذاتية لكل موظف من موبايله (دخول/خروج + الموقع) ===== */
 (function(){
   'use strict';
+
+  /* وضع الموظف: يظهر كارت البصمة بس + خروج */
+  function workerCss(){
+    if(document.getElementById('egWorkerCss'))return;
+    var st=document.createElement('style');st.id='egWorkerCss';
+    st.textContent=[
+      'html.egworker #coBtn,html.egworker #saNavBtn,html.egworker #langBtn,html.egworker #smBtn,',
+      'html.egworker #xtabs,html.egworker #tabs,html.egworker #ticker,html.egworker #newsBar,',
+      'html.egworker #saSearchWrap,html.egworker #brandLogos,html.egworker #subtitle,',
+      'html.egworker #coPick,html.egworker #coSwitch{display:none!important}',
+      'html.egworker #p-dash>*:not(#egSelfBox){display:none!important}',
+      'html.egworker #p-dash{padding:10px 8px 16px!important}',
+      'html.egworker header.brand{padding:8px 10px!important}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+  function workerMode(on){
+    try{
+      if(on){workerCss();document.documentElement.classList.add('egworker')}
+      else{document.documentElement.classList.remove('egworker')}
+    }catch(e){}
+  }
+  function isAdminRole(){try{return (typeof ROLE!=='undefined'&&ROLE==='admin')}catch(e){return false}}
   function isEg(){try{return (typeof COID!=='undefined'&&COID==='eg')||localStorage.getItem('icon_co')==='eg'}catch(e){return false}}
   if(!isEg())return;
   function tok(){try{return window.IK.token()||''}catch(e){return ''}}
@@ -10068,7 +10091,9 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     if(!host)return;
     readAll().then(function(R){
       var cfg=cfgOf(R.data),code=myCode(cfg);
-      if(!code)return;                        /* مش حساب موظف مربوط */
+      if(!code){workerMode(false);try{window.__egSelfCode=''}catch(e){};return;}    /* مش حساب موظف مربوط */
+      workerMode(!isAdminRole());             /* الموظف يشوف كارت البصمة بس */
+      try{window.__egSelfCode=String(code)}catch(e){}
       var em=empsOf(R.data)[code]||{};
       var box=document.getElementById('egSelfBox');
       if(!box){box=document.createElement('div');box.id='egSelfBox';
@@ -10097,9 +10122,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
           '<button type="button" id="egSelfOut" '+(lastOut?'disabled':'')+' style="flex:1 1 150px;padding:12px;border:0;border-radius:11px;background:'+(lastOut?'#c7d2dd':'#b4232c')+';color:#fff;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer">تسجيل خروج</button>'+
         '</div>'+
         '<div id="egSelfMsg" style="margin-top:8px;font-size:12px;color:#566478">'+(mode==='radius'?'البصمة بتتقبل جوه نطاق الموقع بس.':'البصمة بتتقبل من أي مكان (مسجّل معاه الموقع).')+'</div>'+
-        '<div style="margin-top:12px"><b style="font-size:12.5px">آخر 5 أيام</b><table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:4px"><thead><tr><th style="text-align:right;padding:4px 6px">اليوم</th><th style="text-align:right;padding:4px 6px">دخول</th><th style="text-align:right;padding:4px 6px">خروج</th></tr></thead><tbody>'+
-          hist.map(function(h){return '<tr><td style="padding:4px 6px;border-top:1px solid #eef2f7">'+esc(h[0])+'</td><td style="padding:4px 6px;border-top:1px solid #eef2f7">'+esc(h[1])+'</td><td style="padding:4px 6px;border-top:1px solid #eef2f7">'+esc(h[2])+'</td></tr>'}).join('')+
-        '</tbody></table></div>';
+        '';
       function punch(kind){
         if(!sc&&mode==='radius'){toast('مفيش موقع متسجّل ليك بإحداثيات — كلّم الإدارة');return}
         var msg=document.getElementById('egSelfMsg');

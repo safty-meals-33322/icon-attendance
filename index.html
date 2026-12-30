@@ -384,6 +384,29 @@ function egIssOk(e){var f=egIssF();if(!f)return true;if(typeof COID==='undefined
  .hhRoot .hh-sync{margin-inline-start:0;flex:1 1 auto;justify-content:center}
 }
 </style>
+<style id="tabsMotion">
+/* حركة التابات: ضغطة خفيفة + دخول سريع للشاشة — transform/opacity فقط (مفيش إزاحة تخطيط) */
+#tabs>button[data-tab],#tabs>button[data-grp],#subTabs>button{
+  transition:transform .12s ease,box-shadow .12s ease,filter .12s ease;
+  will-change:transform;
+}
+#tabs>button[data-tab]:hover,#tabs>button[data-grp]:hover,#subTabs>button:hover{transform:translateY(-1px)}
+#tabs>button[data-tab]:active,#tabs>button[data-grp]:active,#subTabs>button:active{
+  transform:translateY(1.5px) scale(.965);
+  box-shadow:0 1px 2px rgba(0,0,0,.35) inset,0 0 0 rgba(0,0,0,0)!important;
+  filter:brightness(.96);
+  transition-duration:.05s;
+}
+@keyframes tabOpen{from{opacity:0;transform:translateY(7px) scale(.995)}to{opacity:1;transform:none}}
+@keyframes tabBarGlow{0%{box-shadow:0 0 0 0 rgba(243,200,96,.45)}100%{box-shadow:0 0 0 10px rgba(243,200,96,0)}}
+section.panel:not([hidden]){animation:tabOpen .19s cubic-bezier(.2,.7,.3,1) both}
+#tabs>button.on{animation:tabBarGlow .38s ease-out}
+@media (prefers-reduced-motion:reduce){
+  #tabs>button[data-tab],#tabs>button[data-grp],#subTabs>button{transition:none!important}
+  section.panel:not([hidden]){animation:none!important}
+  #tabs>button.on{animation:none!important}
+}
+</style>
 </head><body class="locked"><script id="egWorkerEarly">(function(){try{
   if(localStorage.getItem('egSelfCodeLS')){
     var d=document.documentElement;d.classList.add('egworker');
@@ -2393,7 +2416,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2695.js?v=2712"></script>
+<script src="app_v2695.js?v=2713"></script>
 
 <style id="polish">
 /* POLISH */
@@ -10124,6 +10147,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     'html.egworker #coPick,html.egworker #coSwitch,html.egworker #coSeg,html.egworker #egCoSeg,html.egworker #slgSeg,',
     'html.egworker #smBtn,html.egworker #navBar,html.egworker .tabs,html.egworker .ticker{display:none!important}',
     'html.egworker #dvFab,html.egworker #dvAdmin{display:none!important}',
+    'html.egworker #egMapBox,html.egworker .leaflet-container,html.egworker #egSelfMap,html.egworker .egmap{display:none!important}',
     'html.egworker #p-dash>*:not(#egSelfBox){display:none!important}',
     'html.egworker #p-dash{padding:10px 8px 16px!important}',
     'html.egworker header.brand{padding:8px 10px!important}',

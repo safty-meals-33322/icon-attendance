@@ -14387,7 +14387,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       panel.id='p-fin';panel.hidden=true;panel.className='panel';
       var main=document.getElementById('p-monthly')||document.getElementById('p-dash');
       if(main&&main.parentElement)main.parentElement.insertBefore(panel,main.nextSibling);else document.body.appendChild(panel);
-      var nav=document.querySelector('[data-tab="dash"]')||document.querySelector('[data-tab="monthly"]');
+      var cands=[].slice.call(document.querySelectorAll('[data-tab="dash"],[data-tab="monthly"]'));var nav=cands.filter(function(e){return e.offsetParent!==null})[0]||cands[0];
       if(nav&&nav.parentElement){
         var b=document.createElement('button');b.type='button';b.setAttribute('data-tab','fin');b.textContent='المالية';
         b.style.cssText='margin:0 4px;padding:8px 14px;border:0;border-radius:10px;background:#0b2136;color:#fff;font:700 12.5px Tahoma;cursor:pointer';
@@ -14501,6 +14501,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     var t=e.target&&e.target.closest?e.target.closest('[data-tab="fin"]'):null;
     if(t){e.preventDefault();show(true)}
   },true);
+  setTimeout(function(){try{if(role()==='finance'){var t=[].slice.call(document.querySelectorAll('[data-tab="fin"]')).filter(function(e){return e.offsetParent!==null})[0];if(t)t.click()}}catch(e){}},3500);
   setInterval(function(){if(isFin())build()},4000);
 })();
 

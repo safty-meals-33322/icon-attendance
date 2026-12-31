@@ -2485,7 +2485,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2732"></script>
+<script src="app_v2729.js?v=2733"></script>
 
 <style id="polish">
 /* POLISH */
@@ -14957,5 +14957,145 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.__egLock={on:lockOn,off:lockOff,locked:function(){return LOCKED},carded:function(){return CARDED}};
+})();</script>
+<script id="egGeoJs">(function(){
+'use strict';
+var TICK=5*60*1000, WIN={from:'07:30',to:'17:00'};
+function tok(){try{return (window.IK&&window.IK.token&&window.IK.token())||''}catch(e){return ''}}
+function rpc(fn,a){try{return window.IK.rpc(fn,a)}catch(e){return Promise.reject(e)}}
+function st(){try{return (window.__ik&&window.__ik.ST)||{}}catch(e){return {}}}
+function hm(d){return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function myCode(){try{return String(localStorage.getItem('egSelfCodeLS')||'')}catch(e){return ''}}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function hasOpen(){
+  var code=myCode();if(!code)return false;
+  var S=st()||{},c=S.c||{},d=S.d||{},ds=today();
+  var items=((d['punches/'+ds]||{}).items)||(((c.punches||{})[ds]||{}).items)||[];
+  var open=false;
+  items.filter(function(x){return String(x).split('@')[0]===code}).map(function(x){return String(x).split('@')})
+    .sort(function(a,b){return String(a[1]).localeCompare(String(b[1]))})
+    .forEach(function(p){if(p[2]==='I')open=true;else if(p[2]==='O')open=false});
+  return open;
+}
+function fmt(d){d=+d||0;return d<1000?(Math.round(d)+' م'):((Math.round(d/100)/10)+' كم')}
+function line(txt,color){
+  var box=document.getElementById('egSelfBox');if(!box)return;
+  var el=document.getElementById('egGeoLine');
+  if(!el){el=document.createElement('div');el.id='egGeoLine';
+    el.style.cssText='margin-top:8px;padding-top:8px;border-top:1px dashed #d7dee8;font-size:11.5px;line-height:1.6;color:#566478;direction:rtl';
+    box.appendChild(el);}
+  if(el.textContent!==txt)el.textContent=txt;
+  el.style.color=color||'#566478';
+}
+function ping(){
+  if(!document.documentElement.classList.contains('eglock'))return;
+  if(document.visibilityState!=='visible')return;
+  if(!hasOpen()){line('التتبع بيبدأ بعد بصمة الدخول وبيقف بعد بصمة الخروج','#566478');return}
+  if(!navigator.geolocation){line('الموقع مش متاح على الجهاز ده','#b4232c');return}
+  navigator.geolocation.getCurrentPosition(function(pos){
+    rpc('att_geo_ping',{p_token:tok(),p_lat:pos.coords.latitude,p_lon:pos.coords.longitude}).then(function(r){
+      if(!r||!r.ok){
+        if(r&&r.err==='noopen'){line('التتبع بيبدأ بعد بصمة الدخول وبيقف بعد بصمة الخروج','#566478');return}
+        if(r&&r.err==='nosite'){line('مفيش إحداثيات لموقعك — كلّم الإدارة','#b45309');return}
+        line('موقعك بيتسجل أثناء الوردية — تعذر التسجيل دلوقتي','#b45309');return;
+      }
+      window.__egGeo={in:r.in,dist:r.dist,at:Date.now()};
+      line('موقعك بيتسجل أثناء الوردية · '+(r.in?'داخل الموقع':'بره الموقع')+' ('+fmt(r.dist)+')',r.in?'#1b7f4b':'#b4232c');
+    }).catch(function(){line('موقعك بيتسجل أثناء الوردية — تعذر التسجيل دلوقتي','#b45309')});
+  },function(err){
+    var m=(err&&err.code===1)?'الموقع متوقف — لازم تسمح بالموقع':'تعذر قراءة الموقع — جرّب تاني';
+    line(m,'#b4232c');
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:60000});
+}
+function loop(){try{ping()}catch(e){}setTimeout(loop,TICK)}
+/* admin: كارت «مين جوه ومين بره» في لوحة المتابعة */
+function adminCard(){
+  var host=document.getElementById('p-exec');if(!host)return;
+  var geo=(st().c||{}).geo||{};var codes=Object.keys(geo);
+  var old=document.getElementById('egGeoAdmin');
+  if(!codes.length){if(old)old.remove();return}
+  var emps=(st().c||{}).employees||{};var byCode={};
+  Object.keys(emps).forEach(function(k){var e=emps[k];if(e&&e.code)byCode[e.code]=e});
+  var rows=codes.map(function(c){
+    var g=geo[c]||{},e=byCode[c]||{};
+    var mins=g.at?Math.max(0,Math.round((Date.now()-new Date(g.at).getTime())/60000)):null;
+    return {c:c,name:e.name||('#'+c),site:g.site||'',in:!!g.in,dist:+g.dist||0,mins:mins};
+  }).sort(function(a,b){return (a.in===b.in)?b.dist-a.dist:(a.in?-1:1)});
+  var out=rows.filter(function(r){return !r.in}).length;
+  var html='<div class="card" style="margin:10px 0"><h2 style="margin:0 0 6px">مين جوه الموقع ومين بره <span style="font-size:12px;font-weight:600;color:#566478">(آخر تسجيل لكل موظف)</span></h2>'+
+    '<div style="font-size:12.5px;color:#566478;margin-bottom:8px">داخل: <b style="color:#1b7f4b">'+(rows.length-out)+'</b> · بره: <b style="color:#b4232c">'+out+'</b> · التسجيل شغال من بصمة الدخول لبصمة الخروج، كل ٥ دقايق والشاشة مفتوحة</div>'+
+    '<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr style="background:#f3f6fb">'+
+    '<th style="text-align:right;padding:6px">الموظف</th><th style="text-align:right;padding:6px">الحالة</th><th style="text-align:right;padding:6px">المسافة</th><th style="text-align:right;padding:6px">الموقع</th><th style="text-align:right;padding:6px">آخر تسجيل</th></tr></thead><tbody>'+
+    rows.map(function(r){return '<tr><td style="padding:6px;border-top:1px solid #eef2f8">'+r.name+' <span style="color:#8a97a8">('+r.c+')</span></td>'+
+      '<td style="padding:6px;border-top:1px solid #eef2f8;color:'+(r.in?'#1b7f4b':'#b4232c')+';font-weight:700">'+(r.in?'داخل':'بره')+'</td>'+
+      '<td style="padding:6px;border-top:1px solid #eef2f8">'+fmt(r.dist)+'</td>'+
+      '<td style="padding:6px;border-top:1px solid #eef2f8">'+(r.site||'—')+'</td>'+
+      '<td style="padding:6px;border-top:1px solid #eef2f8">'+(r.mins==null?'—':(r.mins+' د'))+'</td></tr>'}).join('')+
+    '</tbody></table></div><div id="egGeoMap" style="height:320px;margin-top:10px;border:1px solid #dbe4f0;border-radius:12px"></div><div id="egGeoNote" style="font-size:11.5px;color:#8a97a8;margin-top:6px"></div></div>';
+  if(!old){old=document.createElement('div');old.id='egGeoAdmin';host.insertBefore(old,host.firstChild);}
+  old.innerHTML=html;
+  drawMap(rows);
+}
+var MAP=null;
+function ensureL(cb){
+  if(window.L)return cb();
+  var css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
+  var sc=document.createElement('script');sc.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';sc.onload=cb;sc.onerror=function(){};document.body.appendChild(sc);
+}
+function drawMap(rows){
+  ensureL(function(){
+    var box=document.getElementById('egGeoMap');if(!box||!window.L)return;
+    var sup=((st().d||{})['settings/supatt'])||((st().c||{}).settings||{}).supatt||{};
+    var sites=sup.sites||{};
+    if(MAP){try{MAP.remove()}catch(e){};MAP=null}
+    MAP=L.map(box,{zoomControl:true,attributionControl:false});
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(MAP);
+    var pts=[];
+    Object.keys(sites).forEach(function(n){
+      var z=sites[n]||{};if(z.lat==null||z.lon==null)return;
+      var c=[+z.lat,+z.lon];pts.push(c);
+      L.circle(c,{radius:+z.rad||200,color:'#0b3f6d',weight:1.5,fillColor:'#0b3f6d',fillOpacity:.06}).addTo(MAP);
+      L.circleMarker(c,{radius:4,color:'#0b3f6d',fillColor:'#0b3f6d',fillOpacity:1}).bindTooltip(n).addTo(MAP);
+    });
+    var shown=0,hidden=0;
+    rows.forEach(function(r){
+      var g=((st().c||{}).geo||{})[r.c]||{};
+      if(g.lat==null||g.lon==null){hidden++;return}
+      shown++;
+      var col=r.in?'#1b7f4b':'#b4232c';
+      L.circleMarker([+g.lat,+g.lon],{radius:9,color:'#fff',weight:2,fillColor:col,fillOpacity:1})
+        .bindPopup('<div style="direction:rtl;font-family:inherit;font-size:12.5px"><b>'+r.name+'</b><br>'+r.c+'<br>'+
+          (r.site||'—')+'<br>'+(r.in?'داخل':'بره')+' — '+fmt(r.dist)+'<br>آخر قراءة: '+(r.mins==null?'—':(r.mins+' دقيقة'))+'</div>')
+        .addTo(MAP);
+      pts.push([+g.lat,+g.lon]);
+    });
+    window.__egGeoMap=MAP;
+    if(pts.length)MAP.fitBounds(pts,{padding:[30,30],maxZoom:14});
+    else MAP.setView([26.8,30.8],6);
+    var nt=document.getElementById('egGeoNote');
+    if(nt)nt.textContent=hidden?('فيه '+hidden+' موظف مش ظاهرين على الخريطة — موقعهم من غير إحداثيات.'):'';
+    setTimeout(function(){try{MAP.invalidateSize()}catch(e){}},250);
+  });
+}
+function adminTick(){
+  try{
+    if(document.documentElement.classList.contains('eglock'))return;
+    if(document.getElementById('p-exec')&&!document.getElementById('p-exec').hidden)adminCard();
+  }catch(e){}
+  setTimeout(adminTick,20000);
+}
+function wrapTab(){
+  if(window.__egGeoTab||typeof window.setTab!=='function')return;
+  window.__egGeoTab=1;var g=window.setTab;
+  window.setTab=function(t){var r=g.apply(this,arguments);try{if(String(t)==='exec')setTimeout(adminCard,300)}catch(e){}return r};
+}
+function boot(){
+  wrapTab();
+  setTimeout(function(){wrapTab();ping();setTimeout(loop,20000)},4000);
+  setTimeout(adminTick,6000);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(ping,1500)});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+window.__egGeoPing=ping;window.__egGeoAdmin=adminCard;window.__egGeoRedraw=drawMap;
 })();</script>
 

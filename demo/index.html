@@ -523,7 +523,7 @@ section.panel:not([hidden]){animation:tabOpen .19s cubic-bezier(.2,.7,.3,1) both
 body{padding-top:44px !important}
 </style>
 <div id="demoBar">
-  <div class="t"><b>نسخة تجريبية</b> — بيانات وهمية بالكامل، مفيش أي صلة ببيانات الشركة الحقيقية. أي تعديل هنا بيتحفظ على المتصفح بس.</div>
+  <div class="t"><b>نسخة تجريبية</b> — بيانات وهمية بالكامل، مفيش أي صلة ببيانات الشركة الحقيقية. أي تعديل هنا بيتحفظ على المتصفح بس. <span style="opacity:.85">(لو ظهرت شاشة دخول: اسم المستخدم <b>demo</b> وكلمة المرور <b>demo</b>)</span></div>
   <button type="button" data-drole="demo">مدير</button>
   <button type="button" data-drole="IC525">موظف (بصمة)</button>
   <button type="button" data-drole="IC191">مشرف</button>
@@ -559,7 +559,7 @@ body{padding-top:44px !important}
       }
     }catch(e){}
     if(tries>40)clearInterval(t);
-  },250);
+  },1000);
 })();
 </script>
 <script>

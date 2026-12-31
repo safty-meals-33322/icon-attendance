@@ -2477,7 +2477,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2729"></script>
+<script src="app_v2729.js?v=2730"></script>
 
 <style id="polish">
 /* POLISH */
@@ -14503,6 +14503,73 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
   },true);
   setTimeout(function(){try{if(role()==='finance'){var t=[].slice.call(document.querySelectorAll('[data-tab="fin"]')).filter(function(e){return e.offsetParent!==null})[0];if(t)t.click()}}catch(e){}},3500);
   setInterval(function(){if(isFin())build()},4000);
+})();
+
+</script>
+<script id="egEmpLockJs">
+/* ===== v2730: قفل حساب الموظف على كارت البصمة بس ===== */
+(function(){
+  'use strict';
+  function role(){try{return window.IK.role()||''}catch(e){return ''}}
+  function sess(){try{return sessionStorage.getItem('sess')||''}catch(e){return ''}}
+  function tok(){try{return window.IK.token()||''}catch(e){return ''}}
+  var SELF=null,AT=0;
+  function loadSelf(){
+    if(SELF&&Date.now()-AT<30000)return Promise.resolve(SELF);
+    return window.IK.rpc('att_get',{p_token:tok()}).then(function(r){
+      if(r&&r.ok){
+        var c=(r.data||{}).c||{},d=(r.data||{}).d||{};
+        SELF=(c.settings&&c.settings.supatt&&c.settings.supatt.self)||(d['settings/supatt']&&d['settings/supatt'].self)||{};
+        AT=Date.now();
+      }
+      return SELF;
+    }).catch(function(){return SELF});
+  }
+  function isWorker(){
+    var r=role();
+    if(!r||r==='admin'||r==='supervisor'||r==='finance')return false;
+    return true; /* غير الأدوار الإدارية = حساب موظف */
+  }
+  function hide(el){try{if(el&&el.style.display!=='none'){el.style.display='none'}}catch(e){}}
+  function apply(){
+    if(!isWorker())return;
+    loadSelf().then(function(map){
+      if(!map)return;
+      var me=sess();
+      if(!me||!map[me])return;   /* مش حساب مربوط بموظف */
+      /* اخفي كل التابات والقوائم */
+      document.querySelectorAll('[data-tab],[data-go]').forEach(hide);
+      /* اخفي مبدل الشركة والبحث */
+      ['#coBtn','#coPick','#langBtn','#srch','.topbar .search','#bellBtn'].forEach(function(q){
+        try{document.querySelectorAll(q).forEach(hide)}catch(e){}
+      });
+      /* اخفي شريط التابات نفسه + أي زر تنقل، وسيب لوحة كارت البصمة ظاهرة */
+      document.querySelectorAll('[data-tab]').forEach(function(t){
+        var p=t.closest('nav,.tabs,.tabbar,.menu')||t.parentElement;
+        hide(p);
+      });
+      var box=document.getElementById('egSelfBox');
+      var keep=null;
+      try{keep=box?box.closest('[id^=p-]'):document.getElementById('p-dash')}catch(e){}
+      if(!keep)keep=document.getElementById('p-dash');
+      if(keep){try{keep.hidden=false;keep.style.display='block'}catch(e){}}
+      if(box&&keep&&box.parentElement!==keep){try{keep.insertBefore(box,keep.firstChild)}catch(e){}}
+      if(box){try{box.style.display='block'}catch(e){}}
+      try{document.querySelectorAll('[id^=p-]').forEach(function(p2){if(p2!==keep){try{p2.hidden=true}catch(e){}}})}catch(e){}
+      /* شريط علوي بسيط باسم الموظف */
+      try{
+        if(!document.getElementById('egWorkerBar')){
+          var b=document.createElement('div');b.id='egWorkerBar';
+          b.setAttribute('style','position:fixed;top:0;left:0;right:0;z-index:9000;background:#0b2136;color:#fff;font:800 13px Tahoma,Arial;padding:10px 12px;text-align:center;direction:rtl');
+          b.textContent='بصمة الحضور — '+me;
+          document.body.appendChild(b);
+          document.body.style.paddingTop='42px';
+        }
+      }catch(e){}
+    });
+  }
+  setInterval(apply,900);
+  document.addEventListener('click',function(){setTimeout(apply,300)},true);
 })();
 
 </script>

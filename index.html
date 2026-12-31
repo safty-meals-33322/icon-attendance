@@ -1539,7 +1539,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       <div class="row" style="margin-top:10px">
         <div class="field"><label for="uName">اسم المستخدم</label><input id="uName" autocomplete="off"></div>
         <div class="field"><label for="uPass">كلمة المرور</label><input id="uPass" type="password" autocomplete="new-password"></div>
-        <div class="field"><label for="uRole">الصلاحية</label><select id="uRole"><option value="viewer">مستخدم (مشاهدة فقط)</option><option value="full">مشاهدة كاملة (كل الشاشات بدون تعديل)</option><option value="supervisor">مشرف (مشروع أو مهنة)</option><option value="admin">مدير</option></select></div><div class="field" id="uScopeWrap" hidden><label for="uScopeK">نطاق المشرف</label><select id="uScopeK"><option value="proj">المشروع</option><option value="job">المهنة</option></select></div><div class="field" id="uScopeVW" hidden><label for="uScopeV">اسم المشروع أو المهنة (مثل المكتوب في بيانات الموظف)</label><input id="uScopeV" list="uScopeL" autocomplete="off"><datalist id="uScopeL"></datalist></div>
+        <div class="field"><label for="uRole">الصلاحية</label><select id="uRole"><option value="viewer">مستخدم (مشاهدة فقط)</option><option value="full">مشاهدة كاملة (كل الشاشات بدون تعديل)</option><option value="finance">مالية (مصر — قراءة فقط)</option><option value="supervisor">مشرف (مشروع أو مهنة)</option><option value="admin">مدير</option></select></div><div class="field" id="uScopeWrap" hidden><label for="uScopeK">نطاق المشرف</label><select id="uScopeK"><option value="proj">المشروع</option><option value="job">المهنة</option></select></div><div class="field" id="uScopeVW" hidden><label for="uScopeV">اسم المشروع أو المهنة (مثل المكتوب في بيانات الموظف)</label><input id="uScopeV" list="uScopeL" autocomplete="off"><datalist id="uScopeL"></datalist></div>
         <button class="btn primary" id="uAdd">إضافة / تغيير كلمة المرور</button>
       </div>
       <p class="muted" style="font-size:13px;margin-bottom:0">المدير يرى كل التبويبات ويعدّل كل شيء. «مستخدم» يتصفح التقارير فقط: لا يعدّل ساعات ولا يؤكد استلام البيانات ولا يرى الموظفين والاستيراد والإعدادات. شاشة الدخول تمنع الاستخدام العرضي فقط وليست حماية قوية للبيانات.</p>
@@ -2124,7 +2124,7 @@ if __name__ == '__main__':
 var LOCKS=[],ST={c:{},d:{}},USERS=[],TOKEN=null,ROLE=null,SCOPE=null,subs={},dirty=false,pushing=false,tm=null,lastVer=0,FIRST=false,STALE=false;
 var PENDING={},LPEND={};
 var RO_READ={att_get:1,att_public:1,att_locks_get:1,att_backup_list:1,att_login_log_list:1,att_inv_file_list:1,att_inv_file_get:1,att_meals_src:1,att_login2:1,att_logout:1,att_pwchange:1,att_devreq:1,att_punch_req:1};
-function roDeny(fn){try{var _r=(typeof ROLE!=='undefined'&&ROLE)||null;if(!_r){try{_r=(AUTH&&AUTH.user&&AUTH.user.role)||null}catch(e2){}}if(_r==='full'&&!RO_READ[fn]){try{if(fn==='att_put'&&window.__egSelfCode)return false}catch(e3){}return true}return false}catch(e){return false}}
+function roDeny(fn){try{var _r=(typeof ROLE!=='undefined'&&ROLE)||null;if(!_r){try{_r=(AUTH&&AUTH.user&&AUTH.user.role)||null}catch(e2){}}if((_r==='full'||_r==='finance')&&!RO_READ[fn]){try{if(fn==='att_put'&&window.__egSelfCode)return false}catch(e3){}return true}return false}catch(e){return false}}
 try{window.__roDeny=roDeny}catch(e){}
 var __CR={att_get:1,att_public:1,att_locks_get:1,att_backup_list:1,att_login_log_list:1,att_inv_file_list:1,att_inv_file_get:1,att_meals_src:1},__INFL={};
 function rpc(fn,args){
@@ -2477,7 +2477,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2695.js?v=2727"></script>
+<script src="app_v2695.js?v=2728"></script>
 
 <style id="polish">
 /* POLISH */
@@ -2667,7 +2667,7 @@ window.addEventListener('ik-locks',draw);
 setInterval(function(){badge();if(IK.token()&&IK.role()){lockCard();bkCard()}},1500);
 /* ---------- سجل الدخول (جدول att_login_log) ---------- */
 var LLROWS=[],LLN=0,LLBUSY=false;
-var LL_ROLE={admin:'مدير',supervisor:'مشرف',viewer:'مشاهدة فقط',full:'مشاهدة كاملة'};
+var LL_ROLE={admin:'مدير',supervisor:'مشرف',viewer:'مشاهدة فقط',full:'مشاهدة كاملة',finance:'مالية'};
 function llFmt(at){
   try{var d=new Date(at);
     return {d:d.toLocaleDateString('ar-EG',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric'}),
@@ -14278,6 +14278,230 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
   }
   setInterval(renderAdmin,2500);
   document.addEventListener('click',function(){setTimeout(renderAdmin,600)},true);
+})();
+
+</script>
+<script id="egFinJs">
+/* ===== v2728: شاشة المالية (مصر فقط، قراءة فقط) + طلب اعتماد + تصدير ===== */
+(function(){
+  'use strict';
+  /* مالية = مصر فقط: نثبّت الشركة على مصر ونخفي مبدّل الشركة */
+  function egLock(){
+    if(role()!=='finance')return;
+    try{
+      var cur=localStorage.getItem('icon_co');
+      if(cur!=='eg'){localStorage.setItem('icon_co','eg');localStorage.setItem('icon_co_saved','eg');location.reload();return}
+    }catch(e){}
+    ['#coBtn','[data-co-switch]','#coPick'].forEach(function(q){try{var e=document.querySelector(q);if(e)e.style.display='none'}catch(x){}});
+    try{document.querySelectorAll('[data-co]').forEach(function(e){if(String(e.getAttribute('data-co'))!=='eg')e.style.display='none'})}catch(x){}
+  }
+  setTimeout(egLock,1200);setInterval(egLock,4000);
+  function tok(){try{return window.IK.token()||''}catch(e){return ''}}
+  function role(){try{return window.IK.role()||''}catch(e){return ''}}
+  function rpc(fn,a){try{return window.IK.rpc(fn,a)}catch(e){return Promise.resolve(null)}}
+  function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function isFin(){var r=role();return r==='finance'||r==='full'||r==='admin'}
+  var ZONES=[
+    {id:1,sup:{alw:0,sahr:80},tech:{alw:0,sahr:70}},
+    {id:2,sup:{alw:160,sahr:60},tech:{alw:140,sahr:50}},
+    {id:3,sup:{alw:180,sahr:60},tech:{alw:160,sahr:50}},
+    {id:4,sup:{alw:200,sahr:60},tech:{alw:180,sahr:50}}
+  ];
+  function pad(n){return ('0'+n).slice(-2)}
+  function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  function monthStart(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-01'}
+  function days(f,t){var a=[],d=new Date(f+'T00:00:00'),e=new Date(t+'T00:00:00');while(d<=e){a.push(d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()));d.setDate(d.getDate()+1)}return a}
+  function isEng(e){var s=String((e&&(e.pos||e.job||e.cls))||'');return /engineer|head|manager|مهندس|رئيس/i.test(s)}
+  function rate(cfg,zone,cat){
+    var z=ZONES.filter(function(x){return x.id==zone})[0]||ZONES[0];
+    var base=z[cat]||z.tech;
+    var o=((cfg||{})[zone]||{})[cat]||{};
+    return {alw:(o.alw!=null?+o.alw:base.alw),sahr:(o.sahr!=null?+o.sahr:base.sahr)};
+  }
+  function state(){return new Promise(function(res){rpc('att_get',{p_token:tok()}).then(function(r){res(r&&r.ok?r:null)}).catch(function(){res(null)})})}
+  function compute(R,from,to,site){
+    var d=(R.data||{}),c=d.c||{},emps=c.employees||{},pun=c.punches||{},hadj=c.hadj||{};
+    var cfg=((c.settings||{}).main||{}).egAllow||null;
+    var harr=[];
+    if(Array.isArray(hadj))harr=hadj;else Object.keys(hadj).forEach(function(k){var v=hadj[k];if(v&&typeof v==='object')harr.push(v)});
+    var dl=days(from,to),rows=[],totA=0,totS=0,totD=0;
+    Object.keys(emps).forEach(function(k){
+      var e=emps[k]||{};if(!e.code||e.active===false)return;
+      if(isEng(e))return;
+      var code=String(e.code),siteHit={},nd=0;
+      dl.forEach(function(day){
+        var items=((pun[day]||{}).items)||[],has=false,st='';
+        for(var i=0;i<items.length;i++){
+          var p=String(items[i]).split('@');
+          if(String(p[0])!==code)continue;
+          has=true;if(p[5])st=String(p[5]);
+        }
+        if(!has){for(var j=0;j<harr.length;j++){var h=harr[j];if(!h||String(h.date)!==day)continue;
+          if(String(h.status||'')==='pending'||String(h.status||'')==='rejected')continue;
+          var hc=String(h.code||h.emp||'');if(hc&&hc!==code)continue;has=true;if(h.site)st=String(h.site);}}
+        if(has){nd++;if(st)siteHit[st]=(siteHit[st]||0)+1}
+      });
+      var mainSite=e.proj||'';
+      var best='',bn=0;Object.keys(siteHit).forEach(function(s){if(siteHit[s]>bn){bn=siteHit[s];best=s}});
+      if(best)mainSite=best;
+      if(site&&mainSite!==site)return;
+      var cat=(String(e.cat||'')==='sup')?'sup':'tech';
+      var rt=rate(cfg,e.zone||1,cat);
+      var alw=nd*rt.alw,sahr=nd*rt.sahr;
+      rows.push({code:code,name:String(e.name||''),site:mainSite||'—',days:nd,alwDay:rt.alw,alw:alw,sahrDay:rt.sahr,sahr:sahr,total:alw+sahr});
+      totD+=nd;totA+=alw;totS+=sahr;
+    });
+    rows.sort(function(a,b){return a.code.localeCompare(b.code)});
+    return {rows:rows,from:from,to:to,site:site||'',totals:{days:totD,alw:totA,sahr:totS,total:totA+totS}};
+  }
+  function money(n){return (Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+  var LAST=null,APPROVED=null;
+  function tblHtml(rep,stamp){
+    var h='<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr style="background:#eef2f7">'
+      +['الكود','الموظف','الموقع','أيام الحضور','إعاشة/يوم','إجمالي الإعاشة','سهر/يوم','إجمالي السهر','الإجمالي']
+        .map(function(x){return '<th style="padding:7px 8px;border:1px solid #dfe7f0;text-align:center;white-space:nowrap">'+x+'</th>'}).join('')
+      +'</tr></thead><tbody>';
+    rep.rows.forEach(function(r){
+      h+='<tr>'+[r.code,esc(r.name),esc(r.site),r.days,money(r.alwDay),money(r.alw),money(r.sahrDay),money(r.sahr),money(r.total)]
+        .map(function(x,i){return '<td style="padding:6px 8px;border:1px solid #e8eef5;text-align:'+(i===1||i===2?'right':'center')+'">'+x+'</td>'}).join('')+'</tr>';
+    });
+    h+='<tr style="background:#f7fafc;font-weight:800"><td colspan="3" style="padding:7px 8px;border:1px solid #dfe7f0">الإجمالي العام</td>'
+      +'<td style="padding:7px 8px;border:1px solid #dfe7f0;text-align:center">'+rep.totals.days+'</td><td></td>'
+      +'<td style="padding:7px 8px;border:1px solid #dfe7f0;text-align:center">'+money(rep.totals.alw)+'</td><td></td>'
+      +'<td style="padding:7px 8px;border:1px solid #dfe7f0;text-align:center">'+money(rep.totals.sahr)+'</td>'
+      +'<td style="padding:7px 8px;border:1px solid #dfe7f0;text-align:center">'+money(rep.totals.total)+'</td></tr></tbody></table>';
+    if(stamp)h='<div style="margin:0 0 8px;font:800 12.5px Tahoma;color:#1f7a45">التقرير معتمد — '+esc(stamp)+'</div>'+h;
+    return h;
+  }
+  function siteList(R){
+    var st=(((R.data||{}).c||{}).settings||{}).projects||{},list=(st.list||[]).map(function(p){return p.name});
+    var emps=((R.data||{}).c||{}).employees||{};
+    Object.keys(emps).forEach(function(k){var p=emps[k]&&emps[k].proj;if(p&&list.indexOf(p)<0)list.push(p)});
+    return list;
+  }
+  function build(){
+    if(!isFin())return;
+    var host=document.getElementById('finHost');
+    if(!host){
+      var panel=document.createElement('div');
+      panel.id='p-fin';panel.hidden=true;panel.className='panel';
+      var main=document.getElementById('p-monthly')||document.getElementById('p-dash');
+      if(main&&main.parentElement)main.parentElement.insertBefore(panel,main.nextSibling);else document.body.appendChild(panel);
+      var nav=document.querySelector('[data-tab="dash"]')||document.querySelector('[data-tab="monthly"]');
+      if(nav&&nav.parentElement){
+        var b=document.createElement('button');b.type='button';b.setAttribute('data-tab','fin');b.textContent='المالية';
+        b.style.cssText='margin:0 4px;padding:8px 14px;border:0;border-radius:10px;background:#0b2136;color:#fff;font:700 12.5px Tahoma;cursor:pointer';
+        b.onclick=function(){show(true)};
+        nav.parentElement.insertBefore(b,nav.nextSibling);
+      }
+      host=document.createElement('div');host.id='finHost';
+      host.setAttribute('style','background:#fff;border:1px solid #e2e9f1;border-radius:12px;padding:14px;margin:10px 0;direction:rtl;font-family:Tahoma,Arial');
+      panel.appendChild(host);
+    }
+    if(host.getAttribute('data-built')==='1')return;
+    host.setAttribute('data-built','1');
+    state().then(function(R){
+      if(!R){host.innerHTML='<div style="font-size:13px;color:#7a1f1f">تعذر قراءة البيانات</div>';host.removeAttribute('data-built');return}
+      var sites=siteList(R);
+      host.innerHTML='<div style="font:800 15px Tahoma;color:#0b2136;margin:0 0 4px">تقرير المالية — مصر</div>'
+        +'<div style="font:400 12px Tahoma;color:#5b6b80;margin:0 0 10px">قراءة فقط. اختر الفترة والموقع، وبعدها ابعت طلب اعتماد للأدمن.</div>'
+        +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:0 0 10px">'
+        +'<label style="font:700 12px Tahoma">من<input type="date" id="finFrom" value="'+monthStart()+'" style="display:block;border:1px solid #cdd7e3;border-radius:8px;padding:5px 7px;font-size:12.5px"></label>'
+        +'<label style="font:700 12px Tahoma">إلى<input type="date" id="finTo" value="'+today()+'" style="display:block;border:1px solid #cdd7e3;border-radius:8px;padding:5px 7px;font-size:12.5px"></label>'
+        +'<label style="font:700 12px Tahoma">الموقع<select id="finSite" style="display:block;border:1px solid #cdd7e3;border-radius:8px;padding:6px 8px;font-size:12.5px;min-width:200px"><option value="">كل المواقع</option>'
+        +sites.map(function(s){return '<option value="'+esc(s)+'">'+esc(s)+'</option>'}).join('')+'</select></label>'
+        +'<button type="button" id="finRun" style="padding:9px 14px;border:0;border-radius:9px;background:#0b2136;color:#fff;font:800 12.5px Tahoma;cursor:pointer">اعرض التقرير</button>'
+        +'<button type="button" id="finReq" style="padding:9px 14px;border:0;border-radius:9px;background:#b8871f;color:#fff;font:800 12.5px Tahoma;cursor:pointer">طلب اعتماد</button>'
+        +'<button type="button" id="finXls" style="padding:9px 14px;border:1px solid #cdd7e3;border-radius:9px;background:#fff;font:800 12.5px Tahoma;cursor:pointer">تصدير Excel</button>'
+        +'<button type="button" id="finPdf" style="padding:9px 14px;border:1px solid #cdd7e3;border-radius:9px;background:#fff;font:800 12.5px Tahoma;cursor:pointer">PDF</button>'
+        +'</div><div id="finMsg" style="font:700 12.5px Tahoma;margin:0 0 8px"></div><div id="finBody"></div><div id="finAdmin" style="margin-top:14px"></div>';
+      var run=function(){
+        var f=(document.getElementById('finFrom')||{}).value,t=(document.getElementById('finTo')||{}).value,s=(document.getElementById('finSite')||{}).value;
+        var rep=compute(R,f,t,s);LAST=rep;APPROVED=null;
+        var msg=document.getElementById('finMsg');
+        rpc('att_finreq_list',{p_token:tok()}).then(function(L){
+          var rows=(L&&L.rows)||[];
+          var app=rows.filter(function(x){return x.status==='approved'&&x.from===f&&x.to===t&&(x.site||'')===(s||'')})[0];
+          if(app){APPROVED=app;if(msg){msg.style.color='#1f7a45';msg.textContent='فيه تقرير معتمد لنفس الفترة والموقع — بيتعرض من النسخة المقفولة.'}}
+          else if(msg){msg.style.color='#5b6b80';msg.textContent='مسودة — مش معتمدة. اضغط «طلب اعتماد» تبعت للأدمن.'}
+          var body=document.getElementById('finBody');
+          if(body)body.innerHTML=tblHtml(APPROVED&&APPROVED.snap?APPROVED.snap:rep,APPROVED?(APPROVED.decided_at||APPROVED.at||'').slice(0,10):'');
+          var rb=document.getElementById('finReq');if(rb)rb.disabled=!!APPROVED;
+        });
+      };
+      var rq=document.getElementById('finRun');if(rq)rq.onclick=run;
+      var ex=document.getElementById('finXls');if(ex)ex.onclick=function(){
+        var rep=APPROVED&&APPROVED.snap?APPROVED.snap:LAST;if(!rep)return;
+        var html='<html dir="rtl"><meta charset="utf-8"><body>'+tblHtml(rep,APPROVED?'معتمد':'')+'</body></html>';
+        var blob=new Blob(['\ufeff'+html],{type:'application/vnd.ms-excel;charset=utf-8'});
+        var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+        a.download='finance_'+rep.from+'_'+rep.to+(rep.site?'_'+rep.site:'')+'.xls';a.click();
+      };
+      var pf=document.getElementById('finPdf');if(pf)pf.onclick=function(){
+        var rep=APPROVED&&APPROVED.snap?APPROVED.snap:LAST;if(!rep)return;
+        var w=window.open('','_blank');
+        if(!w){try{window.toast('المتصفح منع فتح نافذة الطباعة')}catch(e){}return}
+        w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>تقرير المالية</title></head><body style="font-family:Tahoma,Arial;padding:14px"><h2 style="margin:0 0 6px">تقرير المالية — '+esc(rep.from)+' إلى '+esc(rep.to)+(rep.site?(' — '+esc(rep.site)):'')+'</h2>'+tblHtml(rep,APPROVED?'معتمد':'مسودة')+'</body></html>');
+        w.document.close();setTimeout(function(){try{w.print()}catch(e){}},400);
+      };
+      var rqb=document.getElementById('finReq');if(rqb)rqb.onclick=function(){
+        if(!LAST)return;
+        rqb.disabled=true;rqb.textContent='...';
+        rpc('att_finreq',{p_token:tok(),p_from:LAST.from,p_to:LAST.to,p_site:LAST.site,p_snap:LAST}).then(function(r){
+          rqb.textContent='طلب اعتماد';
+          var msg=document.getElementById('finMsg');
+          if(r&&r.ok){if(msg){msg.style.color='#1f7a45';msg.textContent='الطلب اتبعت للأدمن ('+r.id+') — التقرير مسودة لحد ما يعتمد.'}rqb.disabled=true;host.removeAttribute('data-built');setTimeout(build,600);}
+          else{if(msg){msg.style.color='#7a1f1f';msg.textContent='الطلب مابعثش: '+((r&&r.err)||'خطأ')}rqb.disabled=false}
+        });
+      };
+      /* لوحة الأدمن: الطلبات */
+      if(role()==='admin'){
+        rpc('att_finreq_list',{p_token:tok()}).then(function(L){
+          var rows=((L&&L.rows)||[]).filter(function(x){return x.status==='pending'||x.status==='rejected'||x.status==='approved'});
+          var box=document.getElementById('finAdmin');if(!box)return;
+          if(!rows.length){box.innerHTML='<div style="font:700 12.5px Tahoma;color:#5b6b80">مفيش طلبات اعتماد.</div>';return}
+          var h='<div style="font:800 13.5px Tahoma;color:#0b2136;margin:0 0 6px">طلبات اعتماد التقارير</div>';
+          rows.slice(0,12).forEach(function(x){
+            var st=x.status==='pending'?'معلّق':(x.status==='approved'?'معتمد':'مرفوض');
+            var col=x.status==='approved'?'#1f7a45':(x.status==='rejected'?'#7a1f1f':'#8a5a00');
+            h+='<div style="border:1px solid #e2e9f1;border-radius:10px;padding:8px 10px;margin:0 0 6px;font-size:12.5px">'
+              +'<b>'+esc(x.from)+' → '+esc(x.to)+'</b>'+(x.site?(' · '+esc(x.site)):' · كل المواقع')
+              +' · <span style="color:'+col+';font-weight:800">'+st+'</span>'
+              +' · بواسطة '+esc(x.by||'')+(x.reason?(' · سبب: '+esc(x.reason)):'')
+              +(x.status==='pending'?' <button type="button" data-finok="'+x.id+'" style="margin-inline-start:8px;padding:5px 10px;border:0;border-radius:8px;background:#1f7a45;color:#fff;font:700 11.5px Tahoma;cursor:pointer">اعتمد</button><button type="button" data-finno="'+x.id+'" style="margin-inline-start:6px;padding:5px 10px;border:0;border-radius:8px;background:#7a1f1f;color:#fff;font:700 11.5px Tahoma;cursor:pointer">ارفض</button>':'')
+              +'</div>';
+          });
+          box.innerHTML=h;
+          box.querySelectorAll('[data-finok],[data-finno]').forEach(function(b){
+            b.onclick=function(){
+              var ok=b.getAttribute('data-finok'),no=b.getAttribute('data-finno'),id=ok||no;
+              var reason='';
+              if(no){reason=window.prompt('سبب الرفض:')||'';if(!reason)return}
+              b.disabled=true;
+              rpc('att_finreq_decide',{p_token:tok(),p_id:id,p_ok:!!ok,p_reason:reason}).then(function(r){
+                host.removeAttribute('data-built');build();
+              });
+            };
+          });
+        });
+      }
+      run();
+    });
+  }
+  function show(on){
+    var p=document.getElementById('p-fin');if(!p)return;
+    if(on){
+      ['p-dash','p-daily','p-monthly','p-emps','p-setup','p-center','p-empsheet','p-inv','p-meal'].forEach(function(id){
+        var e=document.getElementById(id);if(e)e.hidden=true;
+      });
+      p.hidden=false;build();
+    }else p.hidden=true;
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target.closest('[data-tab="fin"]'):null;
+    if(t){e.preventDefault();show(true)}
+  },true);
+  setInterval(function(){if(isFin())build()},4000);
 })();
 
 </script>

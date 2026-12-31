@@ -2485,7 +2485,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2733"></script>
+<script src="app_v2729.js?v=2734"></script>
 
 <style id="polish">
 /* POLISH */
@@ -15022,21 +15022,31 @@ function adminCard(){
     return {c:c,name:e.name||('#'+c),site:g.site||'',in:!!g.in,dist:+g.dist||0,mins:mins};
   }).sort(function(a,b){return (a.in===b.in)?b.dist-a.dist:(a.in?-1:1)});
   var out=rows.filter(function(r){return !r.in}).length;
+  var bySite={};
+  rows.forEach(function(r){var k=r.site||'بدون موقع';if(!bySite[k])bySite[k]={in:0,out:0,rows:[]};bySite[k][r.in?'in':'out']++;bySite[k].rows.push(r)});
+  var siteNames=Object.keys(bySite).sort(function(a,b){return bySite[b].rows.length-bySite[a].rows.length});
   var html='<div class="card" style="margin:10px 0"><h2 style="margin:0 0 6px">مين جوه الموقع ومين بره <span style="font-size:12px;font-weight:600;color:#566478">(آخر تسجيل لكل موظف)</span></h2>'+
-    '<div style="font-size:12.5px;color:#566478;margin-bottom:8px">داخل: <b style="color:#1b7f4b">'+(rows.length-out)+'</b> · بره: <b style="color:#b4232c">'+out+'</b> · التسجيل شغال من بصمة الدخول لبصمة الخروج، كل ٥ دقايق والشاشة مفتوحة</div>'+
-    '<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr style="background:#f3f6fb">'+
-    '<th style="text-align:right;padding:6px">الموظف</th><th style="text-align:right;padding:6px">الحالة</th><th style="text-align:right;padding:6px">المسافة</th><th style="text-align:right;padding:6px">الموقع</th><th style="text-align:right;padding:6px">آخر تسجيل</th></tr></thead><tbody>'+
-    rows.map(function(r){return '<tr><td style="padding:6px;border-top:1px solid #eef2f8">'+r.name+' <span style="color:#8a97a8">('+r.c+')</span></td>'+
-      '<td style="padding:6px;border-top:1px solid #eef2f8;color:'+(r.in?'#1b7f4b':'#b4232c')+';font-weight:700">'+(r.in?'داخل':'بره')+'</td>'+
-      '<td style="padding:6px;border-top:1px solid #eef2f8">'+fmt(r.dist)+'</td>'+
-      '<td style="padding:6px;border-top:1px solid #eef2f8">'+(r.site||'—')+'</td>'+
-      '<td style="padding:6px;border-top:1px solid #eef2f8">'+(r.mins==null?'—':(r.mins+' د'))+'</td></tr>'}).join('')+
-    '</tbody></table></div><div id="egGeoMap" style="height:320px;margin-top:10px;border:1px solid #dbe4f0;border-radius:12px"></div><div id="egGeoNote" style="font-size:11.5px;color:#8a97a8;margin-top:6px"></div></div>';
+    '<div style="font-size:12.5px;color:#566478;margin-bottom:10px">إجمالي: <b>'+rows.length+'</b> · داخل: <b style="color:#1b7f4b">'+(rows.length-out)+'</b> · بره: <b style="color:#b4232c">'+out+'</b> · التسجيل شغال من بصمة الدخول لبصمة الخروج، كل ٥ دقايق والشاشة مفتوحة</div>'+
+    siteNames.map(function(sn){
+      var g=bySite[sn];
+      return '<div style="border:1px solid #dbe4f0;border-radius:12px;margin-bottom:10px;overflow:hidden">'+
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;background:#f3f6fb;padding:8px 10px">'+
+          '<div style="font-weight:800;font-size:13px;color:#0b3f6d">'+sn+'</div>'+
+          '<div style="font-size:11.5px;color:#566478">'+g.rows.length+' موظف · <b style="color:#1b7f4b">داخل '+g.in+'</b> · <b style="color:#b4232c">بره '+g.out+'</b></div>'+
+        '</div>'+
+        '<div>'+g.rows.map(function(r){
+          return '<div style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between;padding:8px 10px;border-top:1px solid #eef2f8;font-size:12.5px">'+
+            '<div style="min-width:140px"><b>'+r.name+'</b> <span style="color:#8a97a8">('+r.c+')</span></div>'+
+            '<div style="font-weight:700;color:'+(r.in?'#1b7f4b':'#b4232c')+'">'+(r.in?'داخل':'بره')+' · '+fmt(r.dist)+'</div>'+
+            '<div style="color:#8a97a8">آخر قراءة: '+(r.mins==null?'—':(r.mins+' د'))+'</div>'+
+          '</div>'}).join('')+'</div></div>';
+    }).join('')+
+    '<div id="egGeoMap" style="height:320px;margin-top:10px;border:1px solid #dbe4f0;border-radius:12px"></div><div id="egGeoNote" style="font-size:11.5px;color:#8a97a8;margin-top:6px"></div></div>';
   if(!old){old=document.createElement('div');old.id='egGeoAdmin';host.insertBefore(old,host.firstChild);}
   old.innerHTML=html;
   drawMap(rows);
 }
-var MAP=null;
+var MAP=null,LASTPTS=[],LASTROWS=[];
 function ensureL(cb){
   if(window.L)return cb();
   var css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
@@ -15054,6 +15064,8 @@ function drawMap(rows){
     Object.keys(sites).forEach(function(n){
       var z=sites[n]||{};if(z.lat==null||z.lon==null)return;
       var c=[+z.lat,+z.lon];pts.push(c);
+      var r=+z.rad||200, dLat=r/111320, dLon=r/(111320*Math.max(0.2,Math.cos(+z.lat*Math.PI/180)));
+      pts.push([+z.lat-dLat,+z.lon-dLon],[+z.lat+dLat,+z.lon+dLon]);
       L.circle(c,{radius:+z.rad||200,color:'#0b3f6d',weight:1.5,fillColor:'#0b3f6d',fillOpacity:.06}).addTo(MAP);
       L.circleMarker(c,{radius:4,color:'#0b3f6d',fillColor:'#0b3f6d',fillOpacity:1}).bindTooltip(n).addTo(MAP);
     });
@@ -15070,13 +15082,22 @@ function drawMap(rows){
       pts.push([+g.lat,+g.lon]);
     });
     window.__egGeoMap=MAP;
-    if(pts.length)MAP.fitBounds(pts,{padding:[30,30],maxZoom:14});
-    else MAP.setView([26.8,30.8],6);
+    LASTPTS=pts;LASTROWS=rows;
+    refit();
     var nt=document.getElementById('egGeoNote');
     if(nt)nt.textContent=hidden?('فيه '+hidden+' موظف مش ظاهرين على الخريطة — موقعهم من غير إحداثيات.'):'';
-    setTimeout(function(){try{MAP.invalidateSize()}catch(e){}},250);
+    setTimeout(function(){try{MAP.invalidateSize();refit()}catch(e){}},250);
   });
 }
+function refit(){
+  if(!MAP)return;
+  try{
+    if(LASTPTS.length)MAP.fitBounds(LASTPTS,{padding:[40,40],paddingTopLeft:[40,40],paddingBottomRight:[40,40],maxZoom:14});
+    else MAP.setView([26.8,30.8],6);
+  }catch(e){}
+}
+window.__egGeoRefit=function(){try{MAP&&MAP.invalidateSize();refit()}catch(e){}};
+try{window.addEventListener('resize',function(){clearTimeout(window.__egGeoRT);window.__egGeoRT=setTimeout(function(){try{MAP&&MAP.invalidateSize();refit()}catch(e){}},400)})}catch(e){}
 function adminTick(){
   try{
     if(document.documentElement.classList.contains('eglock'))return;

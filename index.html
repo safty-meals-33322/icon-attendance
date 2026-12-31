@@ -14543,6 +14543,8 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       ['#coBtn','#coPick','#langBtn','#srch','.topbar .search','#bellBtn'].forEach(function(q){
         try{document.querySelectorAll(q).forEach(hide)}catch(e){}
       });
+      var box0=document.getElementById('egSelfBox');
+      if(!box0)return;                 /* مفيش كارت بصمة = مانلمسش الشاشة */
       /* اخفي شريط التابات نفسه + أي زر تنقل، وسيب لوحة كارت البصمة ظاهرة */
       document.querySelectorAll('[data-tab]').forEach(function(t){
         var p=t.closest('nav,.tabs,.tabbar,.menu')||t.parentElement;
@@ -14554,8 +14556,8 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       if(!keep)keep=document.getElementById('p-dash');
       if(keep){try{keep.hidden=false;keep.style.display='block'}catch(e){}}
       if(box&&keep&&box.parentElement!==keep){try{keep.insertBefore(box,keep.firstChild)}catch(e){}}
-      if(box){try{box.style.display='block'}catch(e){}}
-      try{document.querySelectorAll('[id^=p-]').forEach(function(p2){if(p2!==keep){try{p2.hidden=true}catch(e){}}})}catch(e){}
+      if(box){try{box.style.display='block';var a2=box;while(a2&&a2!==document.body){a2.hidden=false;if(getComputedStyle(a2).display==='none')a2.style.display='block';a2=a2.parentElement}}catch(e){}}
+      /* مش بنخفي باقي اللوحات — التابات نفسها اتشالت، فالوصول ليها مقفول */
       /* شريط علوي بسيط باسم الموظف */
       try{
         if(!document.getElementById('egWorkerBar')){

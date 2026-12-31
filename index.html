@@ -1,4 +1,31 @@
-<!doctype html><html><head><script id="egEarlySelfJs">(function(){try{
+<!doctype html><html><head><script id="egNetRetry">(function(){
+'use strict';
+var orig=window.fetch;if(!orig||window.__egNetRetry)return;window.__egNetRetry=1;
+var RETRY={att_get:1,att_public:1,att_locks_get:1,att_login2:1,att_devreq:1,att_meals_src:1,att_login_log_list:1};
+var TIMEOUT=15000,MAX=1;
+window.fetch=function(url,opt){
+  var fn='';try{var m=String(url).match(/\/rpc\/([a-zA-Z0-9_]+)/);if(m)fn=m[1]}catch(e){}
+  if(!RETRY[fn])return orig.apply(this,arguments);
+  function attempt(n){
+    var o=opt||{},ctl=null,t=null;
+    if(!o.signal&&typeof AbortController!=='undefined'){ctl=new AbortController();o=Object.assign({},o,{signal:ctl.signal});
+      t=setTimeout(function(){try{ctl.abort()}catch(e){}},TIMEOUT);}
+    var done=function(){if(t)clearTimeout(t)};
+    return orig.call(window,url,o).then(function(r){
+      done();
+      if(!r.ok&&n<MAX&&(r.status>=500||r.status===429))return attempt(n+1);
+      return r;
+    },function(e){
+      done();
+      if(n<MAX)return attempt(n+1);
+      throw e;
+    });
+  }
+  return attempt(0);
+};
+try{console.log('egNetRetry on')}catch(e){}
+})();</script>
+<script id="egEarlySelfJs">(function(){try{
   function css(){
     if(document.getElementById('egEarlySelf'))return;
     var st=document.createElement('style');st.id='egEarlySelf';
@@ -2485,7 +2512,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2734"></script>
+<script src="app_v2729.js?v=2736"></script>
 
 <style id="polish">
 /* POLISH */
@@ -14874,13 +14901,15 @@ function cardOk(){
  }
  return false;
 }
+var NOFIX=0;
 function tick(){
- if(!LOCKED)return;
+ if(!LOCKED){try{if(workerDevice())lockOn()}catch(e){};return}
  try{enforce()}catch(e){}
  if(cardOk()){try{purge()}catch(e){};return}
  if(CARDED){CARDED=false}
  try{spin()}catch(e){}
  if(Date.now()-T0>9000){spinMsg('شاشة البصمة مش متاحة للحساب ده — كلّم الإدارة.')}
+ if(Date.now()-T0>20000&&!document.getElementById('egSelfBox')){NOFIX++;if(NOFIX>3){try{lockOff();R.classList.remove('egpend');var d0=document.getElementById('p-dash');if(d0){d0.removeAttribute('hidden');d0.style.removeProperty('display')}}catch(e){}}}
 }
 function wrapSetTab(){
  if(window.__egLockWrapped)return;
@@ -14929,8 +14958,10 @@ function selfMapOf(data){
  try{var c=(data||{}).c||{};var s2=(((c.settings||{}).supatt)||{}).self;if(s2)Object.keys(s2).forEach(function(k){out[k]=s2[k]})}catch(e){}
  return out;
 }
+function workerDevice(){try{return !!ls('egSelfCodeLS')||R.classList.contains('egpend')||R.classList.contains('egworker')}catch(e){return false}}
 function decide(){
  if(DECIDED||LOCKED)return;
+ if(workerDevice()){DECIDED=true;lockOn();return}
  var u=me();if(!u)return;
  var m={};try{m=JSON.parse(ls('egSelfMap')||'{}')}catch(e){}
  if(m&&m[u]){DECIDED=true;lockOn();return}
@@ -14950,12 +14981,14 @@ function decide(){
 }
 function boot(){
  css();
+ if(workerDevice()){try{lockOn()}catch(e){}}
  wrapSetTab();
  decide();
  setTimeout(function(){wrapSetTab();decide();try{enforce()}catch(e){}},1200);
  setTimeout(function(){wrapSetTab();decide();try{enforce()}catch(e){};if(LOCKED)purge()},3500);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+if(!TIMER)TIMER=setInterval(tick,300);
 window.__egLock={on:lockOn,off:lockOff,locked:function(){return LOCKED},carded:function(){return CARDED}};
 })();</script>
 <script id="egGeoJs">(function(){

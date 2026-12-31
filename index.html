@@ -422,6 +422,14 @@ section.panel:not([hidden]){animation:tabOpen .19s cubic-bezier(.2,.7,.3,1) both
   #tabs>button.on{animation:none!important}
 }
 </style>
+<style id="egLockEarlyCss">html.egpend section.panel:not(#p-dash){display:none!important}html.egpend #p-dash{display:block!important}</style>
+<script id="egLockEarlyJs">(function(){try{
+var u='';try{u=sessionStorage.getItem('sess')||''}catch(e){}
+var m=null;try{m=JSON.parse(localStorage.getItem('egSelfMap')||'{}')}catch(e){}
+var ret=false;try{ret=!!localStorage.getItem('egSelfCodeLS')}catch(e){}
+if(ret||(u&&m&&m[u])){document.documentElement.className+=' egpend eglock'}
+}catch(e){}})();</script>
+
 </head><body class="locked"><script id="egWorkerEarly">(function(){try{
   if(localStorage.getItem('egSelfCodeLS')){
     var d=document.documentElement;d.classList.add('egworker');
@@ -2477,7 +2485,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2731"></script>
+<script src="app_v2729.js?v=2732"></script>
 
 <style id="polish">
 /* POLISH */
@@ -14809,3 +14817,145 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
+<script id="egWorkerLockJs">(function(){
+'use strict';
+var R=document.documentElement;
+var LOCKED=false,CARDED=false,TIMER=null,T0=Date.now(),BUSY=false,DECIDED=false;
+function ls(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function me(){try{var v=sessionStorage.getItem('sess')||'';if(v)return v;var a=window.__authUser;if(a&&a.u)return String(a.u);return ''}catch(e){return ''}}
+function role(){try{if(window.IK&&typeof window.IK.role==='function'){var r=window.IK.role();if(r)return String(r)}}catch(e){}
+try{var g=(typeof ROLE!=='undefined')?ROLE:'';return g?String(g):''}catch(e){return ''}}
+function tok(){try{return (window.IK&&window.IK.token&&window.IK.token())||''}catch(e){return ''}}
+var CSS=[
+'html.eglock section.panel:not(#p-dash){display:none!important;visibility:hidden!important}',
+'html.eglock #p-dash{display:block!important;visibility:visible!important}',
+'html.eglock #p-dash[hidden]{display:block!important}',
+'html.eglock #egSelfBox{display:block!important}',
+'html.eglock #p-dash>*:not(#egSelfBox){display:none!important}',
+'html.eglock #egLockSpin{display:block!important;margin:16px auto 0;max-width:560px;padding:20px 14px;text-align:center;direction:rtl;color:#0b3f6d;font-family:inherit;background:#fff;border:1px solid #dbe4f0;border-radius:14px}',
+'html.eglock #egLockSpin .egsp{width:34px;height:34px;margin:0 auto 12px;border:4px solid #d5e2f0;border-top-color:#0b3f6d;border-radius:50%;animation:egspin .9s linear infinite}',
+'html.eglock #egLockSpin .egt{font-size:13.5px;font-weight:700;line-height:1.6}',
+'@keyframes egspin{to{transform:rotate(360deg)}}'
+].join('');
+function css(){if(document.getElementById('egLockCss'))return;var s=document.createElement('style');s.id='egLockCss';s.textContent=CSS;document.head.appendChild(s)}
+function spinMsg(t){var s=document.getElementById('egLockSpin');if(!s)return;var e=s.querySelector('.egt');if(e&&t&&e.textContent!==t)e.textContent=t}
+function spin(){
+ if(document.getElementById('egLockSpin'))return;
+ var p=document.getElementById('p-dash');if(!p||!p.parentNode)return;
+ var s=document.createElement('div');s.id='egLockSpin';
+ s.innerHTML='<div class="egsp"></div><div class="egt">جاري تجهيز شاشة البصمة…</div>';
+ p.parentNode.insertBefore(s,p);
+}
+function hideOthers(){
+ var ps=document.querySelectorAll('section.panel');
+ for(var i=0;i<ps.length;i++){var p=ps[i];if(p.id!=='p-dash'&&!p.hidden)p.hidden=true}
+ var d=document.getElementById('p-dash');
+ if(d){try{if(d.hasAttribute('hidden'))d.removeAttribute('hidden');d.hidden=false;d.style.setProperty('display','block','important');d.style.setProperty('visibility','visible','important')}catch(e){}}
+}
+function enforce(){if(!LOCKED)return;BUSY=true;try{hideOthers()}catch(e){}BUSY=false}
+function purge(){
+ if(!CARDED||!LOCKED)return;
+ if(!document.getElementById('egSelfBox'))return;
+ BUSY=true;
+ try{
+  var ps=document.querySelectorAll('section.panel');
+  for(var i=0;i<ps.length;i++){if(ps[i].id!=='p-dash'){try{ps[i].remove()}catch(e){}}}
+  var d=document.getElementById('p-dash');
+  if(d){var ks=d.children;for(var j=ks.length-1;j>=0;j--){var k=ks[j];if(k.id!=='egSelfBox'){try{k.remove()}catch(e){}}}}
+ }catch(e){}
+ BUSY=false;
+}
+function cardOk(){
+ var b=document.getElementById('egSelfBox');
+ if(b&&(b.innerHTML||'').length>60){
+  if(!CARDED){CARDED=true;var s=document.getElementById('egLockSpin');if(s)s.remove();
+    setTimeout(purge,500);setTimeout(purge,1800);setTimeout(purge,3500);}
+  return true;
+ }
+ return false;
+}
+function tick(){
+ if(!LOCKED)return;
+ try{enforce()}catch(e){}
+ if(cardOk()){try{purge()}catch(e){};return}
+ if(CARDED){CARDED=false}
+ try{spin()}catch(e){}
+ if(Date.now()-T0>9000){spinMsg('شاشة البصمة مش متاحة للحساب ده — كلّم الإدارة.')}
+}
+function wrapSetTab(){
+ if(window.__egLockWrapped)return;
+ if(typeof window.setTab!=='function')return;
+ window.__egLockWrapped=1;
+ var g=window.setTab;
+ window.setTab=function(t){
+  if(LOCKED){
+   try{hideOthers()}catch(e){}
+   return true;
+  }
+  var r=g.apply(this,arguments);
+  try{enforce()}catch(e){}
+  return r;
+ };
+}
+function lockOn(){
+ if(LOCKED)return;
+ LOCKED=true;css();
+ try{R.className=R.className.replace(/\s*egpend/g,'');R.classList.add('eglock')}catch(e){}
+ try{wrapSetTab()}catch(e){}
+ try{enforce()}catch(e){}
+ try{spin()}catch(e){}
+ if(!TIMER)TIMER=setInterval(tick,300);
+}
+function lockOff(){
+ LOCKED=false;
+ try{R.classList.remove('eglock');R.classList.remove('egpend')}catch(e){}
+ var s=document.getElementById('egLockSpin');if(s)s.remove();
+ if(TIMER){clearInterval(TIMER);TIMER=null}
+}
+document.addEventListener('click',function(e){
+ if(!LOCKED)return;
+ var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('[data-tab],#tabs button,#xtabs button,#subTabs button,#smDrawer a,#smBtn,#bellBtn,#coBtn,#coSwitch,.smIt,#smList a')){
+  e.preventDefault();e.stopPropagation();
+ }
+},true);
+try{
+ var mo=new MutationObserver(function(){if(BUSY||!LOCKED)return;try{enforce();if(CARDED)purge()}catch(e){}});
+ mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+}catch(e){}
+function selfMapOf(data){
+ var out={};
+ try{var d=(data||{}).d||{};var s=(d['settings/supatt']||{}).self;if(s)Object.keys(s).forEach(function(k){out[k]=s[k]})}catch(e){}
+ try{var c=(data||{}).c||{};var s2=(((c.settings||{}).supatt)||{}).self;if(s2)Object.keys(s2).forEach(function(k){out[k]=s2[k]})}catch(e){}
+ return out;
+}
+function decide(){
+ if(DECIDED||LOCKED)return;
+ var u=me();if(!u)return;
+ var m={};try{m=JSON.parse(ls('egSelfMap')||'{}')}catch(e){}
+ if(m&&m[u]){DECIDED=true;lockOn();return}
+ if(ls('egSelfCodeLS')){DECIDED=true;lockOn();return}
+ var r=role().toLowerCase();
+ if(r!=='viewer')return;
+ DECIDED=true;
+ lockOn();
+ try{
+  var pr=(window.IK&&window.IK.rpc)?window.IK.rpc('att_get',{p_token:tok()}):Promise.reject(new Error('no rpc'));
+  pr.then(function(res){
+   var m2=selfMapOf(res&&res.data?res.data:{});
+   if(res&&res.ok&&m2[u]){try{localStorage.setItem('egSelfMap',JSON.stringify(m2))}catch(e){}lockOn()}
+   else{lockOff()}
+  }).catch(function(){lockOff()});
+ }catch(e){lockOff()}
+}
+function boot(){
+ css();
+ wrapSetTab();
+ decide();
+ setTimeout(function(){wrapSetTab();decide();try{enforce()}catch(e){}},1200);
+ setTimeout(function(){wrapSetTab();decide();try{enforce()}catch(e){};if(LOCKED)purge()},3500);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+window.__egLock={on:lockOn,off:lockOff,locked:function(){return LOCKED},carded:function(){return CARDED}};
+})();</script>
+

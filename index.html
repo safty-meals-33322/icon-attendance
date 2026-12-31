@@ -2477,7 +2477,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2730"></script>
+<script src="app_v2729.js?v=2731"></script>
 
 <style id="polish">
 /* POLISH */
@@ -14574,4 +14574,238 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
   document.addEventListener('click',function(){setTimeout(apply,300)},true);
 })();
 
+</script>
+<script id="egSiteColJs">
+/* ===== v2731: عمود «الموقع» + المأموريات في أي جدول فيه صفوف موظفين (مصر + السعودية) ===== */
+(function(){
+  'use strict';
+  var CACHE=null, PROJ=null, PROJSRC=null, BUSY=false;
+  function tok(){try{return window.IK.token()||''}catch(e){return ''}}
+  function stateObj(){
+    try{var s=window.__S||window.S;if(s&&(s.punchDocs||s.punches||s.hadj||s.events||s.employees))return s}catch(e){}
+    return null;
+  }
+  function loadState(){
+    if(CACHE)return Promise.resolve(CACHE);
+    var t=tok(); if(!t)return Promise.resolve(null);
+    return window.IK.rpc('att_get',{p_token:t}).then(function(r){
+      if(r&&r.ok&&r.data){
+        var c=r.data.c||{};
+        CACHE={punchDocs:c.punches||{},hadj:c.hadj||{},events:c.events||{},emps:c.employees||{}};
+        return CACHE;
+      }
+      return null;
+    }).catch(function(){return null});
+  }
+  function norm(c){return String(c==null?'':c).trim().toUpperCase().replace(/^E/,'').replace(/^EMP/,'').replace(/^IC/,'')}
+  function st(){return stateObj()||CACHE}
+  /* ---------- بصمات اليوم ---------- */
+  function punchItems(s,date){
+    var pd=(s&&(s.punchDocs||s.punches))||{},doc=pd[date];
+    return (doc&&doc.items)||[];
+  }
+  /* ---------- استثناءات المشرف المعتمدة ---------- */
+  function hadjList(s){
+    var h=(s&&s.hadj)||[],out=[];
+    if(Array.isArray(h)){
+      for(var i=0;i<h.length;i++){var r=h[i];if(!r||typeof r!=='object')continue;
+        out.push({date:String(r.date||''),code:String(r.code||r.emp||r.siteCode||''),site:String(r.site||''),status:String(r.status||'')});}
+      return out;
+    }
+    Object.keys(h).forEach(function(k){
+      var v=h[k];if(!v||typeof v!=='object')return;
+      var code=String(v.code||v.emp||v.siteCode||''),date=String(v.date||'');
+      if(!date){var m=/_(\d{4}-\d{2}-\d{2})$/.exec(k);if(m){date=m[1];if(!code)code=k.slice(0,m.index)}}
+      out.push({date:date,code:code,site:String(v.site||''),status:String(v.status||'')});
+    });
+    return out;
+  }
+  function hadjOK(x){return x!=='pending'&&x!=='rejected'}
+  /* ---------- المأموريات (أحداث الموظف) ---------- */
+  function missionFor(code,date){
+    var s=st(); if(!s)return '';
+    var ev=s.events||{},n=norm(code),best='';
+    Object.keys(ev).forEach(function(k){
+      var e=ev[k]; if(!e||typeof e!=='object')return;
+      var t=String(e.type||''); if(t&&t!=='mission')return;
+      var c=String(e.code||e.emp||''); if(!c||norm(c)!==n)return;
+      var from=String(e.from||''); if(!from||date<from)return;
+      var to=String(e.to||''); if(to&&date>to)return;
+      best=String(e.note||'')||'مأمورية';
+    });
+    return best;
+  }
+  /* ---------- موقع الموظف الأساسي (المشروع) ---------- */
+  function projFor(code){
+    var s=st(); if(!s)return '';
+    var emps=s.emps||{};
+    if(!PROJ||PROJSRC!==emps){
+      PROJ={};PROJSRC=emps;
+      Object.keys(emps).forEach(function(k){
+        var v=emps[k];if(!v||typeof v!=='object')return;
+        var c=String(v.code||'').trim();if(!c)c=k.replace(/^e/,'');
+        if(c)PROJ[norm(c)]=String(v.proj||v.site||'').trim();
+      });
+    }
+    return PROJ[norm(code)]||'';
+  }
+  /* ---------- تجميع: مأمورية ← بصمة ← استثناء معتمد ← مشروع ← — ---------- */
+  function siteFor(code,date){
+    if(!code||!date)return {txt:'',mission:false};
+    var m=missionFor(code,date); if(m)return {txt:m,mission:true};
+    var s=st();
+    if(s){
+      var items=punchItems(s,date),n=norm(code),i;
+      for(i=0;i<items.length;i++){var p=String(items[i]).split('@');if(norm(p[0])===n&&p[5])return {txt:String(p[5]),mission:false}}
+      var h=hadjList(s);
+      for(i=0;i<h.length;i++){var r=h[i];if(!r||r.date!==String(date)||!r.site||!hadjOK(r.status))continue;
+        if(!r.code||norm(r.code)===n)return {txt:r.site,mission:false}}
+    }
+    var pr=projFor(code); if(pr)return {txt:pr,mission:false};
+    return {txt:'',mission:false};
+  }
+  function hasAtt(code,date){
+    var s=st(); if(!s)return false;
+    var items=punchItems(s,date),n=norm(code),i;
+    for(i=0;i<items.length;i++){var p=String(items[i]).split('@');if(norm(p[0])===n)return true}
+    var h=hadjList(s);
+    for(i=0;i<h.length;i++){var r=h[i];if(!r||r.date!==String(date)||!hadjOK(r.status))continue;if(!r.code||norm(r.code)===n)return true}
+    return false;
+  }
+  function isDate(t){return /^\d{4}-\d{2}-\d{2}$/.test(t)}
+  function dateCol(t,head){
+    var ths=[].slice.call(head.children),cands=[],j;
+    for(j=0;j<ths.length;j++){
+      var tx=(ths[j].textContent||'').trim();
+      if(tx==='اليوم'||tx==='التاريخ'||tx==='تاريخ'||tx==='يوم'||tx.indexOf('التاريخ')===0)cands.push(j);
+    }
+    var rows=[].slice.call(t.querySelectorAll('tbody tr'));
+    for(var c=0;c<cands.length;c++){
+      for(var r=0;r<rows.length&&r<6;r++){
+        var cell=rows[r].children[cands[c]];
+        if(cell&&isDate((cell.textContent||'').trim()))return cands[c];
+      }
+    }
+    return -1;
+  }
+  function codeFromRow(tr){
+    var cells=tr.children,i,tx,m;
+    for(i=0;i<cells.length;i++){tx=(cells[i].textContent||'').trim();m=/(IC\d{1,6})/i.exec(tx);if(m)return m[1].toUpperCase()}
+    for(i=0;i<cells.length;i++){tx=(cells[i].textContent||'').trim();if(/^(emp)?\d{1,6}$/i.test(tx))return tx}
+    return '';
+  }
+  /* تاريخ التقرير لما الجدول مفيهوش عمود تاريخ (تقرير يومي/شهري) */
+  function reportDate(){
+    var ids=['dDate','esFrom','mFrom','xpFrom','gDate','rDate'];
+    for(var i=0;i<ids.length;i++){
+      var el=document.getElementById(ids[i]);
+      if(el&&el.offsetParent!==null&&isDate(String(el.value||'').trim()))return String(el.value).trim();
+    }
+    var inp=document.querySelectorAll('input');
+    for(i=0;i<inp.length;i++){
+      var v=String(inp[i].value||'').trim();
+      if(inp[i].offsetParent!==null&&isDate(v))return v;
+    }
+    var dd=document.getElementById('dhDay');
+    if(dd&&dd.options&&dd.selectedIndex>=0){
+      var m=/(\d{2})\/(\d{2})\/(\d{4})/.exec(dd.options[dd.selectedIndex].text||'');
+      if(m)return m[3]+'-'+m[2]+'-'+m[1];
+    }
+    return '';
+  }
+  function fixedCode(t){
+    try{
+      var sel=document.getElementById('esEmp');
+      if(sel&&sel.value&&sel.offsetParent!==null)return String(sel.value).trim();
+      var sel2=document.getElementById('hsEmp');
+      if(sel2&&sel2.value&&sel2.offsetParent!==null)return String(sel2.value).trim();
+      var host=t.closest('#empSheetHost')||t.closest('.panel')||t.parentElement;
+      var txt=(host&&host.textContent||'').slice(0,900);
+      var m=/المختار:\s*(IC\d{1,6}|\d{1,6})/i.exec(txt); if(m)return m[1].toUpperCase();
+      m=/كود\s*(IC\d{1,6}|\d{1,6})/i.exec(txt); if(m)return m[1].toUpperCase();
+      var e=t.parentElement,i=0;
+      while(e&&i<3){
+        var s2=(e.textContent||'').slice(0,300);
+        m=/(IC\d{1,6})/i.exec(s2); if(m)return m[1].toUpperCase();
+        e=e.parentElement;i++;
+      }
+    }catch(e){}
+    return '';
+  }
+  function cellStyle(lastStyle,mission){
+    var s=lastStyle||'';
+    s+=';font-size:12.5px;white-space:normal;line-height:1.35';
+    if(mission)s+=';font-weight:800;color:#0b4f9c;background:#eaf3ff';
+    return s;
+  }
+  function decorate(){
+    if(BUSY)return;
+    if(!st()){loadState().then(function(){decorate()});return;}
+    BUSY=true;
+    try{
+      var tables=document.querySelectorAll('table');
+      for(var i=0;i<tables.length;i++){
+        var t=tables[i];
+        var head=t.querySelector('thead tr'); if(!head)continue;
+        var di=dateCol(t,head);
+        var rows=[],k;
+        var all=[].slice.call(t.querySelectorAll('tbody tr'));
+        for(k=0;k<all.length;k++){if(!all[k].hasAttribute('data-egsite-foot'))rows.push(all[k])}
+        if(!rows.length)continue;
+        var rdate=di<0?reportDate():'';
+        if(di<0&&!rdate)continue;
+        var fixed=fixedCode(t),perRow=0;
+        for(k=0;k<rows.length;k++){if(codeFromRow(rows[k]))perRow++}
+        if(!perRow&&!fixed)continue;
+        var anyCode=true;
+        var ths=[].slice.call(head.children);
+        var lastStyle='';try{lastStyle=ths[ths.length-1].getAttribute('style')||''}catch(e){}
+        var th=t.querySelector('th[data-egsite-th]');
+        if(!th){
+          th=document.createElement('th');th.textContent='الموقع';th.setAttribute('data-egsite-th','1');
+          if(lastStyle)th.setAttribute('style',lastStyle);
+          head.appendChild(th);
+        }
+        var missing=0;
+        for(k=0;k<rows.length;k++){
+          var tr=rows[k],date=rdate;
+          if(di>=0){var dc=tr.children[di];if(!dc)continue;var dtx=(dc.textContent||'').trim();if(!isDate(dtx))continue;date=dtx}
+          var code=codeFromRow(tr)||(perRow?'':fixed);
+          var got=siteFor(code,date);
+          var td=tr.querySelector('td[data-egsite-td]');
+          if(!td){td=document.createElement('td');td.setAttribute('data-egsite-td','1');tr.appendChild(td)}
+          td.textContent=got.txt||'—';
+          if(got.mission)td.setAttribute('data-mission','1');else td.removeAttribute('data-mission');
+          td.setAttribute('style',cellStyle(lastStyle,got.mission));
+          if(!got.txt&&code&&hasAtt(code,date))missing++;
+        }
+        var f=t.querySelector('tr[data-egsite-foot]');
+        if(di>=0&&missing>0){
+          if(!f){
+            var tb=t.querySelector('tbody');
+            if(tb){
+              f=document.createElement('tr');f.setAttribute('data-egsite-foot','1');
+              var c1=document.createElement('td');c1.setAttribute('data-egsite-footc','1');
+              c1.setAttribute('style','font-weight:700;color:#8a5a00;background:#fff8e6;padding:7px 8px;font-size:12.5px');
+              f.appendChild(c1);tb.appendChild(f);
+            }
+          }
+          if(f){var cc=f.querySelector('td[data-egsite-footc]');
+            if(cc){cc.colSpan=Math.max(1,ths.length);cc.textContent='أيام حضور من غير موقع مسجّل: '+missing}}
+        }else if(f){try{f.parentElement.removeChild(f)}catch(e){}}
+        t.setAttribute('data-egsite','1');
+      }
+    }catch(e){}
+    BUSY=false;
+  }
+  try{window.__egSiteDecorate=decorate;}catch(e){}
+  function boot(){
+    loadState().then(function(){setTimeout(decorate,600)});
+    setInterval(decorate,1400);
+    document.addEventListener('click',function(){setTimeout(decorate,350);setTimeout(decorate,1200)},true);
+    document.addEventListener('change',function(){setTimeout(decorate,500);setTimeout(decorate,1500)},true);
+    document.addEventListener('keyup',function(){setTimeout(decorate,700)},true);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
 </script>

@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2767',eg:'js/eg-extra.js?v=2767'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2768',eg:'js/eg-extra.js?v=2768'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2314,7 +2314,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2767"></script>
+<script src="app_v2729.js?v=2768"></script>
 
 <style id="polish">
 /* POLISH */
@@ -13846,7 +13846,7 @@ function holidays(){
 }
 function build(){
   var pr=punchRows(),lv=leavesOn(),hol=holidays(),ds=daysOf(YM),T=today();
-  var rows=[],tot={days:0,mins:0,late:0,abs:0,leave:0};
+  var rows=[],tot={days:0,mins:0,late:0,abs:0,leave:0,inc:0};   /* v2768: inc = أيام غير مكتملة */
   ds.forEach(function(d){
     if(d>T)return;
     var wd=new Date(d+'T00:00:00').getDay();
@@ -13859,8 +13859,13 @@ function build(){
     if(lv[d]){note='إجازة';kind='leave';tot.leave++}
     else if(hol[d]){note=hol[d];kind='hol'}
     else if(wd===5){note=p.length?'راحة · بصمة':'راحة أسبوعية';kind='week'}   /* v2767: بصمة يوم الراحة تتعرض */
+    var complete=(inM!=null&&outM!=null&&outM>inM);
     if(!p.length&&!lv[d]&&!hol[d]&&wd!==5){note='غياب';kind='abs';tot.abs++}
-    if(p.length){tot.days++;tot.mins+=worked}
+    if(p.length&&!complete&&!lv[d]&&!hol[d]){
+      note='غير مكتمل — '+(inM==null?'بصمة دخول ناقصة':'بصمة خروج ناقصة');   /* v2768 */
+      kind='inc';
+    }
+    if(p.length){ if(complete){tot.days++;tot.mins+=worked} else {tot.inc++} }   /* v2768: اليوم الناقص مايتحسبش حضور كامل */
     rows.push({d:d,wd:wd,inM:inM,outM:outM,worked:worked,note:note,kind:kind});
   });
   return {rows:rows,tot:tot};
@@ -13893,6 +13898,7 @@ function css(){
   +'@media(max-width:430px){table.stT{font-size:11px}table.stT th{font-size:10.5px;padding:6px 3px}table.stT td{padding:5px 3px}}'
   +'#stOv table.stT tr.wk td{background:#f7f9fc;color:#8a97a8}'
   +'#stOv table.stT tr.ab td{background:#fdf3f3}'
+  +'#stOv table.stT tr.inc td{background:#fffaf1;color:#8a5a00}'
   +'#stOv table.stT tr.lv td{background:#f2f9f5}'
   +'#stOv table.stT tr.tot td{background:#eef3f9;font-weight:800;color:'+NAVY+'}'
   +'.stWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}'
@@ -13903,7 +13909,7 @@ function css(){
 function docHtml(){
   var em=empOf(CODE),B=build(),T=B.tot;
   var rows=B.rows.map(function(r){
-    var cls=r.kind==='week'?'wk':(r.kind==='abs'?'ab':(r.kind==='leave'?'lv':''));
+    var cls=r.kind==='week'?'wk':(r.kind==='abs'?'ab':(r.kind==='leave'?'lv':(r.kind==='inc'?'inc':'')));
     return '<tr class="'+cls+'"><td>'+esc(r.d.slice(8)+'/'+r.d.slice(5,7))+'</td><td>'+esc(DAYN[r.wd])+'</td>'
      +'<td>'+esc(hmT(r.inM))+'</td><td>'+esc(hmT(r.outM))+'</td><td>'+esc((r.inM!=null||r.outM!=null)?dur0(r.worked):dur(r.worked))+'</td><td>'+esc(r.note||'—')+'</td></tr>';
   }).join('');
@@ -13911,11 +13917,11 @@ function docHtml(){
    +'<div class="s">كود '+esc(CODE)+' · '+esc(em.proj||em.project||'')+'<br>'+esc(monthTitle(YM))+'</div></div>'
    +'<div class="s" style="text-align:left">ICON Egypt<br>تاريخ الإصدار: '+esc(today())+'</div></div>'
    +'<div class="stKpi"><div class="stK"><b>'+T.days+'</b><span>أيام حضور</span></div>'
-   +'<div class="stK"><b>'+((T.days>0)?dur0(T.mins):dur(T.mins))+'</b><span>إجمالي الساعات</span></div>'
+   +'<div class="stK"><b>'+(((T.days>0)||(T.inc>0))?dur0(T.mins):dur(T.mins))+'</b><span>إجمالي الساعات</span></div>'
    +'<div class="stK"><b>'+T.abs+'</b><span>أيام غياب</span></div>'
    +'<div class="stK"><b>'+T.leave+'</b><span>أيام إجازة</span></div></div>'
    +'<div class="stWrap"><table class="stT"><colgroup><col style="width:17%"><col style="width:19%"><col style="width:14%"><col style="width:14%"><col style="width:15%"><col style="width:21%"></colgroup><thead><tr><th>التاريخ</th><th>اليوم</th><th>دخول</th><th>خروج</th><th>الساعات</th><th>ملاحظة</th></tr></thead><tbody>'+rows
-   +'<tr class="tot"><td colspan="4">الإجمالي</td><td>'+esc((T.days>0)?dur0(T.mins):dur(T.mins))+'</td><td>'+T.days+' يوم حضور</td></tr></tbody></table></div>'
+   +'<tr class="tot"><td colspan="4">الإجمالي</td><td>'+esc(((T.days>0)||(T.inc>0))?dur0(T.mins):dur(T.mins))+'</td><td>'+T.days+' يوم حضور'+((T.inc>0)?(' · '+T.inc+' غير مكتمل'):'')+'</td></tr></tbody></table></div>'
    +'<div class="stNote">الحساب: أول بصمة دخول وآخر بصمة خروج في اليوم، والساعات = الفرق بينهم. البصمة قبل الساعة ٥ ص بتتحسب على اليوم السابق. الجمعة راحة أسبوعية، والعطلات والإجازات المعتمدة لا تُحسب غياب. هذا السجل للحضور والغياب فقط — ولا يتضمن أي حسابات مرتب أو إضافي.</div>';
 }
 function refresh(){

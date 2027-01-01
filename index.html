@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2748',eg:'js/eg-extra.js?v=2748'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2749',eg:'js/eg-extra.js?v=2749'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2314,7 +2314,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2748"></script>
+<script src="app_v2729.js?v=2749"></script>
 
 <style id="polish">
 /* POLISH */
@@ -12260,6 +12260,7 @@ function lvSet(id,status,rej){
       var rec=s.data();
       rec.status=status;rec.approvedBy=me();rec.approvedAt=new Date().toISOString();
       if(status==='rejected')rec.rej=rej||'';
+      logIt('leave',rec.code,(status==='approved'?'اعتماد':'رفض')+' إجازة '+(TYPES[rec.type]||'')+' من '+rec.from+' إلى '+rec.to+(status==='approved'?'':' · السبب: '+(rej||'')));
       if(status!=='approved')return D.collection('leaves').doc(id).set(rec);
       var evId='ev'+Date.now()+Math.floor(Math.random()*900+100);
       rec.eventId=evId;
@@ -12275,6 +12276,7 @@ function lvCancel(id){
       if(!s||!s.exists)throw new Error('الطلب مش موجود');
       var rec=s.data(),ev=rec.eventId;
       rec.status='canceled';rec.canceledBy=me();rec.canceledAt=new Date().toISOString();
+      logIt('leave',rec.code,'إلغاء اعتماد إجازة من '+rec.from+' إلى '+rec.to);
       var ch=D.collection('leaves').doc(id).set(rec);
       if(ev)ch=ch.then(function(){return D.collection('events').doc(ev).delete()});
       return ch;
@@ -12285,6 +12287,7 @@ function devAct(id,user,op){
   return db().then(function(D){
     if(op==='rv')return D.collection('access').doc(id).delete();
     var rec=(C().access||{})[id]||{};
+    logIt('device',user||rec.name||id,op==='ok'?'اعتماد جهاز جديد ('+(rec.ua||'')+')':(op==='no'?'رفض جهاز':'إلغاء وصول جهاز')+' ('+(rec.ua||'')+')');
     var patch={id:id,name:user||rec.name||'',ua:rec.ua||'',at:rec.at||new Date().toISOString(),status:(op==='ok'?'approved':'rejected')};
     if(op==='ok'){patch.approvedBy=me();patch.approvedAt=new Date().toISOString();patch.cur={dev:id,at:new Date().toISOString()}}
     else{patch.rejectedBy=me();patch.rejectedAt=new Date().toISOString()}
@@ -12309,12 +12312,18 @@ function geoAct(g,ok){
       var id=String(h.code)+'_'+String(h.date);
       var rec={};Object.keys(h).forEach(function(k){if(k!=='__id')rec[k]=h[k]});
       rec.status=ok?'approved':'rejected';rec.approvedBy=me();rec.approvedAt=new Date().toISOString();
+      logIt('geoappr',String(h.site||''),(ok?'اعتماد':'رفض')+' حضور موقع '+String(h.site||'')+' يوم '+String(h.date||'')+' — كود '+String(h.code||''));
       chain=chain.then(function(){return D.collection('hadj').doc(id).set(rec)});
     });
     return chain;
   });
 }
 
+function logIt(kind,ref,txt){
+  var id='A'+Date.now().toString(36)+Math.floor(Math.random()*900+100);
+  var rec={id:id,at:new Date().toISOString(),by:me(),kind:kind,ref:String(ref||''),txt:txt};
+  try{return db().then(function(D){return D.collection('logs').doc(id).set(rec)}).catch(function(){return null})}catch(e){return Promise.resolve(null)}
+}
 /* ---------- الرسم ---------- */
 function pillLv(s){
   if(s==='approved')return '<span class="apPill" style="background:#e8f5ee;color:'+GREEN+'">معتمدة</span>';
@@ -12749,6 +12758,110 @@ function boot(){
   setTimeout(function(){if(role())drain()},4000);
   try{new MutationObserver(function(){tick()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 }
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+
+<script id="egAuditJs">/* ===== v2749: سجل التعديلات — مين عدّل إيه وامتى ===== */
+(function(){
+'use strict';
+var NAVY='#043E6D',BLUE='#0b5ea8',GREY='#566478',BORD='#dbe4f0',BG='#f4f7fb',RED='#b4232c',GREEN='#1b7f4b',AMBER='#a15c00';
+var FONT='Tahoma,Arial,sans-serif';
+var KINDS={edit:'تعديل بيانات',project:'مشروع',rate:'سعر ساعة',hours:'ساعات',punch:'بصمة',geo:'موقع',punchpend:'بصمة معلّقة',devreset:'فك جهاز',punchoff:'بصمة أوفلاين',invoice:'فاتورة',leave:'إجازة',device:'جهاز',settings:'إعدادات',access:'دخول'};
+var FILT='all',FROM='',TO='',Q='';
+function C(){try{return (window.__ik&&window.__ik.ST&&window.__ik.ST.c)||{}}catch(e){return {}}}
+function role(){try{return window.IK.role()||''}catch(e){return ''}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pad(n){return ('0'+n).slice(-2)}
+function dt(iso){try{var d=new Date(iso);if(isNaN(d.getTime()))return String(iso||'');return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' · '+pad(d.getHours())+':'+pad(d.getMinutes())}catch(e){return ''}}
+function dayOf(iso){try{var d=new Date(iso);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}catch(e){return ''}}
+function css(){
+  if(document.getElementById('auCss'))return;
+  var s=document.createElement('style');s.id='auCss';s.textContent=
+   '.auOv{position:fixed;inset:0;background:'+BG+';z-index:99997;overflow:auto;direction:rtl;font-family:'+FONT+';color:#16283c}'
+  +'.auOv[hidden]{display:none}'
+  +'.auPage{max-width:860px;margin:0 auto;min-height:100%;background:#fff;box-shadow:0 0 40px rgba(9,26,43,.10)}'
+  +'.auHd{display:flex;align-items:center;gap:10px;padding:14px 16px;background:'+NAVY+';color:#fff;position:sticky;top:0;z-index:3}'
+  +'.auHd b{font:800 16px '+FONT+';flex:1}'
+  +'.auX{border:0;background:rgba(255,255,255,.16);color:#fff;width:34px;height:34px;border-radius:10px;font:800 16px '+FONT+';cursor:pointer}'
+  +'.auF{padding:12px 14px;border-bottom:1px solid '+BORD+';background:#fbfdff}'
+  +'.auChips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}'
+  +'.auChips button{border:1px solid '+BORD+';background:#fff;color:#4a5a70;border-radius:999px;padding:6px 11px;font:800 11.5px '+FONT+';cursor:pointer}'
+  +'.auChips button.on{background:'+NAVY+';border-color:'+NAVY+';color:#fff}'
+  +'.auRow2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}'
+  +'.auIn{border:1.5px solid '+BORD+';border-radius:9px;padding:8px 10px;font:400 13px '+FONT+';color:#12293f;background:#fff;min-width:0}'
+  +'.auList{padding:12px 14px}'
+  +'.auItem{display:flex;gap:10px;padding:10px 12px;border:1px solid '+BORD+';border-radius:12px;margin-bottom:8px;background:#fff}'
+  +'.auIc{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:800 12px '+FONT+';flex:0 0 34px;background:#eaf1f9;color:'+NAVY+'}'
+  +'.auTx{flex:1;min-width:0}'
+  +'.auT1{font:800 12.5px '+FONT+';color:#12293f}'
+  +'.auT2{font:400 12px/1.7 '+FONT+';color:'+GREY+';margin-top:3px;word-break:break-word}'
+  +'.auK{display:inline-block;padding:2px 8px;border-radius:999px;font:800 10px '+FONT+';background:#eef2f7;color:#33475b;margin-inline-start:6px}'
+  +'.auEmpty{text-align:center;color:'+GREY+';font:400 13px/1.9 '+FONT+';padding:40px 18px}'
+  +'.auFab{display:inline-flex;align-items:center;gap:8px;border:1.5px solid '+NAVY+';background:#f7fafd;color:'+NAVY+';border-radius:11px;padding:11px 14px;font:800 13px '+FONT+';cursor:pointer}';
+  document.head.appendChild(s);
+}
+function rows(){
+  var lg=C().logs||{},out=[];
+  Object.keys(lg).forEach(function(k){var v=lg[k];if(!v||!v.at)return;out.push({id:k,at:v.at,by:v.by||'',kind:v.kind||'edit',ref:v.ref||'',txt:v.txt||''})});
+  out.sort(function(a,b){return String(b.at).localeCompare(String(a.at))});
+  return out;
+}
+function label(k){return KINDS[k]||k}
+function filtered(){
+  var a=rows();
+  if(FILT!=='all')a=a.filter(function(x){return x.kind===FILT});
+  if(FROM)a=a.filter(function(x){return dayOf(x.at)>=FROM});
+  if(TO)a=a.filter(function(x){return dayOf(x.at)<=TO});
+  if(Q){var q=Q.trim();a=a.filter(function(x){return (x.txt+' '+x.by+' '+x.ref).indexOf(q)>=0})}
+  return a;
+}
+function chips(){
+  var a=rows(),cnt={};a.forEach(function(x){cnt[x.kind]=(cnt[x.kind]||0)+1});
+  var ks=['all'].concat(Object.keys(cnt).sort(function(x,y){return cnt[y]-cnt[x]}));
+  return ks.map(function(k){
+    return '<button type="button" data-f="'+esc(k)+'"'+(FILT===k?' class="on"':'')+'>'+(k==='all'?'الكل':esc(label(k)))+(k==='all'?(' ('+a.length+')'):(' ('+cnt[k]+')'))+'</button>';
+  }).join('');
+}
+function render(){
+  css();
+  var ov=document.getElementById('auOv');
+  if(!ov){ov=document.createElement('div');ov.className='auOv';ov.id='auOv';document.body.appendChild(ov)}
+  ov.hidden=false;
+  var a=filtered(),shown=a.slice(0,300);
+  var body=shown.length?shown.map(function(x){
+    return '<div class="auItem"><div class="auIc">'+esc(String(label(x.kind)).slice(0,2))+'</div><div class="auTx">'
+     +'<div class="auT1">'+esc(x.by||'—')+'<span class="auK">'+esc(label(x.kind))+'</span></div>'
+     +'<div class="auT2">'+esc(x.txt||'')+(x.ref?(' <span style="color:#8a97a8">· '+esc(x.ref)+'</span>'):'')+'</div>'
+     +'<div class="auT2" style="color:#8a97a8">'+esc(dt(x.at))+'</div></div></div>';
+  }).join(''):'<div class="auEmpty">مفيش سجلات مطابقة.</div>';
+  ov.innerHTML='<div class="auPage"><div class="auHd"><b>سجل التعديلات</b><button type="button" class="auX" id="auClose">×</button></div>'
+   +'<div class="auF"><div class="auChips">'+chips()+'</div>'
+   +'<div class="auRow2"><input class="auIn" id="auQ" placeholder="دوّر باسم أو كود أو كلمة" value="'+esc(Q)+'" style="flex:1 1 200px">'
+   +'<input class="auIn" type="date" id="auFrom" value="'+esc(FROM)+'"><span style="color:#8a97a8;font-size:12px">إلى</span><input class="auIn" type="date" id="auTo" value="'+esc(TO)+'">'
+   +'<button type="button" class="auFab" id="auClear" style="padding:8px 12px;font-size:12px">مسح الفلتر</button></div>'
+   +'<div style="font:400 12px '+FONT+';color:'+GREY+';margin-top:8px">'+(a.length?(shown.length+' من '+a.length+' سجل'):'')+'</div></div>'
+   +'<div class="auList">'+body+'</div></div>';
+  ov.querySelector('#auClose').onclick=function(){ov.hidden=true};
+  Array.prototype.forEach.call(ov.querySelectorAll('[data-f]'),function(b){b.onclick=function(){FILT=b.getAttribute('data-f');render()}});
+  var q=ov.querySelector('#auQ');if(q){q.oninput=function(){Q=q.value;var l=ov.querySelector('.auList');if(l)l.innerHTML=filtered().slice(0,300).map(function(x){return '<div class="auItem"><div class="auIc">'+esc(String(label(x.kind)).slice(0,2))+'</div><div class="auTx"><div class="auT1">'+esc(x.by||'—')+'<span class="auK">'+esc(label(x.kind))+'</span></div><div class="auT2">'+esc(x.txt||'')+'</div><div class="auT2" style="color:#8a97a8">'+esc(dt(x.at))+'</div></div></div>'}).join('')||'<div class="auEmpty">مفيش سجلات مطابقة.</div>'}}
+  var f=ov.querySelector('#auFrom');if(f)f.onchange=function(){FROM=f.value;render()};
+  var t=ov.querySelector('#auTo');if(t)t.onchange=function(){TO=t.value;render()};
+  var cl=ov.querySelector('#auClear');if(cl)cl.onclick=function(){FILT='all';FROM='';TO='';Q='';render()};
+}
+function btnInSettings(){
+  if(role()!=='admin')return;
+  var p=document.getElementById('p-setup');if(!p)return;
+  var card=document.getElementById('auCard');
+  if(!card){card=document.createElement('div');card.className='card';card.id='auCard';
+    card.innerHTML='<h2 style="margin:0 0 6px">سجل التعديلات</h2><p class="muted" style="font-size:13px;line-height:1.7;margin:0 0 10px">كل تعديل على البيانات أو البصمات أو المواقع أو الفواتير، مين عمله وامتى، والقيمة القديمة والجديدة.</p>';
+    var b=document.createElement('button');b.type='button';b.className='btn primary';b.textContent='افتح سجل التعديلات';
+    b.onclick=render;card.appendChild(b);p.appendChild(card);
+  }
+}
+window.__egAuditOpen=render;
+function tick(){try{btnInSettings()}catch(e){}}
+function boot(){tick();setInterval(tick,2000);try{new MutationObserver(function(){tick()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>

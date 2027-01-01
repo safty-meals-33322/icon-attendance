@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2756',eg:'js/eg-extra.js?v=2756'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2757',eg:'js/eg-extra.js?v=2757'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2314,7 +2314,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2756"></script>
+<script src="app_v2729.js?v=2757"></script>
 
 <style id="polish">
 /* POLISH */
@@ -13820,9 +13820,9 @@ function render(){
   if(!ov){ov=document.createElement('div');ov.className='stOv';ov.id='stOv';document.body.appendChild(ov)}
   ov.hidden=false;
   ov.innerHTML='<div class="stPage"><div class="stTop"><b>سجل الحضور والانصراف</b><button type="button" class="stX" id="stClose">×</button></div>'
-   +'<div class="stBar"><button type="button" class="stBtn" id="stPrev">‹ الشهر اللي فات</button>'
+   +'<div class="stBar"><button type="button" class="stBtn" id="stPrev">‹ الشهر السابق</button>'
    +'<span class="stMn" id="stMn">'+esc(monthTitle(YM))+'</span>'
-   +'<button type="button" class="stBtn" id="stNext">الشهر اللي جاي ›</button>'
+   +'<button type="button" class="stBtn" id="stNext">الشهر التالي ›</button>'
    +'<button type="button" class="stBtn pri" id="stPrint">طباعة / حفظ PDF</button></div>'
    +'<div class="stDoc" id="stDoc">'+docHtml()+'</div></div>';
   ov.querySelector('#stClose').onclick=function(){ov.hidden=true};

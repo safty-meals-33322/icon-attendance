@@ -491,6 +491,7 @@ function dTrNote(){
     return '↔ '+esc(e.name||x.emp)+' — '+L2('من','from')+' '+dmyW(x.date)+' '+L2('على','to')+' <b>'+esc(x.to||'')+'</b>'}).join('<br>');
 }
 function renderDaily0(){
+  if(!document.getElementById('dDate'))return;   /* الشاشة متشالة (قفل الموظف) */
   $('#dDate').value=S.date;
   $('#dTitle').textContent=longDate(S.date);
   const _dAll=Array.from(new Set(S.emps.map(e=>profOf(e)).filter(Boolean))).sort();
@@ -638,6 +639,7 @@ function dailySummaryText(){
 
 /* ---------- EMPLOYEES ---------- */
 function empList(){
+  if(!document.getElementById('eQ'))return [];                      /* شاشة الموظفين متشالة */
   const tab=S.empTab==='excl'?'excl':'act';
   const q=($('#eQ').value||'').trim().toLowerCase();
   const ft=($('#eFTrade')||{}).value||'';
@@ -750,6 +752,7 @@ function renderEmps(){
   if($('#eTabExcl'))$('#eTabExcl').className='btn sm'+(S.empTab==='excl'?' primary':'');
   if($('#eTabSup')){$('#eTabSup').className='btn sm'+(S.empSup?' primary':'');$('#eTabSupN').textContent='('+all.filter(function(e){return !!e.imp}).length+')'}
   if($('#eRestoreSel'))$('#eRestoreSel').style.display=S.empTab==='excl'?'':'none';
+  if(!document.getElementById('eCount'))return;   /* شاشة الموظفين متشالة (قفل الموظف) */
   $('#eCount').textContent=(S.empTab==='excl'?'المستبعدون':'المسجلون')+' ('+(list.length===all.length?all.length:list.length+' من '+all.length)+')';
   $('#eBody').innerHTML=pageRows.length?pageRows.map(e=>{
     const s2=shiftOf(e)==='2';
@@ -4773,7 +4776,7 @@ function mealInv(d){
 
 const MSRC={data:null,key:'',busy:false,err:'',ts:0};
 function msrcMode(){const e=$('#gSrc');return e&&e.value==='meals'}
-function msrcKey(){return ($('#gFrom').value||'')+'|'+($('#gTo').value||'')}
+function msrcKey(){const _f=$('#gFrom'),_t=$('#gTo');if(!_f||!_t)return '';return (_f.value||'')+'|'+(_t.value||'')}
 function msrcEnsure(force){
   const f=$('#gFrom').value,t=$('#gTo').value;
   if(!f||!t||f>t||MSRC.busy||!window.IK||!IK.token||!IK.token()||!IK.rpc)return;
@@ -9123,8 +9126,10 @@ function box(id,before){var el=document.getElementById(id);if(!el){el=document.c
 function kp(l,v,col){return '<div class="kpi" style="border-inline-start:4px solid '+col+'"><small>'+l+'</small><b>'+v+'</b></div>'}
 function hide(el,h){if(el)el.style.display=h?'none':''}
 window.__laborDaily=function(){
+  var _db=document.getElementById('dBody');if(!_db)return;          /* الشاشة متشالة (قفل الموظف) */
+  var _dd0=document.getElementById('dDash');if(!_dd0)return;
   var ext=false;
-  var tiles=document.getElementById('dTiles'),tb=document.getElementById('dBody').closest('.tablebox'),unk=document.getElementById('dUnknown');
+  var tiles=document.getElementById('dTiles'),tb=_db.closest('.tablebox'),unk=document.getElementById('dUnknown');
   var lb=box('dLabor',tiles);
   [tiles,tb,unk].forEach(function(e){hide(e,ext)});
   var dd=document.getElementById('dDash');

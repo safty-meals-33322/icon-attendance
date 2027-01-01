@@ -2149,8 +2149,10 @@ function extStats(m){
 function renderExt(){
   try{if(typeof EGM!=='undefined'&&EGM&&!S.__egWd){var _ds=Object.keys(S.punchDocs||{}).filter(function(d){return d<=TODAY&&((S.punchDocs[d]||{}).items||[]).length}).sort();if(_ds.length){S.__egWd=1;S.wDate=_ds[_ds.length-1]}}}catch(e){}
   const ws=activeEmps().filter(e=>e.kind==='ext');
-  $('#wDate').value=S.wDate;$('#wDayTitle').textContent=longDate(S.wDate);
-  $('#wDayBody').innerHTML=ws.length?ws.map((e,i)=>{
+  const _wd=$('#wDate'),_wt=$('#wDayTitle'),_wb=$('#wDayBody'),_wm=$('#wMonth'),_wmb=$('#wMonBody');
+  if(!_wd||!_wb||!_wm)return;   /* v2764: شاشة العمالة الخارجية متشالة في وضع الموظف */
+  _wd.value=S.wDate;if(_wt)_wt.textContent=longDate(S.wDate);
+  _wb.innerHTML=ws.length?ws.map((e,i)=>{
     const r=dayStatus(e,S.wDate),s=ST[r.key];
     const _op=S.wDate===TODAY;
     const _inT=fmt(r.in);
@@ -2161,9 +2163,9 @@ function renderExt(){
       '<td>'+fmt(r.in)+'</td><td>'+(r.noOut?'<span class="warn">'+(_op?'بانتظار الانصراف':'لا يوجد')+'</span>':fmt(r.out))+'</td>'+
       '<td>'+(r.out!=null?hrs(r.hours):'—')+'</td><td>'+(r.out!=null?'× '+r.mult:'—')+'</td><td><b>'+(r.out!=null?hrs(r.wh):'—')+'</b></td></tr>';
   }).join(''):'<tr><td colspan="8" class="empty">لا توجد عمالة خارجية بعد. اضغط «إضافة عامل» أو اختر النوع «عمالة خارجية» عند إضافة موظف.</td></tr>';
-  const m=$('#wMonth').value;
+  const m=_wm.value;
   const st=m?extStats(m):[];
-  $('#wMonBody').innerHTML=st.length?st.map((t,i)=>'<tr><td>'+(hideId()?'<b>#'+(i+1)+'</b>':esc(t.emp.name)+'<small>'+esc(t.emp.code)+'</small>')+'</td><td>'+t.days+'</td><td>'+hrs(t.normal)+'</td><td>'+hrs(t.fri)+'</td><td><b>'+hrs(t.counted)+'</b></td></tr>').join('')
+  if(_wmb)_wmb.innerHTML=st.length?st.map((t,i)=>'<tr><td>'+(hideId()?'<b>#'+(i+1)+'</b>':esc(t.emp.name)+'<small>'+esc(t.emp.code)+'</small>')+'</td><td>'+t.days+'</td><td>'+hrs(t.normal)+'</td><td>'+hrs(t.fri)+'</td><td><b>'+hrs(t.counted)+'</b></td></tr>').join('')
     :'<tr><td colspan="5" class="empty">لا توجد بيانات لهذا الشهر.</td></tr>';
 }
 /* ---------- clear punches ---------- */
@@ -2183,7 +2185,7 @@ function renderKill(){
   $('#kInfo').textContent=(mode!=='all'&&!$('#kFrom').value)?'اختر التاريخ.':(k.ids.length?'سيتم مسح '+k.n+' بصمة في '+k.ids.length+' يوم.':'لا توجد بصمات في هذا النطاق.');
   $('#kGo').disabled=!k.ids.length;
 }
-function renderAll(){renderDaily();renderEmps();renderExt();renderInv();renderMeal();renderInvLog();renderTicker();renderLinks();renderMgmt();renderCtl();renderTrades();renderProjects();renderAlerts();bkRenderInfo();renderEvents();renderMonthly();renderSetup();renderKill();if(window.__hsRefresh)window.__hsRefresh();if(typeof renderExec==="function")renderExec()}
+function renderAll(){const _R=f=>{try{f()}catch(e){console.error(e)}};_R(renderDaily);_R(renderEmps);_R(renderExt);_R(renderInv);_R(renderMeal);_R(renderInvLog);_R(renderTicker);_R(renderLinks);_R(renderMgmt);_R(renderCtl);_R(renderTrades);_R(renderProjects);_R(renderAlerts);_R(bkRenderInfo);_R(renderEvents);_R(renderMonthly);_R(renderSetup);_R(renderKill);try{if(window.__hsRefresh)window.__hsRefresh()}catch(e){console.error(e)}if(typeof renderExec==="function")_R(renderExec)}
 
 /* ---------- tabs (grouped) ---------- */
 const TABS=[['egimp','استيراد بصمات'],['dash','الرئيسية'],['center','الرئيسية'],['emps','الموظفين'],['moves','التنقل بين المشاريع'],['slip','الرواتب والكشوف'],['pay','الرواتب'],['daily','التقرير اليومي'],['monthly','التقرير الشهري'],['punct','الانتظام'],['exp','الانتهاءات'],['ext','عمالة خارجية'],['inv','فاتورة المقاول'],['meal','الوجبات'],['invlog','سجل الفواتير'],['setup','الإعدادات'],['import','البصمات'],['alerts','التنبيهات'],['events','إجازات ومأموريات'],['exec','لوحة المتابعة'],['ot','تقرير الإضافي'],['empsheet','كشف الموظف']];
@@ -4752,7 +4754,9 @@ function mealCalc(emps,f,t){
   return{byDay:Object.keys(bd).sort().map(k=>({date:k,b:bd[k].b,l:bd[k].l,d:bd[k].d})),rows:rows,cnt:cnt,P:P,days:days,amt:Math.round((cnt.b*P.b+cnt.l*P.l+cnt.d*P.d)*100)/100};
 }
 function mealData(){
-  const f=$('#gFrom').value,t=$('#gTo').value,sup=$('#gSup').value,emps=activeEmps().filter(e=>e.kind==='ext'&&(!sup||String(e.sup||'').trim()===sup));
+  const _f=$('#gFrom'),_t=$('#gTo'),_s=$('#gSup');
+  if(!_f||!_t||!_s)return{byDay:[],rows:[],f:'',t:'',rest:'',days:0,cnt:{b:0,l:0,d:0},P:{b:0,l:0,d:0},total:0,all:0,pct:0};   /* v2764 */
+  const f=_f.value,t=_t.value,sup=_s.value,emps=activeEmps().filter(e=>e.kind==='ext'&&(!sup||String(e.sup||'').trim()===sup));
   const mc=mealCalc(emps,f,t),cm=(a,b)=>String(a||'').localeCompare(String(b||''),'ar');
   mc.rows.sort((a,b)=>cm(a.e.sup,b.e.sup)||cm(a.e.job,b.e.job)||__ccE(a,b));
   return{byDay:mc.byDay,f:f,t:t,rest:($('#gRest')?$('#gRest').value:(S.mc.rest||'')),rows:mc.rows,days:mc.days,cnt:mc.cnt,P:mc.P,total:mc.amt,all:emps.length,pct:+S.mc.vat||0};
@@ -4779,7 +4783,8 @@ const MSRC={data:null,key:'',busy:false,err:'',ts:0};
 function msrcMode(){const e=$('#gSrc');return e&&e.value==='meals'}
 function msrcKey(){const _f=$('#gFrom'),_t=$('#gTo');if(!_f||!_t)return '';return (_f.value||'')+'|'+(_t.value||'')}
 function msrcEnsure(force){
-  const f=$('#gFrom').value,t=$('#gTo').value;
+  const _f=$('#gFrom'),_t=$('#gTo');if(!_f||!_t)return;   /* v2764: عناصر شاشة الوجبات متشالة في وضع الموظف */
+  const f=_f.value,t=_t.value;
   if(!f||!t||f>t||MSRC.busy||!window.IK||!IK.token||!IK.token()||!IK.rpc)return;
   const k=f+'|'+t;if(!force&&MSRC.key===k&&MSRC.data&&Date.now()-MSRC.ts<30000)return;
   if(!force&&MSRC.key===k&&MSRC.err&&Date.now()-MSRC.ts<30000)return;
@@ -4790,7 +4795,7 @@ function msrcEnsure(force){
 }
 function msrcReady(){return !!(MSRC.data&&MSRC.key===msrcKey())}
 function mealInvSrc(){
-  const f=$('#gFrom').value,t=$('#gTo').value,r2=x=>Math.round(x*100)/100,n=v=>+v||0;
+  const _f=$('#gFrom'),_t=$('#gTo'),f=_f?_f.value:'',t=_t?_t.value:'',r2=x=>Math.round(x*100)/100,n=v=>+v||0;   /* v2764 */
   const base={noPM:true,name:($('#gRest')?$('#gRest').value:(S.mc.rest||'')),from:f,to:t,pct:0,vat:0,noVat:true,src:'meals',lo:'Meal',lh:'Total Qty',lr:'Unit Price',lt:'Total Meals Invoice',sl:'Restaurant Name :',fmtH:x=>String(x)};
   if(!msrcReady())return Object.assign(base,{daily:[],lines:[],sub:0,total:0});
   const D=MSRC.data,pr=D.prices||{},P={b:n(pr.breakfast),l:n(pr.lunch),d:n(pr.dinner)},cnt={b:0,l:0,d:0},daily=[];
@@ -4805,6 +4810,7 @@ function renderMeal(){
   try{msrcEnsure()}catch(e){}
   try{const nt=$('#gSrcNote');if(nt)nt.textContent=msrcMode()?(MSRC.busy?'جاري قراءة أعداد برنامج الوجبات...':MSRC.err||(msrcReady()?'بأسعار برنامج الوجبات (شاملة الضريبة)، بدون سطر ضريبة منفصل':'')):''}catch(e){}
   const sel=$('#gSup');if(!sel)return;
+  if(!$('#gFrom')||!$('#gTo'))return;   /* v2764 */
   try{renderMealOut()}catch(e){}
   if(!mealInit){
     mcToUi();
@@ -7383,7 +7389,7 @@ function renderMealOut(){
   const el=$('#moTbl');if(!el)return;
   if(!moDateInit){const ks=Object.keys(S.punchDocs||{}).sort();$('#moDate').value=ks.length?ks[ks.length-1]:TODAY;moDateInit=true;moFill()}
   try{msrcEnsure()}catch(e){}
-  const days=(S.mo&&S.mo.days)||{},f=$('#gFrom').value,t=$('#gTo').value;
+  const _gf=$('#gFrom'),_gt=$('#gTo'),days=(S.mo&&S.mo.days)||{},f=_gf?_gf.value:'',t=_gt?_gt.value:'';   /* v2764 */
   const bd=(msrcReady()&&MSRC.data.days)||{},hasB=msrcReady();
   const inR=k=>(!f||k>=f)&&(!t||k<=t),set={};
   Object.keys(days).filter(inR).forEach(k=>set[k]=1);Object.keys(bd).filter(inR).forEach(k=>{const x=bd[k]||{};if((+x.breakfast||0)+(+x.lunch||0)+(+x.dinner||0)>0)set[k]=1});
@@ -8379,16 +8385,16 @@ function startDb(){
   DB.collection('hadj').onSnapshot(s=>{S.hadj={};s.docs.forEach(d=>{S.hadj[d.id]=d.data()});ok(s);renderAll()},err);
   DB.collection('punches').onSnapshot(s=>{S.punchDocs={};s.docs.forEach(d=>{S.punchDocs[d.id]=d.data()});try{initDayDefaults();syncToday()}catch(e){console.error(e)}ok(s);rebuild();try{window.__tkKick&&window.__tkKick()}catch(e){}},err);
   DB.collection('receipts').onSnapshot(s=>{S.receipts={};s.docs.forEach(d=>{S.receipts[d.id]=d.data()});ok(s);renderDaily();resolveNames()},err);
-  DB.doc('settings/meals').onSnapshot(s=>{S.mc=Object.assign({},MC0,s.exists?s.data():{});mcToUi();ok(s);renderMeal();renderInv()},err);
+  DB.doc('settings/meals').onSnapshot(s=>{S.mc=Object.assign({},MC0,s.exists?s.data():{});try{mcToUi()}catch(e){}ok(s);try{renderMeal()}catch(e){}try{renderInv()}catch(e){}},err);
   DB.doc('settings/trades').onSnapshot(s=>{S.tr=Object.assign({list:[]},s.exists?s.data():{});ok(s);renderTrades();renderEmps()},err);
   if(COID==='sa')DB.collection('settings').onSnapshot(s=>{S.ksaProjectShifts=s.docs.filter(d=>d.id.startsWith('projshift_')).map(d=>d.data()).filter(x=>x&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(x.start)&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(x.end)&&x.end>x.start&&validProjectShiftDate(x.from));renderKsaProjectShifts();renderDaily();renderMonthly();renderAlerts()},err);
   DB.collection('empdocs').onSnapshot(s=>{S.empdocs={};s.docs.forEach(d=>{S.empdocs[d.id]=d.data()});try{mountEmpDocsCard()}catch(e){}try{renderEmpDocs(S.editCode)}catch(e){}},err);
   DB.doc('settings/projects').onSnapshot(s=>{S.pj=s.exists?s.data():null;ok(s);renderProjects();renderDaily();renderMonthly();renderExec();renderEmps();if(S.tab==='moves'){try{renderMoves($('#mvMgr'))}catch(e){}}},err);
   DB.doc('settings/alerts').onSnapshot(s=>{S.ar=s.exists?s.data():null;ok(s);renderAlerts()},err);
   DB.collection('alertres').onSnapshot(s=>{S.alres=s.docs.map(d=>{const o=d.data();try{Object.defineProperty(o,'_id',{value:d.id,enumerable:false})}catch(e){}return o});ok(s);renderAlerts()},err);
-  DB.collection('invoices').onSnapshot(s=>{S.invs=s.docs.map(d=>Object.assign({id:d.id},d.data()));ok(s);renderInvLog();renderInv();renderMeal();try{renderPest()}catch(e){}},err);
+  DB.collection('invoices').onSnapshot(s=>{S.invs=s.docs.map(d=>Object.assign({id:d.id},d.data()));ok(s);try{renderInvLog()}catch(e){}try{renderInv()}catch(e){}try{renderMeal()}catch(e){}try{renderPest()}catch(e){}},err);
   DB.doc('settings/plan').onSnapshot(s=>{S.plan=Object.assign({jobs:{}},s.exists?s.data():{});if(!S.plan.jobs||typeof S.plan.jobs!=='object')S.plan.jobs={};ok(s);renderExec()},err);
-  DB.doc('settings/mealsout').onSnapshot(s=>{S.mo=Object.assign({days:{}},s.exists?s.data():{});if(!S.mo.days||typeof S.mo.days!=='object')S.mo.days={};ok(s);renderMealOut()},err);
+  DB.doc('settings/mealsout').onSnapshot(s=>{S.mo=Object.assign({days:{}},s.exists?s.data():{});if(!S.mo.days||typeof S.mo.days!=='object')S.mo.days={};ok(s);try{renderMealOut()}catch(e){}},err);
   DB.doc('settings/perms').onSnapshot(s=>{const v=(s.exists&&s.data())?s.data():null;S.pm=(v&&Array.isArray(v.invapv))?v:null;ok(s);try{renderUsers()}catch(e){}try{renderInvLog()}catch(e){}try{renderInv()}catch(e){}},err);
   DB.doc('settings/main').onSnapshot(s=>{S.cfg=Object.assign({},DEF,s.exists?s.data():{});ok(s);renderAll()},err);
   };

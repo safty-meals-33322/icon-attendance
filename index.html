@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2739',eg:'js/eg-extra.js?v=2739'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2740',eg:'js/eg-extra.js?v=2740'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2312,7 +2312,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2739"></script>
+<script src="app_v2729.js?v=2740"></script>
 
 <style id="polish">
 /* POLISH */
@@ -7916,18 +7916,6 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
               },700);
             });
           }).catch(function(e){var _m=String((e&&e.message)||e);if(_m.indexOf('devpend')>=0){askPending(kind,pick,la,lo,dd,inRad).catch(function(e2){egSay('ما تمش: '+((e2&&e2.message)||e2))});return}egSay('ما تمش: '+_m);toast('ما تمش: '+_m)});
-        }
-        if(!devOk({data:CACHE?CACHE.data:{c:{}}})){
-          if(!navigator.geolocation){askPending(kind,pick,null,null,null,0).catch(function(e){toast('ما تمش: '+((e&&e.message)||e))});return}
-          if(msg)msg.textContent='بنجيب موقعك...';
-          navigator.geolocation.getCurrentPosition(function(pos){
-            var la=pos.coords.latitude,lo=pos.coords.longitude,dd=scp?dist(la,lo,+scp.lat,+scp.lon):null;
-            var inRad=dd!=null&&dd<=(+((scp&&scp.rad)||200));
-            askPending(kind,pick,la,lo,dd,inRad).catch(function(e){toast('ما تمش: '+((e&&e.message)||e))});
-          },function(err){
-            askPending(kind,pick,null,null,null,0).catch(function(e){toast('ما تمش: '+((e&&e.message)||e))});
-          },{enableHighAccuracy:true,timeout:12000});
-          return;
         }
         if(!navigator.geolocation){toast('الجهاز مش بيدعم تحديد الموقع');return}
         egSay('بنجيب موقعك...');

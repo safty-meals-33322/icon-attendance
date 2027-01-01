@@ -2300,7 +2300,7 @@
     return window.IK.rpc('att_get',{p_token:t}).then(function(r){
       if(r&&r.ok&&r.data){
         var c=r.data.c||{};
-        CACHE={punchDocs:c.punches||{},hadj:c.hadj||{},events:c.events||{},emps:c.employees||{}};
+        CACHE={punchDocs:c.punches||{},hadj:c.hadj||{},events:c.events||{},emps:c.employees||{},access:c.access||{}};
         return CACHE;
       }
       return null;
@@ -2451,11 +2451,11 @@
   /* ---------- مصدر البصمة: موبايل / ماكينة / مشرف ---------- */
   function srcOf(s,code,date){
     if(!s||!code||!date)return null;
-    var items=punchItems(s,date),n=norm(code),mob=0,mach=0,sup=0,i;
+    var items=punchItems(s,date),n=norm(code),mob=0,mach=0,sup=0,newdev=0,i;
     for(i=0;i<items.length;i++){
       var p=String(items[i]).split('@');
       if(norm(p[0])!==n)continue;
-      if(p.length>=9&&String(p[8]||'').trim()){mob++;continue}
+      if(p.length>=9&&String(p[8]||'').trim()){mob++;if(!devOK(s,p[8]))newdev++;continue}
       if(p.length>=7&&String(p[3]||'').trim()&&String(p[4]||'').trim()){
         var usr=String(p[7]||'');
         if(usr&&norm(usr)===n)mob++; else sup++;
@@ -2464,10 +2464,11 @@
       mach++;
     }
     if(!mob&&!mach&&!sup)return null;
-    if(mob)return {t:'موبايل',c:'#0b5ea8',bg:'#eaf3fd',mob:true};
+    if(mob)return {t:newdev?'موبايل · جهاز جديد':'موبايل',c:newdev?'#a15c00':'#0b5ea8',bg:newdev?'#fff4e0':'#eaf3fd',mob:true};
     if(sup)return {t:'مشرف',c:'#6b21a8',bg:'#f5ecfd',mob:false};
     return {t:'ماكينة',c:'#5a6a85',bg:'#f1f4f8',mob:false};
   }
+  function devOK(s,dv){try{var a=(s&&s.access)||{};var r=a[String(dv)];return !!(r&&r.status==='approved')}catch(e){return false}}
   function srcStyle(last){
     return 'padding:6px 8px;font-size:12px;font-weight:800;border-bottom:1px solid #eef2f8;text-align:center;white-space:nowrap';
   }

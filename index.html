@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2761',eg:'js/eg-extra.js?v=2761'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2763',eg:'js/eg-extra.js?v=2763'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2314,7 +2314,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2761"></script>
+<script src="app_v2729.js?v=2763"></script>
 
 <style id="polish">
 /* POLISH */
@@ -7777,7 +7777,17 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     'html.egworker #p-dash>*:not(#egSelfBox){display:none!important}',
     'html.egworker #p-dash{padding:10px 8px 16px!important}',
     'html.egworker header.brand{padding:8px 10px!important}',
-    'html.egworker body{overflow-x:hidden}'
+    'html.egworker body{overflow-x:hidden}',
+    /* v2763: شبكة أزرار كارت الموظف (شكل الموك-أب المعتمد) */
+    '#egTileGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}',
+    '#egTileGrid>button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:8px 6px;margin:0;width:auto;border:1px solid #dfe7f1;border-radius:12px;background:#fff;color:#043E6D;font-family:Tahoma,Arial,sans-serif;font-size:12.5px;font-weight:800;line-height:1.35;cursor:pointer;box-sizing:border-box}',
+    '#egTileGrid>button.full{grid-column:1/-1;flex-direction:row;gap:9px;min-height:52px;font-size:13px}',
+    '#egTileGrid>button svg{width:24px;height:24px;display:block;flex:0 0 auto}',
+    '#egTileGrid>button.full svg{width:22px;height:22px}',
+    '#egTileGrid>button .ntfB,#egTileGrid>button .askBadge,#egTileGrid>button .lvBadge{position:absolute;top:7px;left:9px;margin:0;display:inline-block;min-width:18px;height:18px;line-height:18px;padding:0 5px;border-radius:9px;background:#b4232c;color:#fff;font-family:Tahoma,Arial,sans-serif;font-size:11px;font-weight:800;text-align:center}',
+    '#egTileGrid>button.dvOut{border-color:#f0c9c9;background:#fdf4f4;color:#b4232c}',
+    '#egTileGrid>button.dvBack{border-color:#bfe3cf;background:#f3fbf6;color:#1b7f4b}',
+    '#ntfBtn{order:1}#askEmpBtn{order:2}#lvEmpBtn{order:3}#stEmpBtn{order:4}#ntfInst{order:5}#drvEmpBtn{order:6}'
   ].join('');
 
   /* وضع الموظف: يظهر كارت البصمة بس + خروج */
@@ -7865,10 +7875,11 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
           '<div style="flex:1 1 130px;background:#f3f6fb;border-radius:10px;padding:9px 12px"><div style="font-size:11.5px;color:#5a6a85">الدخول اليوم</div><div style="font-size:18px;font-weight:800">'+esc(lastIn||'—')+'</div></div>'+
           '<div style="flex:1 1 130px;background:#f3f6fb;border-radius:10px;padding:9px 12px"><div style="font-size:11.5px;color:#5a6a85">الخروج اليوم</div><div style="font-size:18px;font-weight:800">'+esc(lastOut||'—')+'</div></div>'+
         '</div>'+
-        '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
-          '<button type="button" id="egSelfIn" '+(lastIn?'disabled':'')+' style="flex:1 1 150px;padding:12px;border:0;border-radius:11px;background:'+(lastIn?'#c7d2dd':'#1b7f4b')+';color:#fff;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer">تسجيل دخول</button>'+
-          '<button type="button" id="egSelfOut" '+(lastOut?'disabled':'')+' style="flex:1 1 150px;padding:12px;border:0;border-radius:11px;background:'+(lastOut?'#c7d2dd':'#b4232c')+';color:#fff;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer">تسجيل خروج</button>'+
+        '<div style="display:flex;gap:10px;margin:12px 0 0">'+
+          '<button type="button" id="egSelfIn" '+(lastIn?'disabled':'')+' style="flex:1 1 0;min-width:0;height:66px;padding:0 8px;border:0;border-radius:12px;background:'+(lastIn?'#c7d2dd':'#1b7f4b')+';color:#fff;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:21px;height:21px;flex:0 0 21px"><path d="M10 3.5H6a2.5 2.5 0 0 0-2.5 2.5v12A2.5 2.5 0 0 0 6 20.5h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg>'+'<span>تسجيل دخول</span></button>'+
+          '<button type="button" id="egSelfOut" '+(lastOut?'disabled':'')+' style="flex:1 1 0;min-width:0;height:66px;padding:0 8px;border:0;border-radius:12px;background:'+(lastOut?'#c7d2dd':'#b4232c')+';color:#fff;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:21px;height:21px;flex:0 0 21px"><path d="M14 3.5h4A2.5 2.5 0 0 1 20.5 6v12A2.5 2.5 0 0 1 18 20.5h-4"/><path d="M9 8 5 12l4 4M5 12h10"/></svg>'+'<span>تسجيل خروج</span></button>'+
         '</div>'+
+        '<div id="egTileGrid"></div>'+
         '<div id="egSelfMsg" style="margin-top:8px;font-size:12px;color:#566478">'+esc(window.__egPunchMsg||(mode==='radius'?'تُقبل البصمة داخل نطاق الموقع فقط.':'البصمة بتتقبل من أي مكان (مسجّل معاه الموقع).'))+'</div>'+
         '';
       function devId(){try{return localStorage.getItem('did')||''}catch(e){return ''}}
@@ -11800,11 +11811,10 @@ function addEmpBtn(){
   var b=document.createElement('button');b.id='askEmpBtn';b.type='button';
   var th=threadOf(selfCode());
   var un=th.filter(function(m){return String(m.by)==='adm'&&!m.r}).length;
-  b.innerHTML='<span style="width:22px;height:22px;border-radius:50%;background:'+NAVY+';color:#fff;font:800 13px '+FONT+';display:inline-flex;align-items:center;justify-content:center">؟</span><span>استفسار أو سؤال</span>'+(un?'<span class="askBadge">'+un+'</span>':'');
-  b.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 2px;padding:12px;border:1.5px solid '+NAVY+';border-radius:12px;background:#f7fafd;color:'+NAVY+';font:800 13.5px '+FONT+';cursor:pointer';
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.6 2.7c-.6.2-.9.8-.9 1.4v.5"/><circle cx="12" cy="17.2" r="1" fill="currentColor" stroke="none"/></svg>'+'<span>استفسار أو سؤال</span>'+(un?'<span class="askBadge">'+un+'</span>':'');
+  b.className='';
   b.onclick=empOpen;
-  var hint=document.getElementById('egSelfMsg');
-  if(hint&&hint.parentNode===box){box.insertBefore(b,hint.nextSibling)}else{box.appendChild(b)}
+  (document.getElementById('egTileGrid')||box).appendChild(b);
 }
 /* ---------- الأدمن ---------- */
 function unreadOf(code){return threadOf(code).filter(function(m){return String(m.by)==='emp'&&!m.r}).length}
@@ -12018,12 +12028,11 @@ function empOpen(){
 function addEmpBtn(){
   var box=document.getElementById('egSelfBox');if(!box||document.getElementById('lvEmpBtn'))return;
   try{css()}catch(e){}
-  var b=document.createElement('button');b.id='lvEmpBtn';b.type='button';b.className='lvBtn';
+  var b=document.createElement('button');b.id='lvEmpBtn';b.type='button';b.className='';
   var n=myList(String(window.__egSelfCode||'')).filter(function(r){return r.status==='pending'}).length;
-  b.innerHTML='<span style="width:22px;height:22px;border-radius:50%;background:#043E6D;color:#fff;display:inline-flex;align-items:center;justify-content:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></span><span>طلب إجازة</span>'+(n?'<span class="lvBadge">'+n+'</span>':'');
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>'+'<span>طلب إجازة</span>'+(n?'<span class="lvBadge">'+n+'</span>':'');
   b.onclick=empOpen;
-  var ask=document.getElementById('askEmpBtn');
-  if(ask&&ask.parentNode===box){box.insertBefore(b,ask.nextSibling)}else{box.appendChild(b)}
+  (document.getElementById('egTileGrid')||box).appendChild(b);
 }
 /* ---------- اعتماد الطلبات ---------- */
 function scopeCodes(){
@@ -13024,7 +13033,7 @@ function badge(){
   var b=document.getElementById('ntfBtn');
   if(!b)return;
   var n=unread();
-  var html='<span style="width:22px;height:22px;border-radius:50%;background:#043E6D;color:#fff;font:800 13px '+FONT+';display:inline-flex;align-items:center;justify-content:center">🔔</span><span>الإشعارات</span>'+(n?'<span class="ntfB">'+n+'</span>':'');
+  var html='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15v-4a6 6 0 1 0-12 0v4l-2 3h16l-2-3z"/><path d="M9.5 21a2.5 2.5 0 0 0 5 0"/></svg>'+'<span>الإشعارات</span>'+(n?'<span class="ntfB">'+n+'</span>':'');
   if(b.getAttribute('data-h')===html)return;
   b.setAttribute('data-h',html);
   b.innerHTML=html;
@@ -13034,15 +13043,15 @@ function addBtns(){
   var box=document.getElementById('egSelfBox');
   if(!box)return;
   if(!document.getElementById('ntfBtn')){
-    var b=document.createElement('button');b.id='ntfBtn';b.type='button';b.className='ntfBtn';b.onclick=openCentre;
-    var ask=document.getElementById('askEmpBtn');
-    if(ask&&ask.parentNode===box){box.insertBefore(b,ask)}else{box.appendChild(b)}
+    var b=document.createElement('button');b.id='ntfBtn';b.type='button';b.className='';b.onclick=openCentre;
+    (document.getElementById('egTileGrid')||box).appendChild(b);
     try{css()}catch(e){}
   }
   badge();
   if(!document.getElementById('ntfInst')){
-    var i=document.createElement('button');i.id='ntfInst';i.type='button';i.className='ntfBtn';i.style.marginTop='8px';i.textContent='ثبّت التطبيق على موبايلك';i.onclick=openInstall;
-    box.appendChild(i);
+    var i=document.createElement('button');i.id='ntfInst';i.type='button';i.className='full';
+    i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M12 6.5v7M9 10.7l3 3 3-3"/><path d="M10.5 18.4h3"/></svg>'+'<span>ثبّت التطبيق على موبايلك</span>';i.onclick=openInstall;
+    (document.getElementById('egTileGrid')||box).appendChild(i);
   }
 }
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__deferredPrompt=e});
@@ -13380,16 +13389,11 @@ function paintEmp(){
   var b=document.getElementById('drvEmpBtn');
   if(!b){
     b=document.createElement('button');b.id='drvEmpBtn';b.type='button';
-    var ask=document.getElementById('askEmpBtn');
-    if(ask&&ask.parentNode===box){box.insertBefore(b,ask)}else{box.appendChild(b)}
+    (document.getElementById('egTileGrid')||box).appendChild(b);
   }
-  b.className='dvBtn '+(t?'back':'out');
-  b.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 2px;padding:12px;border-radius:12px;font:800 13.5px '+FONT+';cursor:pointer;box-sizing:border-box';
-  b.style.border='1.5px solid '+(t?GREEN:AMBER);
-  b.style.background=t?'#f3fbf6':'#fffaf1';
-  b.style.color=t?GREEN:AMBER;
-  var html=t?('<span style="width:22px;height:22px;border-radius:50%;background:'+GREEN+';color:#fff;font:800 12px '+FONT+';display:inline-flex;align-items:center;justify-content:center">↩</span><span>رجوع للموقع · '+dur((Date.now()-new Date(t.tOut).getTime())/60000)+'</span>')
-              :('<span style="width:22px;height:22px;border-radius:50%;background:'+AMBER+';color:#fff;font:800 12px '+FONT+';display:inline-flex;align-items:center;justify-content:center">↗</span><span>خروج من الموقع</span>');
+  b.className='full '+(t?'dvBack':'dvOut');
+  var html=t?('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H6.5v17H14"/><path d="M20 12H11M14.5 8.7 11.2 12l3.3 3.3"/></svg>'+'<span>رجوع للموقع · '+dur((Date.now()-new Date(t.tOut).getTime())/60000)+'</span>')
+              :('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H6.5v17H14"/><path d="M11 12h9M17.5 8.7 20.8 12l-3.3 3.3"/></svg>'+'<span>خروج من الموقع</span>');
   if(b.getAttribute('data-h')!==html){b.setAttribute('data-h',html);b.innerHTML=html}
   b.onclick=function(){if(t)backSheet(t);else exitSheet()};
 }
@@ -13835,11 +13839,10 @@ function addBtn(){
   var code=selfCode();if(!code)return;
   var box=document.getElementById('egSelfBox');if(!box)return;
   if(document.getElementById('stEmpBtn'))return;
-  var b=document.createElement('button');b.id='stEmpBtn';b.type='button';b.className='stBtn';
-  b.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0 2px;padding:12px;border:1.5px solid #043E6D;border-radius:12px;background:#f7fafd;color:#043E6D;font:800 13.5px '+FONT+';cursor:pointer';
-  b.innerHTML='<span style="width:22px;height:22px;border-radius:50%;background:#043E6D;color:#fff;font:800 12px '+FONT+';display:inline-flex;align-items:center;justify-content:center;flex:0 0 22px">≡</span><span style="display:inline!important;color:#043E6D!important;font:800 13.5px '+FONT+'!important">سجل الحضور والانصراف</span>';
+  var b=document.createElement('button');b.id='stEmpBtn';b.type='button';b.className='';
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h12M8 12h12M8 17h12"/><circle cx="4.2" cy="7" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.2" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.2" cy="17" r="1.1" fill="currentColor" stroke="none"/></svg>'+'<span>سجل الحضور والانصراف</span>';
   b.onclick=function(){CODE=code;YM=monthNow();render()};
-  box.appendChild(b);
+  (document.getElementById('egTileGrid')||box).appendChild(b);
 }
 window.__egStmtOpen=function(code){if(!isEG())return;CODE=String(code||selfCode());YM=monthNow();render()};
 function tick(){try{addBtn()}catch(e){}}

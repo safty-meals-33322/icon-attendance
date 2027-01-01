@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2740',eg:'js/eg-extra.js?v=2740'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2741',eg:'js/eg-extra.js?v=2741'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2312,7 +2312,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2740"></script>
+<script src="app_v2729.js?v=2741"></script>
 
 <style id="polish">
 /* POLISH */
@@ -11139,19 +11139,14 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     if(!code){try{var c2=(C&&C.data)||null;var st=(c2&&c2.c&&c2.c.settings)||{};code=String(((st.supatt||{}).self||{})[sess()]||'')}catch(x){}}
     if(!code)return;
     var b=BIND[code],my=did();
-    if(b&&my&&b.dev!==my){
-      e.preventDefault();e.stopPropagation();
-      if(e.stopImmediatePropagation)e.stopImmediatePropagation();
-      blockBox('الحساب <b>'+code+'</b> مربوط بموبايل تاني اتسجل منه أول بصمة ('+b.day+'). لو الموبايل اتغيّر، الإدارة تفك الربط من الإعدادات ← ربط الأجهزة، وبعدها بصم من الموبايل الجديد.');
-      return;
-    }
+    /* قرار أحمد: الجهاز مش بيعطّل البصمة — البصمة بتتسجل والجهاز بيتسجل pending للمراجعة */
     if(SELFIE&&!window.__shotTaken){
       e.preventDefault();e.stopPropagation();
       if(e.stopImmediatePropagation)e.stopImmediatePropagation();
       askSelfie(code,t);
       return;
     }
-    if(!b&&my)ALLOW[t.id]=1;
+    ALLOW[t.id]=1;
   },true);
   /* ---------- سيلفي ---------- */
   function askSelfie(code,btn){

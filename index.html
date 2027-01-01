@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2759',eg:'js/eg-extra.js?v=2759'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2760',eg:'js/eg-extra.js?v=2760'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2314,7 +2314,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2759"></script>
+<script src="app_v2729.js?v=2760"></script>
 
 <style id="polish">
 /* POLISH */
@@ -13849,3 +13849,22 @@ function boot(){tick();setInterval(tick,2500);try{new MutationObserver(function(
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
+<script id="egBootGuard">/* v2760: لو الصفحة طلعت فاضية، نظهر زرار إعادة محاولة بدل شاشة بيضاء */
+(function(){
+  function check(){
+    try{
+      var t=(document.body?document.body.innerText:'').replace(/\s+/g,'');
+      if(t.length>20)return;
+      if(document.getElementById('egBootFix'))return;
+      var d=document.createElement('div');d.id='egBootFix';
+      d.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#f4f7fb;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;font-family:Tahoma,Arial,sans-serif;direction:rtl;text-align:center;padding:24px';
+      d.innerHTML='<div style="font:800 16px Tahoma,Arial,sans-serif;color:#043E6D">التطبيق محتاج يتحمّل تاني</div>'
+        +'<div style="font:400 13px/1.8 Tahoma,Arial,sans-serif;color:#566478">حصلت مشكلة في التحميل. اضغط الزرار.</div>';
+      var b=document.createElement('button');b.type='button';b.textContent='إعادة المحاولة';
+      b.style.cssText='border:0;border-radius:12px;padding:13px 22px;background:#043E6D;color:#fff;font:800 14px Tahoma,Arial,sans-serif;cursor:pointer';
+      b.onclick=function(){try{location.reload()}catch(e){}};
+      d.appendChild(b);document.body.appendChild(d);
+    }catch(e){}
+  }
+  setTimeout(check,9000);
+})();</script>

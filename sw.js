@@ -1,5 +1,5 @@
 /* ICON attendance — service worker (network-first with cache fallback + retry) */
-const VERSION = 'p2760boot';
+const VERSION = 'p2764hot';
 const CACHE = 'icon-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './i-entry.png', './i-approval.png', './i-assign.png', './i-sites.png'];
 

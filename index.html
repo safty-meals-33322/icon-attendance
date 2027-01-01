@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2744',eg:'js/eg-extra.js?v=2744'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2745',eg:'js/eg-extra.js?v=2745'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2268,6 +2268,7 @@ function loadState(){
   return rpc('att_get',{p_token:TOKEN,p_dev:dev()}).then(function(r){
   if(r&&r.ok){ROLE=r.role;SCOPE=r.scope_kind?{k:r.scope_kind,v:r.scope_val}:null;lastVer=r.ver;USERS=r.users||[];cacheSave(r.u,r.ver,r.data);applyData(r.data);updChip(false);notify('c:users');return true}
   updChip(false);
+  try{if(r&&r.err==='expired'){var _mx=document.getElementById('lgMsg');if(_mx){_mx.textContent='انتهت الجلسة — سجّل دخول تاني.';_mx.style.color='#b4232c'}}}catch(e){}
   cacheClearAll();
   persistTok(null);ROLE=null;USERS=[];try{sessionStorage.removeItem('sess')}catch(e){}return false;
 }).catch(function(e){updChip(false);throw e})}
@@ -2278,7 +2279,8 @@ window.IK={
    return {ok:false,err:(r&&r.err)||'err'}}).catch(function(e){return {ok:false,err:'net'}})},
  login:function(u,p){return rpc('att_login2',{p_u:u,p_p:p,p_dev:devLabel()}).then(function(r){
    if(r&&r.token){persistTok(r.token);ROLE=r.role;paintFromCache(u);cachePruneKeep(u);return afterAuth().then(function(){return {ok:true,role:r.role,must_change:!!r.must_change}}) }
-   return {ok:false,err:(r&&r.err)||'bad'}}).catch(function(e){return {ok:false,err:'net'}})},
+   try{if(r&&r.err==='locked'){var _mn=(r.mins||15);setTimeout(function(){var _ml=document.getElementById('lgMsg');if(_ml){_ml.textContent='الحساب مقفول مؤقتًا بعد 5 محاولات غلط — حاول تاني بعد '+_mn+' دقيقة.';_ml.style.color='#b4232c';_ml.style.fontWeight='800'}},150)}}catch(e){}
+   return {ok:false,err:(r&&r.err)||'bad',mins:(r&&r.mins)||null}}).catch(function(e){return {ok:false,err:'net'}})},
  adduser:function(u,p,role,sk,sv){return rpc('att_adduser',{p_token:TOKEN,p_u:u,p_p:p,p_role:role||'viewer',p_sk:sk||null,p_sv:sv||null}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},
  deluser:function(u){return rpc('att_deluser',{p_token:TOKEN,p_u:u}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},
  logout:function(){if(TOKEN)rpc('att_logout',{p_token:TOKEN}).catch(function(){});persistTok(null);ROLE=null;cacheClearAll();try{window.__dvLoggedOut=true}catch(e){}},
@@ -2312,7 +2314,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2744"></script>
+<script src="app_v2729.js?v=2745"></script>
 
 <style id="polish">
 /* POLISH */

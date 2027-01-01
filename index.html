@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2755',eg:'js/eg-extra.js?v=2755'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2756',eg:'js/eg-extra.js?v=2756'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2314,7 +2314,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2755"></script>
+<script src="app_v2729.js?v=2756"></script>
 
 <style id="polish">
 /* POLISH */
@@ -13683,6 +13683,7 @@ var MON=['يناير','فبراير','مارس','أبريل','مايو','يون�
 var DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 var YM='',CODE='';
 function st(){try{return (window.__ik&&window.__ik.ST)||{}}catch(e){return {}}}
+function isEG(){try{var co=(typeof COID!=='undefined'&&COID)||localStorage.getItem('icon_co')||'';return String(co)==='eg'}catch(e){return false}}
 function C(){return (st().c)||{}}
 function role(){try{return window.IK.role()||''}catch(e){return ''}}
 function selfCode(){try{return String(window.__egSelfCode||'')}catch(e){return ''}}
@@ -13830,6 +13831,7 @@ function render(){
   ov.querySelector('#stPrint').onclick=function(){window.print()};
 }
 function addBtn(){
+  if(!isEG())return;
   if(role()!=='viewer')return;
   var code=selfCode();if(!code)return;
   var box=document.getElementById('egSelfBox');if(!box)return;
@@ -13840,7 +13842,7 @@ function addBtn(){
   b.onclick=function(){CODE=code;YM=monthNow();render()};
   box.appendChild(b);
 }
-window.__egStmtOpen=function(code){CODE=String(code||selfCode());YM=monthNow();render()};
+window.__egStmtOpen=function(code){if(!isEG())return;CODE=String(code||selfCode());YM=monthNow();render()};
 function tick(){try{addBtn()}catch(e){}}
 function boot(){tick();setInterval(tick,2500);try{new MutationObserver(function(){tick()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();

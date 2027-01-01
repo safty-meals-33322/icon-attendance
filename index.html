@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2749',eg:'js/eg-extra.js?v=2749'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2750',eg:'js/eg-extra.js?v=2750'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2314,7 +2314,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2749"></script>
+<script src="app_v2729.js?v=2750"></script>
 
 <style id="polish">
 /* POLISH */
@@ -12862,6 +12862,136 @@ function btnInSettings(){
 window.__egAuditOpen=render;
 function tick(){try{btnInSettings()}catch(e){}}
 function boot(){tick();setInterval(tick,2000);try{new MutationObserver(function(){tick()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+
+<script id="egNtfJs">/* ===== v2750: مركز الإشعارات داخل التطبيق + شاشة تثبيت التطبيق ===== */
+(function(){
+'use strict';
+var NAVY='#043E6D',BLUE='#0b5ea8',GREY='#566478',BORD='#dbe4f0',BG='#f4f7fb',RED='#b4232c',GREEN='#1b7f4b',AMBER='#a15c00';
+var FONT='Tahoma,Arial,sans-serif';
+function C(){try{return (window.__ik&&window.__ik.ST&&window.__ik.ST.c)||{}}catch(e){return {}}}
+function role(){try{return window.IK.role()||''}catch(e){return ''}}
+function me(){try{return sessionStorage.getItem('sess')||''}catch(e){return ''}}
+function selfCode(){try{return String(window.__egSelfCode||'')}catch(e){return ''}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pad(n){return ('0'+n).slice(-2)}
+function hm(iso){try{var d=new Date(iso);if(isNaN(d.getTime()))return '';return pad(d.getHours())+':'+pad(d.getMinutes())+' · '+pad(d.getDate())+'/'+(d.getMonth()+1)}catch(e){return ''}}
+function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function seenKey(){return 'eg_ntf_seen_'+(me()||'x')}
+function seen(){try{return JSON.parse(localStorage.getItem(seenKey())||'{}')}catch(e){return {}}}
+function markSeen(ids){var s=seen();(ids||[]).forEach(function(i){s[i]=1});try{localStorage.setItem(seenKey(),JSON.stringify(s))}catch(e){}}
+function isSeen(id){return !!seen()[id]}
+function items(){
+  var c=C(),code=selfCode(),out=[];
+  if(!code)return out;
+  var th=(c.chat||{})[code]||[];
+  th.forEach(function(m){if(String(m.by)==='adm'&&m.id){out.push({id:'c'+m.id,kind:'chat',at:m.at||'',t:'الإدارة ردّت على استفسارك',d:String(m.t||'').slice(0,90)})}});
+  var lv=c.leaves||{};
+  Object.keys(lv).forEach(function(k){var r=lv[k];if(!r||String(r.code)!==code)return;
+    if(r.status==='approved')out.push({id:'l'+k,kind:'leave',at:r.approvedAt||r.at||'',t:'تم اعتماد طلب إجازتك',d:(r.from||'')+' ← '+(r.to||'')+(r.approvedBy?(' · '+r.approvedBy):'')});
+    else if(r.status==='rejected')out.push({id:'l'+k,kind:'leave',at:r.approvedAt||r.at||'',t:'طلب إجازتك اترفض',d:(r.rej?('السبب: '+r.rej):'')});
+  });
+  var day=(c.punches||{})[today()]||{};
+  (day.items||[]).forEach(function(it){var p=String(it).split('@');if(p[0]!==code)return;
+    out.push({id:'p'+today()+p[1]+p[2],kind:'punch',at:today()+'T'+(p[1]||'00:00')+':00',t:'تم تسجيل '+(p[2]==='I'?'دخولك':'خروجك')+' '+p[1],d:'بصمة اليوم'});
+  });
+  out.sort(function(a,b){return String(b.at).localeCompare(String(a.at))});
+  return out;
+}
+function unread(){return items().filter(function(x){return !isSeen(x.id)}).length}
+function css(){
+  if(document.getElementById('ntfCss'))return;
+  var s=document.createElement('style');s.id='ntfCss';s.textContent=
+   '.ntfOv{position:fixed;inset:0;background:rgba(9,26,43,.45);z-index:99998;display:flex;align-items:stretch;justify-content:center;direction:rtl;font-family:'+FONT+'}'
+  +'.ntfBox{background:#fff;width:100%;max-width:520px;display:flex;flex-direction:column;box-shadow:0 18px 48px rgba(9,26,43,.28)}'
+  +'@media(min-width:700px){.ntfOv{align-items:center;padding:18px}.ntfBox{border-radius:16px;max-height:86vh;overflow:hidden}}'
+  +'.ntfHd{display:flex;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid '+BORD+'}'
+  +'.ntfHd b{font:800 15px '+FONT+';color:'+NAVY+';flex:1}'
+  +'.ntfX{border:0;background:#eef3f9;color:'+NAVY+';width:34px;height:34px;border-radius:10px;font:800 16px '+FONT+';cursor:pointer}'
+  +'.ntfBody{flex:1;overflow:auto;padding:12px;background:'+BG+'}'
+  +'.ntfIt{display:flex;gap:10px;background:#fff;border:1px solid '+BORD+';border-radius:13px;padding:11px 12px;margin-bottom:9px}'
+  +'.ntfIt.un{border-color:#c9d9ee;box-shadow:0 2px 8px rgba(9,26,43,.07)}'
+  +'.ntfIc{width:34px;height:34px;border-radius:10px;background:#eaf1f9;color:'+NAVY+';display:flex;align-items:center;justify-content:center;font:800 13px '+FONT+';flex:0 0 34px}'
+  +'.ntfT1{font:800 12.5px '+FONT+';color:#12293f}'
+  +'.ntfT2{font:400 12px/1.7 '+FONT+';color:'+GREY+';margin-top:3px}'
+  +'.ntfT3{font:400 11px '+FONT+';color:#8a97a8;margin-top:4px}'
+  +'.ntfB{display:inline-block;min-width:18px;height:18px;line-height:18px;padding:0 5px;border-radius:9px;background:'+RED+';color:#fff;font:800 11px '+FONT+';text-align:center}'
+  +'.ntfEmpty{text-align:center;color:'+GREY+';font:400 13px/1.9 '+FONT+';padding:34px 18px}'
+  +'.ntfBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 2px;padding:12px;border:1.5px solid '+NAVY+';border-radius:12px;background:#f7fafd;color:'+NAVY+';font:800 13.5px '+FONT+';cursor:pointer}'
+  +'.ntfStep{background:#fff;border:1px solid '+BORD+';border-radius:13px;padding:12px;margin-bottom:10px;font:400 13px/1.8 '+FONT+';color:#12293f}'
+  +'.ntfStep b{color:'+NAVY+'}';
+  document.head.appendChild(s);
+}
+function openCentre(){
+  css();
+  var list=items(),un=list.filter(function(x){return !isSeen(x.id)});
+  var body=list.length?list.map(function(x){
+    return '<div class="ntfIt'+(isSeen(x.id)?'':' un')+'"><div class="ntfIc">'+(x.kind==='chat'?'؟':(x.kind==='leave'?'إج':'بص'))+'</div>'
+     +'<div style="flex:1;min-width:0"><div class="ntfT1">'+esc(x.t)+'</div>'+(x.d?('<div class="ntfT2">'+esc(x.d)+'</div>'):'')+'<div class="ntfT3">'+esc(hm(x.at))+'</div></div></div>';
+  }).join(''):'<div class="ntfEmpty">مفيش إشعارات لسه.<br>أول ما الإدارة ترد على استفسارك أو تعتمد إجازتك، هتلاقيها هنا.</div>';
+  var ov=document.createElement('div');ov.className='ntfOv';ov.id='ntfOv';
+  ov.innerHTML='<div class="ntfBox"><div class="ntfHd"><b>الإشعارات'+(un.length?(' · '+un.length+' جديد'):'')+'</b><button class="ntfX" type="button" id="ntfClose">×</button></div><div class="ntfBody">'+body+'</div></div>';
+  document.body.appendChild(ov);
+  ov.querySelector('#ntfClose').onclick=function(){markSeen(list.map(function(x){return x.id}));ov.remove();badge()};
+  ov.addEventListener('click',function(e){if(e.target===ov){markSeen(list.map(function(x){return x.id}));ov.remove();badge()}});
+  markSeen(list.map(function(x){return x.id}));
+}
+function openInstall(){
+  css();
+  var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+  var steps=ios?
+   '<div class="ntfStep"><b>على الآيفون (Safari):</b><br>١) افتح التطبيق من متصفح Safari (مش من جوه أي تطبيق تاني).<br>٢) اضغط زرار المشاركة (المربع اللي فيه سهم لفوق).<br>٣) اختار «إضافة إلى الشاشة الرئيسية» ثم «إضافة».</div>'
+   +'<div class="ntfStep"><b>مهم:</b> على الآيفون الإشعارات بتشتغل بس لو التطبيق متثبت على الشاشة الرئيسية والجهاز على iOS 16.4 أو أحدث. على الأندرويد الإشعارات مضمونة.</div>'
+  :'<div class="ntfStep"><b>على الأندرويد (Chrome):</b><br>١) اضغط زرار «ثبّت التطبيق» تحت.<br>٢) لو مش ظاهر: من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</div>'
+   +'<div class="ntfStep"><b>الإشعارات:</b> على الأندرويد مضمونة. على الآيفون بتشتغل لو التطبيق متثبت على الشاشة الرئيسية والجهاز iOS 16.4 أو أحدث.</div>';
+  var ov=document.createElement('div');ov.className='ntfOv';ov.id='ntfOv';
+  ov.innerHTML='<div class="ntfBox"><div class="ntfHd"><b>ثبّت التطبيق على موبايلك</b><button class="ntfX" type="button" id="ntfClose">×</button></div>'
+   +'<div class="ntfBody">'+steps
+   +'<div class="ntfStep">التطبيق المثبّت بيفتح أسرع، وبيوصلك إشعار أول ما تسجل بصمتك.</div>'
+   +(!ios?'<button type="button" class="ntfBtn" id="ntfInstall">ثبّت التطبيق</button>':'')
+   +'</div></div>';
+  document.body.appendChild(ov);
+  ov.querySelector('#ntfClose').onclick=function(){ov.remove()};
+  ov.addEventListener('click',function(e){if(e.target===ov)ov.remove()});
+  var bi=ov.querySelector('#ntfInstall');
+  if(bi){bi.onclick=function(){
+    var p=window.__deferredPrompt;
+    if(p&&p.prompt){p.prompt();bi.textContent='...';p.userChoice&&p.userChoice.then(function(){bi.textContent='ثبّت التطبيق'})}
+    else{bi.textContent='مش متاح دلوقتي — استخدم قائمة المتصفح ⋮ ← تثبيت التطبيق'}
+  }}
+}
+function badge(){
+  var b=document.getElementById('ntfBtn');
+  if(!b)return;
+  var n=unread();
+  var html='<span style="width:22px;height:22px;border-radius:50%;background:#043E6D;color:#fff;font:800 13px '+FONT+';display:inline-flex;align-items:center;justify-content:center">🔔</span><span>الإشعارات</span>'+(n?'<span class="ntfB">'+n+'</span>':'');
+  if(b.getAttribute('data-h')===html)return;
+  b.setAttribute('data-h',html);
+  b.innerHTML=html;
+}
+function addBtns(){
+  if(role()!=='viewer')return;
+  var box=document.getElementById('egSelfBox');
+  if(!box)return;
+  if(!document.getElementById('ntfBtn')){
+    var b=document.createElement('button');b.id='ntfBtn';b.type='button';b.className='ntfBtn';b.onclick=openCentre;
+    var ask=document.getElementById('askEmpBtn');
+    if(ask&&ask.parentNode===box){box.insertBefore(b,ask)}else{box.appendChild(b)}
+    try{css()}catch(e){}
+  }
+  badge();
+  if(!document.getElementById('ntfInst')){
+    var i=document.createElement('button');i.id='ntfInst';i.type='button';i.className='ntfBtn';i.style.marginTop='8px';i.textContent='ثبّت التطبيق على موبايلك';i.onclick=openInstall;
+    box.appendChild(i);
+  }
+}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__deferredPrompt=e});
+window.__egNtfOpen=openCentre;window.__egInstallOpen=openInstall;
+var TK=false;
+function tick(){if(TK)return;TK=true;try{addBtns()}catch(e){}TK=false}
+function boot(){tick();setInterval(tick,1800);try{new MutationObserver(function(){tick()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>

@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2753',eg:'js/eg-extra.js?v=2753'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2755',eg:'js/eg-extra.js?v=2755'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2314,7 +2314,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2753"></script>
+<script src="app_v2729.js?v=2755"></script>
 
 <style id="polish">
 /* POLISH */
@@ -13385,6 +13385,10 @@ function paintEmp(){
     if(ask&&ask.parentNode===box){box.insertBefore(b,ask)}else{box.appendChild(b)}
   }
   b.className='dvBtn '+(t?'back':'out');
+  b.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 2px;padding:12px;border-radius:12px;font:800 13.5px '+FONT+';cursor:pointer;box-sizing:border-box';
+  b.style.border='1.5px solid '+(t?GREEN:AMBER);
+  b.style.background=t?'#f3fbf6':'#fffaf1';
+  b.style.color=t?GREEN:AMBER;
   var html=t?('<span style="width:22px;height:22px;border-radius:50%;background:'+GREEN+';color:#fff;font:800 12px '+FONT+';display:inline-flex;align-items:center;justify-content:center">↩</span><span>رجوع للموقع · '+dur((Date.now()-new Date(t.tOut).getTime())/60000)+'</span>')
               :('<span style="width:22px;height:22px;border-radius:50%;background:'+AMBER+';color:#fff;font:800 12px '+FONT+';display:inline-flex;align-items:center;justify-content:center">↗</span><span>خروج من الموقع</span>');
   if(b.getAttribute('data-h')!==html){b.setAttribute('data-h',html);b.innerHTML=html}
@@ -13507,6 +13511,337 @@ function cardInSettings(){
 }
 function tick(){try{cardInSettings()}catch(e){};try{paintEmp()}catch(e){}}
 window.__egDrvOpen=function(){if(isEG())adminRender()};window.__egDrvTab=function(t){DVTAB=t;adminRender()};window.__egDrvPending=function(){if(!isEG())return 0;return trips().filter(function(t){return t.tIn&&t.status==='pending'}).length};
+function boot(){tick();setInterval(tick,2500);try{new MutationObserver(function(){tick()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+<script id="egSaGeoJs">/* ===== v2754: إحداثيات المواقع — السعودية (تبوك / الرياض) ===== */
+(function(){
+'use strict';
+var NAVY='#043E6D',BLUE='#0b5ea8',GREY='#566478',BORD='#dbe4f0',BG='#f4f7fb',RED='#b4232c',GREEN='#1b7f4b',AMBER='#a15c00';
+var FONT='Tahoma,Arial,sans-serif';
+function st(){try{return (window.__ik&&window.__ik.ST)||{}}catch(e){return {}}}
+function C(){return (st().c)||{}}
+function tok(){try{return window.IK.token()||''}catch(e){return ''}}
+function rpc(f,a){try{return window.IK.rpc(f,a)}catch(e){return Promise.reject(e)}}
+function role(){try{return window.IK.role()||''}catch(e){return ''}}
+function me(){try{return sessionStorage.getItem('sess')||''}catch(e){return ''}}
+function did(){try{return localStorage.getItem('did')||''}catch(e){return ''}}
+function isSA(){try{var co=(typeof COID!=='undefined'&&COID)||localStorage.getItem('icon_co')||'';return String(co)==='sa'}catch(e){return false}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function dt(iso){try{var d=new Date(iso);if(isNaN(d.getTime()))return '';return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()}catch(e){return ''}}
+function sup(){var s=(C().settings||{}).supatt||{};return s}
+function sites(){return sup().sites||{}}
+function projects(){
+  var o={},es=C().employees||{};
+  Object.keys(es).forEach(function(k){var e=es[k];if(!e)return;var p=String(e.proj||e.project||'').trim();if(p&&p!=='بدون مشروع')o[p]=(o[p]||0)+1});
+  return o;
+}
+function allNames(){
+  var s=sites(),p=projects(),out={};
+  Object.keys(s).forEach(function(k){out[k]=1});
+  Object.keys(p).forEach(function(k){out[k]=1});
+  return Object.keys(out).sort();
+}
+function css(){
+  if(document.getElementById('sgCss'))return;
+  var s=document.createElement('style');s.id='sgCss';s.textContent=
+   '.sgOv{position:fixed;inset:0;background:'+BG+';z-index:100002;overflow:auto;direction:rtl;font-family:'+FONT+';color:#16283c}'
+  +'.sgOv[hidden]{display:none}'
+  +'.sgPage{max-width:760px;margin:0 auto;min-height:100%;background:#fff;box-shadow:0 0 40px rgba(9,26,43,.10)}'
+  +'.sgTop{display:flex;align-items:center;gap:10px;padding:14px 16px;background:'+NAVY+';color:#fff;position:sticky;top:0;z-index:3}'
+  +'.sgTop b{font:800 16px '+FONT+';flex:1}'
+  +'.sgX{border:0;background:rgba(255,255,255,.16);color:#fff;width:34px;height:34px;border-radius:10px;font:800 16px '+FONT+';cursor:pointer}'
+  +'.sgBody{padding:14px}'
+  +'.sgCard{background:#fff;border:1px solid '+BORD+';border-radius:14px;padding:12px 13px;margin-bottom:10px}'
+  +'.sgNm{font:800 13.5px '+FONT+';color:#12293f;display:flex;align-items:center;gap:8px;flex-wrap:wrap}'
+  +'.sgPill{display:inline-block;padding:3px 9px;border-radius:999px;font:800 10.5px '+FONT+'}'
+  +'.sgLbl{font:800 11.5px '+FONT+';color:'+NAVY+';margin:8px 0 4px}'
+  +'.sgIn{width:100%;box-sizing:border-box;border:1.5px solid '+BORD+';border-radius:9px;padding:9px 10px;font:400 13px '+FONT+';color:#12293f;background:#fff;direction:ltr;text-align:left}'
+  +'.sgIn:focus{outline:none;border-color:'+BLUE+'}'
+  +'.sgRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}'
+  +'.sgBtn{border:0;border-radius:10px;padding:10px 13px;font:800 12.5px '+FONT+';cursor:pointer;background:'+NAVY+';color:#fff!important}'
+  +'.sgBtn.gh{background:#fff;color:'+NAVY+'!important;border:1.5px solid '+NAVY+'}'
+  +'.sgBtn.gn{background:'+GREEN+'} .sgBtn.rd{background:#fff;color:'+RED+'!important;border:1.5px solid #f0c2c6}'
+  +'.sgHint{font:400 11.5px/1.7 '+FONT+';color:'+GREY+';margin-top:6px}'
+  +'.sgMap{display:inline-block;margin-top:6px;color:'+BLUE+';font:800 11.5px '+FONT+'}';
+  document.head.appendChild(s);
+}
+function saveSite(name,rec,msg){
+  return rpc('att_get',{p_token:tok()}).then(function(r){
+    if(!r||!r.ok)throw new Error('read');
+    var data=JSON.parse(JSON.stringify(r.data||{}));data.c=data.c||{};
+    data.c.settings=data.c.settings||{};
+    data.c.settings.supatt=data.c.settings.supatt||{};
+    data.c.settings.supatt.sites=data.c.settings.supatt.sites||{};
+    if(rec===null)delete data.c.settings.supatt.sites[name];
+    else data.c.settings.supatt.sites[name]=rec;
+    data.c.logs=data.c.logs||{};
+    var lid='lg'+Date.now()+Math.floor(Math.random()*900+100);
+    data.c.logs[lid]={id:lid,at:new Date().toISOString(),by:me(),kind:'geo',
+      txt:(rec===null?('شيل إحداثيات موقع: '+name):('إحداثيات موقع '+name+' — '+(rec.lat!=null?('خط '+rec.lat+' / '+(rec.lon)):'بدون'))+' · نطاق '+(rec.rad||200)+' م'),ref:name};
+    return rpc('att_put',{p_token:tok(),p_data:{did:did(),c:{settings:data.c.settings,logs:data.c.logs}}});
+  }).then(function(r){
+    if(!r||!r.ok)throw new Error((r&&r.err)||'put');
+    return rpc('att_get',{p_token:tok()});
+  }).then(function(r2){
+    try{if(r2&&r2.ok&&r2.data&&window.__ik&&window.__ik.ST){if(r2.data.c)window.__ik.ST.c=r2.data.c;if(r2.data.d)window.__ik.ST.d=r2.data.d}}catch(e){}
+    try{window.toast&&window.toast(msg||'تم الحفظ')}catch(e){}
+    render();
+  }).catch(function(e){alert('ما تمش: '+((e&&e.message)||e))});
+}
+function card(name){
+  var s=sites()[name]||{},p=projects()[name]||0;
+  var has=(s.lat!=null&&s.lon!=null);
+  return '<div class="sgCard" data-site="'+esc(name)+'"><div class="sgNm">'+esc(name)
+   +' <span class="sgPill" style="background:'+(has?'#e8f5ee;color:'+GREEN:'#fdeaea;color:'+RED)+'">'+(has?'إحداثيات مسجلة':'بدون إحداثيات')+'</span>'
+   +(p?(' <span style="font:400 11.5px '+FONT+';color:#8a97a8">'+p+' موظف</span>'):'')+'</div>'
+   +(has?('<div class="sgHint">نطاق '+esc(s.rad||200)+' م · آخر تحديث '+esc(dt(s.at))+(s.sup?(' · '+esc(s.sup)):'')
+      +' · <a class="sgMap" href="https://maps.google.com/?q='+s.lat+','+s.lon+'" target="_blank" rel="noopener">افتح على الخريطة</a></div>'):'')
+   +'<div class="sgLbl">خط العرض (lat)</div><input class="sgIn" data-f="lat" value="'+(s.lat!=null?s.lat:'')+'" inputmode="decimal" placeholder="24.7248163">'
+   +'<div class="sgLbl">خط الطول (lon)</div><input class="sgIn" data-f="lon" value="'+(s.lon!=null?s.lon:'')+'" inputmode="decimal" placeholder="46.5931485">'
+   +'<div class="sgLbl">نطاق القبول (متر)</div><input class="sgIn" data-f="rad" value="'+(s.rad||200)+'" inputmode="numeric">'
+   +'<div class="sgRow"><button type="button" class="sgBtn gh" data-act="here">استخدم موقعي الحالي</button>'
+   +'<button type="button" class="sgBtn gn" data-act="save">حفظ</button>'
+   +(has?'<button type="button" class="sgBtn rd" data-act="del">شيل الإحداثيات</button>':'')+'</div></div>';
+}
+function render(){
+  if(!isSA()||role()!=='admin')return;
+  css();
+  var ov=document.getElementById('sgOv');
+  if(!ov){ov=document.createElement('div');ov.className='sgOv';ov.id='sgOv';document.body.appendChild(ov)}
+  ov.hidden=false;
+  var names=allNames();
+  var body=names.length?names.map(card).join(''):'<div class="sgCard">مفيش مواقع لسه — اكتب اسم الموقع تحت.</div>';
+  ov.innerHTML='<div class="sgPage"><div class="sgTop"><b>إحداثيات المواقع</b><button type="button" class="sgX" id="sgClose">×</button></div>'
+   +'<div class="sgBody">'
+   +'<div class="sgCard"><div class="sgNm">ضيف موقع جديد</div>'
+   +'<div class="sgLbl">اسم الموقع</div><input class="sgIn" id="sgNew" placeholder="مثال: تبوك" style="direction:rtl;text-align:right">'
+   +'<div class="sgRow"><button type="button" class="sgBtn" id="sgAdd">ضيف الموقع للقائمة</button></div>'
+   +'<div class="sgHint">الموقع بيتسجل لما تحدد إحداثياته: تقف في الموقع نفسه وتضغط «استخدم موقعي الحالي»، أو تلزق الأرقام. من غير إحداثيات مفيش نطاق يتحقق منه.</div></div>'
+   +body+'</div></div>';
+  ov.querySelector('#sgClose').onclick=function(){ov.hidden=true};
+  var add=ov.querySelector('#sgAdd');
+  if(add)add.onclick=function(){
+    var n=(ov.querySelector('#sgNew').value||'').trim();
+    if(!n){alert('اكتب اسم الموقع');return}
+    saveSite(n,{lat:null,lon:null,rad:200,at:new Date().toISOString(),sup:me()},'تمت إضافة الموقع — سجّل إحداثياته');
+  };
+  Array.prototype.forEach.call(ov.querySelectorAll('[data-site]'),function(c){
+    var name=c.getAttribute('data-site');
+    function val(f){var i=c.querySelector('[data-f="'+f+'"]');return i?i.value.trim():''}
+    var here=c.querySelector('[data-act=here]');
+    if(here)here.onclick=function(){
+      here.disabled=true;here.textContent='بنجيب الموقع…';
+      function done(v){
+        here.disabled=false;here.textContent='استخدم موقعي الحالي';
+        if(!v){alert('مفيش قراءة للموقع — اتأكد إن إذن الموقع مفتوح وحاول تاني');return}
+        c.querySelector('[data-f="lat"]').value=v.lat;
+        c.querySelector('[data-f="lon"]').value=v.lon;
+      }
+      var fin=false,to=setTimeout(function(){if(!fin){fin=true;done(null)}},12000);
+      try{navigator.geolocation.getCurrentPosition(function(p){if(fin)return;fin=true;clearTimeout(to);done({lat:+p.coords.latitude.toFixed(7),lon:+p.coords.longitude.toFixed(7)})},
+        function(){if(fin)return;fin=true;clearTimeout(to);done(null)},{enableHighAccuracy:true,timeout:11000,maximumAge:0})}catch(e){clearTimeout(to);done(null)}
+    };
+    var sv=c.querySelector('[data-act=save]');
+    if(sv)sv.onclick=function(){
+      var la=parseFloat(val('lat')),lo=parseFloat(val('lon')),rd=parseInt(val('rad'),10)||200;
+      if(isNaN(la)||isNaN(lo)){alert('لازم خط العرض وخط الطول — استخدم «موقعي الحالي» أو الزق الأرقام');return}
+      if(la<-90||la>90||lo<-180||lo>180){alert('الأرقام مش في المدى الصح');return}
+      if(rd<50||rd>5000){alert('النطاق لازم بين ٥٠ و٥٠٠٠ متر');return}
+      sv.disabled=true;
+      saveSite(name,{lat:+la.toFixed(7),lon:+lo.toFixed(7),rad:rd,at:new Date().toISOString(),sup:me()},'تم حفظ إحداثيات '+name);
+    };
+    var dl=c.querySelector('[data-act=del]');
+    if(dl)dl.onclick=function(){
+      if(!confirm('تشيل إحداثيات «'+name+'»؟'))return;
+      saveSite(name,null,'تم شيل الإحداثيات');
+    };
+  });
+}
+function cardInSettings(){
+  if(!isSA()||role()!=='admin')return;
+  var p=document.getElementById('p-setup');if(!p)return;
+  if(document.getElementById('sgCard2'))return;
+  var card=document.createElement('div');card.className='card';card.id='sgCard2';
+  card.innerHTML='<h2 style="margin:0 0 6px">إحداثيات المواقع</h2><p class="muted" style="font-size:13px;line-height:1.7;margin:0 0 10px">تسجيل موقع كل موقع عمل (تبوك، الرياض، …) بإحداثياته ونطاق القبول بالمتر، عشان بصمة المشرف والموظف تتحقق من النطاق وتظهر على الخريطة.</p>';
+  var b=document.createElement('button');b.type='button';b.className='btn primary';b.textContent='افتح إحداثيات المواقع';
+  b.onclick=render;card.appendChild(b);p.appendChild(card);
+}
+window.__egSaGeoOpen=function(){if(isSA()&&role()==='admin')render()};
+function tick(){try{cardInSettings()}catch(e){}}
+function boot(){tick();setInterval(tick,2500);try{new MutationObserver(function(){tick()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+<script id="egStmtJs">/* ===== v2755: سجل الحضور والانصراف (حضور شهري) — عرض وطباعة وPDF ===== */
+(function(){
+'use strict';
+var NAVY='#043E6D',BLUE='#0b5ea8',GREY='#566478',BORD='#dbe4f0',BG='#f4f7fb',RED='#b4232c',GREEN='#1b7f4b',AMBER='#a15c00';
+var FONT='Tahoma,Arial,sans-serif';
+var MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var YM='',CODE='';
+function st(){try{return (window.__ik&&window.__ik.ST)||{}}catch(e){return {}}}
+function C(){return (st().c)||{}}
+function role(){try{return window.IK.role()||''}catch(e){return ''}}
+function selfCode(){try{return String(window.__egSelfCode||'')}catch(e){return ''}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pad(n){return ('0'+n).slice(-2)}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function today(){return ymd(new Date())}
+function emps(){return C().employees||{}}
+function empOf(code){var o=emps(),hit=null;Object.keys(o).forEach(function(k){var e=o[k];if(e&&String(e.code)===String(code))hit=e});return hit||{}}
+function monthNow(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)}
+function shiftYM(ym,n){var p=/^(\d{4})-(\d{2})$/.exec(ym);if(!p)return monthNow();var y=+p[1],m=+p[2]-1+n;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+pad(m+1)}
+function monthTitle(ym){var p=/^(\d{4})-(\d{2})$/.exec(ym);return p?('شهر '+MON[+p[2]-1]+' '+p[1]):ym}
+function daysOf(ym){var p=/^(\d{4})-(\d{2})$/.exec(ym);if(!p)return [];var y=+p[1],m=+p[2];var n=new Date(y,m,0).getDate(),out=[];for(var i=1;i<=n;i++)out.push(y+'-'+pad(m)+'-'+pad(i));return out}
+function toMin(t){var m=/^(\d{1,2}):(\d{2})$/.exec(String(t||''));return m?(+m[1])*60+(+m[2]):null}
+function hmT(m){if(m==null)return '—';return pad(Math.floor(m/60))+':'+pad(m%60)}
+function dur(m){if(m==null||m<=0)return '—';return Math.floor(m/60)+':'+pad(m%60)}
+/* بصمة قبل ٥ ص بتتحسب على اليوم اللي قبله */
+function punchRows(){
+  var out={},p=C().punches||{};
+  Object.keys(p).forEach(function(day){
+    var items=(p[day]||{}).items||[];
+    items.forEach(function(it){
+      var q=String(it).split('@');
+      if(q.length<3)return;
+      if(String(q[0])!==String(CODE))return;
+      var m=toMin(q[1]);if(m==null)return;
+      var d=day;
+      if(m<300){var dt0=new Date(day+'T00:00:00');dt0.setDate(dt0.getDate()-1);d=ymd(dt0);m=m+1440}
+      (out[d]=out[d]||[]).push({m:m,dir:(q[2]||'I').toUpperCase()});
+    });
+  });
+  Object.keys(out).forEach(function(d){out[d].sort(function(a,b){return a.m-b.m})});
+  return out;
+}
+function leavesOn(){
+  var o={},lv=C().leaves||{};
+  Object.keys(lv).forEach(function(k){
+    var r=lv[k];if(!r||String(r.code)!==String(CODE))return;
+    if(r.status!=='approved')return;
+    var a=new Date(String(r.from||'')+'T00:00:00'),b=new Date(String(r.to||'')+'T00:00:00');
+    if(isNaN(a.getTime())||isNaN(b.getTime()))return;
+    for(var d=new Date(a);d<=b;d.setDate(d.getDate()+1))o[ymd(d)]={type:r.type||'leave',from:r.from,to:r.to};
+  });
+  return o;
+}
+function holidays(){
+  var o={},ev=C().events||{};
+  Object.keys(ev).forEach(function(k){
+    var v=ev[k];if(!v)return;
+    if(v.type==='holiday'&&v.from){o[v.from]=v.note||'عطلة'}
+    if((v.type==='leave'||v.type==='sick')&&String(v.code)===String(CODE)&&v.from){
+      var a=new Date(v.from+'T00:00:00'),b=new Date((v.to||v.from)+'T00:00:00');
+      if(!isNaN(a.getTime()))for(var d=new Date(a);d<=b;d.setDate(d.getDate()+1))o[ymd(d)]=(v.type==='sick'?'مرضية':'إجازة');
+    }
+  });
+  return o;
+}
+function build(){
+  var pr=punchRows(),lv=leavesOn(),hol=holidays(),ds=daysOf(YM),T=today();
+  var rows=[],tot={days:0,mins:0,late:0,abs:0,leave:0};
+  ds.forEach(function(d){
+    if(d>T)return;
+    var wd=new Date(d+'T00:00:00').getDay();
+    var p=pr[d]||[];
+    var ins=p.filter(function(x){return x.dir==='I'}),outs=p.filter(function(x){return x.dir==='O'});
+    var inM=ins.length?ins[0].m:(p.length?p[0].m:null);
+    var outM=outs.length?outs[outs.length-1].m:(p.length>1?p[p.length-1].m:null);
+    var worked=(inM!=null&&outM!=null&&outM>inM)?outM-inM:0;
+    var note='',kind='';
+    if(lv[d]){note='إجازة';kind='leave';tot.leave++}
+    else if(hol[d]){note=hol[d];kind='hol'}
+    else if(wd===5){note='راحة أسبوعية';kind='week'}
+    if(!p.length&&!lv[d]&&!hol[d]&&wd!==5){note='غياب';kind='abs';tot.abs++}
+    if(p.length){tot.days++;tot.mins+=worked}
+    rows.push({d:d,wd:wd,inM:inM,outM:outM,worked:worked,note:note,kind:kind});
+  });
+  return {rows:rows,tot:tot};
+}
+function css(){
+  if(document.getElementById('stCss'))return;
+  var s=document.createElement('style');s.id='stCss';s.textContent=
+   '.stOv{position:fixed;inset:0;background:'+BG+';z-index:100003;overflow:auto;direction:rtl;font-family:'+FONT+';color:#16283c}'
+  +'.stOv[hidden]{display:none}'
+  +'.stPage{max-width:820px;margin:0 auto;min-height:100%;background:#fff;box-shadow:0 0 40px rgba(9,26,43,.10)}'
+  +'.stTop{display:flex;align-items:center;gap:8px;padding:12px 14px;background:'+NAVY+';color:#fff;position:sticky;top:0;z-index:3}'
+  +'.stTop b{font:800 15.5px '+FONT+';flex:1}'
+  +'.stX{border:0;background:rgba(255,255,255,.16);color:#fff;width:34px;height:34px;border-radius:10px;font:800 16px '+FONT+';cursor:pointer}'
+  +'.stBar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid '+BORD+';background:#fbfdff;flex-wrap:wrap}'
+  +'.stBtn{border:1.5px solid '+NAVY+';background:#fff;color:'+NAVY+';border-radius:10px;padding:9px 13px;font:800 12.5px '+FONT+';cursor:pointer}'
+  +'.stBtn.pri{background:'+NAVY+';color:#fff!important}'
+  +'.stMn{font:800 14px '+FONT+';color:'+NAVY+';min-width:150px;text-align:center}'
+  +'.stDoc{padding:16px 16px 24px}'
+  +'.stHd{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid '+NAVY+';padding-bottom:10px;margin-bottom:12px}'
+  +'.stHd h1{font:800 17px '+FONT+';color:'+NAVY+';margin:0 0 4px}'
+  +'.stHd .s{font:400 12.5px '+FONT+';color:'+GREY+';line-height:1.8}'
+  +'.stKpi{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}'
+  +'.stK{flex:1 1 110px;border:1px solid '+BORD+';border-radius:11px;padding:9px 11px;background:#fbfdff}'
+  +'.stK b{display:block;font:800 16px '+FONT+';color:'+NAVY+'}'
+  +'.stK span{font:400 11.5px '+FONT+';color:'+GREY+'}'
+  +'#stOv table.stT{width:100%!important;max-width:100%!important;min-width:0!important;border-collapse:collapse;table-layout:fixed!important;font:400 12px '+FONT+'}'
+  +'#stOv table.stT th{background:#eef3f9;color:'+NAVY+';font-weight:800;padding:7px 6px;border:1px solid #d6e0ec;font-size:11.5px}'
+  +'#stOv table.stT td{padding:5px 4px;border:1px solid #e6ecf4;text-align:center;font-variant-numeric:tabular-nums;}'
+  +'@media(max-width:430px){table.stT{font-size:11px}table.stT th{font-size:10.5px;padding:6px 3px}table.stT td{padding:5px 3px}}'
+  +'#stOv table.stT tr.wk td{background:#f7f9fc;color:#8a97a8}'
+  +'#stOv table.stT tr.ab td{background:#fdf3f3}'
+  +'#stOv table.stT tr.lv td{background:#f2f9f5}'
+  +'#stOv table.stT tr.tot td{background:#eef3f9;font-weight:800;color:'+NAVY+'}'
+  +'.stWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}'
+  +'.stNote{font:400 11.5px/1.9 '+FONT+';color:'+GREY+';margin-top:12px;border-top:1px dashed #d6e0ec;padding-top:10px}'
+  +'@media print{.stTop,.stBar{display:none!important}.stPage{box-shadow:none;max-width:none}body>*{visibility:hidden}#stOv,#stOv *{visibility:visible}#stOv{position:absolute;inset:0;overflow:visible;background:#fff}.stDoc{padding:0}}';
+  document.head.appendChild(s);
+}
+function docHtml(){
+  var em=empOf(CODE),B=build(),T=B.tot;
+  var rows=B.rows.map(function(r){
+    var cls=r.kind==='week'?'wk':(r.kind==='abs'?'ab':(r.kind==='leave'?'lv':''));
+    return '<tr class="'+cls+'"><td>'+esc(r.d.slice(8)+'/'+r.d.slice(5,7))+'</td><td>'+esc(DAYN[r.wd])+'</td>'
+     +'<td>'+esc(hmT(r.inM))+'</td><td>'+esc(hmT(r.outM))+'</td><td>'+esc(dur(r.worked))+'</td><td>'+esc(r.note||'—')+'</td></tr>';
+  }).join('');
+  return '<div class="stHd"><div><h1>سجل الحضور والانصراف — '+esc(em.name||CODE)+'</h1>'
+   +'<div class="s">كود '+esc(CODE)+' · '+esc(em.proj||em.project||'')+'<br>'+esc(monthTitle(YM))+'</div></div>'
+   +'<div class="s" style="text-align:left">ICON Egypt<br>تاريخ الإصدار: '+esc(today())+'</div></div>'
+   +'<div class="stKpi"><div class="stK"><b>'+T.days+'</b><span>أيام حضور</span></div>'
+   +'<div class="stK"><b>'+dur(T.mins)+'</b><span>إجمالي الساعات</span></div>'
+   +'<div class="stK"><b>'+T.abs+'</b><span>أيام غياب</span></div>'
+   +'<div class="stK"><b>'+T.leave+'</b><span>أيام إجازة</span></div></div>'
+   +'<div class="stWrap"><table class="stT"><colgroup><col style="width:17%"><col style="width:19%"><col style="width:14%"><col style="width:14%"><col style="width:15%"><col style="width:21%"></colgroup><thead><tr><th>التاريخ</th><th>اليوم</th><th>دخول</th><th>خروج</th><th>الساعات</th><th>ملاحظة</th></tr></thead><tbody>'+rows
+   +'<tr class="tot"><td colspan="4">الإجمالي</td><td>'+esc(dur(T.mins))+'</td><td>'+T.days+' يوم حضور</td></tr></tbody></table></div>'
+   +'<div class="stNote">الحساب: أول بصمة دخول وآخر بصمة خروج في اليوم، والساعات = الفرق بينهم. البصمة قبل الساعة ٥ ص بتتحسب على اليوم اللي قبله. الجمعة راحة أسبوعية، والعطلات والإجازات المعتمدة مش بتتحسب غياب. السجل ده حضور وغياب فقط — مفيش فيه أي حسابات مرتب أو إضافي.</div>';
+}
+function render(){
+  css();
+  var ov=document.getElementById('stOv');
+  if(!ov){ov=document.createElement('div');ov.className='stOv';ov.id='stOv';document.body.appendChild(ov)}
+  ov.hidden=false;
+  ov.innerHTML='<div class="stPage"><div class="stTop"><b>سجل الحضور والانصراف</b><button type="button" class="stX" id="stClose">×</button></div>'
+   +'<div class="stBar"><button type="button" class="stBtn" id="stPrev">‹ الشهر اللي فات</button>'
+   +'<span class="stMn" id="stMn">'+esc(monthTitle(YM))+'</span>'
+   +'<button type="button" class="stBtn" id="stNext">الشهر اللي جاي ›</button>'
+   +'<button type="button" class="stBtn pri" id="stPrint">طباعة / حفظ PDF</button></div>'
+   +'<div class="stDoc" id="stDoc">'+docHtml()+'</div></div>';
+  ov.querySelector('#stClose').onclick=function(){ov.hidden=true};
+  ov.querySelector('#stPrev').onclick=function(){YM=shiftYM(YM,-1);render()};
+  ov.querySelector('#stNext').onclick=function(){var n=shiftYM(YM,1);if(n>monthNow())return;YM=n;render()};
+  ov.querySelector('#stPrint').onclick=function(){window.print()};
+}
+function addBtn(){
+  if(role()!=='viewer')return;
+  var code=selfCode();if(!code)return;
+  var box=document.getElementById('egSelfBox');if(!box)return;
+  if(document.getElementById('stEmpBtn'))return;
+  var b=document.createElement('button');b.id='stEmpBtn';b.type='button';b.className='stBtn';
+  b.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0 2px;padding:12px;border:1.5px solid #043E6D;border-radius:12px;background:#f7fafd;color:#043E6D;font:800 13.5px '+FONT+';cursor:pointer';
+  b.innerHTML='<span style="width:22px;height:22px;border-radius:50%;background:#043E6D;color:#fff;font:800 12px '+FONT+';display:inline-flex;align-items:center;justify-content:center;flex:0 0 22px">≡</span><span style="display:inline!important;color:#043E6D!important;font:800 13.5px '+FONT+'!important">سجل الحضور والانصراف</span>';
+  b.onclick=function(){CODE=code;YM=monthNow();render()};
+  box.appendChild(b);
+}
+window.__egStmtOpen=function(code){CODE=String(code||selfCode());YM=monthNow();render()};
+function tick(){try{addBtn()}catch(e){}}
 function boot(){tick();setInterval(tick,2500);try{new MutationObserver(function(){tick()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

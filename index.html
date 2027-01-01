@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2757',eg:'js/eg-extra.js?v=2757'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2758',eg:'js/eg-extra.js?v=2758'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2314,7 +2314,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2757"></script>
+<script src="app_v2729.js?v=2758"></script>
 
 <style id="polish">
 /* POLISH */
@@ -11536,16 +11536,17 @@ function line(txt,color){
     box.appendChild(el);}
   if(el.textContent!==txt)el.textContent=txt;
   el.style.color=color||'#566478';
+  el.style.display=txt?'':'none';
 }
 function ping(force){
   if(!document.documentElement.classList.contains('eglock'))return;
   if(document.visibilityState!=='visible')return;
-  if(!force&&!hasOpen()){line('التتبع بيبدأ بعد بصمة الدخول وبيقف بعد بصمة الخروج','#566478');return}
+  if(!force&&!hasOpen()){line('');return}
   if(!navigator.geolocation){line('الموقع مش متاح على الجهاز ده','#b4232c');return}
   navigator.geolocation.getCurrentPosition(function(pos){
     rpc('att_geo_ping',{p_token:tok(),p_lat:pos.coords.latitude,p_lon:pos.coords.longitude}).then(function(r){
       if(!r||!r.ok){
-        if(r&&r.err==='noopen'){line('التتبع بيبدأ بعد بصمة الدخول وبيقف بعد بصمة الخروج','#566478');return}
+        if(r&&r.err==='noopen'){line('');return}
         if(r&&r.err==='nosite'){line('مفيش إحداثيات لموقعك — كلّم الإدارة','#b45309');return}
         line('موقعك بيتسجل أثناء الوردية — تعذر التسجيل دلوقتي','#b45309');return;
       }

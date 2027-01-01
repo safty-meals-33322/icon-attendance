@@ -1,5 +1,5 @@
 /* ICON attendance — service worker (network-first for the app, cache as fallback) */
-const VERSION = 'p2673nav';
+const VERSION = 'p2751ntf';
 const CACHE = 'icon-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './i-entry.png', './i-approval.png', './i-assign.png', './i-sites.png'];
 
@@ -55,6 +55,34 @@ self.addEventListener('fetch', function (e) {
         }
         return r;
       });
+    })
+  );
+});
+
+/* ===== v2751: إشعارات (push + نقر الإشعار) ===== */
+self.addEventListener('push', function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { try { d = { title: e.data.text() }; } catch (e2) { d = {}; } }
+  var title = d.title || 'ICON — الحضور والانصراف';
+  var body = d.body || '';
+  e.waitUntil(self.registration.showNotification(title, {
+    body: body, icon: './icon-192.png', badge: './icon-192.png',
+    dir: 'rtl', lang: 'ar', tag: d.tag || '', renotify: false, data: { url: d.url || './' }
+  }));
+});
+
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var target = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].url.indexOf(self.registration.scope) === 0) {
+          try { list[i].focus(); } catch (err) {}
+          return;
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(target);
     })
   );
 });

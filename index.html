@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2750',eg:'js/eg-extra.js?v=2750'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2751',eg:'js/eg-extra.js?v=2751'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2314,7 +2314,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2750"></script>
+<script src="app_v2729.js?v=2751"></script>
 
 <style id="polish">
 /* POLISH */
@@ -12934,9 +12934,11 @@ function openCentre(){
   var ov=document.createElement('div');ov.className='ntfOv';ov.id='ntfOv';
   ov.innerHTML='<div class="ntfBox"><div class="ntfHd"><b>الإشعارات'+(un.length?(' · '+un.length+' جديد'):'')+'</b><button class="ntfX" type="button" id="ntfClose">×</button></div><div class="ntfBody">'+body+'</div></div>';
   document.body.appendChild(ov);
+  try{if(window.__egNtf2Paint)setTimeout(window.__egNtf2Paint,0)}catch(e){}
   ov.querySelector('#ntfClose').onclick=function(){markSeen(list.map(function(x){return x.id}));ov.remove();badge()};
   ov.addEventListener('click',function(e){if(e.target===ov){markSeen(list.map(function(x){return x.id}));ov.remove();badge()}});
   markSeen(list.map(function(x){return x.id}));
+  badge();
 }
 function openInstall(){
   css();
@@ -12988,10 +12990,104 @@ function addBtns(){
   }
 }
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__deferredPrompt=e});
-window.__egNtfOpen=openCentre;window.__egInstallOpen=openInstall;
+window.__egNtfOpen=openCentre;window.__egInstallOpen=openInstall;window.__egNtfItems=items;window.__egNtfUnread=unread;window.__egNtfSeen=isSeen;
 var TK=false;
 function tick(){if(TK)return;TK=true;try{addBtns()}catch(e){}TK=false}
 function boot(){tick();setInterval(tick,1800);try{new MutationObserver(function(){tick()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+<script id="egNtf2Js">/* ===== v2751: إشعارات النظام (أندرويد / آيفون مثبّت) فوق مركز الإشعارات ===== */
+(function(){
+'use strict';
+var NAVY='#043E6D',BLUE='#0b5ea8',GREY='#566478',BORD='#dbe4f0',BG='#f4f7fb',RED='#b4232c',GREEN='#1b7f4b',AMBER='#a15c00';
+var FONT='Tahoma,Arial,sans-serif';
+function me(){try{return sessionStorage.getItem('sess')||''}catch(e){return ''}}
+function role(){try{return window.IK.role()||''}catch(e){return ''}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function its(){try{return window.__egNtfItems?window.__egNtfItems():[]}catch(e){return []}}
+function seenQ(id){try{return window.__egNtfSeen?window.__egNtfSeen(id):false}catch(e){return false}}
+function supported(){return ('Notification' in window)&&!!navigator.serviceWorker}
+function perm(){try{return ('Notification' in window)?Notification.permission:'unsupported'}catch(e){return 'unsupported'}}
+function key(){return 'eg_ntf_last_'+(me()||'x')}
+function store(a){try{localStorage.setItem(key(),JSON.stringify(a))}catch(e){}}
+function load(){try{var v=JSON.parse(localStorage.getItem(key())||'null');return Array.isArray(v)?v:null}catch(e){return null}}
+function iosInstalled(){try{return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}catch(e){return false}}
+function ios(){return /iPhone|iPad|iPod/i.test(navigator.userAgent)}
+function showSys(list){
+  if(!supported()||perm()!=='granted')return;
+  navigator.serviceWorker.ready.then(function(reg){
+    list.slice(0,3).forEach(function(x){
+      try{
+        reg.showNotification(String(x.t||'ICON'),{body:String(x.d||'الحضور والانصراف'),icon:'icon-192.png',badge:'icon-192.png',
+          tag:String(x.id||''),renotify:false,dir:'rtl',lang:'ar',data:{url:'./'}});
+      }catch(e){}
+    });
+  }).catch(function(){});
+}
+/* مراقبة: أي إشعار جديد يظهر كإشعار نظام لو التطبيق مش في المقدمة */
+var TK2=false;
+function watch(){
+  if(TK2)return;TK2=true;
+  try{
+    var list=its(),ids=list.map(function(x){return String(x.id)}),prev=load();
+    if(prev===null){store(ids);TK2=false;return}
+    var fresh=list.filter(function(x){return prev.indexOf(String(x.id))<0&&!seenQ(x.id)});
+    store(ids);
+    if(fresh.length&&document.visibilityState!=='visible')showSys(fresh);
+  }catch(e){}
+  TK2=false;
+}
+function permCard(){
+  var p=perm(),html='';
+  if(!supported()){
+    html='<div class="ntfStep"><b>إشعارات الموبايل:</b> المتصفح ده مش بيدعم إشعارات النظام — الإشعارات بتظهر جوه التطبيق في القائمة اللي تحت، والعدّاد على الزرار بيوريك الجديد.</div>';
+  }else if(p==='granted'){
+    html='<div class="ntfStep" style="border-color:#bfe3cf;background:#f3fbf6"><b style="color:'+GREEN+'">إشعارات الموبايل مفعّلة ✓</b><br>هيوصلك إشعار على الموبايل أول ما الإدارة ترد على استفسارك أو تعتمد إجازتك، وأول ما تسجل بصمتك — طول ما التطبيق مفتوح في الخلفية.</div>';
+  }else if(p==='denied'){
+    html='<div class="ntfStep" style="border-color:#f0c2c6;background:#fdf6f6"><b style="color:'+RED+'">إشعارات الموبايل متقفلة من إعدادات المتصفح</b><br>لو عايز تشغّلها: من علامة القفل جنب اللينك في المتصفح ← الإشعارات ← السماح، وبعدها اقفل التطبيق وافتحه تاني.</div>';
+  }else{
+    html='<div class="ntfStep"><b>تشغيل إشعارات الموبايل:</b> اضغط الزرار تحت ووافق على «السماح»، وهيوصلك إشعار على الموبايل أول ما يحصل جديد.'
+     +(ios()&&!iosInstalled()?'<br><b style="color:'+AMBER+'">على الآيفون:</b> لازم التطبيق يكون متثبت على الشاشة الرئيسية الأول (شوف «ثبّت التطبيق على موبايلك»).':'')
+     +'</div><button type="button" class="ntfBtn" id="ntfPermBtn" style="border-color:'+GREEN+';color:'+GREEN+';background:#f3fbf6">تشغيل إشعارات الموبايل</button>';
+  }
+  return html;
+}
+function paint(){
+  var box=document.getElementById('ntfPermBox');
+  if(!box)return;
+  var html=permCard();
+  if(box.getAttribute('data-h')===html)return;
+  box.setAttribute('data-h',html);box.innerHTML=html;
+  var b=box.querySelector('#ntfPermBtn');
+  if(b)b.onclick=function(){
+    try{
+      Notification.requestPermission().then(function(){paint();if(perm()==='granted'){store(its().map(function(x){return String(x.id)}))}}).catch(function(){paint()});
+    }catch(e){}
+  };
+}
+/* نضيف الكارت فوق قائمة الإشعارات كل مرة تتفتح */
+function attach(){
+  if(role()!=='viewer')return;
+  var ov=document.getElementById('ntfOv');
+  if(!ov)return;
+  var body=ov.querySelector('.ntfBody');
+  if(!body)return;
+  var box=document.getElementById('ntfPermBox');
+  if(!box){
+    box=document.createElement('div');box.id='ntfPermBox';
+    body.insertBefore(box,body.firstChild);
+  }
+  paint();
+}
+function tick(){
+  attach();
+  var ov=document.getElementById('ntfOv');
+  if(ov)return;         /* شغال على المراقبة بس لما القائمة مقفولة */
+  watch();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setInterval(tick,15000);tick()});
+else{setInterval(tick,15000);tick()}
+window.__egNtf2Perm=perm;window.__egNtf2Show=showSys;window.__egNtf2Watch=watch;window.__egNtf2Paint=function(){attach()};
 })();
 </script>

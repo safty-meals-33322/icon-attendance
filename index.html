@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2764',eg:'js/eg-extra.js?v=2764'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2765',eg:'js/eg-extra.js?v=2765'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2314,7 +2314,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2764"></script>
+<script src="app_v2729.js?v=2765"></script>
 
 <style id="polish">
 /* POLISH */
@@ -11963,6 +11963,23 @@ function sheet(title,body,foot){
   ov.addEventListener('click',function(e){if(e.target===ov)ov.remove()});
   return ov;
 }
+/* ---------- v2765: منع تداخل طلبات الإجازة ---------- */
+function lvStatusAr(st){return ({pending:'بانتظار الاعتماد',approved:'معتمدة',rejected:'مرفوضة',canceled:'ملغية'})[String(st)]||String(st||'')}
+function lvDmy(iso){var p=String(iso||'').split('-');return p.length===3?(p[2]+'/'+p[1]+'/'+p[0]):String(iso||'')}
+function lvOverlap(code,from,to,exceptId){
+  var all=lv(),hit=null;
+  Object.keys(all).forEach(function(k){
+    var r=all[k];if(!r)return;
+    if(String(r.code)!==String(code))return;
+    if(exceptId&&String(r.id)===String(exceptId))return;
+    if(r.status!=='pending'&&r.status!=='approved')return;      /* المرفوض والملغي مايمنعوش طلب جديد */
+    if(!r.from||!r.to)return;
+    if(String(r.from)<=String(to)&&String(from)<=String(r.to)){
+      if(!hit||(hit.status!=='approved'&&r.status==='approved'))hit=r;
+    }
+  });
+  return hit;
+}
 /* ---------- الموظف ---------- */
 function myList(code){
   var all=lv(),out=[];
@@ -11988,6 +12005,7 @@ function empOpen(){
    +'<div class="lvLbl">من</div><input class="lvIn" type="text" inputmode="numeric" autocomplete="off" placeholder="يوم/شهر/سنة" id="lvFrom" value="'+dmyOf(dFrom)+'">'
    +'<div class="lvLbl">إلى</div><input class="lvIn" type="text" inputmode="numeric" autocomplete="off" placeholder="يوم/شهر/سنة" id="lvTo" value="'+dmyOf(dFrom)+'">'
    +'<div class="lvLbl">السبب</div><input class="lvIn" id="lvWhy" maxlength="120" placeholder="مثال: ظرف عائلي">'
+   +'<div id="lvErr" style="display:none;margin:12px 0 0;padding:10px 12px;border:1px solid #f0c9c9;background:#fdf4f4;color:#b4232c;border-radius:10px;font:800 12.5px/1.7 '+FONT+';text-align:right"></div>'
    +'<button class="lvGo" id="lvSend" type="button">إرسال الطلب</button></div>'
    +'<div class="lvLbl" style="margin:14px 2px 8px">طلباتي</div>'+hist;
   var ov=sheet('طلب إجازة — '+((em&&em.name)||code),body);
@@ -12013,6 +12031,13 @@ function empOpen(){
     if(ti<fi){alert('التاريخ «إلى» لازم يكون بعد «من»');return}
     var n=days(fi,ti);
     if(!n){alert('المدة كلها عطلة — اختار أيام عمل');return}
+    var conf=lvOverlap(code,fi,ti,'');
+    if(conf){
+      var msg='لا يمكن إرسال الطلب — عندك طلب إجازة «'+lvStatusAr(conf.status)+'» من '+lvDmy(conf.from)+' إلى '+lvDmy(conf.to)+' يتداخل مع الأيام المطلوبة. برجاء اختيار أيام أخرى.';
+      var eEl=ov.querySelector('#lvErr');
+      if(eEl){eEl.textContent=msg;eEl.style.display='block';try{eEl.scrollIntoView({block:'center'})}catch(e){}}else alert(msg);
+      return;
+    }
     var rec={id:'LV'+Date.now()+Math.floor(Math.random()*900+100),code:code,name:(em&&em.name)||code,site:String((em&&em.proj)||''),
              type:type,from:fi,to:ti,days:n,reason:why,at:new Date().toISOString(),by:me(),status:'pending'};
     btn.disabled=true;btn.textContent='...';
@@ -12077,6 +12102,10 @@ function decide(id,act,rej){
     if(!r||!r.ok)throw new Error('read');
     var data=JSON.parse(JSON.stringify(r.data||{}));data.c=data.c||{};data.c.leaves=data.c.leaves||{};data.c.events=data.c.events||{};
     var rec=data.c.leaves[id];if(!rec)throw new Error('missing');
+    if(act==='ok'){
+      var conf=lvOverlap(rec.code,rec.from,rec.to,id);
+      if(conf){var e1=new Error('لا يمكن اعتماد الطلب — للموظف طلب إجازة «'+lvStatusAr(conf.status)+'» من '+lvDmy(conf.from)+' إلى '+lvDmy(conf.to)+' يتداخل مع الأيام المطلوبة. برجاء رفض هذا الطلب أو تعديل تواريخه.');e1.rule=1;return Promise.reject(e1)}
+    }
     rec.status=(act==='ok')?'approved':'rejected';
     rec.approvedBy=me();rec.approvedAt=new Date().toISOString();
     if(act!=='ok')rec.rej=rej||'';
@@ -12103,11 +12132,16 @@ function listOpen(){
   var isSup=role()==='supervisor',isAdm=role()==='admin';
   var list=visibleRequests();
   var pend=list.filter(function(r){return r.status==='pending'}).length;
-  var body=list.length?list.map(function(r){return rowHtml(r,isSup)}).join('')
-    :'<div class="lvEmpty">لا توجد طلبات إجازة'+(isSup?' لموقعك':'')+'.</div>';
+  var body='<div id="lvAdmErr" style="display:none;margin:0 0 10px;padding:10px 12px;border:1px solid #f0c9c9;background:#fdf4f4;color:#b4232c;border-radius:10px;font:800 12.5px/1.7 '+FONT+';text-align:right"></div>'
+    +(list.length?list.map(function(r){return rowHtml(r,isSup)}).join('')
+    :'<div class="lvEmpty">لا توجد طلبات إجازة'+(isSup?' لموقعك':'')+'.</div>');
   var ov=sheet('طلبات الإجازة'+(isAdm?(' — كل الموظفين'):'')+(pend?(' · '+pend+' بانتظار'):''),body);
   ov.querySelectorAll('[data-ok]').forEach(function(b){
-    b.onclick=function(){b.disabled=true;decide(b.getAttribute('data-ok'),'ok').then(function(){ov.remove();listOpen()}).catch(function(e){b.disabled=false;alert('ما تمش: '+(e&&e.message||e))})};
+    b.onclick=function(){b.disabled=true;decide(b.getAttribute('data-ok'),'ok').then(function(){ov.remove();listOpen()}).catch(function(e){
+      b.disabled=false;
+      if(e&&e.rule){var x=ov.querySelector('#lvAdmErr');if(x){x.textContent=e.message;x.style.display='block';try{x.scrollIntoView({block:'center'})}catch(_){}}else alert(e.message)}
+      else alert('ما تمش: '+(e&&e.message||e));
+    })};
   });
   ov.querySelectorAll('[data-no]').forEach(function(b){
     b.onclick=function(){
@@ -12273,6 +12307,21 @@ function lvSet(id,status,rej){
     return D.collection('leaves').doc(id).get().then(function(s){
       if(!s||!s.exists)throw new Error('الطلب غير موجود');
       var rec=s.data();
+      if(status==='approved'){   /* v2765: منع اعتماد طلب متداخل مع طلب معتمد أو بانتظار الاعتماد */
+        var allL=((window.__ik&&window.__ik.ST&&window.__ik.ST.c&&window.__ik.ST.c.leaves)||{}),conf=null;
+        Object.keys(allL).forEach(function(k){
+          var r=allL[k];if(!r||String(k)===String(id))return;
+          if(String(r.code)!==String(rec.code))return;
+          if(r.status!=='pending'&&r.status!=='approved')return;
+          if(!r.from||!r.to)return;
+          if(String(r.from)<=String(rec.to)&&String(rec.from)<=String(r.to)){if(!conf||(conf.status!=='approved'&&r.status==='approved'))conf=r}
+        });
+        if(conf){
+          var stAr={pending:'بانتظار الاعتماد',approved:'معتمدة'}[String(conf.status)]||String(conf.status);
+          var e0=new Error('لا يمكن اعتماد الطلب — للموظف طلب إجازة «'+stAr+'» من '+dmy(conf.from)+' إلى '+dmy(conf.to)+' يتداخل مع الأيام المطلوبة. برجاء رفض هذا الطلب أو تعديل تواريخه.');
+          e0.rule=1;throw e0;
+        }
+      }
       rec.status=status;rec.approvedBy=me();rec.approvedAt=new Date().toISOString();
       if(status==='rejected')rec.rej=rej||'';
       logIt('leave',rec.code,(status==='approved'?'اعتماد':'رفض')+' إجازة '+(TYPES[rec.type]||'')+' من '+rec.from+' إلى '+rec.to+(status==='approved'?'':' · السبب: '+(rej||'')));
@@ -12562,7 +12611,15 @@ function render(){
       var act=b.getAttribute('data-act');
       if(act==='chat-open'){THREAD=b.getAttribute('data-code');chatMark(THREAD).then(function(){render();var m=document.getElementById('apMsgs');if(m)m.scrollTop=m.scrollHeight}).catch(function(){render()});return}
       if(act==='chat-back'){THREAD='';render();return}
-      if(act==='lv-ok'){busy(1);b.disabled=true;lvSet(b.getAttribute('data-id'),'approved').then(function(){busy(0);render()}).catch(function(e){busy(0);b.disabled=false;alert('ما تمش: '+((e&&e.message)||e))});return}
+      if(act==='lv-ok'){busy(1);b.disabled=true;lvSet(b.getAttribute('data-id'),'approved').then(function(){busy(0);render()}).catch(function(e){
+        busy(0);b.disabled=false;
+        if(e&&e.rule){var bd=document.getElementById('apBody');
+          if(bd){var x=document.getElementById('apRule');
+            if(!x){x=document.createElement('div');x.id='apRule';x.style.cssText='margin:0 0 10px;padding:10px 12px;border:1px solid #f0c9c9;background:#fdf4f4;color:#b4232c;border-radius:10px;font:800 12.5px/1.7 '+FONT+';text-align:right';bd.insertBefore(x,bd.firstChild)}
+            x.textContent=e.message;try{x.scrollIntoView({block:'center'})}catch(_){}
+          }else alert(e.message);
+        }else alert('ما تمش: '+((e&&e.message)||e));
+      });return}
       if(act==='lv-no'){
         var why=prompt('سبب الرفض (سطر قصير)','');
         if(why===null)return;

@@ -3793,7 +3793,8 @@ function ping(x){
 function adminAlert(){
   const bar=$('#reqBar'),adm=!!(AUTH.user&&AUTH.user.role==='admin'&&AUTH.access),pend=adm?AUTH.access.filter(x=>x.status==='pending'):[];
   bar.hidden=!pend.length;
-  bar.innerHTML=pend.map(x=>'<div class="rq"><span>🔔 طلب دخول: <b>'+esc(x.name||'زائر')+'</b> <small>'+esc(x.ua||'')+' · '+new Date(x.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'</small></span><span><button class="btn primary sm" data-acc="ok|'+esc(x.id)+'">قبول</button> <button class="btn sm" data-acc="no|'+esc(x.id)+'">رفض</button></span></div>').join('');
+  const devLabel=(x)=>{try{if(x&&x.name)return x.name;if(x&&x.code){const e=(S.emps||[]).find(y=>String(y.code)===String(x.code));return ((e&&e.name)||x.code)+' · '+x.code}return 'جهاز غير معروف'}catch(e){return 'جهاز غير معروف'}};
+  bar.innerHTML=pend.map(x=>'<div class="rq"><span>🔔 طلب دخول: <b>'+esc(devLabel(x))+'</b> <small>'+esc(x.ua||'')+' · '+new Date(x.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'</small></span><span><button class="btn primary sm" data-acc="ok|'+esc(x.id)+'">قبول</button> <button class="btn sm" data-acc="no|'+esc(x.id)+'">رفض</button></span></div>').join('');
   if(adm&&lastPend>=0&&pend.length>lastPend)ping(pend[pend.length-1]);
   lastPend=adm?pend.length:-1;
 }

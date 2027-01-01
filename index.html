@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2747',eg:'js/eg-extra.js?v=2747'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2748',eg:'js/eg-extra.js?v=2748'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2314,7 +2314,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2747"></script>
+<script src="app_v2729.js?v=2748"></script>
 
 <style id="polish">
 /* POLISH */
@@ -7859,7 +7859,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
         hist.push([s2,fi||'—',fo||'—']);}
       box.innerHTML='<div style="font-size:15px;font-weight:800;color:#043E6D;margin-bottom:2px">بصمة الحضور — '+esc(em.name||me())+'</div>'+
         '<div style="font-size:12px;color:#566478;margin-bottom:8px">'+esc(code)+' · نطاق القبول '+esc((sc&&sc.rad)||200)+' م</div>'+
-        (siteNames.length?'<div style="margin-bottom:10px"><label for="egSitePick" style="display:block;font-size:12.5px;font-weight:800;color:#043E6D;margin-bottom:4px">الموقع اللي أنت فيه دلوقتي</label><select id="egSitePick" style="width:100%;height:auto;min-height:48px;padding:12px 10px;line-height:1.5;border:1.5px solid #0b3f6d;border-radius:10px;font-family:inherit;font-size:14.5px;font-weight:700;background:#f7fafd;color:#043E6D;box-sizing:border-box">'+siteNames.map(function(n){var z=SITES[n]||{};var bad=(z.lat==null||z.lon==null);return '<option value="'+esc(n)+'"'+(n===site0?' selected':'')+'>'+esc(n)+(bad?' — بدون إحداثيات':'')+'</option>'}).join('')+'</select><div id="egSiteHint" style="font-size:11px;color:#566478;margin-top:4px">اختار الموقع اللي أنت واقف فيه — البصمة بتتقبل جوه نطاقه'+((sc&&sc.rad)?(' ('+esc(sc.rad)+' م)'):'')+'.</div></div>':('<div style="margin-bottom:10px;font-size:12px;color:#b4232c">مفيش مواقع مسجّلة بإحداثيات — كلّم الإدارة.</div>'))+
+        (siteNames.length?'<div style="margin-bottom:10px"><label for="egSitePick" style="display:block;font-size:12.5px;font-weight:800;color:#043E6D;margin-bottom:4px">الموقع اللي أنت فيه دلوقتي</label><select id="egSitePick" style="width:100%;height:auto;min-height:48px;padding:12px 10px;line-height:1.5;border:1.5px solid #0b3f6d;border-radius:10px;font-family:inherit;font-size:14.5px;font-weight:700;background:#f7fafd;color:#043E6D;box-sizing:border-box">'+siteNames.map(function(n){var z=SITES[n]||{};var bad=(z.lat==null||z.lon==null);return '<option value="'+esc(n)+'"'+(n===site0?' selected':'')+'>'+esc(n)+(bad?' · بدون إحداثيات':'')+'</option>'}).join('')+'</select><div id="egSiteHint" style="font-size:11px;color:#566478;margin-top:4px">اختار الموقع اللي أنت واقف فيه — البصمة بتتقبل جوه نطاقه'+((sc&&sc.rad)?(' ('+esc(sc.rad)+' م)'):'')+'.</div></div>':('<div style="margin-bottom:10px;font-size:12px;color:#b4232c">مفيش مواقع مسجّلة بإحداثيات — كلّم الإدارة.</div>'))+
 
         '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">'+
           '<div style="flex:1 1 130px;background:#f3f6fb;border-radius:10px;padding:9px 12px"><div style="font-size:11.5px;color:#5a6a85">الدخول النهاردة</div><div style="font-size:18px;font-weight:800">'+esc(lastIn||'—')+'</div></div>'+
@@ -11910,7 +11910,7 @@ function days(from,to){
 function css(){
   if(document.getElementById('lvCss'))return;
   var s=document.createElement('style');s.id='lvCss';s.textContent=
-   '.lvBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0 2px;padding:12px;border:1.5px solid '+BLUE+';border-radius:12px;background:#fff;color:'+BLUE+';font:800 13.5px '+FONT+';cursor:pointer}'
+   '.lvBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 2px;padding:12px;border:1.5px solid '+NAVY+';border-radius:12px;background:#f7fafd;color:'+NAVY+';font:800 13.5px '+FONT+';cursor:pointer}'
   +'.lvOv{position:fixed;inset:0;background:rgba(9,26,43,.45);z-index:99998;display:flex;align-items:stretch;justify-content:center;direction:rtl;font-family:'+FONT+'}'
   +'.lvBox{background:#fff;width:100%;max-width:520px;display:flex;flex-direction:column;box-shadow:0 18px 48px rgba(9,26,43,.28)}'
   +'@media(min-width:700px){.lvOv{align-items:center;padding:18px}.lvBox{border-radius:16px;max-height:88vh;overflow:hidden}}'
@@ -12018,9 +12018,10 @@ function empOpen(){
 }
 function addEmpBtn(){
   var box=document.getElementById('egSelfBox');if(!box||document.getElementById('lvEmpBtn'))return;
+  try{css()}catch(e){}
   var b=document.createElement('button');b.id='lvEmpBtn';b.type='button';b.className='lvBtn';
   var n=myList(String(window.__egSelfCode||'')).filter(function(r){return r.status==='pending'}).length;
-  b.innerHTML='<span>🗓</span><span>طلب إجازة</span>'+(n?'<span class="lvBadge">'+n+'</span>':'');
+  b.innerHTML='<span style="width:22px;height:22px;border-radius:50%;background:#043E6D;color:#fff;display:inline-flex;align-items:center;justify-content:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></span><span>طلب إجازة</span>'+(n?'<span class="lvBadge">'+n+'</span>':'');
   b.onclick=empOpen;
   var ask=document.getElementById('askEmpBtn');
   if(ask&&ask.parentNode===box){box.insertBefore(b,ask.nextSibling)}else{box.appendChild(b)}

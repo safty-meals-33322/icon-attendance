@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2745',eg:'js/eg-extra.js?v=2745'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2746',eg:'js/eg-extra.js?v=2746'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2314,7 +2314,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2745"></script>
+<script src="app_v2729.js?v=2746"></script>
 
 <style id="polish">
 /* POLISH */
@@ -7896,8 +7896,8 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
         var sel=document.getElementById('egSitePick');
         var pick=sel?String(sel.value||''):site0;
         var scp=SITES[pick]||null;
-        if(scp&&(scp.lat==null||scp.lon==null))scp=null;
-        if(mode==='radius'&&!scp){toast('الموقع «'+pick+'» مش متسجّل بإحداثيات — كلّم الإدارة');egSay('الموقع «'+pick+'» مش متسجّل بإحداثيات، فمش بنقدر نتأكد إنك جواه. كلّم الإدارة.');return}
+        var NOGEO=!!(scp&&(scp.lat==null||scp.lon==null));
+        if(NOGEO)scp=null;
         var msg=document.getElementById('egSelfMsg');
         function send(la,lo,inRad,dd){
           readAll().then(function(R2){
@@ -7918,6 +7918,11 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
               },700);
             });
           }).catch(function(e){var _m=String((e&&e.message)||e);
+              if(/Failed to fetch|NetworkError|Load failed|network|fetch/i.test(_m)||navigator.onLine===false){
+                try{window.__egQueuePunch&&window.__egQueuePunch({code:code,kind:kind,hm:hm,date:ds2,lat:la,lon:lo,site:pick,inRad:inRad?1:0,user:me(),dev:(function(){try{return localStorage.getItem('did')||''}catch(x){return ''}})(),nogeo:NOGEO?1:0});
+                  egSay('البصمة اتسجلت على الموبايل — هتترفع لوحدها أول ما النت يرجع.');toast('مسجلة — هتترفع لما النت يرجع');}catch(x){}
+                return;
+              }
               if(_m.indexOf('otherdev')>=0){egSay('الجهاز ده مش بتاعك — كلّم الإدارة');toast('الجهاز ده مش بتاعك — كلّم الإدارة');return}
               if(_m.indexOf('devpend')>=0){askPending(kind,pick,la,lo,dd,inRad).catch(function(e2){egSay('ما تمش: '+((e2&&e2.message)||e2))});return}
               egSay('ما تمش: '+_m);toast('ما تمش: '+_m)});
@@ -7927,7 +7932,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
         navigator.geolocation.getCurrentPosition(function(pos){
           var la=pos.coords.latitude,lo=pos.coords.longitude,dd=scp?dist(la,lo,+scp.lat,+scp.lon):null;
           var inRad=dd!=null&&dd<=(+((scp&&scp.rad)||200));
-          if(mode==='radius'&&!inRad){egSay('أنت بره نطاق «'+pick+'» — بُعدك '+(dd!=null?dd+' م':'—')+' والنطاق '+((scp&&scp.rad)||200)+' م. البصمة ما اتقبلتش.');toast('بره نطاق '+pick+': '+(dd!=null?dd+' م':''));return}
+          if(mode==='radius'&&!inRad&&!NOGEO){egSay('أنت بره نطاق «'+pick+'» — بُعدك '+(dd!=null?dd+' م':'—')+' والنطاق '+((scp&&scp.rad)||200)+' م. البصمة ما اتقبلتش.');toast('بره نطاق '+pick+': '+(dd!=null?dd+' م':''));return}
           send(la,lo,inRad,dd);
         },function(err){egSay('تعذر قراءة الموقع: '+(err&&err.message||''));toast('تعذر قراءة الموقع')},{enableHighAccuracy:true,timeout:12000});
       }
@@ -7942,7 +7947,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
       var pk=document.getElementById('egSitePick');
       if(pk)pk.onchange=function(){try{localStorage.setItem('egSitePick',String(pk.value))}catch(e){}
         var z=SITES[pk.value]||{};var h=document.getElementById('egSiteHint');
-        if(h)h.textContent=(z.lat==null||z.lon==null)?('الموقع «'+pk.value+'» مش متسجّل بإحداثيات — البصمة مش هتتقبل عليه.'):('نطاق '+pk.value+': '+((z.rad||200))+' م من نقطة الموقع.');};
+        if(h)h.textContent=(z.lat==null||z.lon==null)?('الموقع «'+pk.value+'» من غير إحداثيات — البصمة هتتسجل وتتعلم «موقع غير محدد».'):('نطاق '+pk.value+': '+((z.rad||200))+' م من نقطة الموقع.');};
       var bi=document.getElementById('egSelfIn'),bo=document.getElementById('egSelfOut');
       if(_pend){if(bi){bi.disabled=true;bi.style.opacity=.5}if(bo){bo.disabled=true;bo.style.opacity=.5}}
       if(bi&&!lastIn)bi.onclick=function(){punch('I')};
@@ -12651,6 +12656,98 @@ function boot(){
   try{new MutationObserver(function(){tick()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 }
 window.__apOpen=open;window.__lvTypes=lvTypes;window.__apTabStyle=function(v){STYLE=(String(v).toUpperCase()==='B'?'B':'A');render()};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+
+<script id="egOffJs">/* ===== v2746: بصمة من غير نت — تتخزن على الموبايل وتترفع لوحدها ===== */
+(function(){
+'use strict';
+var QK='eg_pq';
+function tok(){try{return window.IK.token()||''}catch(e){return ''}}
+function role(){try{return window.IK.role()||''}catch(e){return ''}}
+function rpc(f,a){try{return window.IK.rpc(f,a)}catch(e){return Promise.reject(e)}}
+function me(){try{return sessionStorage.getItem('sess')||''}catch(e){return ''}}
+function pad(n){return ('0'+n).slice(-2)}
+function qGet(){try{return JSON.parse(localStorage.getItem(QK)||'[]')}catch(e){return []}}
+function qSet(a){try{localStorage.setItem(QK,JSON.stringify(a))}catch(e){}}
+function itemStr(x){return x.code+'@'+x.hm+'@'+x.kind+'@'+(x.lat!=null?x.lat:'')+'@'+(x.lon!=null?x.lon:'')+'@'+(x.site||'')+'@'+(x.inRad?1:0)+'@'+(x.user||me())+'@'+(x.dev||'')}
+window.__egQueuePunch=function(o){
+  var q=qGet();
+  for(var i=0;i<q.length;i++){if(q[i].code===o.code&&q[i].date===o.date&&q[i].hm===o.hm&&q[i].kind===o.kind)return}
+  o.id='P'+Date.now()+Math.floor(Math.random()*900+100);
+  o.queuedAt=new Date().toISOString();
+  q.push(o);qSet(q);
+  try{window.dispatchEvent(new Event('eg-queue'))}catch(e){}
+};
+function dup(items,it){
+  var pre=it.code+'@'+it.hm+'@'+it.kind+'@';
+  for(var i=0;i<items.length;i++){if(String(items[i]).indexOf(pre)===0)return true}
+  return false;
+}
+function drain(){
+  var q=qGet();
+  if(!q.length)return Promise.resolve(0);
+  if(!tok())return Promise.resolve(0);
+  if(navigator.onLine===false)return Promise.resolve(0);
+  var done=0;
+  var chain=Promise.resolve();
+  q.slice().forEach(function(it){
+    chain=chain.then(function(){
+      return rpc('att_get',{p_token:tok()}).then(function(r){
+        if(!r||!r.ok)throw new Error((r&&r.err)||'read');
+        var data=JSON.parse(JSON.stringify(r.data||{}));data.c=data.c||{};data.d=data.d||{};
+        var day=it.date||(new Date().toISOString().slice(0,10));
+        var key='punches/'+day;
+        var doc=data.d[key]||((data.c.punches||{})[day])||{date:day,items:[]};
+        doc.items=doc.items||[];
+        if(dup(doc.items,it)){qSet(qGet().filter(function(x){return x.id!==it.id}));return}
+        doc.items.push(itemStr(it));
+        data.d[key]=doc;data.c.punches=data.c.punches||{};data.c.punches[day]=doc;
+        data.c.logs=data.c.logs||{};
+        var lid='O'+Date.now()+Math.floor(Math.random()*900+100);
+        data.c.logs[lid]={id:lid,at:new Date().toISOString(),by:it.user||me(),kind:'punchoff',ref:String(it.code),
+          txt:'بصمة اتسجلت على الموبايل '+it.hm+' يوم '+day+' واترفعت '+new Date().toLocaleString('ar-EG')+(it.nogeo?' · موقع غير محدد':'')};
+        return rpc('att_put',{p_token:tok(),p_data:data,p_ver:r.ver}).then(function(r2){
+          if(!r2||!r2.ok)throw new Error((r2&&r2.err)||'put');
+          qSet(qGet().filter(function(x){return x.id!==it.id}));
+          done++;
+        });
+      });
+    }).catch(function(){});
+  });
+  return chain.then(function(){
+    if(done){try{window.toast&&window.toast('تم رفع '+done+' بصمة كانت محفوظة على الموبايل')}catch(e){}
+      try{var b=document.getElementById('egOffBar');if(b)b.remove()}catch(e){}
+      try{window.__egRender&&window.__egRender()}catch(e){}}
+    return done;
+  });
+}
+window.__egDrainPunches=drain;
+function bar(){
+  var q=qGet();
+  var old=document.getElementById('egOffBar');
+  if(!q.length){if(old)old.remove();return}
+  if(!old){
+    old=document.createElement('div');old.id='egOffBar';
+    old.style.cssText='position:fixed;inset-inline:0;bottom:0;z-index:9990;background:#8a4b00;color:#fff;padding:9px 14px;font:800 12.5px Tahoma,Arial,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between;direction:rtl;box-shadow:0 -4px 14px rgba(0,0,0,.2)';
+    document.body.appendChild(old);
+  }
+  var html='<span>📴 '+q.length+' بصمة محفوظة على الموبايل — هتترفع لما النت يرجع</span><button type="button" id="egOffGo" style="border:0;border-radius:8px;padding:6px 12px;font:800 12px Tahoma;background:#fff;color:#8a4b00;cursor:pointer">حاول ترفع دلوقتي</button>';
+  if(old.getAttribute('data-h')===html)return;
+  old.setAttribute('data-h',html);
+  old.innerHTML=html;
+  var g=document.getElementById('egOffGo');if(g)g.onclick=function(){g.disabled=true;g.textContent='...';drain().then(function(n){g.disabled=false;g.textContent='حاول ترفع دلوقتي';old.removeAttribute('data-h');bar()})};
+}
+var TICKING=false;
+function tick(){if(TICKING)return;TICKING=true;try{bar()}catch(e){}TICKING=false}
+window.addEventListener('online',function(){setTimeout(function(){drain()},800)});
+setInterval(function(){if(qGet().length&&navigator.onLine!==false)drain()},60000);
+function boot(){
+  tick();setInterval(tick,2500);
+  setTimeout(function(){if(role())drain()},4000);
+  try{new MutationObserver(function(){tick()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>

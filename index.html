@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2760',eg:'js/eg-extra.js?v=2760'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2761',eg:'js/eg-extra.js?v=2761'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2314,7 +2314,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2760"></script>
+<script src="app_v2729.js?v=2761"></script>
 
 <style id="polish">
 /* POLISH */
@@ -11879,7 +11879,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
-<script id="egLeaveJs">/* ===== v2744: طلبات الإجازة (موظف → مشرف الموقع → إجازة معتمدة) ===== */
+<script id="egLeaveJs">/* ===== طلبات الإجازة (موظف → اعتماد الإدارة) ===== */
 (function(){
 'use strict';
 var NAVY='#043E6D',BLUE='#0b5ea8',GREY='#566478',BORD='#dbe4f0',BG='#f4f7fb',RED='#b4232c',GREEN='#1b7f4b',AMBER='#a15c00';
@@ -11941,7 +11941,7 @@ function pill(status){
   if(status==='approved')return '<span class="lvPill" style="background:#e8f5ee;color:'+GREEN+'">معتمدة</span>';
   if(status==='rejected')return '<span class="lvPill" style="background:#fdeaea;color:'+RED+'">مرفوضة</span>';
   if(status==='canceled')return '<span class="lvPill" style="background:#eef2f7;color:'+GREY+'">ملغاة</span>';
-  return '<span class="lvPill" style="background:#fff4e0;color:'+AMBER+'">بانتظار المشرف</span>';
+  return '<span class="lvPill" style="background:#fff4e0;color:'+AMBER+'">بانتظار الاعتماد</span>';
 }
 function sheet(title,body,foot){
   css();
@@ -11968,7 +11968,7 @@ function empOpen(){
     return '<div class="lvRow"><div class="lvNm">'+esc(tName(r.type))+' · '+esc(r.from)+' ← '+esc(r.to)+' <span style="color:#8a97a8">('+esc(r.days||days(r.from,r.to))+' يوم)</span> '+pill(r.status)+'</div>'
      +'<div class="lvSub">'+esc(r.reason||'')+(r.status==='rejected'&&r.rej?'<br><b style="color:'+RED+'">سبب الرفض: '+esc(r.rej)+'</b>':'')
      +(r.status==='approved'&&r.approvedBy?'<br>اعتمدها: '+esc(r.approvedBy):'')+'</div></div>';
-  }).join(''):'<div class="lvEmpty">مفيش طلبات لسه.</div>';
+  }).join(''):'<div class="lvEmpty">لا يوجد طلبات.</div>';
   function dmyOf(iso){var p2=String(iso||'').split('-');return p2.length===3?(p2[2]+'/'+p2[1]+'/'+p2[0]):''}
   function isoOf(txt){var m=String(txt||'').trim().match(/^(\d{1,2})\s*[\/\-\.]\s*(\d{1,2})\s*[\/\-\.]\s*(\d{4})$/);if(!m)return '';var d=+m[1],mo=+m[2],y=+m[3];if(d<1||d>31||mo<1||mo>12)return '';return y+'-'+pad(mo)+'-'+pad(d)}
   function nextWork(d0){var d=new Date(d0);for(var i=0;i<10;i++){if(d.getDay()!==5)break;d.setDate(d.getDate()+1)}return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
@@ -11977,25 +11977,23 @@ function empOpen(){
    +'<select class="lvSel" id="lvType">'+typesList().map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>'}).join('')+'</select>'
    +'<div class="lvLbl">من</div><input class="lvIn" type="text" inputmode="numeric" autocomplete="off" placeholder="يوم/شهر/سنة" id="lvFrom" value="'+dmyOf(dFrom)+'">'
    +'<div class="lvLbl">إلى</div><input class="lvIn" type="text" inputmode="numeric" autocomplete="off" placeholder="يوم/شهر/سنة" id="lvTo" value="'+dmyOf(dFrom)+'">'
-   +'<div class="lvLbl">السبب (سطر قصير)</div><input class="lvIn" id="lvWhy" maxlength="120" placeholder="مثال: ظرف عائلي">'
-   +'<div id="lvDays" class="lvSub" style="margin:-4px 0 10px">عدد الأيام: 1</div>'
-   +'<div class="lvSub" id="lvBal" style="margin:-4px 0 10px"></div>'
-   +'<button class="lvGo" id="lvSend" type="button">إرسال الطلب لمشرف الموقع</button></div>'
+   +'<div class="lvLbl">السبب</div><input class="lvIn" id="lvWhy" maxlength="120" placeholder="مثال: ظرف عائلي">'
+   +'<button class="lvGo" id="lvSend" type="button">إرسال الطلب</button></div>'
    +'<div class="lvLbl" style="margin:14px 2px 8px">طلباتي</div>'+hist;
   var ov=sheet('طلب إجازة — '+((em&&em.name)||code),body);
-  var f=ov.querySelector('#lvFrom'),t=ov.querySelector('#lvTo'),dEl=ov.querySelector('#lvDays');
+  var f=ov.querySelector('#lvFrom'),t=ov.querySelector('#lvTo'),dEl=ov.querySelector('#lvDays')||{textContent:'',innerHTML:''};
   function upd(){var fi=isoOf(f.value),ti=isoOf(t.value);
     if(!fi||!ti){dEl.textContent='اكتب التاريخ بصيغة يوم/شهر/سنة';return}
     var n=days(fi,ti);dEl.textContent='عدد الأيام: '+(n||0)+' (بدون الجمعة والعطلات)';
     if(ti<fi)dEl.textContent='التاريخ «إلى» لازم يكون بعد «من»'}
   f.onchange=upd;t.onchange=upd;upd();
   try{
-    var balEl=ov.querySelector('#lvBal');
+    var balEl=null;
     var ent=(em&&em.lvb!=null&&em.lvb!=='')?+em.lvb:null;
     var used=0;var evs=((st().c)||{}).events||{};
     Object.keys(evs).forEach(function(k){var v=evs[k];if(v&&(v.type==='leave'||v.type==='sick')&&String(v.code)===String(code))used+=(v.days!=null?+v.days:days(v.from,v.to))});
-    if(ent===null){balEl.innerHTML='<b style="color:'+GREY+'">الرصيد غير محدد</b> — الإدارة لسه مظبطتش رصيدك، والطلب بيتبعت عادي.'}
-    else{var rem=ent-used;balEl.innerHTML='رصيدك: <b>'+ent+'</b> يوم · المستخدم: <b>'+used+'</b> · المتبقي: <b style="color:'+(rem<0?RED:GREEN)+'">'+rem+'</b>';}
+    if(ent===null){if(balEl)balEl.innerHTML='<b style="color:'+GREY+'">الرصيد غير محدد</b> — الإدارة لسه مظبطتش رصيدك، والطلب بيتبعت عادي.'}
+    else{var rem=ent-used;if(balEl)balEl.innerHTML='رصيدك: <b>'+ent+'</b> يوم · المستخدم: <b>'+used+'</b> · المتبقي: <b style="color:'+(rem<0?RED:GREEN)+'">'+rem+'</b>';}
   }catch(e){}
   ov.querySelector('#lvSend').onclick=function(){
     var btn=this;
@@ -12012,9 +12010,9 @@ function empOpen(){
     var data={did:did(),c:{leaves:{}}};data.c.leaves[rec.id]=rec;
     rpc('att_put',{p_token:tok(),p_data:data}).then(function(r){
       if(!r||!r.ok)throw new Error((r&&r.err)||'put');
-      try{alert('تم إرسال الطلب — بيوصل لمشرف موقعك ('+(rec.site||'الإدارة')+')')}catch(e){}
+      try{alert('تم إرسال الطلب — بانتظار الاعتماد')}catch(e){}
       ov.remove();setTimeout(function(){try{rpc('att_get',{p_token:tok()})}catch(e){};empOpen()},900);
-    }).catch(function(e){btn.disabled=false;btn.textContent='إرسال الطلب لمشرف الموقع';try{alert('ما تمش: '+(e&&e.message||e))}catch(x){}});
+    }).catch(function(e){btn.disabled=false;btn.textContent='إرسال الطلب';try{alert('ما تمش: '+(e&&e.message||e))}catch(x){}});
   };
 }
 function addEmpBtn(){
@@ -12027,7 +12025,7 @@ function addEmpBtn(){
   var ask=document.getElementById('askEmpBtn');
   if(ask&&ask.parentNode===box){box.insertBefore(b,ask.nextSibling)}else{box.appendChild(b)}
 }
-/* ---------- المشرف ---------- */
+/* ---------- اعتماد الطلبات ---------- */
 function scopeCodes(){
   var c=(st().c)||{},out={};
   Object.keys(c.employees||{}).forEach(function(k){var e=c.employees[k];if(e&&e.code)out[String(e.code)]=e});

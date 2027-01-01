@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2765',eg:'js/eg-extra.js?v=2765'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2766',eg:'js/eg-extra.js?v=2766'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -1386,7 +1386,7 @@ go();
     </div>
     <div class="card" id="pwReqCard" style="margin-top:16px">
       <h2>طلبات استعادة كلمة المرور</h2>
-      <div class="tablebox"><table><thead><tr><th>المستخدم</th><th>الشركة</th><th>الوقت</th><th>الحالة</th><th>باسورد مؤقت</th><th></th></tr></thead><tbody id="pwReqBody"><tr><td colspan="5" class="empty">اضغط «تحديث» لعرض الطلبات</td></tr></tbody></table></div>
+      <div class="tablebox"><table><thead><tr><th>المستخدم</th><th>الشركة</th><th>الوقت</th><th>الحالة</th><th>كلمة مرور مؤقتة</th><th></th></tr></thead><tbody id="pwReqBody"><tr><td colspan="5" class="empty">اضغط «تحديث» لعرض الطلبات</td></tr></tbody></table></div>
       <div class="row" style="gap:8px;margin-top:8px"><button class="btn" id="pwReqRefresh" type="button">تحديث الطلبات</button><span id="pwReqInfo" class="muted" style="font-size:12.5px"></span></div>
     </div>
     <div class="card" id="accCard" style="margin-top:16px">
@@ -2314,7 +2314,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2765"></script>
+<script src="app_v2729.js?v=2766"></script>
 
 <style id="polish">
 /* POLISH */
@@ -3932,10 +3932,10 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
       }
       if(act==='set'){
         var inp=row.querySelector('[data-pwnew]'),v=inp?String(inp.value||''):'';
-        if(v.length<6){try{toast('الباسورد 6 أحرف على الأقل')}catch(e){};return}
-        if(!confirm('إعادة تعيين باسورد «'+uname+'» لباسورد مؤقت؟ هيتطلب منه يغيّره أول دخول.'))return;
+        if(v.length<6){try{toast('كلمة المرور ٦ أحرف على الأقل')}catch(e){};return}
+        if(!confirm('إعادة تعيين كلمة مرور «'+uname+'» إلى كلمة مرور مؤقتة؟ سيتطلب منه تغييرها أول دخول.'))return;
         rpc('att_pwreq_approve',{p_token:tok(),p_id:id,p_temp:v,p_dev:dev()}).then(function(r){
-          if(r&&r.ok){try{toast('تم تعيين الباسورد')}catch(e){}load()}else{try{toast('تعذر التعيين: '+((r&&r.err)||''))}catch(e){}}
+          if(r&&r.ok){try{toast('تم تعيين كلمة المرور')}catch(e){}load()}else{try{toast('تعذر التعيين: '+((r&&r.err)||''))}catch(e){}}
         }).catch(function(){try{toast('تعذر الاتصال')}catch(e){}});
       }
     }
@@ -3953,7 +3953,7 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
         var when='';try{when=new Date(x.created_at).toLocaleString('ar-EG')}catch(e){when=x.created_at||''}
         var coTxt=(x.co==='eg')?'مصر':((x.co==='sa')?'السعودية':(x.co||'—'));
         var st=(x.status==='done')?'<span class="pill" style="--c:#1f7a45">اتعمل</span>':((x.status==='rejected')?'<span class="pill" style="--c:#b4232c">مرفوض</span>':'<span class="pill" style="--c:#8a5a00">جديد</span>');
-        var act=(x.status==='pending')?('<td><input data-pwnew type="password" placeholder="6 أحرف أو أكثر" style="height:30px;font-size:12px;max-width:150px" autocomplete="new-password"></td><td style="white-space:nowrap"><button class="btn sm primary" data-pwact="set" type="button">إعادة تعيين الباسورد</button> <button class="btn sm" data-pwact="rej" type="button">رفض</button></td>'):'<td colspan="2" class="muted" style="font-size:12px">'+(x.resolved_by||'')+'</td>';
+        var act=(x.status==='pending')?('<td><input data-pwnew type="password" placeholder="٦ أحرف أو أكثر" style="height:30px;font-size:12px;max-width:150px" autocomplete="new-password"></td><td style="white-space:nowrap"><button class="btn sm primary" data-pwact="set" type="button">إعادة تعيين كلمة المرور</button> <button class="btn sm" data-pwact="rej" type="button">رفض</button></td>'):'<td colspan="2" class="muted" style="font-size:12px">'+(x.resolved_by||'')+'</td>';
         return '<tr data-id="'+x.id+'" data-u="'+(x.username||'').replace(/"/g,'&quot;')+'">'
           +'<td><b>'+x.username+'</b></td><td style="font-size:12px">'+coTxt+'</td><td style="font-size:12px">'+when+'</td>'
           +'<td>'+st+'</td>'+act+'</tr>';
@@ -6230,12 +6230,12 @@ html[data-theme="dark"] .btn.primary{color:#0b2136}
 </style>
 
 <div id="bellPop"></div>
-<div id="fcBox"><div class="card"><h2 style="margin:0 0 8px">لازم تغيّر الباسورد</h2><p class="muted" style="font-size:12.5px;margin:0 0 10px">كلمة المرور التي دخلت بها مؤقتة. اختر كلمة مرور جديدة (٦ أحرف على الأقل) قبل المتابعة.</p>
+<div id="fcBox"><div class="card"><h2 style="margin:0 0 8px">يجب تغيير كلمة المرور</h2><p class="muted" style="font-size:12.5px;margin:0 0 10px">كلمة المرور التي دخلت بها مؤقتة. اختر كلمة مرور جديدة (٦ أحرف على الأقل) قبل المتابعة.</p>
 <div class="field" id="fcOldWrap" hidden><label for="fcOld">كلمة المرور الحالية (من الموارد البشرية)</label><input id="fcOld" type="password" autocomplete="current-password"></div>
-<div class="field"><label for="fcNew">الباسورد الجديد</label><input id="fcNew" type="password" autocomplete="new-password"></div>
-<div class="field"><label for="fcNew2">تأكيد الباسورد</label><input id="fcNew2" type="password" autocomplete="new-password"></div>
+<div class="field"><label for="fcNew">كلمة المرور الجديدة</label><input id="fcNew" type="password" autocomplete="new-password"></div>
+<div class="field"><label for="fcNew2">تأكيد كلمة المرور</label><input id="fcNew2" type="password" autocomplete="new-password"></div>
 <p id="fcMsg" class="muted" style="font-size:12px;margin:8px 0 0"></p>
-<div class="row" style="gap:8px;margin-top:10px"><button class="btn primary" id="fcGo" type="button">تغيير الباسورد</button></div></div></div>
+<div class="row" style="gap:8px;margin-top:10px"><button class="btn primary" id="fcGo" type="button">تغيير كلمة المرور</button></div></div></div>
 <script id="bellJs">
 (function(){
   function el(i){return document.getElementById(i)}
@@ -6254,12 +6254,12 @@ html[data-theme="dark"] .btn.primary{color:#0b2136}
     if(e.target&&e.target.id==='fcGo'){
       var a=(el('fcNew')||{}).value||'',b=(el('fcNew2')||{}).value||'';
       var cur=String(pendingOld||'');
-      if(!cur){cur=((el('fcOld')||{}).value||'');if(!cur){fcMsg('اكتب الباسورد الحالي',true);return}}
-      if(a.length<6){fcMsg('6 أحرف على الأقل',true);return}
+      if(!cur){cur=((el('fcOld')||{}).value||'');if(!cur){fcMsg('اكتب كلمة المرور الحالية',true);return}}
+      if(a.length<6){fcMsg('٦ أحرف على الأقل',true);return}
       if(a!==b){fcMsg('التأكيد غير مطابق',true);return}
       fcMsg('جاري الحفظ...',false);
       rpc('att_pwchange',{p_token:tok(),p_old:cur,p_new:a}).then(function(r){
-        if(r&&r.ok){el('fcBox').classList.remove('on');try{localStorage.removeItem('pwMust')}catch(e){};try{toast('تم تغيير الباسورد')}catch(e){}
+        if(r&&r.ok){el('fcBox').classList.remove('on');try{localStorage.removeItem('pwMust')}catch(e){};try{toast('تم تغيير كلمة المرور')}catch(e){}
           try{if(window.__pwReqLoad)window.__pwReqLoad()}catch(e){}
         } else {fcMsg('تعذر التغيير: '+((r&&r.err)||'خطأ'),true)}
       }).catch(function(){fcMsg('تعذر الاتصال',true)});
@@ -6280,7 +6280,7 @@ html[data-theme="dark"] .btn.primary{color:#0b2136}
     }catch(e){}
   }
   setInterval(wrapLogin,1500);wrapLogin();
-  /* لو الصفحة اتعملها تحديث قبل ما يغيّر الباسورد: نفتح الشاشة تاني */
+  /* لو الصفحة اتعملها تحديث قبل ما يغيّر كلمة المرور: نفتح الشاشة مرة أخرى */
   (function(){function reopen(){try{if(!localStorage.getItem('pwMust'))return;if(!tok())return;var b=el('fcBox');if(b&&!b.classList.contains('on'))fcOpen('')}catch(e){}}
     reopen();setInterval(reopen,2000);})();
   /* ---------- notifications bell (admin) ---------- */
@@ -6311,7 +6311,7 @@ html[data-theme="dark"] .btn.primary{color:#0b2136}
         (r.items||[]).filter(function(x){return x&&x.status==='pending'}).forEach(function(x){
           var when='';try{when=new Date(x.created_at).toLocaleString('ar-EG')}catch(e){when=x.created_at||''}
           var co=(x.co==='eg')?'مصر':((x.co==='sa')?'السعودية':'');
-          ITEMS.push({k:'pw:'+x.id,title:'طلب إعادة تعيين باسورد — '+x.username,sub:(co?co+' · ':'')+when,tab:'setup'});
+          ITEMS.push({k:'pw:'+x.id,title:'طلب إعادة تعيين كلمة مرور — '+x.username,sub:(co?co+' · ':'')+when,tab:'setup'});
         });
       }
       try{
@@ -7030,7 +7030,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
           dt=d.toLocaleDateString('ar-EG',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric'});
           tm=d.toLocaleTimeString('ar-EG',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'});
         }catch(e){}
-        return '<tr data-pwlog="1"><td>•</td><td>'+esc(x.u)+'</td><td>تغيير باسورد</td><td>'+esc(dt)+'</td><td dir="ltr" style="text-align:center">'+esc(tm)+'</td><td>—</td></tr>';
+        return '<tr data-pwlog="1"><td>•</td><td>'+esc(x.u)+'</td><td>تغيير كلمة المرور</td><td>'+esc(dt)+'</td><td dir="ltr" style="text-align:center">'+esc(tm)+'</td><td>—</td></tr>';
       }).join('');
       box.insertAdjacentHTML('beforeend',html);
     }).catch(function(){});
@@ -7046,10 +7046,10 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     if(el.classList.contains('on')){return}
     el.innerHTML='<div class="spHd"><b>إنشاء مشرفين من شيت</b><span class="sp"></span><button type="button" id="spBClose">إغلاق</button></div>'
       +'<div class="spBody">'
-      +'<div class="spCard"><h3>1) الباسورد الابتدائي الموحّد</h3>'
+      +'<div class="spCard"><h3>١) كلمة المرور الابتدائية الموحّدة</h3>'
       +'<p class="spNote">سيتم إنشاء جميع المشرفين الجدد بكلمة المرور هذه، وسيُطلب تغييرها عند أول دخول. كلمة المرور محفوظة على هذا الجهاز فقط.س.</p>'
-      +'<div class="spF"><label for="spInit">الباسورد الابتدائي (8 حروف على الأقل)</label><input id="spInit" type="text" autocomplete="off" spellcheck="false"></div>'
-      +'<button class="spBtn gray" id="spInitSave" type="button">حفظ الباسورد الابتدائي</button>'
+      +'<div class="spF"><label for="spInit">كلمة المرور الابتدائية (٨ أحرف على الأقل)</label><input id="spInit" type="text" autocomplete="off" spellcheck="false"></div>'
+      +'<button class="spBtn gray" id="spInitSave" type="button">حفظ كلمة المرور الابتدائية</button>'
       +'<div class="spMsg" id="spInitMsg"></div></div>'
       +'<div class="spCard"><h3>2) الشيت</h3>'
       +'<p class="spNote">الأعمدة بالترتيب: الاسم، الموقع، اسم المستخدم — كل مشرف في سطر. تقدر ترفع ملف Excel/CSV أو تلصق السطور.</p>'
@@ -7071,7 +7071,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     if(sv)sv.onclick=function(){
       var v=String((document.getElementById('spInit')||{}).value||'');
       var m=document.getElementById('spInitMsg');
-      if(v.length<8){if(m){m.textContent='الباسورد لازم 8 حروف على الأقل';m.className='spMsg bad'}return}
+      if(v.length<8){if(m){m.textContent='كلمة المرور يجب أن تكون ٨ أحرف على الأقل';m.className='spMsg bad'}return}
       lsSet(LS_INIT,v);
       if(m){m.textContent='تم حفظ كلمة المرور المؤقتة على هذا الجهاز';m.className='spMsg ok'}
     };
@@ -7177,7 +7177,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     var pw=lsGet(LS_INIT);
     var m=document.getElementById('spCreateMsg');
     var btn=document.getElementById('spCreate');
-    if(pw.length<8){if(m){m.textContent='حدّد الباسورد الابتدائي الأول (8 حروف على الأقل)';m.className='spMsg bad'}return}
+    if(pw.length<8){if(m){m.textContent='حدّد كلمة المرور الابتدائية أولاً (٨ أحرف على الأقل)';m.className='spMsg bad'}return}
     var todo=PLAN.filter(function(x){return x.st==='ok'||x.st==='warn'});
     if(!todo.length){if(m){m.textContent='لا توجد صفوف جاهزة';m.className='spMsg bad'}return}
     if(btn){btn.disabled=true}
@@ -8946,6 +8946,41 @@ setTimeout(ensure,900);setTimeout(ensure,2500);setTimeout(ensure,6000);
 document.addEventListener('click',function(){setTimeout(ensure,200)},true);
 setInterval(ensure,5000);
 })();</script>
+
+<script id="egEscJs">/* ===== v2766: مفتاح Escape يقفل الشيت المفتوح ===== */
+(function(){
+'use strict';
+function isEG(){try{var co=(typeof COID!=='undefined'&&COID)||localStorage.getItem('icon_co')||'';return String(co)==='eg'}catch(e){return false}}
+if(!isEG())return;   /* مصر فقط — السعودية ما تتأثرش */
+function fixedList(){
+  var all=document.querySelectorAll('body>div,body>section,body>aside');
+  var out=[];
+  for(var i=0;i<all.length;i++){
+    var d=all[i];
+    if(!d||d.nodeType!==1)continue;
+    var s=null;try{s=getComputedStyle(d)}catch(e){continue}
+    if(!s||s.position!=='fixed')continue;
+    if(s.display==='none'||s.visibility==='hidden')continue;
+    if(d.offsetHeight<140)continue;
+    if(d.id==='egTileGrid')continue;
+    out.push(d);
+  }
+  return out;
+}
+function closeTop(){
+  var list=fixedList();if(!list.length)return false;
+  var top=list[list.length-1];
+  var btn=top.querySelector('#lvClose,#apClose,.lvX,.askX,.stX,.ntfX,.dvX,.egX,[data-close]');
+  if(btn&&typeof btn.click==='function'){try{btn.click();return true}catch(e){}}
+  try{top.remove();return true}catch(e){return false}
+}
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape'&&e.keyCode!==27)return;
+  if(e.defaultPrevented)return;
+  if(closeTop()){try{e.preventDefault()}catch(_){}}
+},true);
+})();
+</script>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){
@@ -10451,18 +10486,18 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     function siteOf(name){var hit='';Object.keys(CFG.sites||{}).forEach(function(k){if(String(((CFG.sites||{})[k]||{}).sup||'')===String(name))hit=k});return hit}
     var empOpts=function(sel){return '<option value="">— ليس موظفًا —</option>'+(c.emps||[]).filter(function(e){return e.active!==false}).sort(__cc).map(function(e){return '<option value="'+esc(e.code)+'"'+(String(sel||'')===String(e.code)?' selected':'')+'>'+esc(e.name)+' ('+esc(e.code)+')</option>'}).join('')};
     el.innerHTML='<div class="saHd"><b>المشرفون</b><span class="sp"></span><button type="button" class="x" data-close="1">إغلاق</button></div>'
-      +'<div class="saStep">كل مشرف بيدخل باسمه والباسورد ويشوف موقعه بس:</div>'
+      +'<div class="saStep">كل مشرف يدخل باسمه وكلمة المرور ويشاهد موقعه فقط:</div>'
       +'<div class="saLst">'+(sups.length?sups.map(function(u){
           var site=siteOf(u.u)||(u.scope_val||'');
           return '<div class="saSiteRow saSupRow"><div class="nm"><b>'+esc(u.u)+'</b><small>'+(site?('موقع: '+esc(site)):'<span style="color:#b31e2b">غير مرتبط بموقع بعد</span>')+'</small></div>'
             +'<select class="saSelfSel" data-self="'+esc(u.u)+'" title="ملف الموظف الذي يُسجل به حضوره">'+empOpts((CFG.self||{})[u.u])+'</select>'
-            +'<input type="text" class="saPw" data-pw="'+esc(u.u)+'" placeholder="باسورد جديد" autocomplete="new-password">'
-            +'<button type="button" class="saMapBtn" data-pwset="'+esc(u.u)+'">حفظ الباسورد</button></div>';
+            +'<input type="text" class="saPw" data-pw="'+esc(u.u)+'" placeholder="كلمة مرور جديدة" autocomplete="new-password">'
+            +'<button type="button" class="saMapBtn" data-pwset="'+esc(u.u)+'">حفظ كلمة المرور</button></div>';
         }).join(''):'<div class="saEmpty">لا يوجد مشرفون.</div>')+'</div>'
       +'<div class="saStep">مشرف جديد:</div>'
       +'<div class="saLst"><div class="saSiteRow saSupRow">'
       +'<input type="text" id="saNu" placeholder="اسم المشرف" autocomplete="off">'
-      +'<input type="text" id="saNp" placeholder="باسورد مؤقت" autocomplete="new-password">'
+      +'<input type="text" id="saNp" placeholder="كلمة مرور مؤقتة" autocomplete="new-password">'
       +'<button type="button" id="saAddSup">إنشاء</button></div></div>'
       +'<div class="saLst" style="padding-top:0"><button type="button" id="saBatchBtn" style="width:100%;background:#0f766e;color:#fff;border:0;border-radius:10px;padding:11px 14px;font-weight:800;font-family:inherit;font-size:13.5px;cursor:pointer">＋ إنشاء دفعة مشرفين من شيت</button></div>'
       +'<div class="saMore">بعد الإنشاء، اربط المشرف بموقعه من شاشة «المواقع» (اختر المشرف جنب الموقع واحفظ).</div>';
@@ -10471,19 +10506,19 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     $$('[data-self]',el).forEach(function(s){s.onchange=function(){var nm=s.getAttribute('data-self');CFG.self=CFG.self||{};if(s.value)CFG.self[nm]=String(s.value);else delete CFG.self[nm];saveCfg(c.db,CFG).then(function(){toast('تم ربط حضور المشرف')}).catch(function(e){alert('تعذر الحفظ: '+((e&&e.message)||e))})}});
     $$('[data-pwset]',el).forEach(function(b){b.onclick=function(){
       var nm=b.getAttribute('data-pwset'),inp=$('[data-pw="'+nm+'"]',el),v=inp?String(inp.value||''):'';
-      if(v.length<6){alert('الباسورد 6 أحرف على الأقل');return}
+      if(v.length<6){alert('كلمة المرور ٦ أحرف على الأقل');return}
       b.disabled=true;b.textContent='جاري الحفظ...';
       rpc('att_pwreset',{p_token:TOKEN,p_u:nm,p_new:v,p_dev:dev()}).then(function(r){
-        b.disabled=false;b.textContent='حفظ الباسورد';
-        if(r&&r.ok){inp.value='';toast('تم تعيين باسورد '+nm)}else{alert('تعذر التعيين: '+((r&&r.err)||''))}
-      }).catch(function(e){b.disabled=false;b.textContent='حفظ الباسورد';alert('تعذر التعيين: '+((e&&e.message)||e))});
+        b.disabled=false;b.textContent='حفظ كلمة المرور';
+        if(r&&r.ok){inp.value='';toast('تم تعيين كلمة مرور '+nm)}else{alert('تعذر التعيين: '+((r&&r.err)||''))}
+      }).catch(function(e){b.disabled=false;b.textContent='حفظ كلمة المرور';alert('تعذر التعيين: '+((e&&e.message)||e))});
     }});
     try{var _np=$('#saNp',el);if(_np&&!_np.value)_np.value=localStorage.getItem('icon_supinitpw')||''}catch(e){}
     var _bb=$('#saBatchBtn',el);if(_bb)_bb.onclick=function(){try{window.__supBatch()}catch(e){}};
     var add=$('#saAddSup',el);if(add)add.onclick=function(){
       var nu=String(($('#saNu',el)||{}).value||'').trim(),np=String(($('#saNp',el)||{}).value||'');
       if(!nu){alert('اكتب اسم المشرف');return}
-      if(np.length<6){alert('الباسورد 6 أحرف على الأقل');return}
+      if(np.length<6){alert('كلمة المرور ٦ أحرف على الأقل');return}
       add.disabled=true;add.textContent='جاري الإنشاء...';
       window.IK.adduser(nu,np,'supervisor','proj','').then(function(r){
         add.disabled=false;add.textContent='إنشاء';

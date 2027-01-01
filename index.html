@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2741',eg:'js/eg-extra.js?v=2741'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2743',eg:'js/eg-extra.js?v=2743'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2312,7 +2312,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2741"></script>
+<script src="app_v2729.js?v=2743"></script>
 
 <style id="polish">
 /* POLISH */
@@ -7915,7 +7915,10 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
                 setTimeout(function(){try{window.__egGeoForcePing&&window.__egGeoForcePing()}catch(e){}},1400);
               },700);
             });
-          }).catch(function(e){var _m=String((e&&e.message)||e);if(_m.indexOf('devpend')>=0){askPending(kind,pick,la,lo,dd,inRad).catch(function(e2){egSay('ما تمش: '+((e2&&e2.message)||e2))});return}egSay('ما تمش: '+_m);toast('ما تمش: '+_m)});
+          }).catch(function(e){var _m=String((e&&e.message)||e);
+              if(_m.indexOf('otherdev')>=0){egSay('الجهاز ده مش بتاعك — كلّم الإدارة');toast('الجهاز ده مش بتاعك — كلّم الإدارة');return}
+              if(_m.indexOf('devpend')>=0){askPending(kind,pick,la,lo,dd,inRad).catch(function(e2){egSay('ما تمش: '+((e2&&e2.message)||e2))});return}
+              egSay('ما تمش: '+_m);toast('ما تمش: '+_m)});
         }
         if(!navigator.geolocation){toast('الجهاز مش بيدعم تحديد الموقع');return}
         egSay('بنجيب موقعك...');
@@ -11139,7 +11142,13 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     if(!code){try{var c2=(C&&C.data)||null;var st=(c2&&c2.c&&c2.c.settings)||{};code=String(((st.supatt||{}).self||{})[sess()]||'')}catch(x){}}
     if(!code)return;
     var b=BIND[code],my=did();
-    /* قرار أحمد: الجهاز مش بيعطّل البصمة — البصمة بتتسجل والجهاز بيتسجل pending للمراجعة */
+    /* قرار أحمد: موبايل واحد لكل موظف — أول جهاز هو جهازه الدائم، وأي جهاز تاني يترفض */
+    if(b&&my&&b.dev!==my){
+      e.preventDefault();e.stopPropagation();
+      if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+      blockBox('الجهاز ده مش بتاعك — كلّم الإدارة.<br><span style="font-size:12px;color:#5b6b80">البصمة بتتقبل من الموبايل اللي بصمت منه أول مرة بس.</span>');
+      return;
+    }
     if(SELFIE&&!window.__shotTaken){
       e.preventDefault();e.stopPropagation();
       if(e.stopImmediatePropagation)e.stopImmediatePropagation();
@@ -11216,7 +11225,14 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
         b.onclick=function(){
           var code=b.getAttribute('data-unbind');
           b.disabled=true;b.textContent='...';
-          save(function(d){d.c.devreset=d.c.devreset||{};d.c.devreset[code]=new Date().toISOString()}).then(function(ok){
+          save(function(d){
+              d.c.devreset=d.c.devreset||{};
+              var oldDev='';try{var bb=bindOf(d,code);oldDev=bb?bb.dev:''}catch(x){}
+              d.c.devreset[code]=new Date().toISOString();
+              d.c.logs=d.c.logs||{};
+              var lid='R'+Date.now()+Math.floor(Math.random()*900+100);
+              d.c.logs[lid]={id:lid,at:new Date().toISOString(),by:sess()||'',kind:'devreset',ref:String(code),txt:JSON.stringify({code:code,old:oldDev,at:new Date().toISOString()})};
+            }).then(function(ok){
             b.textContent=ok?'اتفك':'فشل';box.removeAttribute('data-built');setTimeout(renderAdmin,900);
           });
         };
@@ -11657,3 +11673,200 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 window.__egGeoPing=function(){ping(false)};window.__egGeoForcePing=function(){ping(true)};window.__egGeoAdmin=adminCard;window.__egGeoRedraw=drawMap;
 })();</script>
 
+
+<script id="egAskJs">/* ===== v2743: استفسارات الموظف مع الإدارة (شات) ===== */
+(function(){
+'use strict';
+var NAVY='#043E6D',BLUE='#0b5ea8',GREY='#566478',BORD='#dbe4f0',BG='#f4f7fb',RED='#b4232c';
+var FONT='Tahoma,Arial,sans-serif';
+function st(){try{return (window.__ik&&window.__ik.ST)||{}}catch(e){return {}}}
+function tok(){try{return window.IK.token()||''}catch(e){return ''}}
+function rpc(f,a){try{return window.IK.rpc(f,a)}catch(e){return Promise.reject(e)}}
+function role(){try{return window.IK.role()||''}catch(e){return ''}}
+function selfCode(){try{return String(window.__egSelfCode||'')}catch(e){return ''}}
+function myName(){try{return sessionStorage.getItem('sess')||''}catch(e){return ''}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pad(n){return ('0'+n).slice(-2)}
+function hm(iso){try{var d=new Date(iso);if(isNaN(d.getTime()))return '';return pad(d.getHours())+':'+pad(d.getMinutes())+' · '+pad(d.getDate())+'/'+pad(d.getMonth()+1)}catch(e){return ''}}
+function chatOf(){var c=(st().c)||{};return c.chat||{}}
+var LAST={};
+function threadOf(code){var t=chatOf()[code]||[];var l=LAST[code]||[];if(l.length>=t.length)t=l;return Array.isArray(t)?t.slice():[]}
+function emps(){var c=(st().c)||{};return c.employees||{}}
+function empOf(code){var o=emps(),hit=null;Object.keys(o).forEach(function(k){var e=o[k];if(e&&String(e.code)===String(code))hit=e});return hit||{}}
+function css(){
+  if(document.getElementById('askCss'))return;
+  var s=document.createElement('style');s.id='askCss';s.textContent=
+   '.askOv{position:fixed;inset:0;background:rgba(9,26,43,.45);z-index:99998;display:flex;align-items:stretch;justify-content:center;direction:rtl;font-family:'+FONT+'}'
+  +'.askBox{background:#fff;width:100%;max-width:520px;display:flex;flex-direction:column;box-shadow:0 18px 48px rgba(9,26,43,.28)}'
+  +'@media(min-width:700px){.askOv{align-items:center;padding:18px}.askBox{border-radius:16px;max-height:86vh;overflow:hidden}}'
+  +'.askHd{display:flex;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid '+BORD+';background:#fff;position:sticky;top:0}'
+  +'.askHd b{font:800 15px '+FONT+';color:'+NAVY+';flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline-end:6px}'
+  +'.askX{border:0;background:#eef3f9;color:'+NAVY+';width:34px;height:34px;border-radius:10px;font:800 16px '+FONT+';cursor:pointer}'
+  +'.askBody{flex:1;overflow:auto;padding:14px;background:'+BG+'}'
+  +'.askMsg{max-width:82%;margin:0 0 10px;padding:10px 12px;border-radius:14px;font:400 13.5px/1.65 '+FONT+';white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 2px rgba(9,26,43,.06)}'
+  +'.askMe{background:'+NAVY+';color:#fff;margin-left:auto;margin-right:0;border-bottom-left-radius:14px;border-bottom-right-radius:4px}'
+  +'.askAdm{background:#fff;color:#12293f;border:1px solid '+BORD+';margin-right:auto;margin-left:0;border-bottom-right-radius:14px;border-bottom-left-radius:4px}'
+  +'.askT{font:400 10.5px '+FONT+';color:#8a97a8;margin:2px 4px 12px;text-align:left}'
+  +'.askT.me{text-align:right}'
+  +'.askFt{display:flex;gap:8px;padding:10px 12px;border-top:1px solid '+BORD+';background:#fff;align-items:flex-end}'
+  +'.askIn{flex:1;min-height:44px;max-height:120px;resize:none;border:1.5px solid '+BORD+';border-radius:12px;padding:11px 12px;font:400 14px/1.5 '+FONT+';color:#12293f;box-sizing:border-box;outline:none}'
+  +'.askIn:focus{border-color:'+BLUE+'}'
+  +'.askSend{border:0;background:'+NAVY+';color:#fff;border-radius:12px;padding:12px 16px;font:800 13.5px '+FONT+';cursor:pointer;min-width:74px}'
+  +'.askSend:disabled{background:#c7d2dd;cursor:default}'
+  +'.askEmpty{text-align:center;color:'+GREY+';font:400 13px/1.9 '+FONT+';padding:34px 18px}'
+  +'.askEmpty .ic{font-size:26px;display:block;margin-bottom:8px;opacity:.5}'
+  +'.askBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:12px;border:1.5px solid '+NAVY+';border-radius:12px;background:#fff;color:'+NAVY+';font:800 13.5px '+FONT+';cursor:pointer}'
+  +'.askBadge{display:inline-block;min-width:18px;height:18px;line-height:18px;padding:0 5px;border-radius:9px;background:'+RED+';color:#fff;font:800 11px '+FONT+';text-align:center}'
+  +'.askRow{display:flex;gap:10px;align-items:center;padding:12px;border-bottom:1px solid #eef2f8;cursor:pointer;background:#fff}'
+  +'.askRow:hover{background:#f7fafd}'
+  +'.askAv{width:38px;height:38px;border-radius:12px;background:#eaf1f9;color:'+NAVY+';font:800 13px '+FONT+';display:flex;align-items:center;justify-content:center;flex:0 0 38px}'
+  +'.askMeta{flex:1;min-width:0}'
+  +'.askNm{font:800 13px '+FONT+';color:#12293f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+  +'.askSub{font:400 11.5px '+FONT+';color:'+GREY+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}'
+  +'.askHdBtn{display:inline-flex;align-items:center;gap:6px;border:1px solid '+BORD+';background:#fff;color:'+NAVY+';border-radius:10px;padding:7px 11px;font:800 12px '+FONT+';cursor:pointer}';
+  document.head.appendChild(s);
+}
+function sheet(title,bodyHtml,footHtml){
+  css();
+  var ov=document.createElement('div');ov.className='askOv';ov.id='askOv';
+  ov.innerHTML='<div class="askBox"><div class="askHd"><b>'+esc(title)+'</b><button class="askX" type="button" id="askClose">×</button></div>'
+    +'<div class="askBody" id="askBody">'+bodyHtml+'</div>'+(footHtml?('<div class="askFt">'+footHtml+'</div>'):'')+'</div>';
+  document.body.appendChild(ov);
+  ov.querySelector('#askClose').onclick=function(){ov.remove()};
+  ov.addEventListener('click',function(e){if(e.target===ov)ov.remove()});
+  return ov;
+}
+function bubbles(list,meLabel,viewer){
+  if(!list.length)return '<div class="askEmpty"><span class="ic">💬</span>مفيش رسائل لسه.<br>اكتب سؤالك وهيوصل للإدارة وترد عليك هنا.</div>';
+  var who=viewer||'emp';
+  return list.map(function(m){
+    var mine=(who==='emp')?(String(m.by||'')==='emp'):(String(m.by||'')==='adm');
+    return '<div class="askMsg '+(mine?'askMe':'askAdm')+'">'+esc(m.t||'')+'</div>'
+      +'<div class="askT'+(mine?' me':'')+'">'+(mine?'أنا':esc(meLabel||'الإدارة'))+' · '+esc(hm(m.at))+'</div>';
+  }).join('');
+}
+/* ---------- الموظف ---------- */
+function empSend(code,txt,after){
+  var th=threadOf(code);
+  var msg={id:'M'+Date.now()+Math.floor(Math.random()*900+100),at:new Date().toISOString(),by:'emp',t:txt,r:0};
+  th.push(msg);
+  rpc('att_put',{p_token:tok(),p_data:{did:(function(){try{return localStorage.getItem('did')||''}catch(e){return ''}})(),c:{chat:{}}}}).catch(function(){});
+  var data={did:(function(){try{return localStorage.getItem('did')||''}catch(e){return ''}})(),c:{chat:{}}};
+  data.c.chat[code]=th;
+  LAST=LAST||{};LAST[code]=th;
+  return rpc('att_put',{p_token:tok(),p_data:data}).then(function(r){
+    if(!r||!r.ok)throw new Error((r&&r.err)||'put');
+    if(after)after();
+    try{rpc('att_get',{p_token:tok()})}catch(e){}
+  });
+}
+function empOpen(){
+  var code=selfCode();if(!code){try{alert('الحساب مش مربوط بموظف')}catch(e){}return}
+  var em=empOf(code);
+  var ov=sheet('استفسار',
+    '<div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:#f7fafd;border-bottom:1px solid '+BORD+'">'
+    +'<div style="width:32px;height:32px;border-radius:10px;background:#eaf1f9;color:'+NAVY+';display:flex;align-items:center;justify-content:center;font:800 12px '+FONT+'">'+esc(String((em&&em.name)||code).slice(0,2))+'</div>'
+    +'<div style="min-width:0"><div style="font:800 12.5px '+FONT+';color:#12293f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc((em&&em.name)||code)+'</div>'
+    +'<div style="font:400 11px '+FONT+';color:'+GREY+'">'+esc(code)+' · '+esc((em&&em.proj)||'—')+'</div></div></div>'
+    +'<div id="askThread">'+bubbles(threadOf(code),'الإدارة')+'</div>',
+    '<textarea class="askIn" id="askIn" placeholder="اكتب سؤالك هنا…" rows="1"></textarea><button class="askSend" id="askSend" type="button">إرسال</button>');
+  var body=ov.querySelector('#askBody');body.scrollTop=body.scrollHeight;
+  var btn=ov.querySelector('#askSend'),inp=ov.querySelector('#askIn');
+  var busy=false;
+  function send(){
+    if(busy)return;
+    var v=(inp.value||'').trim();if(!v)return;
+    busy=true;btn.disabled=true;btn.textContent='...';
+    empSend(code,v,function(){
+      var t=ov.querySelector('#askThread');t.innerHTML=bubbles(threadOf(code),'الإدارة');
+      body.scrollTop=body.scrollHeight;inp.value='';btn.disabled=false;btn.textContent='إرسال';busy=false;
+    });
+    setTimeout(function(){try{rpc('att_get',{p_token:tok()}).then(function(){try{var t=ov.querySelector('#askThread');t.innerHTML=bubbles(threadOf(code),'الإدارة');body.scrollTop=body.scrollHeight}catch(e){}})}catch(e){}},1200);
+  }
+  btn.onclick=send;
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+}
+function addEmpBtn(){
+  var box=document.getElementById('egSelfBox');
+  if(!box||document.getElementById('askEmpBtn'))return;
+  var b=document.createElement('button');b.id='askEmpBtn';b.type='button';
+  var th=threadOf(selfCode());
+  var un=th.filter(function(m){return String(m.by)==='adm'&&!m.r}).length;
+  b.innerHTML='<span style="width:22px;height:22px;border-radius:50%;background:'+NAVY+';color:#fff;font:800 13px '+FONT+';display:inline-flex;align-items:center;justify-content:center">؟</span><span>استفسار أو سؤال</span>'+(un?'<span class="askBadge">'+un+'</span>':'');
+  b.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 2px;padding:12px;border:1.5px solid '+NAVY+';border-radius:12px;background:#f7fafd;color:'+NAVY+';font:800 13.5px '+FONT+';cursor:pointer';
+  b.onclick=empOpen;
+  var hint=document.getElementById('egSelfMsg');
+  if(hint&&hint.parentNode===box){box.insertBefore(b,hint.nextSibling)}else{box.appendChild(b)}
+}
+/* ---------- الأدمن ---------- */
+function unreadOf(code){return threadOf(code).filter(function(m){return String(m.by)==='emp'&&!m.r}).length}
+function adminOpenThread(code){
+  var em=empOf(code);
+  var ov=sheet('استفسار — '+((em&&em.name)||code)+' · '+code,
+    '<div id="askThread">'+bubbles(threadOf(code),'الموظف','adm')+'</div>',
+    '<textarea class="askIn" id="askIn" placeholder="اكتب الرد…" rows="1"></textarea><button class="askSend" id="askSend" type="button">رد</button>');
+  var body=ov.querySelector('#askBody');body.scrollTop=body.scrollHeight;
+  var btn=ov.querySelector('#askSend'),inp=ov.querySelector('#askIn');
+  var busy=false;
+  function send(){
+    if(busy)return;
+    var v=(inp.value||'').trim();if(!v)return;
+    busy=true;btn.disabled=true;btn.textContent='...';
+    rpc('att_get',{p_token:tok()}).then(function(r){
+      if(!r||!r.ok)throw new Error('read');
+      var data=JSON.parse(JSON.stringify(r.data||{}));data.c=data.c||{};data.c.chat=data.c.chat||{};
+      var th=(data.c.chat[code]||[]).slice();
+      th.push({id:'A'+Date.now()+Math.floor(Math.random()*900+100),at:new Date().toISOString(),by:'adm',t:v,r:0});
+      data.c.chat[code]=th;
+      LAST[code]=th;
+      return rpc('att_put',{p_token:tok(),p_data:data,p_ver:r.ver});
+    }).then(function(r2){
+      if(!r2||!r2.ok)throw new Error((r2&&r2.err)||'put');
+      var t=ov.querySelector('#askThread');t.innerHTML=bubbles(threadOf(code),'الموظف','adm');
+      body.scrollTop=body.scrollHeight;inp.value='';btn.disabled=false;btn.textContent='رد';busy=false;
+      setTimeout(function(){try{rpc('att_get',{p_token:tok()}).then(function(){try{var t2=ov.querySelector('#askThread');t2.innerHTML=bubbles(threadOf(code),'الموظف','adm');body.scrollTop=body.scrollHeight}catch(e){}})}catch(e){}},1200);
+    }).catch(function(e){busy=false;btn.disabled=false;btn.textContent='رد';try{alert('ما تمش: '+(e&&e.message||e))}catch(x){}});
+  }
+  btn.onclick=send;
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+}
+function adminOpen(){
+  var ch=chatOf(),codes=Object.keys(ch).filter(function(c){return (ch[c]||[]).length});
+  codes.sort(function(a,b){
+    var ta=threadOf(a),tb=threadOf(b);
+    var la=ta.length?ta[ta.length-1].at:'',lb=tb.length?tb[tb.length-1].at:'';
+    return String(lb).localeCompare(String(la));
+  });
+  var rows=codes.map(function(c){
+    var em=empOf(c),th=threadOf(c),last=th.length?th[th.length-1]:{},un=unreadOf(c);
+    return '<div class="askRow" data-code="'+esc(c)+'"><div class="askAv">'+esc(String((em&&em.name)||c).slice(0,2))+'</div>'
+      +'<div class="askMeta"><div class="askNm">'+esc((em&&em.name)||c)+' <span style="color:#8a97a8;font-weight:700">· '+esc(c)+'</span></div>'
+      +'<div class="askSub">'+esc((em&&em.proj)||'—')+' · '+esc(String(last.t||'').slice(0,60))+' · '+esc(hm(last.at))+'</div></div>'
+      +(un?'<span class="askBadge">'+un+'</span>':'')+'</div>';
+  }).join('');
+  var ov=sheet('الاستفسارات'+(codes.length?(' ('+codes.length+')'):''),
+    (rows||'<div class="askEmpty"><span class="ic">📭</span>مفيش استفسارات من الموظفين لسه.</div>'));
+  ov.querySelectorAll('.askRow').forEach(function(r){r.onclick=function(){adminOpenThread(r.getAttribute('data-code'))}});
+}
+function adminBtn(){
+  if(role()!=='admin')return;
+  if(document.getElementById('askAdminBtn'))return;
+  var host=document.querySelector('header .row,header,body');
+  var b=document.createElement('button');b.id='askAdminBtn';b.type='button';b.className='askHdBtn';
+  var n=0,ch=chatOf();Object.keys(ch).forEach(function(c){n+=unreadOf(c)});
+  b.innerHTML='<span>💬</span><span>الاستفسارات</span>'+(n?'<span class="askBadge">'+n+'</span>':'');
+  b.onclick=adminOpen;
+  b.style.cssText='position:fixed;inset-inline-start:14px;bottom:16px;z-index:9000;background:#043E6D;color:#fff;border-color:#043E6D;box-shadow:0 8px 22px rgba(9,26,43,.28);padding:10px 14px;font-size:12.5px';
+  document.body.appendChild(b);
+}
+function tick(){
+  try{if(role()==='admin')adminBtn();else addEmpBtn()}catch(e){}
+}
+function boot(){
+  tick();
+  setInterval(tick,1500);
+  try{new MutationObserver(function(){tick()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>

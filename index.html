@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2766',eg:'js/eg-extra.js?v=2766'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2767',eg:'js/eg-extra.js?v=2767'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2314,7 +2314,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2766"></script>
+<script src="app_v2729.js?v=2767"></script>
 
 <style id="polish">
 /* POLISH */
@@ -13779,7 +13779,9 @@ var DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','�
 var YM='',CODE='';
 function st(){try{return (window.__ik&&window.__ik.ST)||{}}catch(e){return {}}}
 function isEG(){try{var co=(typeof COID!=='undefined'&&COID)||localStorage.getItem('icon_co')||'';return String(co)==='eg'}catch(e){return false}}
-function C(){return (st().c)||{}}
+var FRESH=null;   /* v2767: أحدث نسخة من السيرفر لحظة فتح السجل */
+function C(){var f=FRESH;if(f&&f.c)return f.c;return (st().c)||{}}
+function D(){var f=FRESH;if(f&&f.d)return f.d;return (st().d)||{}}
 function role(){try{return window.IK.role()||''}catch(e){return ''}}
 function selfCode(){try{return String(window.__egSelfCode||'')}catch(e){return ''}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -13795,20 +13797,26 @@ function daysOf(ym){var p=/^(\d{4})-(\d{2})$/.exec(ym);if(!p)return [];var y=+p[
 function toMin(t){var m=/^(\d{1,2}):(\d{2})$/.exec(String(t||''));return m?(+m[1])*60+(+m[2]):null}
 function hmT(m){if(m==null)return '—';return pad(Math.floor(m/60))+':'+pad(m%60)}
 function dur(m){if(m==null||m<=0)return '—';return Math.floor(m/60)+':'+pad(m%60)}
+function dur0(m){if(m==null)return '—';var v=Math.max(0,m);return Math.floor(v/60)+':'+pad(v%60)}   /* v2767: 0 ساعة تتعرض 0:00 */
 /* بصمة قبل ٥ ص بتتحسب على اليوم السابق */
 function punchRows(){
-  var out={},p=C().punches||{};
-  Object.keys(p).forEach(function(day){
-    var items=(p[day]||{}).items||[];
-    items.forEach(function(it){
-      var q=String(it).split('@');
+  var out={},p=C().punches||{},dd=D()||{},seen={};
+  function addDay(day,items){
+    (items||[]).forEach(function(it){
+      var raw=String(it),q=raw.split('@');
       if(q.length<3)return;
       if(String(q[0])!==String(CODE))return;
+      var k=day+'|'+raw;if(seen[k])return;seen[k]=1;   /* v2767: مايتكررش لو موجود في c و d */
       var m=toMin(q[1]);if(m==null)return;
       var d=day;
       if(m<300){var dt0=new Date(day+'T00:00:00');dt0.setDate(dt0.getDate()-1);d=ymd(dt0);m=m+1440}
       (out[d]=out[d]||[]).push({m:m,dir:(q[2]||'I').toUpperCase()});
     });
+  }
+  Object.keys(p).forEach(function(day){addDay(day,(p[day]||{}).items)});
+  Object.keys(dd).forEach(function(k){                     /* v2767: بصمات محفوظة في d['punches/…'] */
+    if(k.indexOf('punches/')!==0)return;
+    addDay(k.slice(8),(dd[k]||{}).items);
   });
   Object.keys(out).forEach(function(d){out[d].sort(function(a,b){return a.m-b.m})});
   return out;
@@ -13850,7 +13858,7 @@ function build(){
     var note='',kind='';
     if(lv[d]){note='إجازة';kind='leave';tot.leave++}
     else if(hol[d]){note=hol[d];kind='hol'}
-    else if(wd===5){note='راحة أسبوعية';kind='week'}
+    else if(wd===5){note=p.length?'راحة · بصمة':'راحة أسبوعية';kind='week'}   /* v2767: بصمة يوم الراحة تتعرض */
     if(!p.length&&!lv[d]&&!hol[d]&&wd!==5){note='غياب';kind='abs';tot.abs++}
     if(p.length){tot.days++;tot.mins+=worked}
     rows.push({d:d,wd:wd,inM:inM,outM:outM,worked:worked,note:note,kind:kind});
@@ -13881,6 +13889,7 @@ function css(){
   +'#stOv table.stT{width:100%!important;max-width:100%!important;min-width:0!important;border-collapse:collapse;table-layout:fixed!important;font:400 12px '+FONT+'}'
   +'#stOv table.stT th{background:#eef3f9;color:'+NAVY+';font-weight:800;padding:7px 6px;border:1px solid #d6e0ec;font-size:11.5px}'
   +'#stOv table.stT td{padding:5px 4px;border:1px solid #e6ecf4;text-align:center;font-variant-numeric:tabular-nums;}'
+  +'#stOv table.stT td:last-child{white-space:normal;line-height:1.35}'
   +'@media(max-width:430px){table.stT{font-size:11px}table.stT th{font-size:10.5px;padding:6px 3px}table.stT td{padding:5px 3px}}'
   +'#stOv table.stT tr.wk td{background:#f7f9fc;color:#8a97a8}'
   +'#stOv table.stT tr.ab td{background:#fdf3f3}'
@@ -13896,18 +13905,28 @@ function docHtml(){
   var rows=B.rows.map(function(r){
     var cls=r.kind==='week'?'wk':(r.kind==='abs'?'ab':(r.kind==='leave'?'lv':''));
     return '<tr class="'+cls+'"><td>'+esc(r.d.slice(8)+'/'+r.d.slice(5,7))+'</td><td>'+esc(DAYN[r.wd])+'</td>'
-     +'<td>'+esc(hmT(r.inM))+'</td><td>'+esc(hmT(r.outM))+'</td><td>'+esc(dur(r.worked))+'</td><td>'+esc(r.note||'—')+'</td></tr>';
+     +'<td>'+esc(hmT(r.inM))+'</td><td>'+esc(hmT(r.outM))+'</td><td>'+esc((r.inM!=null||r.outM!=null)?dur0(r.worked):dur(r.worked))+'</td><td>'+esc(r.note||'—')+'</td></tr>';
   }).join('');
   return '<div class="stHd"><div><h1>سجل الحضور والانصراف — '+esc(em.name||CODE)+'</h1>'
    +'<div class="s">كود '+esc(CODE)+' · '+esc(em.proj||em.project||'')+'<br>'+esc(monthTitle(YM))+'</div></div>'
    +'<div class="s" style="text-align:left">ICON Egypt<br>تاريخ الإصدار: '+esc(today())+'</div></div>'
    +'<div class="stKpi"><div class="stK"><b>'+T.days+'</b><span>أيام حضور</span></div>'
-   +'<div class="stK"><b>'+dur(T.mins)+'</b><span>إجمالي الساعات</span></div>'
+   +'<div class="stK"><b>'+((T.days>0)?dur0(T.mins):dur(T.mins))+'</b><span>إجمالي الساعات</span></div>'
    +'<div class="stK"><b>'+T.abs+'</b><span>أيام غياب</span></div>'
    +'<div class="stK"><b>'+T.leave+'</b><span>أيام إجازة</span></div></div>'
    +'<div class="stWrap"><table class="stT"><colgroup><col style="width:17%"><col style="width:19%"><col style="width:14%"><col style="width:14%"><col style="width:15%"><col style="width:21%"></colgroup><thead><tr><th>التاريخ</th><th>اليوم</th><th>دخول</th><th>خروج</th><th>الساعات</th><th>ملاحظة</th></tr></thead><tbody>'+rows
-   +'<tr class="tot"><td colspan="4">الإجمالي</td><td>'+esc(dur(T.mins))+'</td><td>'+T.days+' يوم حضور</td></tr></tbody></table></div>'
+   +'<tr class="tot"><td colspan="4">الإجمالي</td><td>'+esc((T.days>0)?dur0(T.mins):dur(T.mins))+'</td><td>'+T.days+' يوم حضور</td></tr></tbody></table></div>'
    +'<div class="stNote">الحساب: أول بصمة دخول وآخر بصمة خروج في اليوم، والساعات = الفرق بينهم. البصمة قبل الساعة ٥ ص بتتحسب على اليوم السابق. الجمعة راحة أسبوعية، والعطلات والإجازات المعتمدة لا تُحسب غياب. هذا السجل للحضور والغياب فقط — ولا يتضمن أي حسابات مرتب أو إضافي.</div>';
+}
+function refresh(){
+  try{
+    var IK=window.IK;
+    if(!IK||typeof IK.rpc!=='function'||typeof IK.token!=='function')return;
+    var t=IK.token();if(!t)return;
+    IK.rpc('att_get',{p_token:t}).then(function(r){
+      if(r&&r.ok&&r.data){FRESH=r.data;var dEl=document.getElementById('stDoc');if(dEl)dEl.innerHTML=docHtml()}
+    }).catch(function(){});
+  }catch(e){}
 }
 function render(){
   css();
@@ -13924,6 +13943,7 @@ function render(){
   ov.querySelector('#stPrev').onclick=function(){YM=shiftYM(YM,-1);render()};
   ov.querySelector('#stNext').onclick=function(){var n=shiftYM(YM,1);if(n>monthNow())return;YM=n;render()};
   ov.querySelector('#stPrint').onclick=function(){window.print()};
+  try{refresh()}catch(e){}   /* v2767: نجيب أحدث نسخة من السيرفر عند كل فتح/تنقل */
 }
 function addBtn(){
   if(!isEG())return;

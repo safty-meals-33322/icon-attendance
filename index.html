@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2780',eg:'js/eg-extra.js?v=2780'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2781',eg:'js/eg-extra.js?v=2781'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2344,7 +2344,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2780"></script>
+<script src="app_v2729.js?v=2781"></script>
 
 <style id="polish">
 /* POLISH */
@@ -14184,6 +14184,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     +'.stBody{flex:1;display:flex;min-height:0}'
     +'.stMap{flex:1.35;min-width:0}'
     +'.stSide{flex:0 0 46%;min-width:340px;max-width:640px;background:#fff;border-inline-start:1px solid #e2e9f1;overflow:auto}'
+    +'.stBar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #eef2f7;background:#fbfdff}'
+    +'.stBar label{font-size:12px;color:#33475f;font-weight:700;flex:0 0 auto}'
+    +'.stBar select{flex:1;min-width:0;font:inherit;font-size:12.5px;padding:6px 9px;border:1px solid #cfd9e4;border-radius:9px;background:#fff;color:#0f1c2b}'
     +'.stSum{padding:10px 12px;font-size:12.5px;color:#33475f;border-bottom:1px solid #eef2f7}'
     +'.stSum b{color:#0b2136}'
     +'.stTbl{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}'
@@ -14200,6 +14203,23 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     var d=build(); if(!d)return;
     var all=d.rows;
     var rows=all.filter(function(r){return r.lat!=null&&r.lon!=null});   /* اللي سجلوا من الموبايل بس */
+    /* فلتر المواقع: قائمة بأسماء المواقع اللي ليها تسجيلات، والاختيار بيتحفظ في الجلسة بس */
+    try{
+      var sel=document.getElementById('stSite');
+      var names=[];
+      rows.forEach(function(r){var n=String(r.site||'').trim();if(n&&names.indexOf(n)<0)names.push(n)});
+      names.sort(function(a,b){return a.localeCompare(b,'ar')});
+      if(sel){
+        var cur=sel.value;
+        if(sel.getAttribute('data-k')!==names.join('|')){
+          sel.innerHTML='<option value="">كل المواقع</option>'+names.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join('');
+          sel.setAttribute('data-k',names.join('|'));
+        }
+        sel.value=names.indexOf(cur)>=0?cur:'';
+      }
+      var siteV=sel?sel.value:'';
+      if(siteV)rows=rows.filter(function(r){return String(r.site||'').trim()===siteV});
+    }catch(e){}
     var inside=rows.filter(function(r){return r.status==='in'}).length,
         outside=rows.filter(function(r){return r.status==='out'}).length;
     var sum=document.getElementById('stSum');
@@ -14243,12 +14263,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       OV=document.createElement('div');OV.className='stOv';OV.id='stOv';
       OV.innerHTML='<div class="stHd"><b>تتبع المواقع</b><button type="button" id="stRefresh">تحديث الآن</button><button type="button" id="stClose">إغلاق</button></div>'
         +'<div class="stNote">ملاحظة: لا يوجد تتبع مستمر — هذه آخر نقطة معروفة فقط (وقت البصمة أو تسجيل الحضور). بصمات الماكينة لا تحمل إحداثيات، لذلك تظهر الماركرات فقط لمن سجّل من الموبايل أو من حضور المواقع.</div>'
-        +'<div class="stBody"><div class="stMap" id="stMap"></div><div class="stSide"><div class="stSum" id="stSum">جارٍ التحميل…</div>'
+        +'<div class="stBody"><div class="stMap" id="stMap"></div><div class="stSide"><div class="stBar"><label for="stSite">الموقع</label><select id="stSite"><option value="">كل المواقع</option></select></div><div class="stSum" id="stSum">جارٍ التحميل…</div>'
         +'<div id="stTblWrap"><table class="stTbl"><colgroup><col style="width:29%"><col style="width:19%"><col style="width:18%"><col style="width:10%"><col style="width:24%"></colgroup><thead><tr><th>الموظف</th><th>آخر تسجيل</th><th>الموقع</th><th>المسافة</th><th>الحالة</th></tr></thead><tbody id="stBody"></tbody></table></div>'
         +'<div id="stEmpty" style="display:none;padding:22px 16px;text-align:center;color:#33475f;font-size:13px;line-height:1.9">لا يوجد موظف سجل من الموبايل حتى الآن — التحديث شغال.</div></div></div>';
       document.body.appendChild(OV);
       document.getElementById('stClose').addEventListener('click',close);
       document.getElementById('stRefresh').addEventListener('click',function(){refreshNow(this)});
+      var _ss=document.getElementById('stSite');
+      if(_ss){
+        try{var _v=sessionStorage.getItem('stSite')||'';if(_v)_ss.value=_v}catch(e){}
+        _ss.addEventListener('change',function(){try{sessionStorage.setItem('stSite',this.value||'')}catch(e){}render()});
+      }
       var tries=0;
       (function initMap(){
         if(!window.L){

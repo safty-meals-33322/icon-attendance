@@ -1018,17 +1018,49 @@
     });
     h+='<div style="position:sticky;bottom:0;background:#fff;padding:10px 0 4px;border-top:1px solid #eef2f7;margin-top:10px"><button type="button" id="egAllowSch3Save" style="background:#0b2136;color:#fff;border:0;border-radius:10px;padding:8px 16px;font:inherit;font-size:13px;cursor:pointer">حفظ اللائحة</button> <span id="egAllowSch3Msg" style="font-size:12px;color:#2e7d32"></span></div>';
     h+='<h3 style="margin:18px 0 4px;font-size:14px;color:#0b2136">ربط المحافظات بالمناطق</h3>'
-      +'<p style="margin:0 0 8px;font-size:12px;color:#5c6b7f">كل محافظة قدامها المنطقة اللي بتتحسب عليها.</p>'
-      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">';
+      +'<p style="margin:0 0 8px;font-size:12px;color:#5c6b7f">كل محافظة وأمامها المنطقة التي تُحتسب عليها.</p>'
+      +'<div style="margin-top:2px">';
     G22.forEach(function(g){
       var zid=cfg.map[g]||0;
-      h+='<div><span style="'+lb+'">'+esc(g)+'</span><select data-gov="'+esc(g)+'" style="width:100%;border:1px solid #cdd7e3;border-radius:8px;padding:3px 4px;font:inherit;font-size:12px">'
+      var cnt0=zid?'· 1 منطقة':'· غير مربوطة';
+      h+='<div data-govwrap="'+esc(g)+'" style="border:1px solid #e6edf5;border-radius:10px;margin:6px 0;background:#fff;overflow:hidden">'
+        +'<div role="button" tabindex="0" data-govbtn="'+esc(g)+'" style="display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;background:#f7fafd">'
+        +'<span style="font-weight:700;font-size:13px;color:#0b2136;flex:1">'+esc(g)+'</span>'
+        +'<span data-govcnt="'+esc(g)+'" style="font-size:11.5px;color:#5c6b7f;white-space:nowrap">'+cnt0+'</span>'
+        +'<span data-govarr="'+esc(g)+'" style="font-size:11px;color:#0b2136;min-width:10px;text-align:center">▸</span></div>'
+        +'<div data-govbody="'+esc(g)+'" style="display:none;padding:10px 12px;border-top:1px solid #eef2f7">'
+        +'<span style="'+lb+'">المنطقة</span><select data-gov="'+esc(g)+'" style="width:100%;box-sizing:border-box;border:1px solid #cdd7e3;border-radius:8px;padding:5px 6px;font:inherit;font-size:12.5px">'
         +'<option value="0"'+(zid===0?' selected':'')+'>—</option>'
         +[1,2,3,4].map(function(z){return '<option value="'+z+'"'+(zid===z?' selected':'')+'>منطقة '+z+'</option>'}).join('')
-        +'</select></div>';
+        +'</select></div></div>';
     });
     h+='</div><div style="margin-top:10px"><button type="button" id="egAllowMapSave" style="background:#0b2136;color:#fff;border:0;border-radius:10px;padding:8px 16px;font:inherit;font-size:13px;cursor:pointer">حفظ الربط</button> <span id="egAllowMapMsg" style="font-size:12px;color:#2e7d32"></span></div>';
     card.innerHTML=h;
+    window.__egGovOpen=window.__egGovOpen||{};
+    function egGovApply(){
+      var c=document.getElementById('egAllowSch3');if(!c)return;
+      [].forEach.call(c.querySelectorAll('[data-govbody]'),function(b){
+        var g=b.getAttribute('data-govbody');var open=!!(window.__egGovOpen||{})[g];
+        var want=open?'block':'none';if(b.style.display!==want)b.style.display=want;
+        var ar=c.querySelector('[data-govarr="'+g+'"]');if(ar){var ch=open?'▾':'▸';if(ar.textContent!==ch)ar.textContent=ch}
+        var cnt=c.querySelector('[data-govcnt="'+g+'"]');var sel=b.querySelector('select[data-gov]');
+        if(cnt&&sel){var t=(+sel.value||0)?'· 1 منطقة':'· غير مربوطة';if(cnt.textContent!==t)cnt.textContent=t}
+      });
+    }
+    egGovApply();
+    if(!window.__egGovBound){
+      window.__egGovBound=1;
+      document.addEventListener('click',function(e){
+        var t=e.target;
+        while(t&&t!==document.body&&!(t.getAttribute&&t.getAttribute('data-govbtn')))t=t.parentNode;
+        if(!t||t===document.body||!t.getAttribute)return;
+        var g=t.getAttribute('data-govbtn');if(!g)return;
+        var was=!!(window.__egGovOpen||{})[g];
+        if(was){window.__egGovOpen={}}else{var o={};o[g]=true;window.__egGovOpen=o}
+        try{egGovApply()}catch(err){}
+      },true);
+    }
+    if(!card.__govChg){card.__govChg=1;card.addEventListener('change',function(){try{egGovApply()}catch(e){}});card.addEventListener('input',function(){try{egGovApply()}catch(e){}})}
     window.__egAccOpen=window.__egAccOpen||{};
     function egAccApply(){
       var c=document.getElementById('egAllowSch3');if(!c)return;
@@ -1054,7 +1086,8 @@
         window.__egAccOpen[id]=!window.__egAccOpen[id];
         egAccApply();
       },true);
-      setInterval(function(){try{egAccApply()}catch(e){}},700);
+      document.addEventListener('input',function(){try{egAccApply()}catch(e){}},true);
+      document.addEventListener('change',function(){try{egAccApply()}catch(e){}},true);
     }
     var b1=document.getElementById('egAllowSch3Save');
     if(b1)b1.addEventListener('click',function(){
@@ -1787,7 +1820,7 @@
     var n=FIXED.filter(function(p){var e=em[p[0]];return e&&String(e.proj||'').trim()!==SITE}).length+(OPTON?1:0);
     box.innerHTML='<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">'+
       '<b style="font-size:13.5px">اكرو مصر (وادي حوف) — موقع جديد + تعيين الموظفين</b>'+
-      '<span style="font-size:11.5px;color:'+(has?'#1b7f4b':'#566478')+'">'+(has?'الموقع مضاف ✓':'الموقع لسه مش مضاف')+'</span></div>'+
+      '<span style="font-size:11.5px;color:'+(has?'#1b7f4b':'#566478')+'">'+(has?'الموقع مضاف ✓':'الموقع غير مضاف بعد')+'</span></div>'+
       '<div style="font-size:12px;color:#566478;margin:4px 0 8px">كود '+esc(CODE)+' · إحداثيات '+LAT.toFixed(6)+', '+LON.toFixed(6)+' · نطاق '+RAD+' م</div>'+
       '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr>'+
       '<th style="text-align:right;padding:5px 6px;border-bottom:1px solid #d7e0ea">الموظف</th>'+
@@ -1805,7 +1838,7 @@
   function row(em,p,opt){
     var e=em[p[0]],cur=e?String(e.proj||'').trim():'';
     var done=cur===SITE;
-    var last=opt?('<label style="display:flex;gap:5px;align-items:center;font-size:12px;cursor:pointer"><input type="checkbox" id="egAcroOpt" '+(OPTON?'checked':'')+'> '+(done?'✓':(OPTON?'هيتعيّن':'مش هيتعيّن'))+'</label>'):
+    var last=opt?('<label style="display:flex;gap:5px;align-items:center;font-size:12px;cursor:pointer"><input type="checkbox" id="egAcroOpt" '+(OPTON?'checked':'')+'> '+(done?'✓':(OPTON?'هيتعيّن':'لن يُعيَّن'))+'</label>'):
       (done?'<span style="color:#1b7f4b">✓ على الموقع</span>':'<span style="color:#0b3f6d">هيتعيّن</span>');
     return '<tr'+(opt?' style="background:#fbfcfe"':'')+'>'+
       '<td style="padding:5px 6px;border-bottom:1px solid #eef2f7">'+esc(e?e.name:p[1])+(opt?' <span style="font-size:11px;color:#7b8a9e">(اختياري)</span>':'')+'</td>'+
@@ -1890,7 +1923,7 @@
       g.rows.forEach(function(p){tot++;var e=em[p[0]];if(exists&&e&&String(e.proj||'').trim()!==g.site)readyN++});
     });
     function tbl(g,ok){
-      return '<div style="margin-top:8px"><b style="font-size:12.5px;color:'+(ok?'#0b3f6d':'#b45309')+'">'+esc(g.site)+' — '+g.rows.length+' موظف'+(ok?'':' · الموقع مش في البرنامج')+'</b>'+
+      return '<div style="margin-top:8px"><b style="font-size:12.5px;color:'+(ok?'#0b3f6d':'#b45309')+'">'+esc(g.site)+' — '+g.rows.length+' موظف'+(ok?'':' · الموقع غير مسجل في البرنامج')+'</b>'+
         '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:3px"><tbody>'+g.rows.map(function(p){
           var e=em[p[0]],cur=e?String(e.proj||'').trim():'';
           var st=!e?'<span style="color:#b31e2b">مش في البرنامج</span>':(cur===g.site?'<span style="color:#1b7f4b">✓ على الموقع</span>':(cur?'<span style="color:#b45309">حالياً: '+esc(cur)+'</span>':'<span style="color:#0b3f6d">'+(ok?'هيتعيّن':'مستني الموقع')+'</span>'));
@@ -2202,7 +2235,7 @@
           var rows=(L&&L.rows)||[];
           var app=rows.filter(function(x){return x.status==='approved'&&x.from===f&&x.to===t&&(x.site||'')===(s||'')})[0];
           if(app){APPROVED=app;if(msg){msg.style.color='#1f7a45';msg.textContent='فيه تقرير معتمد لنفس الفترة والموقع — بيتعرض من النسخة المقفولة.'}}
-          else if(msg){msg.style.color='#5b6b80';msg.textContent='مسودة — مش معتمدة. اضغط «طلب اعتماد» تبعت للأدمن.'}
+          else if(msg){msg.style.color='#5b6b80';msg.textContent='مسودة — غير معتمدة. اضغط «طلب اعتماد» لإرسالها إلى المدير.'}
           var body=document.getElementById('finBody');
           if(body)body.innerHTML=tblHtml(APPROVED&&APPROVED.snap?APPROVED.snap:rep,APPROVED?(APPROVED.decided_at||APPROVED.at||'').slice(0,10):'');
           var rb=document.getElementById('finReq');if(rb)rb.disabled=!!APPROVED;
@@ -2428,16 +2461,7 @@
       if(sel&&sel.value&&sel.offsetParent!==null)return String(sel.value).trim();
       var sel2=document.getElementById('hsEmp');
       if(sel2&&sel2.value&&sel2.offsetParent!==null)return String(sel2.value).trim();
-      var host=t.closest('#empSheetHost')||t.closest('.panel')||t.parentElement;
-      var txt=(host&&host.textContent||'').slice(0,900);
-      var m=/المختار:\s*(IC\d{1,6}|\d{1,6})/i.exec(txt); if(m)return m[1].toUpperCase();
-      m=/كود\s*(IC\d{1,6}|\d{1,6})/i.exec(txt); if(m)return m[1].toUpperCase();
-      var e=t.parentElement,i=0;
-      while(e&&i<3){
-        var s2=(e.textContent||'').slice(0,300);
-        m=/(IC\d{1,6})/i.exec(s2); if(m)return m[1].toUpperCase();
-        e=e.parentElement;i++;
-      }
+
     }catch(e){}
     return '';
   }
@@ -2532,17 +2556,17 @@
           var got=siteFor(code,date);
           var td=tr.querySelector('td[data-egsite-td]');
           if(!td){td=document.createElement('td');td.setAttribute('data-egsite-td','1');tr.appendChild(td)}
-          td.textContent=got.txt||'—';
-          if(got.mission)td.setAttribute('data-mission','1');else td.removeAttribute('data-mission');
-          td.setAttribute('style',cellStyle(lastStyle,got.mission));
+          var vv=got.txt||'—';if(td.textContent!==vv)td.textContent=vv;
+          if(got.mission){if(!td.hasAttribute('data-mission'))td.setAttribute('data-mission','1')}else if(td.hasAttribute('data-mission'))td.removeAttribute('data-mission');
+          var stv=cellStyle(lastStyle,got.mission);if(td.getAttribute('style')!==stv)td.setAttribute('style',stv);
           if(!got.txt&&code&&hasAtt(code,date))missing++;
           var src=srcOf(st(),code,date);
           var td2=tr.querySelector('td[data-egsrc-td]');
           if(!td2){td2=document.createElement('td');td2.setAttribute('data-egsrc-td','1');tr.appendChild(td2)}
-          if(src){td2.textContent=src.t;td2.style.cssText=srcStyle(lastStyle)+';color:'+src.c+';background:'+src.bg;
-            tr.setAttribute('data-egsrc',src.mob?'mob':(src.t==='مشرف'?'sup':'mach'));}
-          else{td2.textContent='—';td2.style.cssText=srcStyle(lastStyle)+';color:#8a97a8';
-            tr.removeAttribute('data-egsrc');}
+          if(src){if(td2.textContent!==src.t)td2.textContent=src.t;var sv=srcStyle(lastStyle)+';color:'+src.c+';background:'+src.bg;if(td2.getAttribute('style')!==sv)td2.setAttribute('style',sv);
+            var svk=src.mob?'mob':(src.t==='مشرف'?'sup':'mach');if(tr.getAttribute('data-egsrc')!==svk)tr.setAttribute('data-egsrc',svk);}
+          else{if(td2.textContent!=='—')td2.textContent='—';var sv2=srcStyle(lastStyle)+';color:#8a97a8';if(td2.getAttribute('style')!==sv2)td2.setAttribute('style',sv2);
+            if(tr.hasAttribute('data-egsrc'))tr.removeAttribute('data-egsrc');}
         }
         var f=t.querySelector('tr[data-egsite-foot]');
         if(di>=0&&missing>0){
@@ -2581,7 +2605,7 @@
     try{mobFilter()}catch(e){}
     setInterval(function(){try{mobFilter()}catch(e){}},2500);
     loadState().then(function(){setTimeout(decorate,600)});
-    setInterval(decorate,1400);
+    setInterval(decorate,3000);
     document.addEventListener('click',function(){setTimeout(decorate,350);setTimeout(decorate,1200)},true);
     document.addEventListener('change',function(){setTimeout(decorate,500);setTimeout(decorate,1500)},true);
     document.addEventListener('keyup',function(){setTimeout(decorate,700)},true);

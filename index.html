@@ -975,7 +975,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
               <div class="field" id="eJobF" data-req="staff daily"><label for="eJob">المهنة</label><input id="eJob" placeholder="مثال: عامل، نجار، حداد"></div>
               <div class="field"><label for="eTrade">المهنة</label><select id="eTrade"></select></div>
             </div>
-            <p class="muted" id="eDailyHint" hidden style="margin:6px 0 0;font-size:11.5px">عامل اليومية بيتحسبله الأيام والساعات والتكلفة بس — لا توجد بصمة ولا تأخير ولا تنبيهات مستندات.</p>
+            <p class="muted" id="eDailyHint" hidden style="margin:6px 0 0;font-size:11.5px">عامل اليومية تُحسب له الأيام والساعات والتكلفة فقط — لا توجد بصمة ولا تأخير ولا تنبيهات مستندات.</p>
           </div>
           <div class="esec" id="eDawamSec">
             <div class="esh">الدوام</div>
@@ -1022,7 +1022,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
               <div class="field"><label for="edNote">ملاحظة (اختياري)</label><input id="edNote" placeholder="مثال: الأصل في ملف الموظف"></div>
             </div>
             <div class="row" id="empDocBtns" hidden><button class="btn primary" type="button" id="edSave">إضافة المستند</button></div>
-            <p class="muted" style="margin:6px 0 0;font-size:12px">الرقم وتاريخ الانتهاء بيتسجلوا في بيانات البرنامج، والتنبيه بيظهر عند 90 و60 و30 يوم. صورة/مسح المستند غير مضافة بعد (محتاجة مكان تخزين على السيرفر).</p>
+            <p class="muted" style="margin:6px 0 0;font-size:12px">الرقم وتاريخ الانتهاء يُسجَّلان في بيانات البرنامج، والتنبيه يظهر عند 90 و60 و30 يومًا. صورة/مسح المستند غير مضافة بعد (بحاجة إلى مكان تخزين على السيرفر).</p>
           </div>
           <div class="esec">
             <div class="esh">التواصل والاستبعاد</div>
@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2768',eg:'js/eg-extra.js?v=2768'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2771',eg:'js/eg-extra.js?v=2771'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -1238,7 +1238,7 @@ go();
       <h2 id="eCount" style="margin-inline-end:auto"></h2>
       <div id="eTabs" style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="btn sm" id="eTabAct">الموظفين <span id="eTabActN"></span></button>
-        <button class="btn sm" id="eTabExcl">المستبعدين <span id="eTabExclN"></span></button>
+        <button class="btn sm" id="eTabExcl">المستبعدون <span id="eTabExclN"></span></button>
         <button class="btn sm" id="eTabSup" title="المعينون — الدفعة المرفوعة">المعينين <span id="eTabSupN"></span></button>
         <button class="btn sm" id="eTabOrg" title="الهيكل الوظيفي">الهيكل الوظيفي</button>
       </div>
@@ -1343,7 +1343,7 @@ go();
     </div>
     <div class="card">
       <h2>ربط ماكينة ZKTeco</h2>
-      <div class="note">البصمات بتيجى من البرنامج القديم ZKTeco على الكمبيوتر: البرنامج بينزّل الحركات من الماكينتين فى قاعدة <bdi dir="ltr">D:\ZKTeco\att2000.mdb</bdi>، والسكريبت اللى تحت بيقرأ القاعدة ويرفع البصمات للبرنامج الأونلاين على طول — من غير ملفات ولا رفع يدوى.<br>ماكينة الدخول <bdi dir="ltr">192.168.1.190</bdi> · ماكينة الانصراف <bdi dir="ltr">192.168.1.40</bdi>.<br>السحب المباشر من الماكينة عبر IP (طريقة pyzk) لا يعمل على هاتين الماكينتين لأنهما ترفضان تسجيل الدخول، لذلك أُزيل.</div>
+      <div class="note">البصمات بتيجى من البرنامج القديم ZKTeco على الكمبيوتر: البرنامج بينزّل الحركات من الماكينتين فى قاعدة <bdi dir="ltr">D:\ZKTeco\att2000.mdb</bdi>، والسكريبت أدناه يقرأ القاعدة ويرفع البصمات إلى البرنامج مباشرة — بدون ملفات ولا رفع يدوي.<br>ماكينة الدخول <bdi dir="ltr">192.168.1.190</bdi> · ماكينة الانصراف <bdi dir="ltr">192.168.1.40</bdi>.<br>السحب المباشر من الماكينة عبر IP (طريقة pyzk) لا يعمل على هاتين الماكينتين لأنهما ترفضان تسجيل الدخول، لذلك أُزيل.</div>
       <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0">
         <button class="btn primary" id="zkPull">اسحب الآن</button>
         <span class="muted" id="zkState" style="font-size:13px">—</span>
@@ -1356,7 +1356,7 @@ go();
         <span class="muted" id="zkDlMsg" style="font-size:12.5px"></span>
       </div>
 <ol class="steps">
-        <li><b>مرة واحدة بس:</b> دوبل كليك على <bdi dir="ltr">icon_install.bat</bdi> على كمبيوتر المصنع — يجعل السحب يعمل تلقائيًا عند تشغيل الكمبيوتر، ويمنع الجهاز من النوم. إن لم يكن الملف موجودًا، استخدم <bdi dir="ltr">icon_run.bat</bdi> وشغّله بإيدك بعد كل تشغيل للكمبيوتر.</li>
+        <li><b>مرة واحدة فقط:</b> دوبل كليك على <bdi dir="ltr">icon_install.bat</bdi> على كمبيوتر المصنع — يجعل السحب يعمل تلقائيًا عند تشغيل الكمبيوتر، ويمنع الجهاز من النوم. إن لم يكن الملف موجودًا، استخدم <bdi dir="ltr">icon_run.bat</bdi> وشغّله بإيدك بعد كل تشغيل للكمبيوتر.</li>
         <li>فى البرنامج القديم: شغّل «تحميل حركات الماكينات» — وينفع تخليه تلقائى بوقت تحدده (مثلاً 11 بالليل).</li>
         <li>السكريبت بيقرأ <bdi dir="ltr">D:\ZKTeco\att2000.mdb</bdi> ويرفع بصمات اليوم وأمس تلقائيًا، ولا يكرر بصمة موجودة.</li>
         <li>دوس «اسحب الآن» فى أى وقت — الكمبيوتر لازم يكون مفتوح ومتصل بالنت.</li>
@@ -1369,7 +1369,7 @@ go();
     <div class="card" id="usersCard" style="margin-top:16px">
       <h2>المستخدمون</h2>
       <div class="tablebox"><table><thead><tr><th>اسم المستخدم</th><th>الصلاحية</th><th>الشركة</th><th>اعتماد فواتير</th><th></th></tr></thead><tbody id="uBody"></tbody></table></div>
-      <p class="muted" style="margin:6px 0 0;font-size:12.5px">الشركة: لو حدّدت شركة لمستخدم، بيدخل عليها مباشرة من غير شاشة اختيار، ولا يمكنه تغييرها. «⚠ غير محدد» = السلوك القديم (بيختار الشركة بنفسه عند الدخول). المدير بيشوف الشركتين دايماً.</p>
+      <p class="muted" style="margin:6px 0 0;font-size:12.5px">الشركة: إذا حدّدت شركة لمستخدم، يدخل عليها مباشرة دون شاشة اختيار، ولا يمكنه تغييرها. «⚠ غير محدد» = السلوك القديم (يختار الشركة بنفسه عند الدخول). المدير بيشوف الشركتين دايماً.</p>
       <div class="row" style="margin-top:10px">
         <div class="field"><label for="uName">اسم المستخدم</label><input id="uName" autocomplete="off"></div>
         <div class="field"><label for="uPass">كلمة المرور</label><input id="uPass" type="password" autocomplete="new-password"></div>
@@ -1516,7 +1516,7 @@ go();
         <button class="btn primary" id="vSave">تسجيل</button>
       </div>
     </div>
-    <div class="card" id="lvBox" style="margin-bottom:12px;border-inline-start:5px solid #f5b800"><div style="font-weight:700;margin:0 0 6px">جهات التعيين (المعينون تحت إحداها لهم رصيد إجازات)</div><div id="entBox" style="margin-bottom:10px"></div><div id="lvInfo" style="font-size:14px;font-weight:600;color:#0b2136;margin-bottom:8px"></div><div style="font-weight:700;margin:6px 0">زيادة رصيد الإجازات (للمعينين وشركات الاستقدام فقط)</div><div class="row" style="align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div class="field"><label for="lvEmp">الموظف</label><select id="lvEmp"></select></div><div class="field"><label for="lvAdd">أيام تُضاف</label><input type="number" id="lvAdd" step="0.5" style="width:100px"></div><button class="btn primary" id="lvGo">إضافة للرصيد</button></div><div style="font-weight:700;margin:10px 0 6px">رصيد الإجازات لكل موظف</div><div class="row" style="gap:10px;align-items:end;margin-bottom:8px"><div class="field" style="flex:1;min-width:220px"><label for="lvQ">بحث بالكود أو الاسم أو اسم الشركة</label><input id="lvQ" type="search" placeholder="اكتب جزء من الكود أو الاسم أو الشركة"></div><div id="lvCnt" class="muted" style="padding-bottom:8px"></div></div><div id="lvTbl"></div></div>
+    <div class="card" id="lvBox" style="margin-bottom:12px;border-inline-start:5px solid #f5b800"><div style="font-weight:700;margin:0 0 6px">جهات التعيين (المعينون تحت إحداها لهم رصيد إجازات)</div><div id="entBox" style="margin-bottom:10px"></div><div id="lvInfo" style="font-size:14px;font-weight:600;color:#0b2136;margin-bottom:8px"></div><div style="font-weight:700;margin:6px 0">زيادة رصيد الإجازات (للمعينين وشركات الاستقدام فقط)</div><div class="row" style="align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div class="field"><label for="lvEmp">الموظف</label><select id="lvEmp"></select></div><div class="field"><label for="lvAdd">أيام تُضاف</label><input type="number" id="lvAdd" step="0.5" style="width:100px"></div><button class="btn primary" id="lvGo">إضافة للرصيد</button></div><div style="font-weight:700;margin:10px 0 6px">رصيد الإجازات لكل موظف</div><div class="row" style="gap:10px;align-items:end;margin-bottom:8px"><div class="field" style="flex:1;min-width:220px"><label for="lvQ">بحث بالكود أو الاسم أو اسم الشركة</label><input id="lvQ" type="search" placeholder="أدخل جزءاً من الكود أو الاسم أو الشركة"></div><div id="lvCnt" class="muted" style="padding-bottom:8px"></div></div><div id="lvTbl"></div></div>
     <div class="tablebox"><table><thead><tr><th>الموظف</th><th>النوع</th><th>من</th><th>إلى</th><th>ملاحظة</th><th></th></tr></thead><tbody id="vBody"></tbody></table></div>
   </section>
 
@@ -1565,7 +1565,7 @@ go();
       </div>
     </div>
     <style>#dhEmpty{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;border:1.5px solid #f3d39b;background:#fffaf0}#dhEmpty[hidden]{display:none!important}#dhEmpty .dhEb{flex:1 1 260px;min-width:200px}#dhEmpty .dhEt{font-weight:800;font-size:14.5px;color:#8a5a00}#dhEmpty .dhEs{font-size:12.5px;color:#8a6b3a;margin-top:3px}</style>
-    <div class="card" id="dhEmpty" hidden><div class="dhEb"><div class="dhEt">لا توجد بصمات مستوردة لهذا الشهر</div><div class="dhEs">الأرقام تحت هتفضل أصفار لحد ما تستورد ملف بصمات من الماكينة.</div></div><button class="btn primary" type="button" id="dhGoImp">استورد بصمات</button></div>
+    <div class="card" id="dhEmpty" hidden><div class="dhEb"><div class="dhEt">لا توجد بصمات مستوردة لهذا الشهر</div><div class="dhEs">ستبقى الأرقام أدناه صفراً حتى يتم استيراد ملف بصمات من الماكينة.</div></div><button class="btn primary" type="button" id="dhGoImp">استورد بصمات</button></div>
     <div id="dhChips" class="dhchips" hidden></div>
     <div id="dhKpi" class="dhk"></div>
     <div class="dhg" id="dhCharts"></div>
@@ -1577,15 +1577,15 @@ go();
       <h2 style="margin:0 0 6px;font-size:17px">استيراد بصمات من الماكينة</h2>
       <p class="muted" style="margin:0 0 10px;font-size:12.5px">ارفع ملف الفلاشة من الماكينة: <b>.dat</b> (ZK attendance log) أو <b>.txt / .csv / .xlsx</b> من برنامج ZK. المطابقة بكود البصمة مع كود الموظف. لا يوجد أي حفظ قبل ما تأكد.</p>
       <div id="egImpDrop" style="border:2px dashed #b9c8dc;border-radius:14px;padding:22px;text-align:center;background:#f8fafd">
-        <div style="font-size:14px;font-weight:800;color:#0b2136;margin-bottom:4px">اسحب الملف هنا أو اختار من الجهاز</div>
+        <div style="font-size:14px;font-weight:800;color:#0b2136;margin-bottom:4px">اسحب الملف هنا أو اختر من الجهاز</div>
         <div class="muted" style="font-size:12px;margin-bottom:10px">.dat · .txt · .csv · .xlsx</div>
         <input type="file" id="egImpFile" accept=".dat,.txt,.csv,.xlsx,.xls" style="display:none">
-        <button class="btn primary" type="button" id="egImpPick">اختار ملف</button>
+        <button class="btn primary" type="button" id="egImpPick">اختر ملف</button>
       </div>
       <div id="egImpPrev" style="margin-top:12px"></div>
     </div>
     <div class="card" id="egReviewCard" style="margin-bottom:10px">
-      <h3 style="margin:0 0 8px;font-size:15px">محتاجة مراجعة</h3>
+      <h3 style="margin:0 0 8px;font-size:15px">بحاجة إلى مراجعة</h3>
       <div id="egReview"></div>
       <style>@media(max-width:560px){#egReview table{width:100%!important;min-width:0!important;table-layout:fixed}#egReview th:nth-child(4),#egReview td:nth-child(4){display:none}#egReview th,#egReview td{padding:5px 3px;font-size:11px;white-space:normal!important;word-break:break-word}#egReview th:nth-child(1),#egReview td:nth-child(1){width:64px}#egReview th:nth-child(2),#egReview td:nth-child(2){width:42px}}</style>
     </div>
@@ -2048,8 +2048,8 @@ function push(){
       var _snap=null;try{_snap=JSON.parse(JSON.stringify(ST))}catch(e){}
       var _pend=[];try{_pend=Object.keys(PENDING||{})}catch(e){}
       STALE=true;dirty=false;lastVer=r.ver;
-      banner('البيانات اتغيّرت من جهاز آخر — بنحدّث وبنعيد حفظ تعديلك تلقائياً...');
-      var _gw=setTimeout(function(){try{saveResolve(false,'البيانات اتغيرت من جهاز آخر — برجاء المحاولة مرة أخرى')}catch(e){}},25000);
+      banner('تغيرت البيانات من جهاز آخر — يجري التحديث وإعادة حفظ تعديلك تلقائياً...');
+      var _gw=setTimeout(function(){try{saveResolve(false,'تغيرت البيانات من جهاز آخر — برجاء المحاولة مرة أخرى')}catch(e){}},25000);
       loadState().then(function(ok){
         if(ok){
           var _chg='';try{_chg=whatChanged(_snap,ST,_pend)}catch(e){}
@@ -2069,7 +2069,7 @@ function push(){
             PENDING={};
           }catch(e){}
           STALE=false;dirty=true;
-          banner((_re?('اتحدّثت البيانات — بنعيد حفظ تعديلك ('+_re+' سجل)'):'اتحدّثت البيانات — بنعيد المحاولة')+(_chg?(' · ما تم تغييره: '+_chg):'')+'...');
+          banner((_re?('تم تحديث البيانات — تجري إعادة حفظ تعديلك ('+_re+' سجل)'):'اتحدّثت البيانات — بنعيد المحاولة')+(_chg?(' · ما تم تغييره: '+_chg):'')+'...');
           setTimeout(function(){try{push()}catch(e){}},300);
           setTimeout(function(){var el=document.querySelector('#netNote');if(el&&!STALE&&/بنعيد حفظ/.test(el.textContent))el.hidden=true},9000);
         }
@@ -2314,7 +2314,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2768"></script>
+<script src="app_v2729.js?v=2771"></script>
 
 <style id="polish">
 /* POLISH */
@@ -2459,14 +2459,17 @@ function lockCard(){
     };
     c.addEventListener('click',async function(e){
       var b=e.target.closest('[data-lkopen]');if(!b)return;if(roNo())return;var m=b.dataset.lkopen;
-      var why=prompt('فتح شهر '+ML(m)+': اكتب سبب الفتح (5 حروف على الأقل). سيُسجل في سجل التعديلات.');
+      var why=prompt('فتح شهر '+ML(m)+': أدخل سبب الفتح (5 حروف على الأقل). سيُسجل في سجل التعديلات.');
       if(why==null)return;why=why.trim();if(why.length<5){toast('السبب مطلوب (5 حروف على الأقل)');return}
       var r=await call('att_month_open',{p_token:IK.token(),p_month:m,p_reason:why}).catch(function(){return null});
       if(r&&r.ok){toast('تم فتح الشهر وتسجيل السبب');await IK.pullLocks();draw()}else toast('تعذر فتح الشهر');
     });
   }
   var L=(IK.locks?IK.locks():[]);
-  $('#lkTbl').innerHTML=L.length?'<div class="tablebox"><table><thead><tr><th>الشهر</th><th>الحالة</th><th>تاريخ الإغلاق</th><th>بواسطة</th><th>السجل</th><th></th></tr></thead><tbody>'+
+  var lk=$('#lkTbl'),lsig='';try{lsig=JSON.stringify(L)}catch(e){lsig=''}
+  if(lk.getAttribute('data-sig')===lsig&&lk.firstChild)return;
+  lk.setAttribute('data-sig',lsig);
+  lk.innerHTML=L.length?'<div class="tablebox"><table><thead><tr><th>الشهر</th><th>الحالة</th><th>تاريخ الإغلاق</th><th>بواسطة</th><th>السجل</th><th></th></tr></thead><tbody>'+
     L.map(function(x){var h=(x.history||[]).map(function(a){return (a.action==='close'?'إغلاق':'فتح')+' '+dt(a.at)+' ('+esc(a.by||'')+')'+(a.reason?': '+esc(a.reason):'')}).join('<br>');
       return '<tr><td>'+esc(ML(x.month))+'</td><td>'+(x.status==='closed'?'<b style="color:#7a1f1f">🔒 مغلق</b>':'🔓 مفتوح')+'</td><td>'+(x.status==='closed'?dt(x.closed_at):'—')+'</td><td>'+esc(x.closed_by||'')+'</td><td style="font-size:12.5px">'+h+'</td><td>'+(x.status==='closed'?'<button class="btn" data-lkopen="'+esc(x.month)+'">فتح الشهر</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="muted">لا توجد أشهر مغلقة.</p>';
 }
@@ -2474,8 +2477,13 @@ function bkCard(){
   var p=$('#p-setup');if(!p||!isAdmin())return;
   var c=$('#bsCard');
   if(!c){c=document.createElement('div');c.className='card';c.id='bsCard';c.style.marginTop='12px';
-    c.innerHTML='<h2 style="margin:0 0 8px">النسخ الاحتياطي التلقائي</h2><p class="muted" style="font-size:13px;margin:0 0 8px">يأخذ النظام نسخة تلقائية كل يوم دون أن تضغط شيئاً، ويحتفظ بها 30 يوماً. '+(typeof EGM!=='undefined'&&EGM?'تُؤخذ النسخة تلقائيًا قبل الاستيراد وبعده، والتاريخ المعروض هو لحظة أخذها.':'النسخة اليومية تمثل حالة البيانات في بداية ذلك اليوم.')+'</p><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="bsNow">أخذ نسخة الآن</button><span id="bsMsg" class="muted"></span></div><div id="bsTbl" style="margin-top:10px"></div>';
+    c.innerHTML='<h2 id="bsHdr" role="button" tabindex="0" style="margin:0;cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px">النسخ الاحتياطي التلقائي<span id="bsArr" style="font-size:11px;color:#5c6b7f;margin-inline-start:auto">▸</span></h2>'
+      +'<div id="bsBody" hidden style="margin-top:8px"><p class="muted" style="font-size:13px;margin:0 0 8px">يأخذ النظام نسخة تلقائية كل يوم دون أن تضغط شيئاً، ويحتفظ بها 30 يوماً. '+(typeof EGM!=='undefined'&&EGM?'تُؤخذ النسخة تلقائيًا قبل الاستيراد وبعده، والتاريخ المعروض هو لحظة أخذها.':'النسخة اليومية تمثل حالة البيانات في بداية ذلك اليوم.')+'</p><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="bsNow">أخذ نسخة الآن</button><span id="bsMsg" class="muted"></span></div><div id="bsTbl" style="margin-top:10px"></div></div>';
     p.appendChild(c);
+    $('#bsHdr').addEventListener('click',function(){
+      var b=$('#bsBody'),a=$('#bsArr');if(!b)return;
+      b.hidden=!b.hidden;if(a)a.textContent=b.hidden?'▸':'▾';
+    });
     $('#bsNow').onclick=async function(){if(roNo())return;
       var r=await call('att_backup_now',{p_token:IK.token(),p_note:'يدوية من الإعدادات'}).catch(function(){return null});
       if(r&&r.ok){toast('تم حفظ نسخة الآن');loadBk()}else toast('تعذر حفظ النسخة');
@@ -2495,6 +2503,9 @@ var KL={daily:'تلقائية',manual:'يدوية','pre-restore':'أمان قب�
 function bkDedup(a){try{if(typeof EGM==='undefined'||!EGM)return a;var seen={},out=[];(a||[]).forEach(function(x){var k=[x.day,x.kind,x.state_at||x.taken_at,x.punch_days,x.emps,x.invoices].join('|');if(seen[k])return;seen[k]=1;out.push(x)});return out}catch(e){return a}}
 function drawBk(){var t=$('#bsTbl');if(!t)return;
   BK=bkDedup(BK);
+  var sig='';try{sig=JSON.stringify(BK.map(function(x){return [x.id,x.day,x.kind,x.state_at||x.taken_at,x.emps,x.punch_days,x.invoices]}))}catch(e){sig=''}
+  if(t.getAttribute('data-sig')===sig&&t.firstChild)return;
+  t.setAttribute('data-sig',sig);
   t.innerHTML=BK.length?'<div class="tablebox"><table><thead><tr><th>اليوم</th><th>النوع</th><th>حالة البيانات</th><th>موظفون</th><th>أيام بصمات</th><th>فواتير</th><th></th></tr></thead><tbody>'+
    BK.map(function(x){return '<tr><td>'+esc(x.day)+'</td><td>'+esc(KL[x.kind]||x.kind)+'</td><td>'+dt(x.state_at||x.taken_at)+'</td><td>'+x.emps+'</td><td>'+x.punch_days+'</td><td>'+x.invoices+'</td><td><button class="btn danger" data-bsrest="'+x.id+'">رجوع لنسخة يوم '+esc(x.day)+'</button></td></tr>'}).join('')+'</tbody></table></div>':'<p class="muted">لا توجد نسخ بعد.</p>'}
 function bkPublish(){try{var el=$('#bkInfo');if(!el||!(BK&&BK.length))return;var mx=0;BK.forEach(function(x){var m=+x.emps||0;if(m>mx)mx=m});var best='';BK.forEach(function(x){if((+x.emps||0)>=mx){var t=x.taken_at||x.state_at||'';if(t>best)best=t}});if(!best)return;var d=new Date(best);if(isNaN(d.getTime()))return;var days=Math.floor((Date.now()-d.getTime())/864e5);if(days>7)return;var ds=best.slice(0,10).split('-');var dtx=ds.length===3?(ds[2]+'/'+ds[1]+'/'+ds[0]):best.slice(0,10);var lab='';try{lab=L2('آخر نسخة احتياطية: ','Last backup: ')}catch(e){lab='آخر نسخة احتياطية: '}el.className='muted';el.textContent=lab+dtx}catch(e){}}
@@ -3912,7 +3923,7 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
     if(t.id==='pwReqCancel'){open(false);msg('');return}
     if(t.id==='pwReqGo'){
       var u=(el('pwReqU')||{}).value||'';
-      if(!u.trim()){msg('اكتب اسم المستخدم',false);return}
+      if(!u.trim()){msg('أدخل اسم المستخدم',false);return}
       msg('جاري الإرسال...',true);
       rpc('att_pwreq_create',{p_u:u.trim(),p_dev:dev(),p_co:(typeof COID!=='undefined'?COID:'')}).then(function(r){
         msg('إذا كان الاسم صحيحًا، فقد وصل الطلب إلى إدارة الموارد البشرية. سيتم التواصل معك لتسليم كلمة مرور مؤقتة، وسيُطلب تغييرها عند أول دخول.',true);
@@ -3952,7 +3963,7 @@ html.egd #dhChips .chip{background:#eef3f9;border-color:#ccd9e6}
       b.innerHTML=items.map(function(x){
         var when='';try{when=new Date(x.created_at).toLocaleString('ar-EG')}catch(e){when=x.created_at||''}
         var coTxt=(x.co==='eg')?'مصر':((x.co==='sa')?'السعودية':(x.co||'—'));
-        var st=(x.status==='done')?'<span class="pill" style="--c:#1f7a45">اتعمل</span>':((x.status==='rejected')?'<span class="pill" style="--c:#b4232c">مرفوض</span>':'<span class="pill" style="--c:#8a5a00">جديد</span>');
+        var st=(x.status==='done')?'<span class="pill" style="--c:#1f7a45">تم</span>':((x.status==='rejected')?'<span class="pill" style="--c:#b4232c">مرفوض</span>':'<span class="pill" style="--c:#8a5a00">جديد</span>');
         var act=(x.status==='pending')?('<td><input data-pwnew type="password" placeholder="٦ أحرف أو أكثر" style="height:30px;font-size:12px;max-width:150px" autocomplete="new-password"></td><td style="white-space:nowrap"><button class="btn sm primary" data-pwact="set" type="button">إعادة تعيين كلمة المرور</button> <button class="btn sm" data-pwact="rej" type="button">رفض</button></td>'):'<td colspan="2" class="muted" style="font-size:12px">'+(x.resolved_by||'')+'</td>';
         return '<tr data-id="'+x.id+'" data-u="'+(x.username||'').replace(/"/g,'&quot;')+'">'
           +'<td><b>'+x.username+'</b></td><td style="font-size:12px">'+coTxt+'</td><td style="font-size:12px">'+when+'</td>'
@@ -4574,7 +4585,7 @@ setInterval(sync,2000);})();</script>
         if(sel==='d30')return x.left>7&&x.left<=30;
         return false;
       }).sort(function(a,b){return a.left-b.left});
-      if(sel==='nd'){list.innerHTML='<div class="drow"><span>'+nd+' موظف من غير أي تاريخ مستند مسجل</span><span class="dm">—</span></div>'}
+      if(sel==='nd'){list.innerHTML='<div class="drow"><span>'+nd+' موظف بدون أي تاريخ مستند مسجل</span><span class="dm">—</span></div>'}
       else if(!sel){list.innerHTML=''}
       else if(!items.length){list.innerHTML='<div class="drow"><span>لا يوجد أحد في هذه الخانة</span><span class="dm">—</span></div>'}
       else{list.innerHTML=items.map(function(x){
@@ -4608,7 +4619,7 @@ setInterval(sync,2000);})();</script>
       if(!/جاري تحميل المستخدمين/.test(m.textContent))return;
       if(Date.now()-T0<8000)return;
       if(document.getElementById('lgRetry'))return;
-      m.innerHTML='الاتصال بالتخزين بطيء. لو ظهرت خانة الاسم وكلمة المرور اكتب بياناتك واضغط «دخول».';
+      m.innerHTML='الاتصال بالتخزين بطيء. إذا ظهرت خانة الاسم وكلمة المرور، أدخل بياناتك واضغط «دخول».';
       var b=document.createElement('button');
       b.type='button';b.id='lgRetry';b.textContent='إعادة المحاولة';
       b.style.cssText='margin-inline-start:8px;border:1px solid #cfd8e3;background:#fff;color:#334c63;border-radius:8px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer';
@@ -5956,7 +5967,7 @@ html body #ticker.ticker.tkhold #tkTrack,html body #ticker.ticker.tkhold #tkTrac
     var o=document.createElement('div'); o.id='dvLockOv';
     o.innerHTML='<div class="box"><div class="ic">🔒</div>'
       +'<div class="t">هذا الجهاز بانتظار موافقة الإدارة</div>'
-      +'<div class="s">اتسجل طلب دخول من الجهاز ده، ومحتاج موافقة أحمد قبل ما تفتح الشاشات.<br>لو اتأخر، برجاء التواصل مع الإدارة.</div>'
+      +'<div class="s">سُجِّل طلب دخول من هذا الجهاز، ويحتاج موافقة الإدارة قبل فتح الشاشات.<br>إذا تأخر الطلب، برجاء التواصل مع الإدارة.</div>'
       +'<div class="st" id="dvSt">جاري إرسال الطلب…</div>'
       +'<button type="button" id="dvChk">تحقق من الموافقة</button>'
       +'<div class="ua">'+esc(ua())+'</div></div>';
@@ -5974,7 +5985,7 @@ html body #ticker.ticker.tkhold #tkTrack,html body #ticker.ticker.tkhold #tkTrac
     if(ASKED)return; var t=token(); if(!t)return; ASKED=true;
     var r=rec()||{};
     rpc('att_devreq',{p_token:t,p_dev:DEV,p_name:(me()||r.name||''),p_ua:ua()}).then(function(x){
-      var s=el('dvSt'); if(s)s.textContent=(x&&x.exists)?'الطلب مسجل — مستني موافقة الإدارة':'الطلب اتبعت — مستني موافقة الإدارة';
+      var s=el('dvSt'); if(s)s.textContent=(x&&x.exists)?'الطلب مسجل — بانتظار موافقة الإدارة':'تم إرسال الطلب — بانتظار موافقة الإدارة';
     }).catch(function(){});
   }
   function check(force){
@@ -6013,7 +6024,7 @@ html body #ticker.ticker.tkhold #tkTrack,html body #ticker.ticker.tkhold #tkTrac
           +'<div class="dvBtns"><button type="button" class="dvOk" data-dv="ok|'+esc(x.id)+'">موافقة</button>'
           +'<button type="button" class="dvNo" data-dv="no|'+esc(x.id)+'">رفض</button></div></div>';
       }).join('') : '<div class="dvEmpty">لا توجد طلبات جديدة.</div>';
-    h+='<div class="dvNote">لما توافق على جهاز، صاحبه بيدخل عادي في نفس اللحظة. الأجهزة القديمة بتفضل شغالة لحد ما تلغيها من تحت.</div></div>';
+    h+='<div class="dvNote">عند الموافقة على جهاز يستطيع صاحبه الدخول فوراً. تبقى الأجهزة القديمة فعّالة حتى يتم إلغاؤها من الأسفل.</div></div>';
     h+='<div class="dvCard"><h4>أجهزة معتمدة ('+a.length+')</h4>';
     h+= a.length? a.map(function(x){
         return '<div class="dvRow"><div class="nm"><b>'+esc(x.name||'بدون اسم')+'</b><small>'+esc(x.ua||'')+'</small><small dir="ltr" style="text-align:right">'+esc(dt(x.at))+'</small></div>'
@@ -6069,7 +6080,7 @@ html body #ticker.ticker.tkhold #tkTrack,html body #ticker.ticker.tkhold #tkTrac
     if(PRELOGIN&&!window.__dvLoggedOut){ markOk(); PRELOGIN=false; return; }
     if(!LOCKED)lockUI();
   }
-  window.__dvLockPreview=function(){lockUI();var s=el('dvSt');if(s)s.textContent='الطلب مسجل — مستني موافقة الإدارة'};
+  window.__dvLockPreview=function(){lockUI();var s=el('dvSt');if(s)s.textContent='الطلب مسجل — بانتظار موافقة الإدارة'};
   window.__dvAdminPreview=function(){openAdmin()};
   window.__dvAdminOpen=openAdmin;
   setInterval(tick,900);
@@ -6254,7 +6265,7 @@ html[data-theme="dark"] .btn.primary{color:#0b2136}
     if(e.target&&e.target.id==='fcGo'){
       var a=(el('fcNew')||{}).value||'',b=(el('fcNew2')||{}).value||'';
       var cur=String(pendingOld||'');
-      if(!cur){cur=((el('fcOld')||{}).value||'');if(!cur){fcMsg('اكتب كلمة المرور الحالية',true);return}}
+      if(!cur){cur=((el('fcOld')||{}).value||'');if(!cur){fcMsg('أدخل كلمة المرور الحالية',true);return}}
       if(a.length<6){fcMsg('٦ أحرف على الأقل',true);return}
       if(a!==b){fcMsg('التأكيد غير مطابق',true);return}
       fcMsg('جاري الحفظ...',false);
@@ -6388,7 +6399,7 @@ html body #saInstBtn.saInst.inHdr svg{width:17px!important;height:17px!important
       +rowsHtml
       +'<tr style="font-weight:700;background:#f7fafd"><td>'+L2('الإجمالي','Total')+'</td><td class="num">'+tot.n+'</td><td class="num">'+hours(tot.h)+'</td><td class="num">'+money(tot.c)+'</td></tr>'
       +'</tbody></table></div>'
-      +'<p class="muted" style="font-size:12px;margin:6px 4px 0">'+L2('نفس أرقام التقرير اليومي مجمّعة على الموقع (ساعات × سعر الساعة). الموقع من فترة التنقل لو موجودة، وإلا المشروع الأساسي.','Same daily-report numbers grouped by site.')+'</p>';
+      +'<p class="muted" style="font-size:12px;margin:6px 4px 0">'+L2('نفس أرقام التقرير اليومي مجمّعة على الموقع (ساعات × سعر الساعة). الموقع من فترة التنقل إن وُجدت، وإلا المشروع الأساسي.','Same daily-report numbers grouped by site.')+'</p>';
   }
   window.__siteCostDaily=build;
   var _o=window.renderDaily;
@@ -6920,7 +6931,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     var oldPw=loginPw||(oldEl?String(oldEl.value||''):'');
     var nEl=document.getElementById('spNew'),n2El=document.getElementById('spNew2');
     var np=nEl?String(nEl.value||''):'',np2=n2El?String(n2El.value||''):'';
-    if(!oldPw){gateMsg('اكتب كلمة المرور الحالية',1);return}
+    if(!oldPw){gateMsg('أدخل كلمة المرور الحالية',1);return}
     if(np.length<8){gateMsg('كلمة المرور الجديدة لازم 8 حروف على الأقل',1);return}
     if(np!==np2){gateMsg('تأكيد كلمة المرور غير مطابق',1);return}
     if(np===oldPw){gateMsg('كلمة المرور الجديدة لازم تكون مختلفة عن الابتدائية',1);return}
@@ -7206,7 +7217,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
         Object.keys(hashes).forEach(function(u){cfg.pwMust[u]={h:hashes[u],at:new Date().toISOString()}});
       }):Promise.resolve();
       write.then(function(){
-        if(m){m.textContent='اتعمل '+done+' حساب'+(fail?(' · فشل '+fail):'')+' · اتـربط '+links.length+' مشرف بموقعهم';m.className='spMsg '+(fail?'bad':'ok')}
+        if(m){m.textContent='تم إنشاء '+done+' حساب'+(fail?(' · فشل '+fail):'')+' · اتـربط '+links.length+' مشرف بموقعهم';m.className='spMsg '+(fail?'bad':'ok')}
         var rb=document.getElementById('spResBox');
         if(rb){
           rb.innerHTML='<div class="spTblBox"><table class="spTbl"><thead><tr><th>اسم المستخدم</th><th>الموقع</th><th>النتيجة</th></tr></thead><tbody>'
@@ -7216,7 +7227,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
         if(btn){btn.disabled=false}
         PLAN=PLAN.filter(function(x){return x.st==='bad'});
       }).catch(function(e){
-        if(m){m.textContent='الحسابات اتعملت ('+done+') لكن ربط المواقع/الحفظ فشل: '+((e&&e.message)||e);m.className='spMsg bad'}
+        if(m){m.textContent='تم إنشاء الحسابات ('+done+') لكن ربط المواقع/الحفظ فشل: '+((e&&e.message)||e);m.className='spMsg bad'}
         if(btn){btn.disabled=false}
       });
     }
@@ -7642,7 +7653,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
       var rad=parseInt($('#egsRad',wrap).value,10)||200;
       var sup=$('#egsSup',wrap).value||'';
       var msg=$('#egsMsg',wrap);msg.className='egsMsg';
-      if(!name){msg.className='egsMsg bad';msg.textContent='اكتب اسم الموقع';return}
+      if(!name){msg.className='egsMsg bad';msg.textContent='أدخل اسم الموقع';return}
       if(!isFinite(lat)||!isFinite(lon)){msg.className='egsMsg bad';msg.textContent='حدد النقطة على الخريطة أو اكتب الإحداثيات';return}
       var btn=this;btn.disabled=true;btn.textContent='جاري الحفظ...';
       saveSites(function(sites){sites[name]=Object.assign({},sites[name]||{},{sup:sup,lat:+lat,lon:+lon,rad:rad,at:new Date().toISOString()})})
@@ -7652,7 +7663,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
   }
 
   function delSite(name){
-    if(!confirm('حذف الموقع «'+name+'»؟ الموظفين المربوطين عليه هيرجعوا «بدون موقع».'))return;
+    if(!confirm('حذف الموقع «'+name+'»؟ الموظفون المربوطون عليه سيعودون «بدون موقع».'))return;
     saveSites(function(sites){delete sites[name]})
       .then(function(){toast2('تم حذف الموقع: '+name);setTimeout(function(){location.reload()},700)})
       .catch(function(e){alert('تعذر الحذف: '+((e&&e.message)||e))});
@@ -7931,12 +7942,12 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
           }).catch(function(e){var _m=String((e&&e.message)||e);
               if(/Failed to fetch|NetworkError|Load failed|network|fetch/i.test(_m)||navigator.onLine===false){
                 try{window.__egQueuePunch&&window.__egQueuePunch({code:code,kind:kind,hm:hm,date:ds2,lat:la,lon:lo,site:pick,inRad:inRad?1:0,user:me(),dev:(function(){try{return localStorage.getItem('did')||''}catch(x){return ''}})(),nogeo:NOGEO?1:0});
-                  egSay('البصمة اتسجلت على الموبايل — هتترفع لوحدها أول ما النت يرجع.');toast('مسجلة — هتترفع لما النت يرجع');}catch(x){}
+                  egSay('البصمة مسجلة على الهاتف — هتترفع لوحدها أول ما النت يرجع.');toast('مسجلة — هتترفع لما النت يرجع');}catch(x){}
                 return;
               }
               if(_m.indexOf('otherdev')>=0){egSay('هذا الجهاز غير مسجل لك — برجاء التواصل مع الإدارة');toast('هذا الجهاز غير مسجل لك — برجاء التواصل مع الإدارة');return}
-              if(_m.indexOf('devpend')>=0){askPending(kind,pick,la,lo,dd,inRad).catch(function(e2){egSay('ما تمش: '+((e2&&e2.message)||e2))});return}
-              egSay('ما تمش: '+_m);toast('ما تمش: '+_m)});
+              if(_m.indexOf('devpend')>=0){askPending(kind,pick,la,lo,dd,inRad).catch(function(e2){egSay('لم ينجح: '+((e2&&e2.message)||e2))});return}
+              egSay('لم ينجح: '+_m);toast('لم ينجح: '+_m)});
         }
         if(!navigator.geolocation){toast('الجهاز لا يدعم تحديد الموقع');return}
         egSay('بنجيب موقعك...');
@@ -8002,7 +8013,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
           var pid=b.getAttribute('data-pend'),act=b.getAttribute('data-act');
           var j=list.filter(function(x){return x.pid===pid})[0];if(!j)return;
           if(act==='no'&&!confirm('رفض بصمة '+j.code+' '+j.hm+'؟'))return;
-          decide(j,act).catch(function(e){toast('ما تمش: '+((e&&e.message)||e))});
+          decide(j,act).catch(function(e){toast('لم ينجح: '+((e&&e.message)||e))});
         };
       });
     }).catch(function(){});
@@ -8072,7 +8083,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
             CACHE=null;toast('تم الحفظ: '+(v==='radius'?'داخل النطاق فقط':'من أي مكان'));
             setTimeout(function(){try{location.reload()}catch(e){}},900);
           });
-        }).catch(function(e){toast('ما تمش: '+((e&&e.message)||e))});
+        }).catch(function(e){toast('لم ينجح: '+((e&&e.message)||e))});
       };
     }).catch(function(){});
   }
@@ -8981,6 +8992,21 @@ document.addEventListener('keydown',function(e){
 },true);
 })();
 </script>
+<style id="reqBarCompact">/* v2770: تنبيه طلبات الدخول — سطر واحد مضغوط + قائمة قصيرة */
+#reqBar{display:none!important}/* v2770: طلبات الأجهزة مكانها صفحة الطلبات والاعتمادات */
+#reqBar{padding:4px 12px!important;font-size:13px}
+#reqBar .rqdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffd37a;margin-inline-end:7px;vertical-align:middle}
+#reqBar .rqsum{display:flex;align-items:center;justify-content:space-between;gap:10px;line-height:1.5;padding:2px 0}
+#reqBar .rqsum b{font-size:14px}
+#reqBar .rqtg{padding:3px 10px!important;font-size:12px!important;min-height:0!important;background:#fff!important;color:#7a1f1f!important;border:1px solid #fff!important;border-radius:8px!important;font-weight:700!important}
+#reqBar .rqlist{margin-top:4px;max-height:38vh;overflow:auto;border-top:1px solid rgba(255,255,255,.35);padding-top:2px}
+#reqBar .rq{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.18);font-size:12.5px}
+#reqBar .rq:last-child{border-bottom:0}
+#reqBar .rq>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#reqBar .rqb{display:flex;gap:6px;flex:0 0 auto}
+#reqBar .rqb .btn{padding:3px 9px!important;font-size:12px!important;min-height:0!important}
+@media (max-width:520px){#reqBar .rqsum span{font-size:12.5px}#reqBar .rq{font-size:12px}}
+</style>
 </body></html>
 <style>/* تقرير اليوم: الجدول يدخل في الشاشة بدون سكرول أفقي (ديسكتوب فقط) */
 @media (min-width:900px){
@@ -9425,7 +9451,7 @@ setInterval(ensure,5000);
       });
       return p.then(function(){
         var m=document.getElementById('lgMsg');
-        if(m){m.textContent='هذا الجهاز بانتظار الموافقة. برجاء طلب اعتماده من «أجهزة الدخول».';m.style.color='#b31e2b'}
+        if(m){m.textContent='هذا الجهاز بانتظار الموافقة. برجاء طلب اعتماده من «الطلبات والاعتمادات ← أجهزة».';m.style.color='#b31e2b'}
         return false;
       });
     }catch(e){return Promise.resolve(true)}
@@ -10002,7 +10028,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     var l=WATCH.last,hh='';
     try{hh=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}catch(e){}
     var base='margin:8px 14px 0;padding:8px 11px;border-radius:10px;font:700 13px Tahoma,Arial,sans-serif;line-height:1.6;direction:rtl';
-    if(!l){box.setAttribute('style',base+';background:#eef6fb;border:1px solid #bcd6ea;color:#0b3a5c');box.textContent='تتبع الموقع شغال — أول قراءة بعد ثوانٍ';return}
+    if(!l){box.setAttribute('style',base+';background:#eef6fb;border:1px solid #bcd6ea;color:#0b3a5c');box.textContent='تتبع الموقع يعمل — أول قراءة بعد ثوانٍ';return}
     if(l.k==='out'){box.setAttribute('style',base+';background:#fff1f1;border:1px solid #f2c2c2;color:#991b1b');box.innerHTML='⚠ '+esc(l.t)+'<div style="font-weight:400;font-size:12px;color:#7f1d1d">آخر قراءة '+esc(hh)+' · التنبيه اتسجل</div>';return}
     if(l.k==='in'){box.setAttribute('style',base+';background:#eefaf3;border:1px solid #bfe7d2;color:#0f5132');box.textContent='داخل النطاق — '+l.t+' · آخر قراءة '+hh;return}
     box.setAttribute('style',base+';background:#f5f7fa;border:1px solid #dbe4ef;color:#41586e');box.textContent=l.t+' · آخر قراءة '+hh;
@@ -10103,7 +10129,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     $$('[data-stampall-at]',el).forEach(function(b){b.onclick=function(){
       var dir=b.getAttribute('data-stampall-at'),ti=$('#saTAll',el);
       var val=ti&&ti.value?String(ti.value).slice(0,5):'';
-      if(!/^\d{1,2}:\d{2}$/.test(val)){alert('اكتب الوقت بصيغة الساعة:الدقيقة، مثال 06:00');return}
+      if(!/^\d{1,2}:\d{2}$/.test(val)){alert('أدخل الوقت بصيغة الساعة:الدقيقة، مثال 06:00');return}
       var parts=val.split(':'),hh=('0'+parts[0]).slice(-2),mm=('0'+parts[1]).slice(-2);val=hh+':'+mm;
       var already=list.filter(function(e){var r=rowOf(e.code);return r.p&&(dir==='in'?r.tin:r.tout)});
       if(already.length&&!confirm('فيه '+already.length+' عامل ليهم وقت '+(dir==='in'?'حضور':'انصراف')+' مسجل بالفعل. أستبدله كله بـ '+val+'؟'))return;
@@ -10133,7 +10159,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       +'<div class="saCard" style="background:#f8fafc;margin:8px 10px"><div class="meta">هذه قائمة ما أُرسل للاعتماد. لن يُحسب إلا بعد اعتماد الإدارة'+(info&&info.fails?' · <b style="color:#b31e2b">فشل '+info.fails+' — أعد المحاولة</b>':'')+'.</div></div>'
       +'<div class="saSec">ما تم تسجيله ('+rows.length+')</div>'
       +'<div class="saLst" style="padding-bottom:96px">'+(rows.length?rows.map(row).join(''):'<div class="saEmpty">لا يوجد عمال اتبعتوا.</div>')+'</div>'
-      +'<div class="saFt"><button type="button" class="go" id="saSentOk">تمام</button></div>';
+      +'<div class="saFt"><button type="button" class="go" id="saSentOk">حسنًا</button></div>';
     el.hidden=false;
     var cl=$('[data-close]',el);if(cl)cl.onclick=function(){el.hidden=true};
     var ok=$('#saSentOk',el);if(ok)ok.onclick=function(){el.hidden=true};
@@ -10217,7 +10243,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     return out;
   }
   function openAppr(){
-    if(role()!=='admin'){alert('الاعتماد للإدارة بس.');return}
+    if(role()!=='admin'){alert('الاعتماد للإدارة فقط.');return}
     css();
     loadCtx(true).then(function(c){
       return loadCfg(c.db).then(function(cfg){
@@ -10250,7 +10276,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
             +'<details class="saDtl"><summary>الحضور ('+p.length+')</summary><ul>'+p.map(function(x){return '<li>'+who(x)+(x.self?' <span class="saPill g">المشرف نفسه</span>':'')+' — '+(x.tin?(esc(x.tin)+(x.tout?' إلى '+esc(x.tout):' <b class="opnb">مفتوح</b>')):'—')+' · '+((Math.round((+x.mins||0)/6)/10)+' س')+'</li>'}).join('')+'</ul></details>'
             +'<div class="acts"><button type="button" class="ok" data-do="1">اعتماد</button><button type="button" class="no" data-do="0">رفض</button></div></div>';
         }).join('');
-        html+='<div class="saCard"><h4>إعداد المواقع</h4><div class="meta">موعد التسليم + موقع الموقع ونطاقه. لو المشرف ما سلّمش قبل الموعد، التنبيه يظهر لأحمد في «تنبيهات اليوم».</div>'
+        html+='<div class="saCard"><h4>إعداد المواقع</h4><div class="meta">موعد التسليم + موقع الموقع ونطاقه. إذا لم يسلّم المشرف قبل الموعد، يظهر التنبيه لأحمد في «تنبيهات اليوم».</div>'
           +siteList(c).map(function(s){
             var g=(cfg.sites||{})[s.name]||{};
             return '<div class="saSite"><div class="saDue"><b>'+esc(s.name)+'</b><span style="color:#7b8a99">('+s.n+' عامل)</span>'
@@ -10300,7 +10326,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
                 if(isShortMap(v)){msg.textContent='الرابط المختصر لا يعمل بدون إنترنت — افتحه وانسخ الإحداثيات';msg.className='saPstMsg bad'}
                 else if(isMapsLink(v)){
                   msg.className='saPstMsg bad';
-                  msg.innerHTML='<span>اللينك مفيهوش إحداثيات</span> <a class="saPstOpen" target="_blank" rel="noopener noreferrer" href="'+esc(v)+'">افتح في خرائط جوجل</a>';
+                  msg.innerHTML='<span>الرابط لا يحتوي على إحداثيات</span> <a class="saPstOpen" target="_blank" rel="noopener noreferrer" href="'+esc(v)+'">افتح في خرائط جوجل</a>';
                 }else{msg.textContent='تعذر قراءة هذا الموقع';msg.className='saPstMsg bad'}
               }
             }
@@ -10360,7 +10386,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
             if(doneN>=g.items.length){openAppr();toast(ok?'تم اعتماد '+doneN+' يوم':'تم رفض '+doneN+' يوم');return}
             b.disabled=false;
             openAppr();
-            alert('تم '+(ok?'اعتماد':'رفض')+' '+doneN+' من '+g.items.length+' يوم.\nالسبب: '+failMsg+'\nافتح الصفحة من جديد (تحديث) وجرب تاني — الأيام التي تم حفظها لن تتكرر.');
+            alert('تم '+(ok?'اعتماد':'رفض')+' '+doneN+' من '+g.items.length+' يوم.\nالسبب: '+failMsg+'\nأعد فتح الصفحة (تحديث) وأعد المحاولة — الأيام المحفوظة لن تتكرر.');
           }).catch(function(e){b.disabled=false;alert('تعذر الحفظ: '+e)});
         }});
       });
@@ -10406,7 +10432,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
         loadCtx(true).then(function(c){
           var ss=siteList(c);
           if(!ss.length){alert('لا توجد مشاريع مسجلة على الموظفين.');return}
-          var pick=prompt('اكتب اسم الموقع:\n'+ss.map(function(s){return s.name+' ('+s.n+')'}).join('\n'),ss[0].name);
+          var pick=prompt('أدخل اسم الموقع:\n'+ss.map(function(s){return s.name+' ('+s.n+')'}).join('\n'),ss[0].name);
           if(pick)openEntry(pick.trim());
         });
       };
@@ -10517,7 +10543,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     var _bb=$('#saBatchBtn',el);if(_bb)_bb.onclick=function(){try{window.__supBatch()}catch(e){}};
     var add=$('#saAddSup',el);if(add)add.onclick=function(){
       var nu=String(($('#saNu',el)||{}).value||'').trim(),np=String(($('#saNp',el)||{}).value||'');
-      if(!nu){alert('اكتب اسم المشرف');return}
+      if(!nu){alert('أدخل اسم المشرف');return}
       if(np.length<6){alert('كلمة المرور ٦ أحرف على الأقل');return}
       add.disabled=true;add.textContent='جاري الإنشاء...';
       window.IK.adduser(nu,np,'supervisor','proj','').then(function(r){
@@ -10847,7 +10873,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       $$('[data-sup]',el).forEach(function(sel){
         var nm=sel.getAttribute('data-sup');cfg2.sites[nm]=cfg2.sites[nm]||{};cfg2.sites[nm].sup=sel.value||'';
       });
-      if(!sups.length){alert('لا يوجد أي حساب بصلاحية «مشرف» حتى الآن. أنشئ حسابًا من الإعدادات ← المستخدمون واختر الصلاحية «مشرف»، ثم ارجع هنا واختار المشرف واحفظ.');return}
+      if(!sups.length){alert('لا يوجد أي حساب بصلاحية «مشرف» حتى الآن. أنشئ حسابًا من الإعدادات ← المستخدمون واختر الصلاحية «مشرف»، ثم ارجع هنا واختر المشرف واحفظ.');return}
       ssv.disabled=true;ssv.textContent='جاري الحفظ...';
       saveCfg(c.db,cfg2).then(function(){
         return readCfg(c.db).then(function(saved){
@@ -10881,7 +10907,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       });
       bulkState();
     };
-    var tgt=$('#saAtarget',el);if(tgt)tgt.onchange=function(){AS.target=this.value||'';if(!Object.keys(AS.sel).length){var h=$('#saAHint',el);if(h){h.textContent='علّم على العمال الأول وبعدين اختار الموقع';h.style.color='#b31e2b'}}};
+    var tgt=$('#saAtarget',el);if(tgt)tgt.onchange=function(){AS.target=this.value||'';if(!Object.keys(AS.sel).length){var h=$('#saAHint',el);if(h){h.textContent='حدد العمال أولاً ثم اختر الموقع';h.style.color='#b31e2b'}}};
     $$('.saAsel',el).forEach(function(sel){sel.onchange=function(){
       var row=sel.closest('.saAR'),id=row.getAttribute('data-id');
       var e=(c.emps||[]).filter(function(x){return (x.__id||x.code)===id})[0];if(!e)return;
@@ -11015,7 +11041,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     var ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&('ontouchend' in document));
     var txt=ios
       ?'التثبيت على الآيفون: افتح الرابط في سفاري، واضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية»ة».'
-      :'التثبيت على أندرويد: افتح الرابط في كروم نفسه (وليس من داخل تطبيق آخر مثل فيسبوك أو واتساب)، اضغط ⋮ فوق على اليمين، وبعدين «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+      :'التثبيت على أندرويد: افتح الرابط في كروم نفسه (وليس من داخل تطبيق آخر مثل فيسبوك أو واتساب)، اضغط ⋮ أعلى اليمين، ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
     el.innerHTML='<div class="saHd"><b>تثبيت التطبيق</b><span class="sp"></span><button type="button" class="x" data-close="1">إغلاق</button></div>'
       +'<div class="saCard" style="margin:14px;padding:14px;line-height:1.95;font-size:14px;background:#fff;border-radius:12px;border:1px solid #dbe4ef">'+esc(txt)
       +'<div style="margin-top:12px;font-size:12.5px;color:#5b7086;word-break:break-all">'+esc(location.href)+'</div></div>';
@@ -11266,7 +11292,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       });
       var flag=selfieOn(d);
       box.innerHTML='<div style="font:800 14.5px Tahoma,Arial;color:#0b2136;margin:0 0 4px">ربط الأجهزة والحسابات</div>'
-        +'<div style="font:400 12px/1.6 Tahoma,Arial;color:#5b6b80;margin:0 0 10px">أول بصمة من الحساب بتربطه بالموبايل. أي موبايل تاني يترفض لحد ما تفك الربط من هنا.</div>'
+        +'<div style="font:400 12px/1.6 Tahoma,Arial;color:#5b6b80;margin:0 0 10px">أول بصمة من الحساب تربطه بالهاتف. أي هاتف آخر يُرفض حتى يتم فك الربط من هنا.</div>'
         +'<label style="display:flex;align-items:center;gap:8px;font:700 12.5px Tahoma;color:#12293f;margin:0 0 10px"><input type="checkbox" id="dlSelfie" '+(flag?'checked':'')+'> سيلفي مع البصمة (مقفول افتراضيًا)</label>'
         +'<div style="display:flex;gap:6px;align-items:center;margin:0 0 10px;flex-wrap:wrap"><span style="font:700 12px Tahoma">تسجيل بالنيابة — يوم</span>'
         +'<input type="date" id="dlDay" value="'+new Date().toISOString().slice(0,10)+'" style="border:1px solid #cdd7e3;border-radius:8px;padding:4px 6px;font-size:12px">'
@@ -11597,7 +11623,7 @@ function ping(force){
         line('يتم تسجيل موقعك أثناء الوردية — تعذر التسجيل الآن','#b45309');return;
       }
       window.__egGeo={in:r.in,dist:r.dist,at:Date.now()};
-      line('موقعك بيتسجل أثناء الوردية · '+(r.in?'داخل الموقع':'خارج الموقع')+' ('+fmt(r.dist)+')',r.in?'#1b7f4b':'#b4232c');
+      line('يُسجَّل موقعك أثناء الوردية · '+(r.in?'داخل الموقع':'خارج الموقع')+' ('+fmt(r.dist)+')',r.in?'#1b7f4b':'#b4232c');
     }).catch(function(){line('يتم تسجيل موقعك أثناء الوردية — تعذر التسجيل الآن','#b45309')});
   },function(err){
     var m=(err&&err.code===1)?'الموقع متوقف — لازم تسمح بالموقع':'تعذر قراءة الموقع — برجاء المحاولة مرة أخرى';
@@ -11623,7 +11649,7 @@ function adminCard(){
   rows.forEach(function(r){var k=r.site||'بدون موقع';if(!bySite[k])bySite[k]={in:0,out:0,rows:[]};bySite[k][r.in?'in':'out']++;bySite[k].rows.push(r)});
   var siteNames=Object.keys(bySite).sort(function(a,b){return bySite[b].rows.length-bySite[a].rows.length});
   var html='<div class="card" style="margin:10px 0"><h2 style="margin:0 0 6px">مَن داخل الموقع ومَن خارجه <span style="font-size:12px;font-weight:600;color:#566478">(آخر تسجيل لكل موظف)</span></h2>'+
-    '<div style="font-size:12.5px;color:#566478;margin-bottom:10px">إجمالي: <b>'+rows.length+'</b> · داخل: <b style="color:#1b7f4b">'+(rows.length-out)+'</b> · خارج: <b style="color:#b4232c">'+out+'</b> · التسجيل شغال من بصمة الدخول لبصمة الخروج، كل ٥ دقايق والشاشة مفتوحة</div>'+
+    '<div style="font-size:12.5px;color:#566478;margin-bottom:10px">إجمالي: <b>'+rows.length+'</b> · داخل: <b style="color:#1b7f4b">'+(rows.length-out)+'</b> · خارج: <b style="color:#b4232c">'+out+'</b> · التسجيل يعمل من بصمة الدخول إلى بصمة الخروج، كل ٥ دقائق والشاشة مفتوحة</div>'+
     siteNames.map(function(sn){
       var g=bySite[sn];
       return '<div style="border:1px solid #dbe4f0;border-radius:12px;margin-bottom:10px;overflow:hidden">'+
@@ -11791,7 +11817,7 @@ function sheet(title,bodyHtml,footHtml){
   return ov;
 }
 function bubbles(list,meLabel,viewer){
-  if(!list.length)return '<div class="askEmpty"><span class="ic">💬</span>لا توجد رسائل.<br>اكتب سؤالك وهيوصل للإدارة وترد عليك هنا.</div>';
+  if(!list.length)return '<div class="askEmpty"><span class="ic">💬</span>لا توجد رسائل.<br>اكتب سؤالك وسيصل إلى الإدارة وترد عليك هنا.</div>';
   var who=viewer||'emp';
   return list.map(function(m){
     var mine=(who==='emp')?(String(m.by||'')==='emp'):(String(m.by||'')==='adm');
@@ -11878,7 +11904,7 @@ function adminOpenThread(code){
       var t=ov.querySelector('#askThread');t.innerHTML=bubbles(threadOf(code),'الموظف','adm');
       body.scrollTop=body.scrollHeight;inp.value='';btn.disabled=false;btn.textContent='رد';busy=false;
       setTimeout(function(){try{rpc('att_get',{p_token:tok()}).then(function(){try{var t2=ov.querySelector('#askThread');t2.innerHTML=bubbles(threadOf(code),'الموظف','adm');body.scrollTop=body.scrollHeight}catch(e){}})}catch(e){}},1200);
-    }).catch(function(e){busy=false;btn.disabled=false;btn.textContent='رد';try{alert('ما تمش: '+(e&&e.message||e))}catch(x){}});
+    }).catch(function(e){busy=false;btn.disabled=false;btn.textContent='رد';try{alert('لم ينجح: '+(e&&e.message||e))}catch(x){}});
   }
   btn.onclick=send;
   inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
@@ -12065,7 +12091,7 @@ function empOpen(){
     if(!fi||!ti){alert('اكتب التاريخ بصيغة يوم/شهر/سنة');return}
     if(ti<fi){alert('التاريخ «إلى» لازم يكون بعد «من»');return}
     var n=days(fi,ti);
-    if(!n){alert('المدة كلها عطلة — اختار أيام عمل');return}
+    if(!n){alert('المدة كلها عطلة — اختر أيام عمل');return}
     var conf=lvOverlap(code,fi,ti,'');
     if(conf){
       var msg='لا يمكن إرسال الطلب — عندك طلب إجازة «'+lvStatusAr(conf.status)+'» من '+lvDmy(conf.from)+' إلى '+lvDmy(conf.to)+' يتداخل مع الأيام المطلوبة. برجاء اختيار أيام أخرى.';
@@ -12082,7 +12108,7 @@ function empOpen(){
       if(!r||!r.ok)throw new Error((r&&r.err)||'put');
       try{alert('تم إرسال الطلب — بانتظار الاعتماد')}catch(e){}
       ov.remove();setTimeout(function(){try{rpc('att_get',{p_token:tok()})}catch(e){};empOpen()},900);
-    }).catch(function(e){btn.disabled=false;btn.textContent='إرسال الطلب';try{alert('ما تمش: '+(e&&e.message||e))}catch(x){}});
+    }).catch(function(e){btn.disabled=false;btn.textContent='إرسال الطلب';try{alert('لم ينجح: '+(e&&e.message||e))}catch(x){}});
   };
 }
 function addEmpBtn(){
@@ -12175,20 +12201,20 @@ function listOpen(){
     b.onclick=function(){b.disabled=true;decide(b.getAttribute('data-ok'),'ok').then(function(){ov.remove();listOpen()}).catch(function(e){
       b.disabled=false;
       if(e&&e.rule){var x=ov.querySelector('#lvAdmErr');if(x){x.textContent=e.message;x.style.display='block';try{x.scrollIntoView({block:'center'})}catch(_){}}else alert(e.message)}
-      else alert('ما تمش: '+(e&&e.message||e));
+      else alert('لم ينجح: '+(e&&e.message||e));
     })};
   });
   ov.querySelectorAll('[data-no]').forEach(function(b){
     b.onclick=function(){
       var why=prompt('سبب الرفض (سطر قصير)','');
       if(why===null)return;
-      b.disabled=true;decide(b.getAttribute('data-no'),'no',why).then(function(){ov.remove();listOpen()}).catch(function(e){b.disabled=false;alert('ما تمش: '+(e&&e.message||e))});
+      b.disabled=true;decide(b.getAttribute('data-no'),'no',why).then(function(){ov.remove();listOpen()}).catch(function(e){b.disabled=false;alert('لم ينجح: '+(e&&e.message||e))});
     };
   });
   ov.querySelectorAll('[data-cancel]').forEach(function(b){
     b.onclick=function(){
-      if(!confirm('إلغاء اعتماد الإجازة؟ هترجع أيامها للحضور ورصيد الموظف يرجع.'))return;
-      b.disabled=true;cancelApproval(b.getAttribute('data-cancel')).then(function(){ov.remove();listOpen()}).catch(function(e){b.disabled=false;alert('ما تمش: '+(e&&e.message||e))});
+      if(!confirm('إلغاء اعتماد الإجازة؟ ستعود أيامها إلى الحضور ويعود رصيد الموظف.'))return;
+      b.disabled=true;cancelApproval(b.getAttribute('data-cancel')).then(function(){ov.remove();listOpen()}).catch(function(e){b.disabled=false;alert('لم ينجح: '+(e&&e.message||e))});
     };
   });
 }
@@ -12475,8 +12501,8 @@ function renderLv(){
 }
 function balCard(){
   return '<details class="apCard" id="apBalCard"'+(BALOPEN?' open':'')+' style="margin-top:14px"><summary style="cursor:pointer;font:800 13px '+FONT+';color:'+NAVY+'">أرصدة الإجازات — تحديد رصيد كل موظف</summary>'
-   +'<div class="apSub" style="margin-top:8px">اكتب عدد أيام الإجازة السنوية لكل موظف. ما تتركه فارغًا = <b>غير محدد</b>، والطلب بيتبعت عادي. المعتمد بيتخصم من الرصيد.</div>'
-   +'<div style="margin:10px 0 8px"><input class="apIn" id="apBalSearch" placeholder="دوّر باسم أو كود" style="width:100%;min-height:40px;margin:0"></div>'
+   +'<div class="apSub" style="margin-top:8px">أدخل عدد أيام الإجازة السنوية لكل موظف. ما تتركه فارغًا = <b>غير محدد</b>، والطلب يُرسل عادياً. المعتمد يُخصم من الرصيد.</div>'
+   +'<div style="margin:10px 0 8px"><input class="apIn" id="apBalSearch" placeholder="ابحث بالاسم أو الكود" style="width:100%;min-height:40px;margin:0"></div>'
    +'<div style="display:flex;gap:8px;margin:0 0 10px;align-items:center;flex-wrap:wrap"><input class="apIn" id="apBalAll" type="number" min="0" placeholder="للجميع" style="width:96px;min-height:40px;margin:0;text-align:center">'
    +'<button class="apSend" id="apBalFill" type="button" style="padding:10px 12px;font-size:12.5px">طبّق على الكل</button>'
    +'<span style="flex:1"></span>'
@@ -12653,33 +12679,33 @@ function render(){
             if(!x){x=document.createElement('div');x.id='apRule';x.style.cssText='margin:0 0 10px;padding:10px 12px;border:1px solid #f0c9c9;background:#fdf4f4;color:#b4232c;border-radius:10px;font:800 12.5px/1.7 '+FONT+';text-align:right';bd.insertBefore(x,bd.firstChild)}
             x.textContent=e.message;try{x.scrollIntoView({block:'center'})}catch(_){}
           }else alert(e.message);
-        }else alert('ما تمش: '+((e&&e.message)||e));
+        }else alert('لم ينجح: '+((e&&e.message)||e));
       });return}
       if(act==='lv-no'){
         var why=prompt('سبب الرفض (سطر قصير)','');
         if(why===null)return;
-        busy(1);b.disabled=true;lvSet(b.getAttribute('data-id'),'rejected',why).then(function(){busy(0);render()}).catch(function(e){busy(0);b.disabled=false;alert('ما تمش: '+((e&&e.message)||e))});return;
+        busy(1);b.disabled=true;lvSet(b.getAttribute('data-id'),'rejected',why).then(function(){busy(0);render()}).catch(function(e){busy(0);b.disabled=false;alert('لم ينجح: '+((e&&e.message)||e))});return;
       }
       if(act==='lv-cancel'){
-        if(!confirm('إلغاء اعتماد الإجازة؟ هترجع أيامها للحضور ورصيد الموظف يرجع.'))return;
-        busy(1);b.disabled=true;lvCancel(b.getAttribute('data-id')).then(function(){busy(0);render()}).catch(function(e){busy(0);b.disabled=false;alert('ما تمش: '+((e&&e.message)||e))});return;
+        if(!confirm('إلغاء اعتماد الإجازة؟ ستعود أيامها إلى الحضور ويعود رصيد الموظف.'))return;
+        busy(1);b.disabled=true;lvCancel(b.getAttribute('data-id')).then(function(){busy(0);render()}).catch(function(e){busy(0);b.disabled=false;alert('لم ينجح: '+((e&&e.message)||e))});return;
       }
       if(act==='dev-ok'||act==='dev-no'||act==='dev-rv'){
         if(act==='dev-rv'&&!confirm('إلغاء اعتماد هذا الجهاز؟ لن يتمكن من الدخول حتى تعتمده من جديد.'))return;
         busy(1);b.disabled=true;
-        devAct(b.getAttribute('data-id'),b.getAttribute('data-u'),act==='dev-ok'?'ok':(act==='dev-no'?'no':'rv')).then(function(){busy(0);render()}).catch(function(e){busy(0);b.disabled=false;alert('ما تمش: '+((e&&e.message)||e))});return;
+        devAct(b.getAttribute('data-id'),b.getAttribute('data-u'),act==='dev-ok'?'ok':(act==='dev-no'?'no':'rv')).then(function(){busy(0);render()}).catch(function(e){busy(0);b.disabled=false;alert('لم ينجح: '+((e&&e.message)||e))});return;
       }
-      if(act==='drv-ok'){busy(1);b.disabled=true;drvSet(b.getAttribute('data-id'),1).then(function(){busy(0);render()}).catch(function(e){busy(0);b.disabled=false;alert('ما تمش: '+((e&&e.message)||e))});return}
+      if(act==='drv-ok'){busy(1);b.disabled=true;drvSet(b.getAttribute('data-id'),1).then(function(){busy(0);render()}).catch(function(e){busy(0);b.disabled=false;alert('لم ينجح: '+((e&&e.message)||e))});return}
       if(act==='drv-no'){
         var w2=prompt('سبب رفض الرحلة (سطر قصير)','');
         if(w2===null)return;
-        busy(1);b.disabled=true;drvSet(b.getAttribute('data-id'),0,w2).then(function(){busy(0);render()}).catch(function(e){busy(0);b.disabled=false;alert('ما تمش: '+((e&&e.message)||e))});return;
+        busy(1);b.disabled=true;drvSet(b.getAttribute('data-id'),0,w2).then(function(){busy(0);render()}).catch(function(e){busy(0);b.disabled=false;alert('لم ينجح: '+((e&&e.message)||e))});return;
       }
       if(act==='geo-ok'||act==='geo-no'){
         var g=geoGroups().filter(function(x){return x.batch===b.getAttribute('data-b')})[0];
         if(!g)return;
         busy(1);b.disabled=true;
-        geoAct(g,act==='geo-ok').then(function(){busy(0);render()}).catch(function(e){busy(0);b.disabled=false;alert('ما تمش: '+((e&&e.message)||e))});return;
+        geoAct(g,act==='geo-ok').then(function(){busy(0);render()}).catch(function(e){busy(0);b.disabled=false;alert('لم ينجح: '+((e&&e.message)||e))});return;
       }
     };
   });
@@ -12689,7 +12715,7 @@ function render(){
       var v=(inp.value||'').trim();if(!v||!THREAD)return;
       send.disabled=true;send.textContent='...';
       chatSend(THREAD,v).then(function(){send.disabled=false;send.textContent='رد';render();var m=document.getElementById('apMsgs');if(m)m.scrollTop=m.scrollHeight})
-        .catch(function(e){send.disabled=false;send.textContent='رد';alert('ما تمش: '+((e&&e.message)||e))});
+        .catch(function(e){send.disabled=false;send.textContent='رد';alert('لم ينجح: '+((e&&e.message)||e))});
     };
     send.onclick=go;
     inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}});
@@ -12702,7 +12728,7 @@ function render(){
   var bf=document.getElementById('apBalFill');
   if(bf)bf.onclick=function(){
     var v=(document.getElementById('apBalAll').value||'').trim();
-    if(v===''){alert('اكتب رقم الأول');return}
+    if(v===''){alert('أدخل الرقم أولاً');return}
     Array.prototype.forEach.call(document.querySelectorAll('#apBalList [data-emp]'),function(i){i.value=v});
   };
   var bv=document.getElementById('apBalSave');
@@ -12721,7 +12747,7 @@ function render(){
       });
       return Promise.all(ops);
     }).then(function(){btn.disabled=false;btn.textContent='حفظ';BALOPEN=true;render();if(!changed)alert('لا يوجد تغيير')})
-     .catch(function(e){btn.disabled=false;btn.textContent='حفظ';alert('ما تمش: '+((e&&e.message)||e))});
+     .catch(function(e){btn.disabled=false;btn.textContent='حفظ';alert('لم ينجح: '+((e&&e.message)||e))});
   };
 }
 function open(tab){
@@ -12738,7 +12764,7 @@ function persistTypes(arr,msg){
     settingsCard();
     try{var o=document.getElementById('apOv');if(o&&!o.hidden)render()}catch(e){}
     try{window.toast&&window.toast(msg||'تم الحفظ')}catch(e){}
-  }).catch(function(e){alert('ما تمش: '+((e&&e.message)||e))});
+  }).catch(function(e){alert('لم ينجح: '+((e&&e.message)||e))});
 }
 function settingsCard(){
   if(role()!=='admin')return;
@@ -12756,7 +12782,7 @@ function settingsCard(){
      +'<button type="button" data-tdel="'+esc(t.id)+'" style="border:1px solid #f0c2c6;background:#fff;color:'+RED+';border-radius:9px;padding:8px 12px;font:800 12px '+FONT+';cursor:pointer">حذف</button></div>';
   }).join('')||'<div style="font:400 13px '+FONT+';color:'+GREY+'">لا توجد أنواع — أضف نوعًا.</div>';
   card.innerHTML='<h2 style="margin:0 0 6px">أنواع الإجازات</h2>'
-   +'<p class="muted" style="font-size:13px;line-height:1.7;margin:0 0 12px">هذه الأسماء التي تظهر للموظف في طلب الإجازة، وفي تابات «الطلبات والاعتمادات». الترتيب هنا هو ترتيب التابات. لو حذفت نوع عليه طلبات، الطلبات القديمة بتفضل زي ما هي والنوع بيتشال من الطلبات الجديدة بس.</p>'
+   +'<p class="muted" style="font-size:13px;line-height:1.7;margin:0 0 12px">هذه الأسماء التي تظهر للموظف في طلب الإجازة، وفي تابات «الطلبات والاعتمادات». الترتيب هنا هو ترتيب التابات. إذا حذفت نوعاً عليه طلبات، تبقى الطلبات القديمة كما هي، ويُزال النوع من الطلبات الجديدة فقط.</p>'
    +'<div id="apLvTypesList">'+rows+'</div>'
    +'<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center;max-width:340px">'
    +'<input id="apLvTypeNew" maxlength="24" placeholder="اسم النوع الجديد" style="flex:1;min-width:0;border:1.5px solid '+BORD+';border-radius:9px;padding:9px 11px;font:400 13px '+FONT+'">'
@@ -12874,7 +12900,7 @@ function drain(){
         data.c.logs=data.c.logs||{};
         var lid='O'+Date.now()+Math.floor(Math.random()*900+100);
         data.c.logs[lid]={id:lid,at:new Date().toISOString(),by:it.user||me(),kind:'punchoff',ref:String(it.code),
-          txt:'بصمة اتسجلت على الموبايل '+it.hm+' يوم '+day+' واترفعت '+new Date().toLocaleString('ar-EG')+(it.nogeo?' · موقع غير محدد':'')};
+          txt:'بصمة مسجلة على الهاتف '+it.hm+' يوم '+day+' واترفعت '+new Date().toLocaleString('ar-EG')+(it.nogeo?' · موقع غير محدد':'')};
         return rpc('att_put',{p_token:tok(),p_data:data,p_ver:r.ver}).then(function(r2){
           if(!r2||!r2.ok)throw new Error((r2&&r2.err)||'put');
           qSet(qGet().filter(function(x){return x.id!==it.id}));
@@ -12884,7 +12910,7 @@ function drain(){
     }).catch(function(){});
   });
   return chain.then(function(){
-    if(done){try{window.toast&&window.toast('تم رفع '+done+' بصمة كانت محفوظة على الموبايل')}catch(e){}
+    if(done){try{window.toast&&window.toast('تم رفع '+done+' بصمة كانت محفوظة على الهاتف')}catch(e){}
       try{var b=document.getElementById('egOffBar');if(b)b.remove()}catch(e){}
       try{window.__egRender&&window.__egRender()}catch(e){}}
     return done;
@@ -12994,7 +13020,7 @@ function render(){
   }).join(''):'<div class="auEmpty">لا توجد سجلات مطابقة.</div>';
   ov.innerHTML='<div class="auPage"><div class="auHd"><b>سجل التعديلات</b><button type="button" class="auX" id="auClose">×</button></div>'
    +'<div class="auF"><div class="auChips">'+chips()+'</div>'
-   +'<div class="auRow2"><input class="auIn" id="auQ" placeholder="دوّر باسم أو كود أو كلمة" value="'+esc(Q)+'" style="flex:1 1 200px">'
+   +'<div class="auRow2"><input class="auIn" id="auQ" placeholder="ابحث بالاسم أو الكود أو كلمة" value="'+esc(Q)+'" style="flex:1 1 200px">'
    +'<input class="auIn" type="date" id="auFrom" value="'+esc(FROM)+'"><span style="color:#8a97a8;font-size:12px">إلى</span><input class="auIn" type="date" id="auTo" value="'+esc(TO)+'">'
    +'<button type="button" class="auFab" id="auClear" style="padding:8px 12px;font-size:12px">مسح الفلتر</button></div>'
    +'<div style="font:400 12px '+FONT+';color:'+GREY+';margin-top:8px">'+(a.length?(shown.length+' من '+a.length+' سجل'):'')+'</div></div>'
@@ -13101,10 +13127,10 @@ function openInstall(){
   css();
   var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
   var steps=ios?
-   '<div class="ntfStep"><b>على الآيفون (Safari):</b><br>١) افتح التطبيق من متصفح Safari (وليس من داخل تطبيق آخر).<br>٢) اضغط زر المشاركة (المربع الذي فيه سهم لأعلى).<br>٣) اختار «إضافة إلى الشاشة الرئيسية» ثم «إضافة».</div>'
-   +'<div class="ntfStep"><b>مهم:</b> على الآيفون الإشعارات بتشتغل بس لو التطبيق متثبت على الشاشة الرئيسية والجهاز على iOS 16.4 أو أحدث. على الأندرويد الإشعارات مضمونة.</div>'
+   '<div class="ntfStep"><b>على الآيفون (Safari):</b><br>١) افتح التطبيق من متصفح Safari (وليس من داخل تطبيق آخر).<br>٢) اضغط زر المشاركة (المربع الذي فيه سهم لأعلى).<br>٣) اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».</div>'
+   +'<div class="ntfStep"><b>مهم:</b> على الآيفون تعمل الإشعارات فقط إذا كان التطبيق مثبتًا على الشاشة الرئيسية والجهاز على iOS 16.4 أو أحدث. على الأندرويد الإشعارات مضمونة.</div>'
   :'<div class="ntfStep"><b>على الأندرويد (Chrome):</b><br>١) اضغط زرار «ثبّت التطبيق» تحت.<br>٢) إن لم يظهر: من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</div>'
-   +'<div class="ntfStep"><b>الإشعارات:</b> على الأندرويد مضمونة. على الآيفون بتشتغل لو التطبيق متثبت على الشاشة الرئيسية والجهاز iOS 16.4 أو أحدث.</div>';
+   +'<div class="ntfStep"><b>الإشعارات:</b> على الأندرويد مضمونة. على الآيفون تعمل إذا كان التطبيق مثبتًا على الشاشة الرئيسية والجهاز iOS 16.4 أو أحدث.</div>';
   var ov=document.createElement('div');ov.className='ntfOv';ov.id='ntfOv';
   ov.innerHTML='<div class="ntfBox"><div class="ntfHd"><b>ثبّت التطبيق على موبايلك</b><button class="ntfX" type="button" id="ntfClose">×</button></div>'
    +'<div class="ntfBody">'+steps
@@ -13200,12 +13226,12 @@ function permCard(){
   if(!supported()){
     html='<div class="ntfStep"><b>إشعارات الموبايل:</b> هذا المتصفح لا يدعم إشعارات النظام — تظهر الإشعارات داخل التطبيق في القائمة، والعدّاد على الزر يوضح الجديد.</div>';
   }else if(p==='granted'){
-    html='<div class="ntfStep" style="border-color:#bfe3cf;background:#f3fbf6"><b style="color:'+GREEN+'">إشعارات الموبايل مفعّلة ✓</b><br>هيوصلك إشعار على الموبايل أول ما الإدارة ترد على استفسارك أو تعتمد إجازتك، وأول ما تسجل بصمتك — طول ما التطبيق مفتوح في الخلفية.</div>';
+    html='<div class="ntfStep" style="border-color:#bfe3cf;background:#f3fbf6"><b style="color:'+GREEN+'">إشعارات الموبايل مفعّلة ✓</b><br>ستصلك إشعارات على الهاتف بمجرد رد الإدارة على استفسارك أو اعتماد إجازتك، وبمجرد تسجيل بصمتك — طول ما التطبيق مفتوح في الخلفية.</div>';
   }else if(p==='denied'){
     html='<div class="ntfStep" style="border-color:#f0c2c6;background:#fdf6f6"><b style="color:'+RED+'">إشعارات الموبايل متقفلة من إعدادات المتصفح</b><br>لتفعيلها: من علامة القفل بجوار الرابط في المتصفح ← الإشعارات ← السماح، ثم أغلق التطبيق وافتحه مرة أخرى.</div>';
   }else{
-    html='<div class="ntfStep"><b>تشغيل إشعارات الموبايل:</b> اضغط الزرار تحت ووافق على «السماح»، وهيوصلك إشعار على الموبايل أول ما يحصل جديد.'
-     +(ios()&&!iosInstalled()?'<br><b style="color:'+AMBER+'">على الآيفون:</b> لازم التطبيق يكون متثبت على الشاشة الرئيسية الأول (شوف «ثبّت التطبيق على موبايلك»).':'')
+    html='<div class="ntfStep"><b>تشغيل إشعارات الموبايل:</b> اضغط الزر أدناه واختر «السماح»، وستصلك إشعارات على الهاتف عند أي جديد.'
+     +(ios()&&!iosInstalled()?'<br><b style="color:'+AMBER+'">على الآيفون:</b> على الآيفون: يجب تثبيت التطبيق على الشاشة الرئيسية أولاً (راجع «ثبّت التطبيق على هاتفك»).':'')
      +'</div><button type="button" class="ntfBtn" id="ntfPermBtn" style="border-color:'+GREEN+';color:'+GREEN+';background:#f3fbf6">تشغيل إشعارات الموبايل</button>';
   }
   return html;
@@ -13386,9 +13412,9 @@ function exitSheet(){
   var code=selfCode();if(!code)return;
   var em=empOf(code),cf=cfg(),DEST='';
   var chips=cf.dests.map(function(d,i){return '<button type="button" data-d="'+esc(d)+'">'+esc(d)+'</button>'}).join('');
-  var body='<div class="dvCard"><div class="dvLbl">رايح فين؟</div>'
+  var body='<div class="dvCard"><div class="dvLbl">إلى أين؟</div>'
    +'<div class="dvChips" id="dvChips">'+chips+'<button type="button" data-d="أخرى">أخرى</button></div>'
-   +'<div class="dvLbl">اكتب الوجهة (إن لم تكن في القائمة)</div>'
+   +'<div class="dvLbl">أدخل الوجهة (إن لم تكن في القائمة)</div>'
    +'<input class="dvIn" id="dvDest" maxlength="60" placeholder="مثال: مخزن العبور">'
    +'<div class="dvLbl">ملاحظة (اختياري)</div>'
    +'<input class="dvIn" id="dvNote" maxlength="90" placeholder="مثال: استلام قطع غيار">'
@@ -13397,7 +13423,7 @@ function exitSheet(){
   var ov=sheet('خروج من الموقع — '+((em&&em.name)||code),body);
   var gEl=ov.querySelector('#dvGps'),GPS=null,GPSDONE=false;
   geo(function(v){GPSDONE=true;GPS=v;
-    gEl.innerHTML=v?('<b style="color:'+GREEN+'">تم تحديد موقعك ✓</b>'):('<b style="color:'+AMBER+'">موقع غير محدد</b> — الخروج بيتسجل عادي');
+    gEl.innerHTML=v?('<b style="color:'+GREEN+'">تم تحديد موقعك ✓</b>'):('<b style="color:'+AMBER+'">موقع غير محدد</b> — يُسجَّل الخروج عادياً');
   });
   var dEl=ov.querySelector('#dvDest');
   Array.prototype.forEach.call(ov.querySelectorAll('#dvChips [data-d]'),function(b){
@@ -13409,7 +13435,7 @@ function exitSheet(){
   });
   ov.querySelector('#dvGo').onclick=function(){
     var btn=this,dest=(dEl.value||DEST||'').trim(),note=(ov.querySelector('#dvNote').value||'').trim();
-    if(!dest){alert('اكتب الوجهة الأول');return}
+    if(!dest){alert('أدخل الوجهة أولاً');return}
     btn.disabled=true;btn.textContent='...';
     function save(){
       var id='DR'+Date.now()+Math.floor(Math.random()*900+100);
@@ -13421,7 +13447,7 @@ function exitSheet(){
         logIt('خروج من الموقع — رايح: '+dest+(note?(' ('+note+')'):'')+(GPS?'':' · موقع غير محدد'),id);
         ov.remove();alert('تم تسجيل خروجك من الموقع '+hmOf(rec.tOut)+' — رايح: '+dest);
         refresh().then(function(){paintEmp()});
-      }).catch(function(e){btn.disabled=false;btn.textContent='تسجيل الخروج من الموقع';alert('ما تمش: '+((e&&e.message)||e))});
+      }).catch(function(e){btn.disabled=false;btn.textContent='تسجيل الخروج من الموقع';alert('لم ينجح: '+((e&&e.message)||e))});
     }
     if(GPSDONE)save();
     else{var once=false;geo(function(v){if(once)return;once=true;GPS=v;GPSDONE=true;save()});setTimeout(function(){if(!once){once=true;save()}},9500)}
@@ -13436,7 +13462,7 @@ function backSheet(t){
    +'<button class="dvGo ok" id="dvBack" type="button">تسجيل الرجوع للموقع</button></div>';
   var ov=sheet('رجوع للموقع — '+((em&&em.name)||code),body);
   var gEl=ov.querySelector('#dvGps2'),GPS=null,GPSDONE=false;
-  geo(function(v){GPSDONE=true;GPS=v;gEl.innerHTML=v?('<b style="color:'+GREEN+'">تم تحديد موقعك ✓</b>'):('<b style="color:'+AMBER+'">موقع غير محدد</b> — الرجوع بيتسجل عادي')});
+  geo(function(v){GPSDONE=true;GPS=v;gEl.innerHTML=v?('<b style="color:'+GREEN+'">تم تحديد موقعك ✓</b>'):('<b style="color:'+AMBER+'">موقع غير محدد</b> — يُسجَّل الرجوع عادياً')});
   ov.querySelector('#dvBack').onclick=function(){
     var btn=this;btn.disabled=true;btn.textContent='...';
     function save(){
@@ -13449,8 +13475,8 @@ function backSheet(t){
         rec.tIn=now.toISOString();rec.inLat=GPS?GPS.lat:null;rec.inLon=GPS?GPS.lon:null;rec.inAcc=GPS?GPS.acc:null;rec.mins=m;
         var custom=!(cf.dests||[]).some(function(d){return String(d)===String(rec.dest)});
         var why=[];
-        if(rec.outLat==null)why.push('خروج من غير موقع');
-        if(rec.inLat==null)why.push('رجوع من غير موقع');
+        if(rec.outLat==null)why.push('خروج بدون موقع');
+        if(rec.inLat==null)why.push('رجوع بدون موقع');
         if(custom)why.push('وجهة مكتوبة بإيد');
         if(m>cf.maxMins)why.push('أطول من '+cf.maxMins+' دقيقة');
         rec.needWhy=why.join(' · ');
@@ -13466,7 +13492,7 @@ function backSheet(t){
         refresh().then(function(){paintEmp()});
       });
     }
-    function go(){save().catch(function(e){btn.disabled=false;btn.textContent='تسجيل الرجوع للموقع';alert('ما تمش: '+((e&&e.message)||e))})}
+    function go(){save().catch(function(e){btn.disabled=false;btn.textContent='تسجيل الرجوع للموقع';alert('لم ينجح: '+((e&&e.message)||e))})}
     if(GPSDONE)go();else{var once=false;geo(function(v){if(once)return;once=true;GPS=v;GPSDONE=true;go()});setTimeout(function(){if(!once){once=true;go()}},9500)}
   };
 }
@@ -13517,7 +13543,7 @@ function adminBody(){
   var head='<div class="dvBar"><input class="dvIn2" type="date" id="dvDay" value="'+esc(DVDAY)+'">'
    +'<button type="button" class="dvSm" data-f="all"'+(DVF==='all'?' style="background:'+NAVY+';color:#fff"':'')+'>الكل</button>'
    +'<button type="button" class="dvSm" data-f="out"'+(DVF==='out'?' style="background:'+NAVY+';color:#fff"':'')+'>خارج الموقع الآن</button>'
-   +'<button type="button" class="dvSm" data-f="pend"'+(DVF==='pend'?' style="background:'+NAVY+';color:#fff"':'')+'>محتاجة اعتماد</button>'
+   +'<button type="button" class="dvSm" data-f="pend"'+(DVF==='pend'?' style="background:'+NAVY+';color:#fff"':'')+'>بحاجة إلى اعتماد</button>'
    +'<button type="button" class="dvSm" data-f="ok"'+(DVF==='ok'?' style="background:'+NAVY+';color:#fff"':'')+'>معتمدة</button>'
    +'<button type="button" class="dvSm" id="dvPrint">طباعة / PDF</button>'
    +'<span style="font:400 12px '+FONT+';color:'+GREY+'">'+a.length+' رحلة</span></div>';
@@ -13592,7 +13618,7 @@ function saveCfg(obj,msg){
     if(!r||!r.ok)throw new Error((r&&r.err)||'put');
     return refresh().then(function(){try{adminRender()}catch(e){};try{paintEmp()}catch(e){}});
   }).then(function(){try{window.toast&&window.toast(msg||'تم الحفظ')}catch(e){}})
-   .catch(function(e){alert('ما تمش: '+((e&&e.message)||e))});
+   .catch(function(e){alert('لم ينجح: '+((e&&e.message)||e))});
 }
 function cardInSettings(){
   if(!isEG())return;
@@ -13600,7 +13626,7 @@ function cardInSettings(){
   var p=document.getElementById('p-setup');if(!p)return;
   if(document.getElementById('dvCard'))return;
   var card=document.createElement('div');card.className='card';card.id='dvCard';
-  card.innerHTML='<h2 style="margin:0 0 6px">السواقين</h2><p class="muted" style="font-size:13px;line-height:1.7;margin:0 0 10px">خروج السواق من الموقع ورجوعه: الوجهة والوقت والموقع، والمدة خارج الموقع. الرحلات التي تحتاج إلى اعتماد بتظهر في «الطلبات والاعتمادات». البصمة اليومية زي ما هي.</p>';
+  card.innerHTML='<h2 style="margin:0 0 6px">السواقين</h2><p class="muted" style="font-size:13px;line-height:1.7;margin:0 0 10px">خروج السواق من الموقع ورجوعه: الوجهة والوقت والموقع، والمدة خارج الموقع. الرحلات التي تحتاج إلى اعتماد تظهر في «الطلبات والاعتمادات». البصمة اليومية زي ما هي.</p>';
   var b=document.createElement('button');b.type='button';b.className='btn primary';b.textContent='افتح شاشة السواقين';
   b.onclick=adminRender;card.appendChild(b);p.appendChild(card);
 }
@@ -13683,7 +13709,7 @@ function saveSite(name,rec,msg){
     try{if(r2&&r2.ok&&r2.data&&window.__ik&&window.__ik.ST){if(r2.data.c)window.__ik.ST.c=r2.data.c;if(r2.data.d)window.__ik.ST.d=r2.data.d}}catch(e){}
     try{window.toast&&window.toast(msg||'تم الحفظ')}catch(e){}
     render();
-  }).catch(function(e){alert('ما تمش: '+((e&&e.message)||e))});
+  }).catch(function(e){alert('لم ينجح: '+((e&&e.message)||e))});
 }
 function card(name){
   var s=sites()[name]||{},p=projects()[name]||0;
@@ -13707,7 +13733,7 @@ function render(){
   if(!ov){ov=document.createElement('div');ov.className='sgOv';ov.id='sgOv';document.body.appendChild(ov)}
   ov.hidden=false;
   var names=allNames();
-  var body=names.length?names.map(card).join(''):'<div class="sgCard">لا توجد مواقع — اكتب اسم الموقع أدناه.</div>';
+  var body=names.length?names.map(card).join(''):'<div class="sgCard">لا توجد مواقع — أدخل اسم الموقع أدناه.</div>';
   ov.innerHTML='<div class="sgPage"><div class="sgTop"><b>إحداثيات المواقع</b><button type="button" class="sgX" id="sgClose">×</button></div>'
    +'<div class="sgBody">'
    +'<div class="sgCard"><div class="sgNm">ضيف موقع جديد</div>'
@@ -13719,7 +13745,7 @@ function render(){
   var add=ov.querySelector('#sgAdd');
   if(add)add.onclick=function(){
     var n=(ov.querySelector('#sgNew').value||'').trim();
-    if(!n){alert('اكتب اسم الموقع');return}
+    if(!n){alert('أدخل اسم الموقع');return}
     saveSite(n,{lat:null,lon:null,rad:200,at:new Date().toISOString(),sup:me()},'تمت إضافة الموقع — سجّل إحداثياته');
   };
   Array.prototype.forEach.call(ov.querySelectorAll('[data-site]'),function(c){
@@ -13978,7 +14004,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       var d=document.createElement('div');d.id='egBootFix';
       d.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#f4f7fb;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;font-family:Tahoma,Arial,sans-serif;direction:rtl;text-align:center;padding:24px';
       d.innerHTML='<div style="font:800 16px Tahoma,Arial,sans-serif;color:#043E6D">التطبيق يحتاج إلى إعادة التحميل</div>'
-        +'<div style="font:400 13px/1.8 Tahoma,Arial,sans-serif;color:#566478">حصلت مشكلة في التحميل. اضغط الزرار.</div>';
+        +'<div style="font:400 13px/1.8 Tahoma,Arial,sans-serif;color:#566478">حدثت مشكلة في التحميل. اضغط الزر.</div>';
       var b=document.createElement('button');b.type='button';b.textContent='إعادة المحاولة';
       b.style.cssText='border:0;border-radius:12px;padding:13px 22px;background:#043E6D;color:#fff;font:800 14px Tahoma,Arial,sans-serif;cursor:pointer';
       b.onclick=function(){try{location.reload()}catch(e){}};
@@ -13986,4 +14012,4 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }catch(e){}
   }
   setTimeout(check,9000);
-})();</script>
+})();</script><style id="tblStableCss">#bsTbl .tablebox,#lkTbl .tablebox{overflow-x:auto;scrollbar-gutter:stable}#bsTbl table,#lkTbl table{table-layout:auto;min-width:100%}#bsTbl th,#bsTbl td,#lkTbl th,#lkTbl td{white-space:nowrap}#bsTbl tr,#bsTbl td,#bsTbl th,#lkTbl tr,#lkTbl td,#lkTbl th{transition:none!important;animation:none!important}#bsTbl button,#lkTbl button{transition:none!important}#bsHdr:hover{opacity:.85}</style>

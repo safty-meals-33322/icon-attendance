@@ -17,7 +17,7 @@ const longDate=s=>{try{return parseYmd(s).toLocaleDateString(LANG==='en'?'en-GB'
 const ST={
   present:{label:'حضر',c:'--ok'}, absent:{label:'غياب',c:'--bad'}, mission:{label:'مأمورية',c:'--mission'},
   leave:{label:'إجازة',c:'--leave'}, sick:{label:'مرضي',c:'--sick'}, travel:{label:'سفر',c:'--travel'},
-  holiday:{label:'إجازة رسمية',c:'--off'}, weekend:{label:'عطلة أسبوعية',c:'--off'}, future:{label:'—',c:'--off'}, excluded:{label:'مستبعد',c:'--off'}, noatt:{label:'بدون بصمة',c:'--off'}
+  holiday:{label:'إجازة رسمية',c:'--off'}, weekend:{label:'عطلة أسبوعية',c:'--off'}, future:{label:'—',c:'--off'}, excluded:{label:'مستبعد',c:'--off'}, noatt:{label:'بدون بصمة',c:'--off'}, incomplete:{label:'غير مكتمل',c:'--leave'}
 };
 const EV_LABEL={mission:'مأمورية',leave:'إجازة',sick:'إجازة مرضية',travel:'سفر',holiday:'إجازة رسمية'};
 const DEF={start:'08:00',end:'16:00',s2start:'16:00',s2end:'23:59',grace:10,ot:30,fmult:2,hrate:0,weekend:[5]};
@@ -260,12 +260,21 @@ function dayStatus(e,date){
   }
   if(ksaStaff(e))r.ot=ksaStaffOt(e,date,r);
   if(_pendH)r.note=(r.note?r.note+' · ':'')+(a.status==='pending'?'بانتظار اعتماد الحضور':'حضور يدوي مرفوض');
+  /* مصر: بصمة واحدة (بدون انصراف أو بدون حضور) = يوم غير مكتمل — لا ساعات ولا أجر لحد ما المدير يعتمده */
+  try{
+    if(typeof COID!=='undefined'&&COID==='eg'&&r.key==='present'&&(r.noOut||r.noIn)&&r.adj==null&&!r.man){
+      r.incomplete=true;r.worked=0;r.hours=0;r.wh=0;r.ot=0;r.late=0;r.early=0;
+      r.note=(r.note?r.note+' · ':'')+'بانتظار اعتماد المدير';
+      r.key='incomplete';
+    }
+  }catch(e){}
   try{const _fx=(window.__ik.ST.c.pfix||{})[String(e.code)+'_'+date];if(_fx&&_fx.est&&!_fx.restored&&!(window.__ik.ST.estSup||{})[String(e.code)+'_'+date]&&r.key!=='future'&&r.key!=='excluded'){r.est=true;r.estTxt='مُقدّر';if(_fx.filledIn)r.estIn=_fx.filledIn;if(_fx.filledOut)r.estOut=_fx.filledOut}}catch(e){}
   return r;
 }
 function adjBox(r){
   const v=r.adj!=null?(Math.floor(r.adj/60)+':'+pad(r.adj%60)):'';
-  return '<div style="margin-top:6px;display:flex;gap:4px;align-items:center;flex-wrap:wrap"><input class="adjin" type="text" inputmode="decimal" style="width:78px;padding:3px 6px" placeholder="ساعات" aria-label="تعديل ساعات العمل" value="'+v+'" data-c="'+esc(r.emp.code)+'" data-d="'+r.date+'"><button class="btn sm adjsv" type="button">تعديل الساعات</button>'+(r.adj!=null?'<span class="muted" style="font-size:12px">معدّلة يدوياً</span>':'')+'</div>';
+  const lb=r.incomplete?'اعتماد اليوم':'تعديل الساعات';
+  return '<div style="margin-top:6px;display:flex;gap:4px;align-items:center;flex-wrap:wrap"><input class="adjin" type="text" inputmode="decimal" style="width:78px;padding:3px 6px" placeholder="ساعات" aria-label="تعديل ساعات العمل" value="'+v+'" data-c="'+esc(r.emp.code)+'" data-d="'+r.date+'"><button class="btn sm adjsv" type="button">'+lb+'</button>'+(r.adj!=null?'<span class="muted" style="font-size:12px">معدّلة يدوياً</span>':'')+(r.incomplete?'<span class="muted" style="font-size:12px">بدون اعتماد = بدون أجر</span>':'')+'</div>';
 }
 function brOf(e){return e&&e.br==='riyadh'?'riyadh':'tabuk'}
 function brMatch(e){const s=S.br||'all';return s==='all'||brOf(e)===s}
@@ -503,13 +512,14 @@ function renderDaily0(){
   sel.innerHTML='<option value="">كل الوظائف والمهن</option>'+depts.map(d=>'<option>'+esc(d)+'</option>').join('');
   sel.value=depts.indexOf(cur)>=0?cur:'';
   const rows=dailyRows();
-  const cnt={present:0,absent:0,mission:0,leave:0,sick:0,travel:0,off:0,late:0};
+  const cnt={present:0,absent:0,mission:0,leave:0,sick:0,travel:0,off:0,late:0,incomplete:0};
   rows.forEach(r=>{
     if(r.key==='holiday'||r.key==='weekend')cnt.off++;else if(cnt[r.key]!=null)cnt[r.key]++;
     if(r.key==='present'&&r.late)cnt.late++;
   });
   const tiles=[['all','الكل',rows.length,'--ink'],['present','حضر',cnt.present,'--ok'],['absent','غياب',cnt.absent,'--bad'],
     ['late','متأخرين',cnt.late,'--leave']];
+  if(cnt.incomplete>0)tiles.push(['incomplete','غير مكتمل',cnt.incomplete,'--leave']);
   $('#dTiles').innerHTML=tiles.map(t=>'<button class="tile" data-f="'+t[0]+'" aria-pressed="'+(S.filter===t[0])+'" style="--c:var('+t[3]+')"><b>'+t[2]+'</b><span>'+t[1]+'</span></button>').join('');
   const off=rows.length&&rows.every(r=>r.key==='holiday'||r.key==='weekend');
   $('#dBanner').innerHTML=off?'<div class="note">'+(rows[0].key==='holiday'?'اليوم إجازة رسمية':'اليوم عطلة أسبوعية')+'، لا يُحسب غياب.</div>':'';
@@ -933,7 +943,7 @@ function monthStats(m,filt,rng,keepAll){
     days.forEach(d=>{
       const r=dayStatus(e,d);
       if(r.ext){t.hrs+=r.hours;t.wh+=r.wh}
-      t.dm[+d.slice(8)-1]={m:r.ext?r.hours:(r.worked||0),k:r.key};if((r.noOut||r.noIn)&&r.adj==null)t.miss++;
+      t.dm[+d.slice(8)-1]={m:r.ext?r.hours:(r.worked||0),k:r.key};if((r.noOut||r.noIn)&&r.adj==null)t.miss++;if(r.key==='incomplete')t.incomplete=(t.incomplete||0)+1;
       t.pm+=r.ext?r.wh:(payOf(e)==='daily'&&r.key==='present'?(r.worked||0)*(parseYmd(d).getDay()===5?(S.cfg.fmult||2):1):0);
       if(t[r.key]!=null&&typeof t[r.key]==='number')t[r.key]++;
       if(r.key==='present'){if(r.late){t.lateN++;t.lateM+=r.late}t.ot+=r.ot;t.worked+=r.worked||0}
@@ -1362,7 +1372,9 @@ function egPayRows(m,rng){
         if(p[2]==='O')outs.push(t); else if(p[2]==='I')ins.push(t);
       }
       if(!ins.length&&!outs.length)return;
-      if(ins.length){nd++;dayAmt+=dr;var f=Math.min.apply(null,ins);if(first==null||f<first)first=f;}
+      var _apprOK=false;try{var _ap=((S.hadj||{})[_code+'_'+ds])||null;_apprOK=!!(_ap&&_ap.status!=='pending'&&_ap.status!=='rejected'&&(_ap.mins!=null||_ap.tout))}catch(e){}
+      var _complete=(outs.length&&ins.length)||_apprOK;
+      if(ins.length&&_complete){nd++;dayAmt+=dr;var f=Math.min.apply(null,ins);if(first==null||f<first)first=f;}
       dedMin+=egDedMin(ins,outs,EG_IN,EG_OUT,_egDcg.grace);
       if(outs.length){
         var o=Math.max.apply(null,outs);if(last==null||o>last)last=o;

@@ -2272,13 +2272,43 @@ function loadState(){
   cacheClearAll();
   persistTok(null);ROLE=null;USERS=[];try{sessionStorage.removeItem('sess')}catch(e){}return false;
 }).catch(function(e){updChip(false);throw e})}
+/* كارت الموظف يظهر فوراً بعد الدخول — قبل تحميل أي بيانات */
+window.__egFastCard=function(u){
+  try{
+    if(document.documentElement.classList.contains('coeg')===false&&(localStorage.getItem('icon_co')||'sa')!=='eg')return;
+    var map={};try{map=JSON.parse(localStorage.getItem('egSelfMap')||'{}')}catch(e){}
+    var code=String((map[u]||localStorage.getItem('egSelfCodeLS')||'')).trim();
+    if(!code)return;
+    var nm='';try{nm=String(localStorage.getItem('egSelfNameLS')||'')}catch(e){}
+    document.documentElement.classList.add('egworker');
+    try{localStorage.setItem('egSelfDevice','1')}catch(e){}
+    try{window.__egSelfCode=code}catch(e){}
+    var host=document.getElementById('p-dash')||document.getElementById('p-center')||document.querySelector('.panel');
+    if(!host)return;
+    var box=document.getElementById('egSelfBox');
+    if(box&&box.getAttribute('data-skel')!=='1')return;
+    if(!box){box=document.createElement('div');box.id='egSelfBox';
+      box.style.cssText='margin:10px;padding:14px;border:2px solid #0b3f6d;border-radius:14px;background:#fff;direction:rtl;max-width:560px';
+      host.insertBefore(box,host.firstChild);}
+    box.setAttribute('data-skel','1');
+    box.innerHTML='<div style="font-size:15px;font-weight:800;color:#043E6D;margin-bottom:2px">بصمة الحضور'+(nm?' — '+nm:'')+'</div>'
+      +'<div style="font-size:12px;color:#566478;margin-bottom:8px">'+code+' · جارٍ تحميل البيانات…</div>'
+      +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">'
+      +'<div style="flex:1 1 130px;background:#f3f6fb;border-radius:10px;padding:9px 12px"><div style="font-size:11.5px;color:#5a6a85">الدخول اليوم</div><div style="font-size:18px;font-weight:800">—</div></div>'
+      +'<div style="flex:1 1 130px;background:#f3f6fb;border-radius:10px;padding:9px 12px"><div style="font-size:11.5px;color:#5a6a85">الخروج اليوم</div><div style="font-size:18px;font-weight:800">—</div></div></div>'
+      +'<div style="display:flex;gap:10px;margin:12px 0 0">'
+      +'<button type="button" disabled style="flex:1 1 0;min-height:66px;border:0;border-radius:12px;background:#c7d2dd;color:#fff;font-family:inherit;font-size:16px;font-weight:800">تسجيل دخول</button>'
+      +'<button type="button" disabled style="flex:1 1 0;min-height:66px;border:0;border-radius:12px;background:#c7d2dd;color:#fff;font-family:inherit;font-size:16px;font-weight:800">تسجيل خروج</button></div>'
+      +'<div style="margin-top:8px;font-size:12px;color:#566478">جارٍ تحميل البيانات…</div>';
+  }catch(e){}
+};
 function afterAuth(){var _st=loadState();var _us=Promise.resolve().then(function(){return loadUsers()}).catch(function(){});var _lk=Promise.resolve().then(function(){try{return pullLocks()}catch(e){}}).catch(function(){});return _st.then(function(){try{renderTicker()}catch(e){}}).then(function(){return Promise.all([_us,_lk])}).then(function(){try{setTimeout(function(){refreshVisible()},900)}catch(e){};return true})}
 window.IK={
  setup:function(u,p,code){return rpc('att_setup',{p_u:u,p_p:p,p_code:code}).then(function(r){
    if(r&&r.token){persistTok(r.token);ROLE='admin';paintFromCache(u);cachePruneKeep(u);return afterAuth().then(function(){return {ok:true}}) }
    return {ok:false,err:(r&&r.err)||'err'}}).catch(function(e){return {ok:false,err:'net'}})},
  login:function(u,p){return rpc('att_login2',{p_u:u,p_p:p,p_dev:devLabel()}).then(function(r){
-   if(r&&r.token){persistTok(r.token);ROLE=r.role;paintFromCache(u);cachePruneKeep(u);return afterAuth().then(function(){return {ok:true,role:r.role,must_change:!!r.must_change}}) }
+   if(r&&r.token){persistTok(r.token);ROLE=r.role;paintFromCache(u);cachePruneKeep(u);try{window.__egFastCard&&window.__egFastCard(u)}catch(e){};return afterAuth().then(function(){return {ok:true,role:r.role,must_change:!!r.must_change}}) }
    try{if(r&&r.err==='locked'){var _mn=(r.mins||15);setTimeout(function(){var _ml=document.getElementById('lgMsg');if(_ml){var _ar=String(_mn).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]});_ml.textContent='الحساب مقفول مؤقتًا بعد ٥ محاولات خطأ — برجاء إعادة المحاولة بعد '+_ar+' دقيقة.';_ml.style.color='#b4232c';_ml.style.fontWeight='800'}},150)}}catch(e){}
    return {ok:false,err:(r&&r.err)||'bad',mins:(r&&r.mins)||null}}).catch(function(e){return {ok:false,err:'net'}})},
  adduser:function(u,p,role,sk,sv){return rpc('att_adduser',{p_token:TOKEN,p_u:u,p_p:p,p_role:role||'viewer',p_sk:sk||null,p_sv:sv||null}).then(function(r){return loadState().then(function(){return r})}).catch(function(){return {ok:false}})},

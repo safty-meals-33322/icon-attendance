@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2781',eg:'js/eg-extra.js?v=2781'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2782',eg:'js/eg-extra.js?v=2782'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2344,7 +2344,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2781"></script>
+<script src="app_v2729.js?v=2782"></script>
 
 <style id="polish">
 /* POLISH */
@@ -6271,8 +6271,10 @@ html[data-theme="dark"] .btn.primary{color:#0b2136}
 </style>
 
 <div id="bellPop"></div>
-<div id="fcBox"><div class="card"><h2 style="margin:0 0 8px">يجب تغيير كلمة المرور</h2><p class="muted" style="font-size:12.5px;margin:0 0 10px">كلمة المرور التي دخلت بها مؤقتة. اختر كلمة مرور جديدة (٦ أحرف على الأقل) قبل المتابعة.</p>
+<style>#fcBox .card{padding:18px 18px 16px}#fcBox .field{margin-bottom:12px}#fcBox .field>label{display:block;margin-bottom:5px;font-weight:700;font-size:12.5px;color:#33475f}#fcBox .field>input{width:100%;box-sizing:border-box}#fcBox .fcHint{font-size:11.5px;color:#6b7a8d;margin-top:5px;line-height:1.7}#fcBox h2{font-size:17px}#fcBox #fcMsg{margin:10px 0 0;min-height:18px}</style>
+<div id="fcBox"><div class="card"><h2 style="margin:0 0 8px">يجب تغيير كلمة المرور</h2><p class="muted" style="font-size:12.5px;margin:0 0 10px">كلمة المرور التي دخلت بها مؤقتة. برجاء اختيار كلمة مرور جديدة (٦ أحرف على الأقل) قبل المتابعة، ويمكنك تغيير اسم المستخدم في نفس الخطوة.</p>
 <div class="field" id="fcOldWrap" hidden><label for="fcOld">كلمة المرور الحالية (من الموارد البشرية)</label><input id="fcOld" type="password" autocomplete="current-password"></div>
+<div class="field"><label for="fcUser">اسم المستخدم الجديد (اختياري)</label><input id="fcUser" type="text" autocomplete="username" spellcheck="false" dir="ltr" placeholder="اتركه فارغًا إن لم ترغب في تغييره"><div class="fcHint">هذا هو الاسم الذي ستستخدمه للدخول بعد ذلك، بدون مسافات. إن تركت الخانة فارغة يبقى اسم المستخدم كما هو.</div></div>
 <div class="field"><label for="fcNew">كلمة المرور الجديدة</label><input id="fcNew" type="password" autocomplete="new-password"></div>
 <div class="field"><label for="fcNew2">تأكيد كلمة المرور</label><input id="fcNew2" type="password" autocomplete="new-password"></div>
 <p id="fcMsg" class="muted" style="font-size:12px;margin:8px 0 0"></p>
@@ -6285,10 +6287,12 @@ html[data-theme="dark"] .btn.primary{color:#0b2136}
   function role(){try{return window.IK.role()||''}catch(e){return ''}}
   function isAdmin(){return role()==='admin'}
   function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+  function say(m){try{var t=document.getElementById('toast');if(!t){try{toast(m)}catch(e){};return}t.style.zIndex='100000';t.textContent=m;t.hidden=false;clearTimeout(window.__fcTt);window.__fcTt=setTimeout(function(){t.hidden=true},3500)}catch(e){}}
   /* ---------- forced password change ---------- */
   var pendingOld='';
   function fcOpen(oldPw){pendingOld=oldPw||'';el('fcBox').classList.add('on');
     try{var ow=el('fcOldWrap');if(ow)ow.hidden=!!pendingOld;var oi=el('fcOld');if(oi)oi.value='';}catch(e){}
+    try{var _fu=el('fcUser');if(_fu)_fu.value=''}catch(e){}
     try{el('fcNew').value='';el('fcNew2').value='';el('fcMsg').textContent='';el('fcNew').focus()}catch(e){}}
   function fcMsg(t,bad){var m=el('fcMsg');if(!m)return;m.textContent=t;m.style.color=bad?'#c2332b':'#1f7a45'}
   document.addEventListener('click',function(e){
@@ -6298,11 +6302,23 @@ html[data-theme="dark"] .btn.primary{color:#0b2136}
       if(!cur){cur=((el('fcOld')||{}).value||'');if(!cur){fcMsg('أدخل كلمة المرور الحالية',true);return}}
       if(a.length<6){fcMsg('٦ أحرف على الأقل',true);return}
       if(a!==b){fcMsg('التأكيد غير مطابق',true);return}
-      fcMsg('جاري الحفظ...',false);
-      rpc('att_pwchange',{p_token:tok(),p_old:cur,p_new:a}).then(function(r){
-        if(r&&r.ok){el('fcBox').classList.remove('on');try{localStorage.removeItem('pwMust')}catch(e){};try{toast('تم تغيير كلمة المرور')}catch(e){}
-          try{if(window.__pwReqLoad)window.__pwReqLoad()}catch(e){}
-        } else {fcMsg('تعذر التغيير: '+((r&&r.err)||'خطأ'),true)}
+      var uname=String(((el('fcUser')||{}).value)||'').trim();
+      if(uname&&/\s/.test(uname)){fcMsg('لا يُسمح بمسافات في اسم المستخدم',true);return}
+      if(uname&&uname.length<3){fcMsg('اسم المستخدم لا يقل عن ٣ أحرف',true);return}
+      var ERR={taken:'هذا الاسم مستخدم بالفعل، برجاء اختيار اسم آخر',space:'لا يُسمح بمسافات في اسم المستخدم',len:'اسم المستخدم لا يقل عن ٣ أحرف',empty:'أدخل اسم المستخدم أو اتركه فارغًا',nouser:'الحساب غير موجود',auth:'غير مسموح بتغيير هذا الاسم'};
+      fcMsg('جارٍ الحفظ...',false);
+      var doPw=function(newName){
+        rpc('att_pwchange',{p_token:tok(),p_old:cur,p_new:a}).then(function(r){
+          if(r&&r.ok){el('fcBox').classList.remove('on');try{localStorage.removeItem('pwMust')}catch(e){}
+            say(newName?('تم تغيير اسم المستخدم إلى '+newName+' وكلمة المرور'):'تم تغيير كلمة المرور');
+            try{if(window.__pwReqLoad)window.__pwReqLoad()}catch(e){}
+          } else {fcMsg((newName?('تم تغيير اسم المستخدم إلى '+newName+' — لكن '):'')+'تعذر تغيير كلمة المرور: '+((r&&r.err)||'خطأ'),true)}
+        }).catch(function(){fcMsg('تعذر الاتصال',true)});
+      };
+      if(!uname){doPw('');return}
+      rpc('att_user_rename',{p_token:tok(),p_old:'',p_new:uname}).then(function(r){
+        if(r&&r.ok){doPw(String(r.u||uname))}
+        else {fcMsg('تعذر تغيير اسم المستخدم: '+(ERR[(r&&r.err)||'']||(r&&r.err)||'خطأ'),true)}
       }).catch(function(){fcMsg('تعذر الاتصال',true)});
     }
   },true);
@@ -6966,7 +6982,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
     if(np!==np2){gateMsg('تأكيد كلمة المرور غير مطابق',1);return}
     if(np===oldPw){gateMsg('كلمة المرور الجديدة لازم تكون مختلفة عن الابتدائية',1);return}
     var go=document.getElementById('spGo');if(go)go.disabled=true;
-    gateMsg('جاري الحفظ...',0);
+    gateMsg('جارٍ الحفظ...',0);
     hash(u,oldPw).then(function(h){
       return readDoc().then(function(r){
         var rec=((cfgOf(r.data).pwMust)||{})[u];
@@ -7685,7 +7701,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#2f7fd1
       var msg=$('#egsMsg',wrap);msg.className='egsMsg';
       if(!name){msg.className='egsMsg bad';msg.textContent='أدخل اسم الموقع';return}
       if(!isFinite(lat)||!isFinite(lon)){msg.className='egsMsg bad';msg.textContent='حدد النقطة على الخريطة أو اكتب الإحداثيات';return}
-      var btn=this;btn.disabled=true;btn.textContent='جاري الحفظ...';
+      var btn=this;btn.disabled=true;btn.textContent='جارٍ الحفظ...';
       saveSites(function(sites){sites[name]=Object.assign({},sites[name]||{},{sup:sup,lat:+lat,lon:+lon,rad:rad,at:new Date().toISOString()})})
         .then(function(){toast2('تم حفظ الموقع: '+name);setTimeout(function(){location.reload()},700)})
         .catch(function(e){btn.disabled=false;btn.textContent='حفظ الموقع';msg.className='egsMsg bad';msg.textContent='تعذر الحفظ: '+((e&&e.message)||e)});
@@ -10417,7 +10433,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
             else{delete sites[nm].lat;delete sites[nm].lon;delete sites[nm].rad}
             if(_ss||_se)sites[nm].shift={s:_ss||'08:00',e:_se||'17:00'};
           });
-          sv.disabled=true;sv.textContent='جاري الحفظ...';
+          sv.disabled=true;sv.textContent='جارٍ الحفظ...';
           var cfgNew=Object.assign({},CFG,{on:(CFG.on!==false),due:due,sites:sites});
           saveCfg(c.db,cfgNew).then(function(){return readCfg(c.db)}).then(function(saved){
             var ss=(saved&&saved.sites)||{};
@@ -10595,7 +10611,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     $$('[data-pwset]',el).forEach(function(b){b.onclick=function(){
       var nm=b.getAttribute('data-pwset'),inp=$('[data-pw="'+nm+'"]',el),v=inp?String(inp.value||''):'';
       if(v.length<6){alert('كلمة المرور ٦ أحرف على الأقل');return}
-      b.disabled=true;b.textContent='جاري الحفظ...';
+      b.disabled=true;b.textContent='جارٍ الحفظ...';
       rpc('att_pwreset',{p_token:TOKEN,p_u:nm,p_new:v,p_dev:dev()}).then(function(r){
         b.disabled=false;b.textContent='حفظ كلمة المرور';
         if(r&&r.ok){inp.value='';toast('تم تعيين كلمة مرور '+nm)}else{alert('تعذر التعيين: '+((r&&r.err)||''))}
@@ -10654,7 +10670,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
         if(!(sites[name].rad>0))sites[name].rad=200;
         var cfgNew=Object.assign({},CFG,{on:(CFG.on!==false),due:CFG.due||{},sites:sites});
         cfgNew.self=JSON.parse(JSON.stringify(CFG.self||{}));
-        sv.disabled=true;sv.textContent='جاري الحفظ...';
+        sv.disabled=true;sv.textContent='جارٍ الحفظ...';
         var dbp=(c&&c.db)?c.db:null;
         var run=(dbp?saveCfg(dbp,cfgNew):Promise.reject(new Error('لا يوجد اتصال')));
         run.then(function(){return dbp?readCfg(dbp):null}).then(function(saved){
@@ -10704,7 +10720,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
       var cfg2=Object.assign({},CFG,{on:CFG.on!==false,due:CFG.due||{},sites:JSON.parse(JSON.stringify(CFG.sites||{}))});
       cfg2.self=JSON.parse(JSON.stringify(CFG.self||{}));
       $$('[data-s]',el).forEach(function(sel){var nm=sel.getAttribute('data-s');cfg2.sites[nm]=cfg2.sites[nm]||{};cfg2.sites[nm].sup=sel.value||''});
-      btn.disabled=true;btn.textContent='جاري الحفظ...';
+      btn.disabled=true;btn.textContent='جارٍ الحفظ...';
       saveCfg(c.db,cfg2).then(function(){return readCfg(c.db)}).then(function(saved){
         var ss=(saved&&saved.sites)||{};
         var bad=Object.keys(cfg2.sites||{}).filter(function(n){return (((cfg2.sites[n]||{}).sup)||'')!==(((ss[n]||{}).sup)||'')});
@@ -10863,7 +10879,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
     var go=$('#saAgo2',el);if(go)go.onclick=function(){
       var ids=Object.keys(AS.sel);if(!ids.length)return;
       var target=AS.target||'';
-      go.disabled=true;go.textContent='جاري الحفظ...';
+      go.disabled=true;go.textContent='جارٍ الحفظ...';
       var done=0,fail=0,chain=Promise.resolve();
       ids.forEach(function(id){
         chain=chain.then(function(){
@@ -10936,7 +10952,7 @@ function refreshApp(){try{var d=document.getElementById('dDate');if(d)d.dispatch
         var nm=sel.getAttribute('data-sup');cfg2.sites[nm]=cfg2.sites[nm]||{};cfg2.sites[nm].sup=sel.value||'';
       });
       if(!sups.length){alert('لا يوجد أي حساب بصلاحية «مشرف» حتى الآن. أنشئ حسابًا من الإعدادات ← المستخدمون واختر الصلاحية «مشرف»، ثم ارجع هنا واختر المشرف واحفظ.');return}
-      ssv.disabled=true;ssv.textContent='جاري الحفظ...';
+      ssv.disabled=true;ssv.textContent='جارٍ الحفظ...';
       saveCfg(c.db,cfg2).then(function(){
         return readCfg(c.db).then(function(saved){
           var ss=(saved&&saved.sites)||{};

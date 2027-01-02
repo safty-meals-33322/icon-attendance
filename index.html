@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2779',eg:'js/eg-extra.js?v=2779'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2780',eg:'js/eg-extra.js?v=2780'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2344,7 +2344,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2779"></script>
+<script src="app_v2729.js?v=2780"></script>
 
 <style id="polish">
 /* POLISH */
@@ -14273,6 +14273,35 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     TIMER=setInterval(function(){try{if(OV&&OV.style.display!=='none')pull().then(function(){render()})}catch(e){}},60000);
   }
   function close(){if(OV)OV.style.display='none';if(TIMER){clearInterval(TIMER);TIMER=null}}
+  var PIN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0b4f9c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 10-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+  try{window.__stOpen=open}catch(e){}
+  function addHomeCard(){
+    try{
+      if(document.getElementById('stHomeCard'))return;
+      var host=document.getElementById('p-exec')||document.getElementById('p-dash');
+      if(!host)return;
+      var card=document.createElement('div');
+      card.className='card';card.id='stHomeCard';
+      card.style.cssText='display:flex;align-items:center;gap:12px;cursor:pointer;border-inline-start:5px solid #0b4f9c;margin:10px 0';
+      card.innerHTML='<span style="width:40px;height:40px;border-radius:12px;background:#e8f0fb;display:grid;place-items:center;flex:0 0 auto">'+PIN+'</span>'
+        +'<span style="flex:1;min-width:0"><span style="display:block;font-weight:800;font-size:15px;color:#0b2136">تتبع المواقع</span>'
+        +'<span style="display:block;font-size:12.5px;color:#5a6a85;margin-top:2px">خريطة مواقع الموظفين وآخر تسجيل من الموبايل</span></span>'
+        +'<span style="color:#0b4f9c;font-weight:900;font-size:18px">\u2039</span>';
+      card.addEventListener('click',open);
+      var top=host.querySelector('.ex-top');
+      if(top&&top.nextSibling)host.insertBefore(card,top.nextSibling);else host.insertBefore(card,host.firstChild);
+    }catch(e){}
+  }
+  function addMenuItem(){
+    try{
+      var list=document.getElementById('smList');
+      if(!list||document.getElementById('smStItem'))return;
+      var a=document.createElement('a');a.className='smIt';a.href='#';a.id='smStItem';a.setAttribute('role','button');
+      a.innerHTML='<span class="smIc">'+PIN+'</span><span class="smLb">تتبع المواقع</span><span class="smDot">\u25CF</span>';
+      a.addEventListener('click',function(e){e.preventDefault();try{window.__sm.close()}catch(_){}open()});
+      list.insertBefore(a,list.firstChild);
+    }catch(e){}
+  }
   function boot(){
     try{
       var rl='';try{rl=(window.IK&&window.IK.role&&window.IK.role())||''}catch(e){}
@@ -14285,6 +14314,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     b.style.cssText='margin-inline-end:6px';
     b.addEventListener('click',open);
     bell.parentNode.insertBefore(b,bell);
+    addHomeCard();addMenuItem();
+    try{var lst=document.getElementById('smList');if(lst&&window.MutationObserver){new MutationObserver(function(){addMenuItem()}).observe(lst,{childList:true})}}catch(e){}
+    setInterval(function(){addHomeCard();addMenuItem()},3000);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
   setTimeout(boot,1500);setTimeout(boot,4000);

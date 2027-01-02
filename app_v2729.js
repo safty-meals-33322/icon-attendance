@@ -757,7 +757,7 @@ function renderEmps(){
   $('#eBody').innerHTML=pageRows.length?pageRows.map(e=>{
     const s2=shiftOf(e)==='2';
     return '<tr><td><input type="checkbox" class="chk" data-sel="'+esc(e.id)+'"'+(S.sel.has(e.id)?' checked':'')+' aria-label="تحديد"></td><td class="ecode">'+esc(e.code)+'</td><td class="ename"><span class="enm">'+esc(e.name)+'</span>'+(e.kind==='ext'&&(e.job||e.sup)?'<small>'+esc([e.job,e.sup].filter(Boolean).join(' · '))+'</small>':'')+((e.kind==='ext'||isExcl(e)||houseOn(e))?'<span class="epills">'+(e.kind==='ext'?'<span class="pill" style="--c:var(--mission)">عمالة خارجية</span>':'')+(isExcl(e)?exclBadge(e):'')+(houseOn(e)?houseBadge(e):'')+'</span>':'')+'</td><td>'+esc(e.sector||'')+'</td><td>'+esc(e.dept||'')+'</td><td class="eproj">'+esc(e.proj||'')+'</td><td>'+esc(e.pos||'')+'</td><td>'+esc(ctypeTxt(e.ctype))+'</td><td>'+esc(e.nat||'')+'</td><td>'+(isSau(e)?'<span class="muted">'+SAU_NA+'</span>':esc(e.iqama||''))+'</td><td>'+esc(e.hire||'')+'</td><td data-x="exp">'+expTxt(e)+'</td><td>'+(s2?'الثانية':'الأولى')+'</td><td>'+esc(payLabel(e))+'</td><td>'+(e.rate?money(e.rate):'—')+'</td><td>'+(e.kind==='ext'?'حسب البصمة':esc(e.start||(s2?S.cfg.s2start:S.cfg.start))+' – '+esc(e.end||(s2?S.cfg.s2end:S.cfg.end)))+'</td>'+'<td dir="ltr" style="font-size:12px">'+(e.email?esc(e.email):'<span class="muted">—</span>')+'</td>'+
-    '<td><button class="btn sm" data-edit="'+esc(e.id)+'">تعديل</button> <button class="btn sm'+(isExcl(e)?'':' danger')+'" data-excl="'+esc(e.id)+'">'+(isExcl(e)?'رجّع للموظفين':'استبعاد')+'</button> <button class="btn sm danger" data-del="'+esc(e.id)+'">'+(S.confirm===e.id?'تأكيد الحذف':'حذف')+'</button></td></tr>';
+    '<td><button class="btn sm" data-edit="'+esc(e.id)+'">تعديل</button> <button class="btn sm'+(isExcl(e)?'':' danger')+'" data-excl="'+esc(e.id)+'">'+(isExcl(e)?(S.confirm==='x'+e.id?'تأكيد الرجوع':'رجّع للموظفين'):'استبعاد')+'</button> <button class="btn sm danger" data-del="'+esc(e.id)+'">'+(S.confirm===e.id?'تأكيد الحذف':'حذف')+'</button></td></tr>';
   }).join(''):'<tr><td colspan="18" class="empty">لا يوجد موظفون. أضف موظفاً أو الصق قائمة جماعية.</td></tr>';
   updateSelInfo();
   try{const bd=$('#eBProjDate');if(bd&&!bd.value)bd.value=PJBD||pjToday()}catch(e){}
@@ -2520,7 +2520,7 @@ $('#eBody').addEventListener('click',async ev=>{
   const b=ev.target.closest('[data-excl]');if(!b)return;
   const id=b.dataset.excl,emp=S.emps.find(x=>x.id===id);if(!emp)return;
   if(isExcl(emp)){
-    if(S.confirm!=='x'+id){S.confirm='x'+id;renderEmps();setTimeout(()=>{if(S.confirm==='x'+id){S.confirm=null;renderEmps()}},4000);return}
+    if(S.confirm!=='x'+id){S.confirm='x'+id;renderEmps();toast('اضغط «تأكيد الرجوع» لإلغاء الاستبعاد');setTimeout(()=>{if(S.confirm==='x'+id){S.confirm=null;renderEmps()}},6000);return}
     S.confirm=null;if(!needDb())return;
     if(await safe(()=>DB.collection('employees').doc(id).update({excl:'',exclReason:''})))toast('تم إلغاء استبعاد '+emp.name);
     return;

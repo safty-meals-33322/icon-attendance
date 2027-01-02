@@ -12495,16 +12495,23 @@ function chatMark(code){
   return db().then(function(D){return D.collection('chat').doc(code).set(th)});
 }
 function geoAct(g,ok){
-  return db().then(function(D){
-    var chain=Promise.resolve();
-    g.items.forEach(function(h){
+  /* دفعة واحدة: قراءة الحالة مرة + كتابة واحدة لكل الصفوف + سطر سجل واحد */
+  return IK.rpc('att_get',{p_token:IK.token()}).then(function(r){
+    if(!r||!r.ok)throw new Error('read');
+    var D=r.data||{},ver=r.ver,n=0,site0='',date0='';
+    var hadj=(D.c= D.c||{}).hadj=(D.c.hadj||{});
+    (g.items||[]).forEach(function(h){
       var id=String(h.code)+'_'+String(h.date);
       var rec={};Object.keys(h).forEach(function(k){if(k!=='__id')rec[k]=h[k]});
       rec.status=ok?'approved':'rejected';rec.approvedBy=me();rec.approvedAt=new Date().toISOString();
-      logIt('geoappr',String(h.site||''),(ok?'اعتماد':'رفض')+' حضور موقع '+String(h.site||'')+' يوم '+String(h.date||'')+' — كود '+String(h.code||''));
-      chain=chain.then(function(){return D.collection('hadj').doc(id).set(rec)});
+      hadj[id]=rec;n++;
+      if(!site0)site0=String(h.site||'');if(!date0)date0=String(h.date||'');
     });
-    return chain;
+    var logs=D.c.logs=D.c.logs||{};
+    var lid='A'+Date.now().toString(36)+Math.floor(Math.random()*900+100);
+    logs[lid]={id:lid,at:new Date().toISOString(),by:me(),kind:'geoappr',ref:site0,
+      txt:(ok?'اعتماد':'رفض')+' حضور موقع '+site0+' يوم '+date0+' — '+n+' موظف'};
+    return IK.rpc('att_put',{p_token:IK.token(),p_data:D,p_ver:ver});
   });
 }
 
@@ -14084,7 +14091,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* تتبع المواقع — السعودية فقط: خريطة المواقع + آخر نقطة مسجلة لكل موظف */
 (function(){
   'use strict';
-  try{ if((localStorage.getItem('icon_co')||'sa')==='eg')return; }catch(e){}
+  /* متاحة للشركتين: كل شركة على بياناتها (الحالة نفسها بتاعة الشركة الحالية) */
   if(window.__saTrackInit)return; window.__saTrackInit=1;
   function st(){try{return (window.__ik&&window.__ik.ST)||{}}catch(e){return {}}}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -14153,17 +14160,18 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   var MAP=null,MARKS=[],OV=null,TIMER=null;
   function render(){
     var d=build(); if(!d)return;
-    var rows=d.rows,inside=rows.filter(function(r){return r.status==='in'}).length,
-        outside=rows.filter(function(r){return r.status==='out'}).length,
-        nop=rows.filter(function(r){return r.status!=='in'&&r.status!=='out'}).length;
+    var all=d.rows;
+    var rows=all.filter(function(r){return r.lat!=null&&r.lon!=null});   /* اللي سجلوا من الموبايل بس */
+    var inside=rows.filter(function(r){return r.status==='in'}).length,
+        outside=rows.filter(function(r){return r.status==='out'}).length;
     var sum=document.getElementById('stSum');
-    if(sum)sum.innerHTML='إجمالي الموظفين: <b>'+rows.length+'</b> · داخل النطاق: <b style="color:#1b7f4b">'+inside+'</b> · خارج النطاق: <b style="color:#b4232c">'+outside+'</b> · بدون نقطة أو موقع: <b>'+nop+'</b> · آخر تحديث: <b>'+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+'</b>';
+    if(sum)sum.innerHTML='سجّلوا من الموبايل: <b>'+rows.length+'</b> موظف · داخل النطاق: <b style="color:#1b7f4b">'+inside+'</b> · خارج النطاق: <b style="color:#b4232c">'+outside+'</b> · آخر تحديث: <b>'+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+'</b>';
     var tb=document.getElementById('stBody');
     if(tb){
-      tb.innerHTML=rows.map(function(r){
+      tb.innerHTML=rows.length?rows.map(function(r){
         var pill=r.status==='in'?'<span class="stPill stIn">داخل النطاق</span>':(r.status==='out'?'<span class="stPill stOut">خارج النطاق</span>':'<span class="stPill stNo">'+(r.status==='nopunch'?'بدون بصمة':(r.status==='nogeo'?'بدون إحداثيات':'بدون موقع'))+'</span>');
         return '<tr><td class="stNm">'+esc(r.name)+' <span style="color:#8a97a8">· '+esc(r.code)+'</span></td><td dir="ltr" style="text-align:center">'+esc(r.last)+'</td><td>'+esc(r.site)+'</td><td>'+(r.dist!=null?(r.dist+' م'):'—')+'</td><td>'+pill+'</td></tr>';
-      }).join('');
+      }).join(''):'<tr><td colspan="5" style="padding:16px;text-align:center;color:#5a6a85">لا يوجد موظف سجّل من الموبايل حتى الآن.</td></tr>';
     }
     if(window.L&&MAP){
       MARKS.forEach(function(m){try{MAP.removeLayer(m)}catch(e){}});MARKS=[];
@@ -14209,7 +14217,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         }
         try{
           if(!MAP){
-            MAP=L.map('stMap',{zoomControl:true}).setView([24.7,46.7],6);
+            var co0='sa';try{co0=localStorage.getItem('icon_co')||'sa'}catch(e){};MAP=L.map('stMap',{zoomControl:true}).setView(co0==='eg'?[30.6,31.0]:[24.7,46.7],co0==='eg'?7:6);
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(MAP);
           }
           setTimeout(function(){try{MAP.invalidateSize()}catch(e){}},250);
@@ -14224,7 +14232,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   function close(){if(OV)OV.style.display='none';if(TIMER){clearInterval(TIMER);TIMER=null}}
   function boot(){
-    var bell=document.getElementById('bellBtn');
+    try{
+      var rl='';try{rl=(window.IK&&window.IK.role&&window.IK.role())||''}catch(e){}
+      if(rl&&rl!=='admin'&&rl!=='full')return;
+    }catch(e){}
+    var bell=document.getElementById('bellBtn')||document.getElementById('smBtn');
     if(!bell||document.getElementById('saTrackBtn'))return;
     var b=document.createElement('button');
     b.id='saTrackBtn';b.type='button';b.className='btn';b.textContent='تتبع المواقع';

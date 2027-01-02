@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2778',eg:'js/eg-extra.js?v=2778'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2779',eg:'js/eg-extra.js?v=2779'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2344,7 +2344,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2778"></script>
+<script src="app_v2729.js?v=2779"></script>
 
 <style id="polish">
 /* POLISH */
@@ -14137,6 +14137,18 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         if(!out[code]||key>out[code].key)out[code]={key:key,day:day,hm:hm,kind:kind,lat:lat,lon:lon,site:site,inRad:inRad};
       });
     });
+    /* حضور المواقع (تسجيل المشرف) — ده المصدر اللي بيحمل إحداثيات فعلاً */
+    var H=c.hadj||{};
+    Object.keys(H).forEach(function(k){
+      var r=H[k]||{}; if(!r||r.abs)return;
+      var code=String(r.code||String(k).split('_')[0]||''); if(!code)return;
+      var day=String(r.date||String(k).split('_').slice(-3).join('-'));
+      var hm=String(r.tin||'').slice(0,5)||String(r.at||'').slice(11,16);
+      var lat=num(r.loc&&r.loc.lat),lon=num(r.loc&&r.loc.lon);
+      if(lat==null||lon==null)return;
+      var key=day+' '+hm;
+      if(!out[code]||key>out[code].key)out[code]={key:key,day:day,hm:hm,kind:'I',lat:lat,lon:lon,site:String(r.site||''),inRad:!!(r.geo&&r.geo.k==='in'),src:'sup'};
+    });
     return out;
   }
   function build(){
@@ -14146,9 +14158,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     Object.keys(emps).forEach(function(k){
       var e=emps[k]||{}; if(!e.code)return;
       if(e.active===false)return;
-      var siteName=String(e.proj||'').trim();
-      var site=sites[siteName]||null;
       var p=lp[e.code]||null;
+      var siteName=String((p&&p.site)||e.proj||'').trim();
+      var site=sites[siteName]||null;
       var r={code:e.code,name:e.name||e.code,site:siteName||'(بدون موقع)',last:p?(p.day+' '+p.hm):'—',
              kind:p?p.kind:'',lat:p?p.lat:null,lon:p?p.lon:null,status:'nopunch',dist:null,rad:site?num(site.rad):null};
       if(p&&p.lat!=null&&p.lon!=null&&site&&num(site.lat)!=null&&num(site.lon)!=null){
@@ -14180,7 +14192,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     +'.stTbl td.stEmpty{white-space:normal!important;overflow:visible!important;padding:18px 12px!important;color:#5a6a85;font-size:12.5px}'
     +'.stPill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700}'
     +'.stIn{background:#e8f5ee;color:#1b7f4b}.stOut{background:#fdeaea;color:#b4232c}.stNo{background:#eef2f7;color:#5a6a85}'
-    +'@media(max-width:820px){.stBody{flex-direction:column}.stMap{flex:0 0 46vh}.stSide{max-width:none;flex:1}.stTbl{table-layout:auto}.stTbl th,.stTbl td{white-space:normal;font-size:11.5px}.stTbl col{width:auto!important}}';
+    +'@media(max-width:820px){.stBody{flex-direction:column}.stMap{flex:0 0 46vh}.stSide{max-width:none;flex:1;overflow-x:hidden}.stTbl{table-layout:auto;min-width:0!important;width:100%!important}.stTbl th,.stTbl td{white-space:normal!important;font-size:11.5px}.stTbl col{width:auto!important}}';
     document.head.appendChild(s);
   }
   var MAP=null,MARKS=[],OV=null,TIMER=null;

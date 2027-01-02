@@ -92,9 +92,9 @@ foot.appendChild(bPrev);foot.appendChild(bNext);foot.appendChild(cnt);
 if(saveRow){saveRow.classList.add('wzSaveRow');saveRow.parentNode.insertBefore(foot,saveRow)}
 else{form.appendChild(foot)}
 
-var NOTES={1:'اسم الموظف وكوده وجنسيته — والباقي في الخطوتين اللي بعدها.',
+var NOTES={1:'اسم الموظف وكوده وجنسيته — والباقي في الخطوتين التاليتين.',
            2:'الوظيفة والقطاع والإدارة وجهة التعيين — أو المشروع والمقاول وسعر الساعة لليومية.',
-           3:'أرقام الإقامة وتواريخ الانتهاء. أي خانة مش متاحة سيبها فاضية.'};
+           3:'أرقام الإقامة وتواريخ الانتهاء. أي خانة غير متاحة اتركها فارغة.'};
 var hint=document.createElement('p');hint.className='wzHint';hint.id='wzHint';
 bar.parentNode.insertBefore(hint,st1);
 
@@ -678,7 +678,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       host.insertBefore(b,host.firstChild);
       b.querySelector('#saProjGo').addEventListener('click',go);
     }
-    var txt=list.length?('هيتغير '+list.length+' موظف · الهدف: '+TARGET+' · من تاريخ تختاره'):'مفيش حد ناقص مشروع — كل الموظفين عندهم مشروع';
+    var txt=list.length?('هيتغير '+list.length+' موظف · الهدف: '+TARGET+' · من تاريخ تختاره'):'لا يوجد من ينقصه مشروع — كل الموظفين لديهم مشروع';
     var cnt=document.getElementById('saProjCnt');
     if(cnt&&cnt.textContent!==txt)cnt.textContent=txt;
     var btn=document.getElementById('saProjGo');
@@ -721,7 +721,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       });
       var ce=c.employees||{};
       Object.keys(ce).forEach(function(id){var e=ce[id];if(!e||e.active===false||!isBlank(e.proj))return;add(e.code||id)});
-      if(!changed)throw new Error('مفيش حد محتاج تحويل');
+      if(!changed)throw new Error('لا يوجد من يحتاج تحويلًا');
       return rpc('att_put',{p_token:tok(),p_data:data,p_ver:r.ver}).then(function(p){
         if(!p||!p.ok)throw new Error((p&&p.err)||'put');
         return {changed:changed,ver:p.ver,ds:ds};

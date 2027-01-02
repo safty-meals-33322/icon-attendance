@@ -291,7 +291,7 @@ function projectShiftMarkup(projects,ifts,admin,from){
  return '<h2>جدول دوام المشاريع</h2><p class="muted">يُطبّق على المعينين حسب مشروعهم يوم البصمة. من غير وردية محفوظة، النظام يفضل زي ما هو. الإضافي بعد 17:00 (آخر الشيفت).</p>'
   +'<div class="tablebox">'+tbl(labels,rows)+'</div>'+(admin&&projects.length?'<form id="ksaShiftForm"><div class="row"><label class="field">المشروع<select name="project" required>'+projects.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')+'</select></label>'
   +'<label class="field">حضور متوقع<input name="start" type="time" required></label><label class="field">انصراف متوقع<input name="end" type="time" required></label><label class="field">يبدأ من تاريخ<input name="from" type="date" min="'+esc(from)+'" value="'+esc(from)+'" required></label></div>'
-  +'<p class="muted">التغيير يبدأ من بكرة أو تاريخ بعده. لا يتغير أي يوم سابق. المعاينة تدعم الوردية داخل نفس اليوم.</p><button class="btn primary" type="submit">إضافة وردية</button><p aria-live="polite" id="ksaShiftHint"></p></form>':'');
+  +'<p class="muted">التغيير يبدأ من الغد أو تاريخ بعده. لا يتغير أي يوم سابق. المعاينة تدعم الوردية داخل نفس اليوم.</p><button class="btn primary" type="submit">إضافة وردية</button><p aria-live="polite" id="ksaShiftHint"></p></form>':'');
 }
 function renderKsaProjectShifts(){
  const box=$('#ksaShiftTable');if(!box)return;
@@ -310,7 +310,7 @@ function renderKsaProjectShifts(){
   const btn=form.querySelector('button');btn.disabled=true;
   try{
    const ref=DB.doc('settings/projshift_'+encodeURIComponent(String(p.id))+'_'+from);
-   const old=await ref.get();if(old.exists){hint.textContent='فيه وردية محفوظة للمشروع في التاريخ ده. اختار تاريخ تاني.';return;}
+   const old=await ref.get();if(old.exists){hint.textContent='فيه وردية محفوظة للمشروع في التاريخ ده. اختر تاريخ تاني.';return;}
    if(from<projectShiftEarliest())return;
    const ok=await safe(()=>ref.set({projectId:p.id,from,start,end}));
    if(ok){form.reset();if(document.activeElement)document.activeElement.blur();renderKsaProjectShifts();toast('تم حفظ وردية المشروع');}
@@ -601,7 +601,7 @@ function sumBlock(){
       +sec('المعينون',st,'staff','')
       +sec('العمالة الخارجية',lab,'ext','')
       +'</div>'
-      +'<div style="margin-top:10px;font-size:13.5px"><b>الإجمالي بدون المستبعدين:</b> حضر '+(st.present+lab.present)+' من '+(st.n+lab.n)+'</div>'
+      +'<div style="margin-top:10px;font-size:13.5px"><b>الإجمالي بدون المستبعدون:</b> حضر '+(st.present+lab.present)+' من '+(st.n+lab.n)+'</div>'
       +'</div>';
   }catch(e){return ''}
 }
@@ -632,7 +632,7 @@ function dailySummaryText(){
   if(lab.out)L.push('مستبعدون (خارج الحساب): '+lab.out);
   const jobs=Object.keys(lab.jobs).map(k=>lab.jobs[k]).sort((a,b)=>b.n-a.n||String(a.k).localeCompare(String(b.k),'ar'));
   if(jobs.length){L.push('','حسب المهنة (حضر من الإجمالي):');jobs.forEach(j=>L.push('• '+j.k+': '+j.p+' من '+j.n))}
-  L.push('','الإجمالي بدون المستبعدين: حضر '+(st.present+lab.present)+' من '+(st.n+lab.n));
+  L.push('','الإجمالي بدون المستبعدون: حضر '+(st.present+lab.present)+' من '+(st.n+lab.n));
   const rc=shiftsShown().filter(s=>S.receipts[recId(S.date,s)]).map(s=>'✓ تم استلام بيانات '+SHIFT_L[s]);
   return L.concat(rc).join('\n');
 }
@@ -992,7 +992,7 @@ function missRows(st){
 function missBlock(st){
   const days=missRows(st),tot=days.reduce((a,o)=>a+o.n,0);
   const head='<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:6px"><h2 style="margin:0;font-size:17px">عدد البصمات الناقصة</h2><span class="pill" style="--c:var(--accent)">'+tot+' حالة في '+days.length+(days.length===1?' يوم':' أيام')+'</span></div>';
-  const note='<p class="muted" style="font-size:12.5px;margin:0 0 10px"><b>ده الرقم الرسمي:</b> حالة = يوم لعامل واحد فيه بصمة حضور بدون انصراف أو بصمة انصراف بدون حضور، بعد استبعاد الأيام المعدّلة يدوياً. أرقام «محتاجة مراجعة» في صفحة الاستيراد أعلى من كده لأنها بتعدّ البصمات الخام قبل التعديل اليدوي وقبل استبعاد الحالات المشروعة زي الخروج بعد منتصف الليل.</p>';
+  const note='<p class="muted" style="font-size:12.5px;margin:0 0 10px"><b>هذا هو الرقم الرسمي:</b> حالة = يوم لعامل واحد فيه بصمة حضور بدون انصراف أو بصمة انصراف بدون حضور، بعد استبعاد الأيام المعدّلة يدوياً. أرقام «بحاجة إلى مراجعة» في صفحة الاستيراد أعلى من ذلك لأنها تعدّ البصمات الخام قبل التعديل اليدوي وقبل استبعاد الحالات المشروعة مثل الخروج بعد منتصف الليل.</p>';
   if(!days.length)return head+note+'<div class="empty">لا توجد بصمات ناقصة في هذه الفترة.</div>';
   const rows=days.map(o=>{
     const wd=parseYmd(o.d).toLocaleDateString('ar-EG',{weekday:'long'});
@@ -1162,7 +1162,7 @@ function egShiftCard(){
   var d=document.createElement('div');
   d.id='egShiftCard';d.className='card';d.style.cssText='margin:10px 0;padding:12px 14px';
   d.innerHTML='<h3 style="margin:0 0 8px;font-size:15px">شيفت مصر والسهر</h3>'
-    +'<div class="muted" style="font-size:12px;margin-bottom:8px">الأرقام دي هي المصدر الوحيد لحساب اليومية والسهر والتأخير في مصر، وكل الوسوم في الشاشات بتتولد منها. كارت «قواعد الدوام» تحت مش بيأثر على حساب مصر.</div>'
+    +'<div class="muted" style="font-size:12px;margin-bottom:8px">هذه الأرقام هي المصدر الوحيد لحساب اليومية والسهر والتأخير في مصر، وكل الوسوم في الشاشات تُستمد منها. بطاقة «قواعد الدوام» أدناه لا تؤثر على حساب مصر.</div>'
     +'<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">'
     +'<label style="font-size:12.5px">بداية الشيفت<input id="egShIn" type="time" value="'+c.inTxt+'" style="display:block;height:38px;border:1px solid #cfdae5;border-radius:9px;padding:0 8px"></label>'
     +'<label style="font-size:12.5px">نهاية الشيفت<input id="egShOut" type="time" value="'+c.outTxt+'" style="display:block;height:38px;border:1px solid #cfdae5;border-radius:9px;padding:0 8px"></label>'
@@ -1277,7 +1277,7 @@ function egExecRender(){
   var pr=document.getElementById('exProf');
   if(pr)pr.innerHTML='<div class="ex-card"><div class="ex-dh"><h3>تكلفة العمالة لكل عامل</h3><span class="ex-badge '+(list.length?'ok':'bad')+'">'+list.length+' عامل · أعلى 40</span></div>'
     +'<div class="tablebox"><table class="ex-tbl"><thead><tr><th>العامل</th><th>الكود</th><th>القسم</th><th>أيام</th><th>سهر</th><th>يوميات</th><th>سهر (ج.م)</th><th>الإجمالي</th></tr></thead><tbody>'
-    +(rowsHtml||'<tr><td colspan="8">لا توجد بيانات في الفترة دي.</td></tr>')
+    +(rowsHtml||'<tr><td colspan="8">لا توجد بيانات في هذه الفترة.</td></tr>')
     +'</tbody><tfoot><tr><th>الإجمالي</th><th></th><th></th><th>'+tot.pres+'</th><th>'+tot.night+'</th><th>'+money(daily)+'</th><th>'+money(tot.nc)+'</th><th>'+money(tot.cost)+'</th></tr></tfoot></table></div></div>';
 }
 window.__egExecRender=egExecRender;
@@ -1592,7 +1592,7 @@ function renderDash(){
       var _a=_de.querySelector('.dhEt'),_b=_de.querySelector('.dhEs');
       if(egEmpty){
         if(_a)_a.textContent='لا توجد بصمات في اليوم ده';
-        if(_b)_b.textContent=(_last?('آخر يوم فيه بصمات '+egDmy(_last)):'لا توجد أي بصمات مستوردة')+' — اختار يوم من القائمة اللي فوق.';
+        if(_b)_b.textContent=(_last?('آخر يوم فيه بصمات '+egDmy(_last)):'لا توجد أي بصمات مستوردة')+' — اختر يوم من القائمة اللي فوق.';
         _de.hidden=false;
       }else{_de.hidden=true}
     }
@@ -1963,8 +1963,8 @@ function egImpPreview(){
   }
   var _sh=d.shift||{on:false,y:17,m:8,d:12},_in=function(id,v,l){return '<label style="font-size:12px">'+l+' <input type="number" id="'+id+'" value="'+v+'" style="width:64px"></label>'};
   var _ov=0;ds.forEach(function(k){if(((S.punchDocs||{})[k]||{}).items&&S.punchDocs[k].items.length)_ov++});
-  var h='<details'+((_sh.on||(d.meta.oldN||0)>0)?' open':'')+' style="margin-bottom:10px;border:1px solid #dbe3ef;border-radius:10px;padding:8px 12px;background:#fbfcfe"><summary style="font-weight:800;cursor:pointer;font-size:13px">تصحيح تاريخ الماكينة (إزاحة ثابتة)</summary><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px"><label style="font-size:13px"><input type="checkbox" id="egShOn"'+(_sh.on?' checked':'')+'> فعّل الإزاحة على البصمات القديمة (قبل 2015)</label>'+_in('egShY',_sh.y,'+ سنين')+_in('egShM',_sh.m,'+ شهور')+_in('egShD',_sh.d,'+ أيام')+'</div><div class="muted" style="font-size:12px;margin-top:6px">الإزاحة بتتطبق على البصمات اللي تاريخها قبل 2015 بس. غير كده بتفضل زي ما هي. بصمات قديمة في الملف: <b>'+(d.meta.oldN||0)+'</b>'+((d.meta.oldN&&!_sh.on)?' <span style="color:#b42318">(مرفوضة لحد ما تفعّل الإزاحة)</span>':'')+'.</div></details>'
-    +((_sh.on&&(d.meta.oldN||0)>0)?'<div style="background:#fff8e6;border:1px solid #f0d58a;border-radius:10px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"><b>راجع قبل التأكيد:</b> إزاحة +'+_sh.y+' سنة و+'+_sh.m+' شهور و+'+_sh.d+' يوم. مكرر بالفعل: '+dup+' بصمة. أيام فيها بصمات مسجلة قبل كده: '+_ov+' من '+ds.length+(_ov?' (البصمات الجديدة بتتضاف عليها، والمكرر بالظبط بيتجاهل).':'.')+'</div>':'')
+  var h='<details'+((_sh.on||(d.meta.oldN||0)>0)?' open':'')+' style="margin-bottom:10px;border:1px solid #dbe3ef;border-radius:10px;padding:8px 12px;background:#fbfcfe"><summary style="font-weight:800;cursor:pointer;font-size:13px">تصحيح تاريخ الماكينة (إزاحة ثابتة)</summary><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px"><label style="font-size:13px"><input type="checkbox" id="egShOn"'+(_sh.on?' checked':'')+'> فعّل الإزاحة على البصمات القديمة (قبل 2015)</label>'+_in('egShY',_sh.y,'+ سنين')+_in('egShM',_sh.m,'+ شهور')+_in('egShD',_sh.d,'+ أيام')+'</div><div class="muted" style="font-size:12px;margin-top:6px">تُطبَّق الإزاحة على البصمات التي تاريخها قبل 2015 فقط، عدا ذلك تبقى كما هي. بصمات قديمة في الملف: <b>'+(d.meta.oldN||0)+'</b>'+((d.meta.oldN&&!_sh.on)?' <span style="color:#b42318">(مرفوضة حتى تفعيل الإزاحة)</span>':'')+'.</div></details>'
+    +((_sh.on&&(d.meta.oldN||0)>0)?'<div style="background:#fff8e6;border:1px solid #f0d58a;border-radius:10px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"><b>راجع قبل التأكيد:</b> إزاحة +'+_sh.y+' سنة و+'+_sh.m+' شهور و+'+_sh.d+' يوم. مكرر بالفعل: '+dup+' بصمة. أيام فيها بصمات مسجلة سابقاً: '+_ov+' من '+ds.length+(_ov?' (البصمات الجديدة بتتضاف عليها، والمكرر بالظبط بيتجاهل).':'.')+'</div>':'')
     +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">'
     +chip('الصيغة',d.meta.fmt)
     +chip('بصمات',list.length)
@@ -1979,8 +1979,8 @@ function egImpPreview(){
     +'</div>';
   h+='<div class="muted" style="font-size:12.5px;margin-bottom:8px">الفترة: '+(ds.length?ds[0]+' → '+ds[ds.length-1]:'—')+' · الملف: '+esc(d.meta.name)+(d.meta.bad?' · صفوف مرفوضة: '+d.meta.bad:'')+(d.meta.removed?' · متكرر أقل من 60 ثانية: '+d.meta.removed:'')+'</div>';
   var _nI=0,_nO=0;list.forEach(function(p){if(p.type==='O')_nO++;else _nI++});
-  if(_nI&&!_nO)h+='<div style="background:#fff4f2;border:1px solid #f3c7c0;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:700;margin-bottom:8px;color:#b42318">⚠ كل البصمات في الملف طالعة «دخول» ولا يوجد أي «خروج». غالبًا عمود نوع الحركة في الملف مش مفهوم — متأكدش الاستيراد قبل ما تراجع الملف.</div>';
-  else if(_nO&&_nI<(_nO*0.2))h+='<div style="background:#fff8e6;border:1px solid #f0d58a;border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:8px">تنبيه: عدد الدخول ('+_nI+') أقل بكتير من الخروج ('+_nO+'). راجع الملف لو ده مش متوقع.</div>';
+  if(_nI&&!_nO)h+='<div style="background:#fff4f2;border:1px solid #f3c7c0;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:700;margin-bottom:8px;color:#b42318">⚠ كل البصمات في الملف طالعة «دخول» ولا يوجد أي «خروج». يبدو أن عمود نوع الحركة في الملف غير مفهوم — لا تُؤكد الاستيراد قبل مراجعة الملف.</div>';
+  else if(_nO&&_nI<(_nO*0.2))h+='<div style="background:#fff8e6;border:1px solid #f0d58a;border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:8px">تنبيه: عدد الدخول ('+_nI+') أقل بكتير من الخروج ('+_nO+'). راجع الملف إذا كان ذلك غير متوقع.</div>';
   if(unknown.length)h+='<div style="background:#fff4f2;border:1px solid #f3c7c0;border-radius:10px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"><b>أكواد مش موجودة في الموظفين ('+unknown.length+'):</b> '+esc(unknown.slice(0,12).join(' · '))+(unknown.length>12?' …':'')+'</div>';
   var byDate={};list.forEach(function(p){(byDate[p.date]=byDate[p.date]||[]).push(p)});
   h+='<div class="tablebox" style="max-height:260px;overflow:auto"><table class="egDaysTbl" style="font-size:12px"><thead><tr><th>اليوم</th>'+(_sh.on?'<th>التاريخ في الملف</th>':'')+'<th>عدد البصمات</th><th>موظفين</th><th>أول بصمة</th><th>آخر بصمة</th></tr></thead><tbody>';
@@ -2037,7 +2037,7 @@ try{DB.doc('settings/egImpLog').onSnapshot(function(sn){S.egImp={log:(sn&&sn.exi
 function egImpLog(){
   var box=document.getElementById('egImpLog');if(!box)return;
   var st=egImpState(),L=st.log||[];
-  if(!L.length){box.innerHTML='<div class="muted" style="font-size:12.5px">لسه لا توجد عمليات استيراد.</div>';return}
+  if(!L.length){box.innerHTML='<div class="muted" style="font-size:12.5px">لا توجد عمليات استيراد حتى الآن.</div>';return}
   box.innerHTML='<div class="tablebox"><table style="font-size:12px"><thead><tr><th>التاريخ</th><th>الملف</th><th>الصيغة</th><th>بصمات</th><th>جديد</th><th>مكرر</th><th>الفترة</th><th>المستخدم</th></tr></thead><tbody>'+
     L.map(function(x){return '<tr><td>'+esc(egDtm(x.at))+'</td><td>'+esc(x.file||'')+'</td><td>'+esc(x.fmt||'')+'</td><td>'+x.total+'</td><td>'+x.added+'</td><td>'+x.dup+'</td><td>'+esc(egDmyS(x.from)+' → '+egDmyS(x.to))+'</td><td>'+esc(x.by||'')+'</td></tr>'}).join('')+'</tbody></table></div>';
 }
@@ -2066,7 +2066,7 @@ document.addEventListener('change',function(e){
     var es=egEarlyShift(dd.list);
     EGIMP={file:f,raw:dd.list,shift:{on:false,y:17,m:8,d:12},rows:es.list,meta:{name:f.name,fmt:r.fmt,bad:r.bad||0,noDir:r.noDir||0,removed:dd.removed,moved:es.moved},ready:true};
     egImpBuild();egImpPreview();
-  }).catch(function(){if(box)box.innerHTML='<div style="color:#b42318;font-weight:700">مش قادر أقرا الملف. اتأكد إنه ملف بصمات من الماكينة.</div>'});
+  }).catch(function(){if(box)box.innerHTML='<div style="color:#b42318;font-weight:700">تعذر قراءة الملف. تأكد أنه ملف بصمات من الماكينة.</div>'});
 });
 window.__egImp={parse:egParseAny,preview:egImpPreview,commit:egImpCommit,build:egImpBuild};window.__egReviewRows=egReviewRows;
 /* ---------- محتاجة مراجعة ---------- */
@@ -2108,7 +2108,7 @@ function egReviewRender(){
     }
   }
   if(!box)return;
-  if(!eg||!rows.length){box.innerHTML='<div class="muted" style="font-size:12.5px">لا توجد حالات محتاجة مراجعة.</div>';return}
+  if(!eg||!rows.length){box.innerHTML='<div class="muted" style="font-size:12.5px">لا توجد حالات بحاجة إلى مراجعة.</div>';return}
   var chip=function(k,l,w){var on=(EGRF===k);return '<button class="btn sm" type="button" data-egrf="'+k+'" style="'+(on?'background:#0b2136;color:#fff;border-color:#0b2136':'')+'">'+l+' ('+(w||0)+')</button>'};
   var show=(EGRF==='all')?rows:rows.filter(function(r){return r.k===EGRF});
   var h='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">'
@@ -2117,11 +2117,11 @@ function egReviewRender(){
     +chip('oo','خروج بدون دخول',C.oo)
     +chip('multi','أكثر من بصمتين',C.multi)
     +chip('all','الكل',rows.length)
-    +'<span class="pill" style="--c:#5b6b80;font-size:11.5px;margin-inline-start:4px">مجموع الفئات (فيه تداخل — اليوم ممكن يقع في أكتر من فئة)</span>'
+    +'<span class="pill" style="--c:#5b6b80;font-size:11.5px;margin-inline-start:4px">مجموع الفئات (يوجد تداخل — قد يقع اليوم في أكثر من فئة)</span>'
     +'<span class="pill" style="--c:#0f766e;font-size:12px">العدد الفريد: '+(function(){var m={};rows.forEach(function(r){m[r.d+'|'+r.code]=1});return Object.keys(m).length})()+'</span>'
     +'<span class="pill" style="--c:#b45309;font-size:12px">البصمات الناقصة الرسمية: '+(function(){try{var d=dhS();return egMissCases(d.from,d.to)}catch(e){return 0}})()+'</span>'
     +'</div>';
-  if(!show.length){box.innerHTML=h+'<div class="muted" style="font-size:12.5px">لا توجد حالات في التصنيف ده.</div>';return}
+  if(!show.length){box.innerHTML=h+'<div class="muted" style="font-size:12.5px">لا توجد حالات في هذا التصنيف.</div>';return}
   h+='<div class="tablebox" style="max-height:320px;overflow:auto"><table style="font-size:12px;width:100%"><thead><tr><th>اليوم</th><th>الكود</th><th>الاسم</th><th>البصمات</th><th>السبب</th></tr></thead><tbody>'
     +show.slice(0,400).map(function(r){return '<tr><td>'+esc(egDmyS(r.d))+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.p)+'</td><td><span class="warn">'+esc(r.r)+'</span></td></tr>'}).join('')
     +'</tbody></table></div>';
@@ -2368,7 +2368,7 @@ $('#eBody').addEventListener('click',async e=>{
   const ed=e.target.closest('[data-edit]'),del=e.target.closest('[data-del]');
   if(ed){
     const x=S.emps.find(v=>v.id===ed.dataset.edit);if(!x)return;
-    S.editId=x.id;if($('#eProjDate')){$('#eProjDate').value=pjToday();PJED=$('#eProjDate').value}if($('#eProjDateHint'))$('#eProjDateHint').textContent=L2('لو غيّرت المشروع، النقل بيتسجل بالتاريخ ده','If you change the project, the move is recorded on this date');$('#eCode').value=x.code;$('#eCode').disabled=true;$('#eName').value=x.name;$('#eDept').value=x.dept||'';
+    S.editId=x.id;if($('#eProjDate')){$('#eProjDate').value=pjToday();PJED=$('#eProjDate').value}if($('#eProjDateHint'))$('#eProjDateHint').textContent=L2('عند تغيير المشروع يُسجَّل النقل بهذا التاريخ','If you change the project, the move is recorded on this date');$('#eCode').value=x.code;$('#eCode').disabled=true;$('#eName').value=x.name;$('#eDept').value=x.dept||'';
     $('#eStart').value=x.start||'';$('#eEnd').value=x.end||'';$('#eKind').value=x.kind||'';natFill(x.nat||'');$('#eJob').value=x.job||'';trFill('#eTrade',L2('— بدون —','— none —'),x.trade||'');$('#eSup').value=x.sup||'';$('#eProj').value=x.proj||'';rcEnsure(x.rc);$('#eRc').value=x.rc||'';$('#eLv').value=x.lvb!=null?x.lvb:'';$('#eIqx').value=x.iqx||'';$('#eCtx').value=x.ctx||'';$('#ePmx').value=x.pmx||'';$('#eScx').value=x.scx||'';try{window.__expxFill(x)}catch(e){}$('#eIqama').value=x.iqama||'';$('#eHire').value=x.hire||'';$('#eProb').value=x.prob||'';;$('#eMail').value=x.email||'';$('#eSector').value=x.sector||'';$('#ePos').value=x.pos||'';ctypeFill(x.ctype||'');$('#eBr').value=x.br||'tabuk';$('#eShift').value=x.shift||'';$('#ePay').value=x.pay||'';if($('#eHouse'))$('#eHouse').checked=!!x.house;if($('#eHouseFrom'))$('#eHouseFrom').value=x.houseFrom||'';$('#eRate').value=x.rate!=null?x.rate:'';if($('#eDrate'))$('#eDrate').value=x.drate!=null?x.drate:'';if($('#eNrate'))$('#eNrate').value=x.nrate!=null?x.nrate:'';$('#eFormTitle').textContent='تعديل موظف';$('#eCancel').hidden=false;S.editCode=x.code;try{renderEmpDocs(x.code)}catch(e){}
     try{fillExclBox(x)}catch(e){}
     $('#eName').focus();
@@ -2399,7 +2399,7 @@ function renderEmpDocs(code){
   if(!list)return;
   if(!code){list.innerHTML='<span class="muted">اختر عامل من الجدول (تعديل) لتظهر مستنداته.</span>';if(form)form.hidden=true;if(btns)btns.hidden=true;return}
   var ds=empDocsOf(code),canEdit=(typeof isAdmin==='function')?isAdmin():true;
-  list.innerHTML=ds.length?ds.map(empDocRow).join(''):'<span class="muted">لا توجد مستندات مسجلة للعامل ده.</span>';
+  list.innerHTML=ds.length?ds.map(empDocRow).join(''):'<span class="muted">لا توجد مستندات مسجلة لهذا العامل.</span>';
   if(form)form.hidden=!canEdit;if(btns)btns.hidden=!canEdit;
   list.querySelectorAll('[data-eddel]').forEach(function(b){b.onclick=async function(){
     var id=b.getAttribute('data-eddel');
@@ -2408,12 +2408,12 @@ function renderEmpDocs(code){
   }});
 }
 async function saveEmpDoc(){
-  var code=S.editCode;if(!code){toast('اختار عامل الأول');return}
+  var code=S.editCode;if(!code){toast('اختر عامل الأول');return}
   var ty=(document.getElementById('edType')||{}).value||'';
   var no=((document.getElementById('edNo')||{}).value||'').trim();
   var exp=(document.getElementById('edExp')||{}).value||'';
   var note=((document.getElementById('edNote')||{}).value||'').trim();
-  if(!ty){toast('اختار نوع المستند');return}
+  if(!ty){toast('اختر نوع المستند');return}
   if(!no&&!exp){toast('اكتب رقم المستند أو تاريخ الانتهاء على الأقل');return}
   if(exp&&!/^\d{4}-\d{2}-\d{2}$/.test(exp)){toast('تاريخ الانتهاء غير صحيح');return}
   if(!needDb())return;
@@ -2472,7 +2472,7 @@ function mountEmpDocsCard(){
       +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><b style="font-size:14px">'+esc(bl[1])+' ('+br.length+')</b><span style="flex:1"></span><button type="button" class="btn sm" data-docb="'+esc(DOCUI.bucket)+'">إغلاق</button></div>'
       +(br.length?('<div class="tablebox"><table><thead><tr><th>العامل</th><th>المستند</th><th>الرقم</th><th>الانتهاء</th><th>المتبقي</th></tr></thead><tbody>'
         +br.map(function(x){var t=docTier(docDaysLeft(x.exp));return '<tr data-empopen="'+esc(String(x.code==null?'':x.code))+'" data-empname="'+esc(x.name)+'" style="cursor:pointer"><td><b style="border-bottom:1px dotted #0b2136">'+esc(x.name)+'</b></td><td>'+esc(x.type)+'</td><td>'+esc(x.no||'—')+'</td><td>'+esc(dmy(x.exp))+'</td><td style="font-weight:700;color:'+t.c+'">'+esc(t.t)+'</td></tr>'}).join('')
-        +'</tbody></table></div>'):'<p class="muted" style="margin:8px 0 0">لا توجد مستندات في الفئة دي.</p>')
+        +'</tbody></table></div>'):'<p class="muted" style="margin:8px 0 0">لا توجد مستندات في هذه الفئة.</p>')
       +'</div>';
   }
   var box=document.getElementById('empDocsCard');
@@ -2752,7 +2752,7 @@ $('#xlFile').addEventListener('change',e=>{
     if(res.error){$('#xlPrev').textContent=res.error;return}
     if(res.errors&&res.errors.length){
       const E=res.errors.slice(0,6).map(x=>'صف '+x.row+' · عمود «'+x.col+'» فيه «'+esc(String(x.val==null?'':x.val)).slice(0,40)+'» — مش شكل قيمة العمود ده، غالبًا الأعمدة متزحلقة في الشيت.').join('<br>');
-      $('#xlPrev').innerHTML='<div class="note" style="border-color:#e0a84f;background:#fff5ec;color:#8a4b00;line-height:1.9"><b>الملف مش متطابق — لا توجد أي حاجة اتستوردت.</b><br>'+E+(res.errors.length>6?'<br>و'+(res.errors.length-6)+' قيمة تانية بنفس المشكلة.':'')+'<br>نزّل «تحميل نموذج الأعمدة» وحط بياناتك تحته، أو صلّح أعمدة الشيت.'+'</div>';
+      $('#xlPrev').innerHTML='<div class="note" style="border-color:#e0a84f;background:#fff5ec;color:#8a4b00;line-height:1.9"><b>الملف غير مطابق — لم يتم استيراد أي بيانات.</b><br>'+E+(res.errors.length>6?'<br>و'+(res.errors.length-6)+' قيمة تانية بنفس المشكلة.':'')+'<br>نزّل «تحميل نموذج الأعمدة» وحط بياناتك تحته، أو صلّح أعمدة الشيت.'+'</div>';
       pendingEmps=null;$('#xlGo').disabled=true;return;
     }
     if(!res.rows.length){$('#xlPrev').textContent='لا توجد صفوف صالحة (كل صف يحتاج كود واسم).';return}
@@ -3201,10 +3201,10 @@ $('#eSelNone').addEventListener('click',function(){S.sel.clear();renderEmps()});
 $('#eBulkApply').addEventListener('click',async()=>{
   const sh=$('#eBShift').value,py=$('#eBPay').value,rt=$('#eBRate').value,trd=$('#eBTrade').value,prj=$('#eBProj').value.trim();
   if(!S.sel.size){toast('حدد الموظفين أولاً');return}
-  if(!sh&&!py&&rt===''&&!trd&&!prj){toast('اختر الوردية أو نظام الحساب أو المشروع أو اكتب سعر الساعة');return}
+  if(!sh&&!py&&rt===''&&!trd&&!prj){toast('اختر الوردية أو نظام الحساب أو المشروع أو أدخل سعر الساعة');return}
   if(rt!==''&&!(+rt>=0)){toast('سعر الساعة غير صحيح');return}
   const bdEl=$('#eBProjDate');
-  if(typeof isAdmin==='function'&&!isAdmin()){toast(L2('تعيين المشروع للأدمن بس','Only an admin can assign projects'));return}
+  if(typeof isAdmin==='function'&&!isAdmin()){toast(L2('تعيين المشروع للمدير فقط','Only an admin can assign projects'));return}
   if(prj&&(!bdEl||!bdEl.value)){toast(L2('حدد تاريخ النقل قبل تعيين المشروع','Pick the move date before setting the project'));if(bdEl)bdEl.focus();return}
   if(!needDb())return;
   if(prj){
@@ -3213,9 +3213,9 @@ $('#eBulkApply').addEventListener('click',async()=>{
     const _st=_ids.filter(x=>x.kind!=='ext');
     const _ct=_ids.filter(x=>pjContested(x,bdEl.value));
     const _chg=_ids.filter(x=>_to!==pjVal(x)&&!pjContested(x,bdEl.value));
-    const _msg='هيتعين مشروع «'+(_to||'بدون مشروع')+'» على '+_chg.length+' عامل بتاريخ '+dmyW(bdEl.value)+'.\n'
-      +(_to?'بيتسجل نقل بتاريخه: أي يوم قبل التاريخ ده هيفضل على مشروعه الحالي.\n':'إزالة المشروع بتتم على طول السجل (لا توجد إزالة بتاريخ).\n')
-      +(_ct.length?('فيه '+_ct.length+' عامل عليهم نقل سارٍ في التاريخ ده — هيتخطّوا ومحتاجين مراجعة: '+_ct.slice(0,8).map(x=>x.code).join('، ')+(_ct.length>8?'…':'')+'\n'):'')
+    const _msg='سيُعيَّن مشروع «'+(_to||'بدون مشروع')+'» على '+_chg.length+' عامل بتاريخ '+dmyW(bdEl.value)+'.\n'
+      +(_to?'يُسجَّل النقل بتاريخه: أي يوم قبل هذا التاريخ يبقى على مشروعه الحالي.\n':'إزالة المشروع تسري على السجل كله (لا توجد إزالة بتاريخ).\n')
+      +(_ct.length?('فيه '+_ct.length+' يوجد نقل سارٍ لهؤلاء العمال في هذا التاريخ — سيُستثنون ويحتاجون مراجعة: '+_ct.slice(0,8).map(x=>x.code).join('، ')+(_ct.length>8?'…':'')+'\n'):'')
       +(_st.length?('منهم '+_st.length+' معين اخترتهم بنفسك: '+_st.slice(0,6).map(x=>x.code).join('، ')+( _st.length>6?'…':'')+'\n'):'')
       +'تأكيد التعيين؟';
     if(!confirm(_msg))return;
@@ -3240,7 +3240,7 @@ $('#eBulkApply').addEventListener('click',async()=>{
   let trOk=true;
   if(moved.length)trOk=await pjAddTransfers(moved);
   S.sel.clear();$('#eBProj').value='';renderEmps();renderDaily();renderMonthly();renderExec();
-  toast((!prj?('تم تعيين '+n+' موظف'):(trOk?('تم تعيين '+n+' موظف وتسجيل '+moved.length+' نقل بتاريخ '+dmyW(bdEl.value)):('تم تعيين '+n+' موظف، لكن تسجيل النقل لم يثبت')))+(skippedX.length?(' · اتخطّى '+skippedX.length+' عليهم نقل سارٍ: '+skippedX.slice(0,8).join('، ')+(skippedX.length>8?'…':'')):''));
+  toast((!prj?('تم تعيين '+n+' موظف'):(trOk?('تم تعيين '+n+' موظف وتسجيل '+moved.length+' نقل بتاريخ '+dmyW(bdEl.value)):('تم تعيين '+n+' موظف، لكن تسجيل النقل لم يثبت')))+(skippedX.length?(' · اتخطّى '+skippedX.length+' لديهم نقل سارٍ: '+skippedX.slice(0,8).join('، ')+(skippedX.length>8?'…':'')):''));
 });
 
 /* ---------- grid / kpi / pdf ---------- */
@@ -3340,9 +3340,9 @@ function momCard(m,curRows){
     var td=tC-tP,tp=tP>0?Math.round(td/tP*1000)/10:null;
     var totalRow='<tr style="font-weight:700;background:#f5f9ff"><td>الإجمالي</td><td><bdi dir="ltr">'+money(tC)+'</bdi></td><td><bdi dir="ltr">'+money(tP)+'</bdi></td><td><bdi dir="ltr">'+(td>0?'+':'')+money(td)+'</bdi></td><td><bdi dir="ltr">'+(tp==null?'—':((tp>0?'+':'')+tp+'%'))+'</bdi></td><td>'+(tp!=null&&tp>10?'<b style="color:#b31e2b">⚠ زيادة '+tp+'%</b>':'')+'</td></tr>';
     return '<section class="card"><h2>مقارنة بالشهر السابق</h2>'
-      +'<p class="muted">تكلفة كل موقع في الشهر المختار مقابل الشهر السابق له، بنفس أرقام التقرير الشهري (من غير فلاتر). ⚠ = زيادة أكبر من 10%.</p>'
+      +'<p class="muted">تكلفة كل موقع في الشهر المختار مقابل الشهر السابق له، بنفس أرقام التقرير الشهري (بدون فلاتر). ⚠ = زيادة تتجاوز 10%.</p>'
       +'<div class="tablebox"><table><thead><tr><th>الموقع</th><th>'+esc((typeof ML==='function')?ML(m):m)+'</th><th>'+esc((typeof ML==='function')?ML(pm):pm)+'</th><th>الفرق</th><th>النسبة</th><th>الحالة</th></tr></thead><tbody>'+rws.join('')+totalRow+'</tbody></table></div>'
-      +((m===String(TODAY).slice(0,7))?'<p class="muted" style="margin-top:8px">الشهر الحالي لسه ما خلصش: الرقم بتاعه على الأيام المسجّلة لحد النهارده ('+esc(String(+String(TODAY).slice(8,10)))+' يوم)، والشهر السابق شهر كامل.</p>':'')
+      +((m===String(TODAY).slice(0,7))?'<p class="muted" style="margin-top:8px">الشهر الحالي لم ينتهِ بعد: الرقم محسوب على الأيام المسجلة حتى اليوم ('+esc(String(+String(TODAY).slice(8,10)))+' يوم)، والشهر السابق شهر كامل.</p>':'')
       +'</section>';
   }catch(e){return ''}
 }
@@ -3650,7 +3650,7 @@ function egRenderTicker(tr){
   var it=[];
   if(_ld&&!(_td.punched>0))it.push(line(_lbl,_ld));
   else{it.push(line(day===TODAY?L2('النهاردة','today'):dmy(day),_td));if(_ld)it.push(line(_lbl,_ld))}
-  if(!it.length)it.push('<span data-nt="1">'+L2('لسه لا توجد بصمات','No punches yet')+'</span>');
+  if(!it.length)it.push('<span data-nt="1">'+L2('لا توجد بصمات بعد','No punches yet')+'</span>');
   /* الموبايل بيلف بنفس شريط الديسكتوب: نفس النص مكرر مرتين = لف سلس بدون فجوة */
   tr.__egTwo='';tr.style.animation='';
   var _vw2=(tr.parentNode&&tr.parentNode.clientWidth)||1200;
@@ -3722,7 +3722,7 @@ function renderTicker(){
     });
   }catch(e){}
   Array.prototype.push.apply(it,iqOut);Array.prototype.push.apply(it,pmOut);Array.prototype.push.apply(it,ctOut);Array.prototype.push.apply(it,pbOut);
-  try{var _hp=!!(S.punchDocs&&S.punchDocs[day]&&S.punchDocs[day].items&&S.punchDocs[day].items.length);if(!_hp){var _pd=Object.keys(S.punchDocs||{}).filter(function(k){return k<=TODAY&&S.punchDocs[k]&&S.punchDocs[k].items&&S.punchDocs[k].items.length}).sort();var _ld=_pd.length?_pd[_pd.length-1]:'';var _al=[];try{_al=exItem('iqx',30,'الإقامة','iqama').concat(exItem('pmx',30,'رخصة العمل','work permit')).concat(exItem('ctx',70,'العقد','contract'))}catch(e){}try{_al=_al.concat(activeEmps().filter(function(e){return e.kind!=='ext'&&brMatch(e)}).map(function(e){var d=e.hire;if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return null;var n=(+e.prob>0)?+e.prob:90;var lf=n-daysBetween(d,TODAY);if(lf<=0)return null;return {left:lf,html:'<span data-nt="1" data-code="'+esc(e.code)+'">'+(hideId()?'—':esc(e.name))+' — '+L2('متبقي ','')+lf+L2(' يوم على انتهاء فترة الاختبار',' days before probation ends')+'</span>'}}).filter(Boolean))}catch(e){}var _ln=_al.sort(function(a,b){return a.left-b.left}).map(function(x){return x.html});it.length=0;it.push('<span data-nt="1">'+L2('لسه لا توجد بصمات النهاردة','No punches yet today')+(_ld?(' — '+L2('آخر يوم فيه بصمات: ','last day with punches: ')+dmy(_ld)):'')+'</span>');if(_ln.length){Array.prototype.push.apply(it,_ln)}else{it.push('<span data-nt="1">'+L2('لا توجد تنبيهات مستندات دلوقتي','No document alerts right now')+'</span>')}}}catch(e){}
+  try{var _hp=!!(S.punchDocs&&S.punchDocs[day]&&S.punchDocs[day].items&&S.punchDocs[day].items.length);if(!_hp){var _pd=Object.keys(S.punchDocs||{}).filter(function(k){return k<=TODAY&&S.punchDocs[k]&&S.punchDocs[k].items&&S.punchDocs[k].items.length}).sort();var _ld=_pd.length?_pd[_pd.length-1]:'';var _al=[];try{_al=exItem('iqx',30,'الإقامة','iqama').concat(exItem('pmx',30,'رخصة العمل','work permit')).concat(exItem('ctx',70,'العقد','contract'))}catch(e){}try{_al=_al.concat(activeEmps().filter(function(e){return e.kind!=='ext'&&brMatch(e)}).map(function(e){var d=e.hire;if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return null;var n=(+e.prob>0)?+e.prob:90;var lf=n-daysBetween(d,TODAY);if(lf<=0)return null;return {left:lf,html:'<span data-nt="1" data-code="'+esc(e.code)+'">'+(hideId()?'—':esc(e.name))+' — '+L2('متبقي ','')+lf+L2(' يوم على انتهاء فترة الاختبار',' days before probation ends')+'</span>'}}).filter(Boolean))}catch(e){}var _ln=_al.sort(function(a,b){return a.left-b.left}).map(function(x){return x.html});it.length=0;it.push('<span data-nt="1">'+L2('لا توجد بصمات اليوم بعد','No punches yet today')+(_ld?(' — '+L2('آخر يوم فيه بصمات: ','last day with punches: ')+dmy(_ld)):'')+'</span>');if(_ln.length){Array.prototype.push.apply(it,_ln)}else{it.push('<span data-nt="1">'+L2('لا توجد تنبيهات مستندات حالياً','No document alerts right now')+'</span>')}}}catch(e){}
 
 
   try{
@@ -3772,7 +3772,7 @@ function renderLogin(){
   const us=AUTH.users,first=!!us&&(window.IK&&window.IK.firstRun?window.IK.firstRun():!us.length),dev=AUTH.access&&AUTH.access.find(x=>x.id===DEV);
   const rej=!!(dev&&dev.status==='rejected')&&!first;
   $('#lgReq').hidden=!rej;
-  $('#lgReqTxt').textContent='تم رفض اعتماد هذا الجهاز. تواصل مع المدير.';
+  $('#lgReqTxt').textContent='تم رفض اعتماد هذا الجهاز. برجاء التواصل مع المدير.';
   $('#lgForm').hidden=false;
   $('#lgConf').hidden=!first;var scw=$('#setupCodeWrap');if(scw)scw.hidden=!first;
   $('#lgTitle').textContent=first?'إنشاء حساب المدير':'تسجيل الدخول';
@@ -3793,10 +3793,11 @@ function ping(x){
   try{const t=document.title;document.title='🔔 طلب دخول جديد';setTimeout(()=>{document.title=t},6000)}catch(e){}
 }
 function adminAlert(){
-  const bar=$('#reqBar'),adm=!!(AUTH.user&&AUTH.user.role==='admin'&&AUTH.access),pend=adm?AUTH.access.filter(x=>x.status==='pending'):[];
-  bar.hidden=!pend.length;
-  const devLabel=(x)=>{try{if(x&&x.name)return x.name;if(x&&x.code){const e=(S.emps||[]).find(y=>String(y.code)===String(x.code));return ((e&&e.name)||x.code)+' · '+x.code}return 'جهاز غير معروف'}catch(e){return 'جهاز غير معروف'}};
-  bar.innerHTML=pend.map(x=>'<div class="rq"><span>🔔 طلب دخول: <b>'+esc(devLabel(x))+'</b> <small>'+esc(x.ua||'')+' · '+new Date(x.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'</small></span><span><button class="btn primary sm" data-acc="ok|'+esc(x.id)+'">قبول</button> <button class="btn sm" data-acc="no|'+esc(x.id)+'">رفض</button></span></div>').join('');
+  /* v2770: مفيش أي بانر لطلبات الأجهزة على الشاشات — مكانها «الطلبات والاعتمادات» ← تاب «أجهزة» */
+  const bar=$('#reqBar');
+  if(bar){bar.hidden=true;bar.innerHTML='';bar.dataset.open='0'}
+  let adm=false,pend=[];
+  try{adm=!!(AUTH.user&&AUTH.user.role==='admin'&&AUTH.access);pend=adm?AUTH.access.filter(x=>x.status==='pending'):[]}catch(e){}
   if(adm&&lastPend>=0&&pend.length>lastPend)ping(pend[pend.length-1]);
   lastPend=adm?pend.length:-1;
 }
@@ -3856,7 +3857,7 @@ document.addEventListener('change',async e=>{
     if(v)map[u]=v;else delete map[u];
     await db.doc('settings/company').set({users:map});
     CO_MAP=map;
-    toast(v?(v==='eg'?'تم ضبط الشركة: ICON مصر':'تم ضبط الشركة: ICON السعودية'):'تم إلغاء تقييد الشركة — هيشوف شاشة اختيار الشركة عند الدخول');
+    toast(v?(v==='eg'?'تم ضبط الشركة: ICON مصر':'تم ضبط الشركة: ICON السعودية'):'تم إلغاء تقييد الشركة — سيرى شاشة اختيار الشركة عند الدخول');
   }catch(err){toast('تعذر حفظ شركة المستخدم')}
   renderUsers();
 });
@@ -3866,7 +3867,7 @@ $('#lgGo').addEventListener('click',async()=>{
   const u=$('#lgUser').value.trim(),p=$('#lgPass').value,msg=$('#lgMsg');
   if(!DB){msg.textContent='جاري التحميل، حاول بعد لحظات';return}
   const wasFirst=window.IK.firstRun();
-  if(!u||!p){msg.textContent='اكتب اسم المستخدم وكلمة المرور';return}
+  if(!u||!p){msg.textContent='أدخل اسم المستخدم وكلمة المرور';return}
   const go=$('#lgGo');go.disabled=true;msg.textContent='جاري الدخول...';
   try{
     if(wasFirst){
@@ -3901,8 +3902,8 @@ $('#outBtn').addEventListener('click',()=>{try{IK.logout()}catch(e){}AUTH.user=n
 $('#uAdd').addEventListener('click',async()=>{
   const u=$('#uName').value.trim(),p=$('#uPass').value;
   if(!AUTH.user||AUTH.user.role!=='admin')return;
-  if(!u||p.length<6){toast('اكتب اسم المستخدم وكلمة مرور 6 أحرف على الأقل');return}
-  const rq=$('#uRole')?$('#uRole').value:'viewer';try{const rr=await IK.adduser(u,p,rq,($('#uScopeK')||{}).value,($('#uScopeV')||{}).value);if(!rr||!rr.ok){toast(rr&&rr.err==='scope'?'اكتب اسم المشروع أو المهنة للمشرف':'تعذر حفظ المستخدم');return}if(rq==='full'){const got=(AUTH.users||[]).find(x=>x.u===u);if(!got||got.role!=='full'){toast('الخادم لم يقبل صلاحية «مشاهدة كاملة»: الحساب أُنشئ بصلاحية «مستخدم». احذفه وأعد المحاولة بعد تحديث قاعدة البيانات');renderUsers();return}}$('#uName').value='';$('#uPass').value='';toast('تم حفظ المستخدم')}catch(e){toast('تعذر حفظ المستخدم')}
+  if(!u||p.length<6){toast('أدخل اسم المستخدم وكلمة مرور من 6 أحرف على الأقل');return}
+  const rq=$('#uRole')?$('#uRole').value:'viewer';try{const rr=await IK.adduser(u,p,rq,($('#uScopeK')||{}).value,($('#uScopeV')||{}).value);if(!rr||!rr.ok){toast(rr&&rr.err==='scope'?'أدخل اسم المشروع أو المهنة للمشرف':'تعذر حفظ المستخدم');return}if(rq==='full'){const got=(AUTH.users||[]).find(x=>x.u===u);if(!got||got.role!=='full'){toast('الخادم لم يقبل صلاحية «مشاهدة كاملة»: الحساب أُنشئ بصلاحية «مستخدم». احذفه وأعد المحاولة بعد تحديث قاعدة البيانات');renderUsers();return}}$('#uName').value='';$('#uPass').value='';toast('تم حفظ المستخدم')}catch(e){toast('تعذر حفظ المستخدم')}
 });
 $('#uBody').addEventListener('click',async e=>{const b=e.target.closest('[data-udel]');if(!b||!AUTH.user||AUTH.user.role!=='admin')return;try{const rr=await IK.deluser(b.dataset.udel);if(!rr||!rr.ok){toast(rr&&rr.err==='self'?'لا يمكن حذف حسابك':'تعذر الحذف');return}toast('تم الحذف')}catch(x){toast('تعذر الحذف')}});
 
@@ -4339,7 +4340,7 @@ function egStmtB(d){
     +incRow
     +'<div class="row strong"><span class="k">الفاتورة دون التأمينات</span><span class="dots"></span><span class="v num">'+money(twn)+'</span></div>'
     +'</div></div>'
-    +'<div class="note">مركز التحصيل لكل عامل غير مسجَّل في البرنامج بعد؛ الصفوف مجمَّعة على الإدارة. إضافي (سهر) = ساعات ما بعد 16:30 × سعر السهر، وخصم التأخير = صفر لحد ما تُحدَّد القاعدة.</div>'
+    +'<div class="note">مركز التحصيل لكل عامل غير مسجَّل في البرنامج بعد؛ الصفوف مجمَّعة على الإدارة. إضافي (سهر) = ساعات ما بعد 16:30 × سعر السهر، وخصم التأخير = صفر حتى تُحدَّد القاعدة.</div>'
     +'<div class="sign"><div><span>إعداد — الموارد البشرية</span><i>1</i></div><div><span>مراجعة — الحسابات</span><i>2</i></div><div><span>اعتماد — المدير المالي</span><i>3</i></div></div>'
     +'<div class="foot"><span>إيكون — مستخلص توريد عمالة · '+esc(no)+'</span><span>صفحة 1 من '+(_totPages+1)+'</span></div></div></div>';
     var p2=_chunks.map(function(chunk,ci){
@@ -4446,7 +4447,7 @@ function egStmtHtml(d){
    +'<div><div class="k">الفاتورة دون التأمينات</div><div class="v">'+money(twn)+'</div></div>'
    +(tinc>0?('<div><div class="k">حافز الالتزام</div><div class="v">'+money(tinc)+'</div></div>'):'')
    +'</div>'
-   +'<div class="note">مركز التحصيل لكل عامل غير مسجَّل في البرنامج بعد؛ الصفوف مجمَّعة على الإدارة. إضافي (سهر) = ساعات ما بعد 16:30 × سعر السهر، وخصم التأخير = صفر لحد ما تُحدَّد القاعدة.</div>'
+   +'<div class="note">مركز التحصيل لكل عامل غير مسجَّل في البرنامج بعد؛ الصفوف مجمَّعة على الإدارة. إضافي (سهر) = ساعات ما بعد 16:30 × سعر السهر، وخصم التأخير = صفر حتى تُحدَّد القاعدة.</div>'
    +'<div class="sign"><div>إعداد — الموارد البشرية</div><div>مراجعة — الحسابات</div><div>اعتماد — المدير المالي</div></div>'
    +'<div class="foot"><span>إيكون — مستخلص توريد عمالة · '+esc(no)+'</span><span>صفحة 1</span></div>'
    +'</div>';
@@ -4492,7 +4493,7 @@ function setCard(){if(typeof COID!=='undefined'&&COID!=='eg')return;
   var card=document.createElement('div');card.id='egInvSet';card.className='card';
   card.style.cssText='margin:14px 0;padding:14px 16px';
   card.innerHTML='<h3 style="margin:0 0 4px;font-size:15px;color:#0b2136">إعدادات مستخلصات المقاولين (مصر)</h3>'
-   +'<p class="muted" style="font-size:12.5px;margin:0 0 12px">النسب لكل مقاول بتتحفظ جوه الفاتورة وقت الإصدار، فأي تعديل هنا ما بيأثرش على فواتير صدرت قبل كده.</p>'
+   +'<p class="muted" style="font-size:12.5px;margin:0 0 12px">النسب لكل مقاول تُحفظ داخل الفاتورة وقت الإصدار، فأي تعديل هنا لا يؤثر على الفواتير الصادرة سابقًا.</p>'
    +'<div style="font-size:13px;font-weight:700;margin:8px 0 6px">نسب كل مقاول</div>'
    +'<div class="tablebox" style="margin-bottom:14px"><table class="egSetT"><thead><tr><th>المقاول</th><th>عمولة %</th><th>التأمينات</th><th>القيمة</th><th>ضريبة %</th></tr></thead><tbody>'+rates+'</tbody></table></div>'
    +'<div style="font-size:13px;font-weight:700;margin:8px 0 6px">مراكز التكلفة وربطها بالإدارات</div>'
@@ -4502,7 +4503,7 @@ function setCard(){if(typeof COID!=='undefined'&&COID!=='eg')return;
    +'<div class="tablebox" style="margin-bottom:14px"><table class="egSetT"><thead><tr><th>الشركة</th><th>بداية العمل</th><th>نهاية العمل</th><th>بداية السهر</th></tr></thead><tbody>'+schRow('panels','ايكون بانلز')+schRow('projects','ايكون للمشروعات')+'</tbody></table></div>'
    +'<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px">'
    +'<span style="font-size:13px;font-weight:700">وحدة خصم التأخير (دقيقة)</span><input id="egLateUnit" type="number" min="0" step="1" value="'+(st.lateUnitMin||0)+'" style="width:90px;height:34px">'
-   +'<span style="font-size:13px;font-weight:700">معامل الخصم لكل دقيقة (0 = بدون خصم لحد ما القاعدة تتحدد)</span><input id="egLateFactor" type="number" min="0" step="0.01" value="'+(st.lateFactor||0)+'" style="width:90px;height:34px">'
+   +'<span style="font-size:13px;font-weight:700">معامل الخصم لكل دقيقة (0 = بدون خصم حتى تُحدَّد القاعدة)</span><input id="egLateFactor" type="number" min="0" step="0.01" value="'+(st.lateFactor||0)+'" style="width:90px;height:34px">'
    +'</div>'
    +'<div style="display:flex;gap:10px;align-items:center"><button type="button" id="egSaveInvSet" class="btn sm">حفظ الإعدادات</button><span id="egSetMsg" style="font-size:12.5px;color:#1f7a45;font-weight:700"></span></div>';
   host.appendChild(card);
@@ -4619,10 +4620,10 @@ function renderInv(){
   const d=invData();try{dedDraw()}catch(e){}
   try{const ps=$('#iProj');if(ps){pjFill('#iProj',L2('بدون مشروع','No project'));const mk=Object.keys(d.pmix||{});if(iProjAuto&&!ps.value&&mk.length===1)ps.value=mk[0]}}catch(e){}
   try{const nt=$('#iProjNote'),ps=$('#iProj');if(nt&&ps&&!((typeof COID!=='undefined')&&COID==='eg')){const v=String(ps.value||'').trim();
-    nt.innerHTML=v?'<span style="color:#1f7a45">✓ '+esc(L2('الفاتورة هتتحسب على مشروع: ','This invoice will be charged to project: '))+esc(v)+'</span>'
-      :'<span style="color:#c2332b">⚠ '+esc(L2('لازم تحدد المشروع قبل الإصدار','Choose the project before issuing'))+'</span>'}
+    nt.innerHTML=v?'<span style="color:#1f7a45">✓ '+esc(L2('ستُحتسب الفاتورة على مشروع: ','This invoice will be charged to project: '))+esc(v)+'</span>'
+      :'<span style="color:#c2332b">⚠ '+esc(L2('يجب تحديد المشروع قبل الإصدار','Choose the project before issuing'))+'</span>'}
     const mk=Object.keys(d.pmix||{});
-    if(mk.length>1&&ps&&nt){nt.innerHTML+='<div style="margin-top:4px;color:#8a5a00;font-weight:700">'+esc(L2('الفترة دي مقسومة على أكتر من مشروع: ','This period is split across more than one project: '))+mk.map(k=>esc(k)+' — '+esc(hrs(d.pmix[k].m))).join(' · ')+'</div>'}}catch(e){}
+    if(mk.length>1&&ps&&nt){nt.innerHTML+='<div style="margin-top:4px;color:#8a5a00;font-weight:700">'+esc(L2('هذه الفترة موزعة على أكثر من مشروع: ','This period is split across more than one project: '))+mk.map(k=>esc(k)+' — '+esc(hrs(d.pmix[k].m))).join(' · ')+'</div>'}}catch(e){}
   $('#iFix').hidden=!(d.dbg.nx>0)||(isViewer()&&!isFull());
   $('#iReg').textContent=dupTxt(invFind('contractor',d.name,d.from,d.to));
   $('#iDet').innerHTML=invCmp(d)+invDet(d);try{invApvLine()}catch(e){}try{$('#iRec').innerHTML=invRecon(d)}catch(e){}
@@ -4654,7 +4655,7 @@ $('#iDraft').addEventListener('click',()=>invPdf(false));
       for(var j=0;j<ps.length;j++){
         var x=ps[j].textContent||'';
         if(x.indexOf('الجمعة بالمضاعف')>=0)ps[j].textContent='غ = غياب، إ = إجازة، م = مأمورية، س = سفر. في مصر: اليومية تُحسب ليوم فيه بصمة دخول، والسهر بالساعات الكاملة بعد 16:30 (الخروج 16:30 أو أقل = صفر سهر). دخول بدون خروج = يومية بدون سهر وبتتحسب بصمة ناقصة.';
-        if(x.indexOf('العطلة الأسبوعية والإجازات الرسمية لا تُحسب غياباً')>=0)ps[j].textContent='الجمعة عطلة أسبوعية ولا تُحسب غياباً. الأيام اللي مالهاش بصمات مستوردة ما تتحسبش غياب.';
+        if(x.indexOf('العطلة الأسبوعية والإجازات الرسمية لا تُحسب غياباً')>=0)ps[j].textContent='الجمعة عطلة أسبوعية ولا تُحسب غياباً. الأيام التي لا بصمات مستوردة لها لا تُحتسب غياباً.';
       }
     }catch(e){}
   }
@@ -4877,11 +4878,11 @@ function nextNo(type){
 const dupTxt=l=>l.length?'⚠ صدرت فاتورة لنفس الاسم والفترة: رقم '+l.map(x=>x.no+' ('+dmy(String(x.issuedAt).slice(0,10))+')').join('، ')+'. الإصدار مرة أخرى ينشئ فاتورة جديدة برقم جديد.':'';
 let issueArm='';
 async function issueInv(type,d,btn,label){
-  if(type==='contractor'&&supIsPerson(d&&d.name)){toast(L2('اسم موظف معين مش مقاول — اختار شركة التوريد الصح','A permanent employee is not a contractor — pick the right supplier'));return}
+  if(type==='contractor'&&supIsPerson(d&&d.name)){toast(L2('اسم موظف معين وليس مقاولاً — اختر شركة التوريد الصحيحة','A permanent employee is not a contractor — pick the right supplier'));return}
   if(!d.lines.length){toast(type==='meals'?'لا توجد أيام حضور لإنشاء الفاتورة':invWhy(d));return}
   if(type==='contractor'&&!((typeof COID!=='undefined')&&COID==='eg')){
     const pv=$('#iProj')?String($('#iProj').value||'').trim():'';
-    if(!pv){toast(L2('حدد المشروع اللى الفاتورة هتتحسب عليه قبل الإصدار','Choose the project this invoice is charged to before issuing'));try{$('#iProj').focus()}catch(e){};return}
+    if(!pv){toast(L2('حدد المشروع الذي تُحتسب عليه الفاتورة قبل الإصدار','Choose the project this invoice is charged to before issuing'));try{$('#iProj').focus()}catch(e){};return}
   }
   const apr0=invFind(type,d.name||'',d.from,d.to).filter(x=>invSt(x)==='approved')[0];
   if(apr0){toast('توجد فاتورة معتمدة لنفس الفترة ('+apr0.no+'). ألغِ اعتمادها أولاً لإصدار غيرها.');return}
@@ -5131,7 +5132,7 @@ const effMin=r=>typeof r.adj==='number'?r.adj:(r.hours||0);
 let capArm='';
 $('#dCapGo').addEventListener('click',async()=>{
   const h=parseFloat($('#dCap').value),b=$('#dCapGo');
-  if(!(h>0)){toast('اكتب عدد الساعات أولاً');return}
+  if(!(h>0)){toast('أدخل عدد الساعات أولاً');return}
   const cap=Math.round(h*60),list=dailyRows().filter(r=>r.ext&&r.key==='present'&&effMin(r)>cap),key=S.date+'|'+cap;
   if(!list.length){toast('لا يوجد عامل ساعاته أكثر من '+h+' ساعة');return}
   if(capArm!==key){
@@ -5276,10 +5277,10 @@ function renderCtlOwn(){
   box.innerHTML=
     card('<path d="M5 12l5 5L20 7"/>','الحضور من داخل اليوم',pres+' <small>/ '+tot+'</small>','نسبة الحضور '+p1(pc)+'% · '+tot+' من '+all.length+' مسجل')
    +card('<path d="M6 6l12 12M18 6L6 18"/>','غياب',abs,p1(ap)+'% من داخل اليوم')
-   +card('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>','ساعات العمل',noOut?'—':hrs(mins),noOut?'لسه لا يوجد انصراف النهاردة · الساعات بتتحسب بعد أول انصراف':'ساعة:دقيقة · الساعات الفعلية')
+   +card('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>','ساعات العمل',noOut?'—':hrs(mins),noOut?'لا يوجد انصراف اليوم بعد · تُحسب الساعات بعد أول انصراف':'ساعة:دقيقة · الساعات الفعلية')
    +(costable
-      ? card(moneyIc,'تكلفة اليوم',noOut?'—':money(cost)+' <small>'+CURLBL+'</small>',noOut?'بتتحسب بعد ما الساعات تتسجل':'محسوبة على سعر الساعة ونظام الحساب المسجل')
-      : card(moneyIc,'تكلفة اليوم','<span style="font-size:17px">غير محتسبة</span>','المعينون مسجلون بدون نظام حساب ولا سعر ساعة، فالتكلفة مش بتتحسب'))
+      ? card(moneyIc,'تكلفة اليوم',noOut?'—':money(cost)+' <small>'+CURLBL+'</small>',noOut?'تُحتسب بعد تسجيل الساعات':'محسوبة على سعر الساعة ونظام الحساب المسجل')
+      : card(moneyIc,'تكلفة اليوم','<span style="font-size:17px">غير محتسبة</span>','المعينون مسجلون بدون نظام حساب ولا سعر ساعة، فالتكلفة لا تُحتسب'))
    +card('<path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/>','متوسط الحضور لآخر 7 أيام',p1(avgRate)+'<small>%</small>','متوسط '+avgCnt+' عامل في اليوم · '+n+(n===1?' يوم':' أيام')+' عمل');
 }
 function renderCtl(){
@@ -5302,11 +5303,11 @@ function renderCtl(){
   $('#ctlGrid').innerHTML=
     card('<path d="M5 12l5 5L20 7"/>','الحضور من داخل اليوم',pres+' <small>/ '+tot+'</small>','نسبة الحضور '+p1(pc)+'% · '+tot+' من '+pop.length+' مسجل')
    +card('<path d="M6 6l12 12M18 6L6 18"/>','غياب',abs,p1(ap)+'% من داخل اليوم')
-   +card('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>','ساعات العمل',noOut?'—':hrs(mins),noOut?'لسه لا يوجد انصراف النهاردة · الساعات بتتحسب بعد أول انصراف':'ساعة:دقيقة · الساعات الفعلية')
+   +card('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>','ساعات العمل',noOut?'—':hrs(mins),noOut?'لا يوجد انصراف اليوم بعد · تُحسب الساعات بعد أول انصراف':'ساعة:دقيقة · الساعات الفعلية')
    +card('<ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5"/>','تكلفة اليوم',noOut?'—':money(cost)+' <small>'+CURLBL+'</small>',parseYmd(ref).getDay()===5?'يوم جمعة: الساعات بالمضاعف':'حسب الساعات المحتسبة وسعر الساعة')
    +card('<path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/>','متوسط الحضور لآخر 7 أيام',p1(avgRate)+'<small>%</small>','متوسط '+avgCnt+' عامل في اليوم · '+n+(n===1?' يوم':' أيام')+' عمل');
   $('#ctlDate').textContent=ref===TODAY?'اليوم · '+dmy(ref):'آخر يوم بصمات · '+dmy(ref);
-  $('#ctlNote').textContent=(ref===TODAY?'':'لا توجد بصمات لليوم الحالي، فالأرقام لآخر يوم فيه بيانات.');
+  $('#ctlNote').textContent=(ref===TODAY?'':'لا توجد بصمات لليوم الحالي؛ لذا تعرض الأرقام آخر يوم به بيانات.');
 }
 
 /* hh home hierarchy bridge (exposes app internals to the home screen block) */
@@ -5421,18 +5422,18 @@ function pjOpts(cur,first,extra){
 }
 function pjFill(q,first,sel,extra){const el=$(q);if(!el)return;const cur=sel!==undefined?sel:el.value;el.innerHTML=pjOpts(cur,first,extra);if([].some.call(el.options,o=>o.value===cur))el.value=cur}
 function pjPeriodErr(rec,ignoreId){
-  if(!rec.emp)return L2('اختار العامل','Pick the worker');
+  if(!rec.emp)return L2('اختر العامل','Pick the worker');
   if(!rec.from)return L2('لازم تاريخ البداية','A start date is required');
   if(rec.to&&String(rec.to)<String(rec.from))return L2('تاريخ النهاية قبل البداية','End date is before the start');
-  if(!rec.site)return L2('اختار الموقع','Pick the site');
+  if(!rec.site)return L2('اختر الموقع','Pick the site');
   if(!pjActive().some(function(p){return p.name===rec.site}))return L2('الموقع غير مفعّل','Site is not active');
   var _a1=String(rec.from),_a2=rec.to?String(rec.to):'9999-12-31';
   var hit=pjPeriods().filter(function(x){return String(x.emp)===String(rec.emp)&&String(x.id)!==String(ignoreId||'')}).filter(function(x){var _b1=String(x.from),_b2=x.to?String(x.to):'9999-12-31';return !(_a2<_b1||_a1>_b2)});
-  if(hit.length)return L2('فيه فترة متداخلة لنفس العامل: '+hit[0].from+' إلى '+(hit[0].to||'حتى الآن'),'Overlaps an existing period');
+  if(hit.length)return L2('توجد فترة متداخلة لنفس العامل: '+hit[0].from+' إلى '+(hit[0].to||'حتى الآن'),'Overlaps an existing period');
   return '';
 }
 async function pjPeriodsWrite(mut){
-  if(!pestCanEdit()){toast(L2('تعديل النقلات من حساب الأدمن بس','Only an admin can edit moves'));return null}
+  if(!pestCanEdit()){toast(L2('تعديل النقلات من حساب المدير فقط','Only an admin can edit moves'));return null}
   var doc=null;
   var okk=await safe(async function(){doc=await docWrite('settings/projects','settings',function(d){
     d.list=Array.isArray(d.list)?d.list:[];
@@ -5452,13 +5453,13 @@ async function pjPeriodAdd(rec){
   var err=pjPeriodErr(rec,null);if(err){toast(err);return false}
   var id='mv'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);
   var doc=await pjPeriodsWrite(function(arr){arr.push(Object.assign({},rec,{id:id}));return arr});
-  if(!doc){toast(typeof pestFailMsg==='function'?pestFailMsg():L2('متحفظتش','Not saved'));return false}
+  if(!doc){toast(typeof pestFailMsg==='function'?pestFailMsg():L2('لم يتم الحفظ','Not saved'));return false}
   toast(L2('اتضافت الفترة','Period added'));return true;
 }
 async function pjPeriodEdit(id,rec){
   var err=pjPeriodErr(rec,id);if(err){toast(err);return false}
   var doc=await pjPeriodsWrite(function(arr){return arr.map(function(x){return String(x.id)===String(id)?Object.assign({},x,rec):x})});
-  if(!doc){toast(typeof pestFailMsg==='function'?pestFailMsg():L2('متحفظتش','Not saved'));return false}
+  if(!doc){toast(typeof pestFailMsg==='function'?pestFailMsg():L2('لم يتم الحفظ','Not saved'));return false}
   toast(L2('اتعدلت الفترة','Period updated'));return true;
 }
 async function pjPeriodDel(id){
@@ -5508,7 +5509,7 @@ function renderMoves(box){
   };
   var mvList=mvFilt();
   var opts=mvList.map(function(e){return '<option value="'+esc(e.code)+'"'+(String(e.code)===String(MVSEL)?' selected':'')+'>'+esc(e.code)+' — '+esc(e.name||'')+'</option>'}).join('');
-  var siteOpts='<option value="">'+L2('— اختار الموقع —','— pick a site —')+'</option>'+pjActive().map(function(p){return '<option value="'+esc(p.name)+'"'+(ed.site===p.name?' selected':'')+'>'+esc(p.name)+'</option>'}).join('');
+  var siteOpts='<option value="">'+L2('— اختر الموقع —','— pick a site —')+'</option>'+pjActive().map(function(p){return '<option value="'+esc(p.name)+'"'+(ed.site===p.name?' selected':'')+'>'+esc(p.name)+'</option>'}).join('');
   var list=rows.length?rows.map(function(x){
     var toTxt=x.to?dmy(x.to):L2('حتى الآن','ongoing');
     var days=x.to?pjDaysIn(x.from,x.to):pjDaysIn(x.from,TODAY);
@@ -5516,14 +5517,14 @@ function renderMoves(box){
     return '<div class="tr-row"><span class="tr-nm">'+dmy(x.from)+' ← '+toTxt+'</span><span class="pill" style="--c:var(--accent)">'+esc(x.site||'')+'</span><span class="muted" style="font-size:12.5px">'+days+' '+L2('يوم','days')+'</span><span class="spacer"></span>'+btns+'</div>'
   }).join(''):'<div class="empty">'+L2('لا توجد فترات لهذا العامل.','No periods for this worker yet.')+'</div>';
   box.innerHTML='<h2 style="margin:0 0 6px">'+L2('التنقل بين المشاريع','Moves between projects')+'</h2>'
-   +'<p class="muted" style="margin:0 0 10px;font-size:13px">'+L2('اختار العامل وأضف فترات: من تاريخ، إلى تاريخ، والموقع. الساعات بتتوزع على المواقع حسب أيام كل فترة، وأي يوم بره أي فترة بيرجع لمشروع العامل الأساسي.','Pick the worker and add periods: from, to and site. Hours split across sites by each period day; any day outside every period falls back to the worker base project.')+'</p>'
-   +'<div class="row"><div class="field" style="flex:1;min-width:220px"><label for="mvQ">'+L2('بحث بالكود أو الاسم','Search by code or name')+'</label><input id="mvQ" type="search" autocomplete="off" placeholder="'+L2('اكتب جزء من الكود أو الاسم','Type part of the code or name')+'" value="'+esc(MVQ)+'"></div>'
+   +'<p class="muted" style="margin:0 0 10px;font-size:13px">'+L2('اختر العامل وأضف فترات: من تاريخ، إلى تاريخ، والموقع. تُوزَّع الساعات على المواقع حسب أيام كل فترة، وأي يوم خارج أي فترة يعود إلى مشروع العامل الأساسي.','Pick the worker and add periods: from, to and site. Hours split across sites by each period day; any day outside every period falls back to the worker base project.')+'</p>'
+   +'<div class="row"><div class="field" style="flex:1;min-width:220px"><label for="mvQ">'+L2('بحث بالكود أو الاسم','Search by code or name')+'</label><input id="mvQ" type="search" autocomplete="off" placeholder="'+L2('أدخل جزءاً من الكود أو الاسم','Type part of the code or name')+'" value="'+esc(MVQ)+'"></div>'
    +'<div class="field"><label for="mvEmp">'+L2('العامل','Worker')+'</label><select id="mvEmp">'+(opts||('<option value="">'+L2('— لا توجد نتيجة —','— no match —')+'</option>'))+'</select></div>'
    +(canEdit?('<div class="field"><label for="mvFrom">'+L2('من تاريخ','From')+'</label><input type="date" id="mvFrom" value="'+(ed.from||'')+'"></div>'
    +'<div class="field"><label for="mvTo">'+L2('إلى تاريخ (فاضي = مفتوحة)','To (empty = ongoing)')+'</label><input type="date" id="mvTo" value="'+(ed.to||'')+'"></div>'
    +'<div class="field"><label for="mvSite">'+L2('الموقع','Site')+'</label><select id="mvSite">'+siteOpts+'</select></div>'
    +'<button class="btn primary" id="mvAdd">'+(MVE?L2('حفظ التعديل','Save'):L2('إضافة فترة','Add period'))+'</button>'
-   +(MVE?'<button class="btn" id="mvCancel">'+L2('إلغاء','Cancel')+'</button>':'')):('<span class="muted" style="font-size:12.5px">'+L2('للعرض فقط — التعديل من حساب الأدمن.','Read only - editing is admin only.')+'</span>'))+'</div>'
+   +(MVE?'<button class="btn" id="mvCancel">'+L2('إلغاء','Cancel')+'</button>':'')):('<span class="muted" style="font-size:12.5px">'+L2('للعرض فقط — التعديل من حساب المدير.','Read only - editing is admin only.')+'</span>'))+'</div>'
    +(mvAccess.site?'':'<p class="muted" style="font-size:12.5px;margin:0 0 8px">'+L2('المشروع الأساسي: ','Base project: ')+'<b>'+esc((emp&&emp.proj)||L2('بدون','none'))+'</b></p>')
    +'<div>'+list+'</div>'+(COID==='sa'?mvLegacyHtml(mvAccess,emps):'');
   var g=function(id){return $('#'+id)};
@@ -5551,12 +5552,12 @@ function mvLegacyHtml(access,emps){
   const eligible=new Map(emps.map(e=>[String(e.code),e.name]));
   const records=pjTransfers().filter(x=>!access.site||(String(x.to||'').trim()===access.site&&eligible.has(String(x.emp)))).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   return '<section class="card" style="margin-top:18px"><h3>'+esc(L2('النقل السابق','Previous transfers'))+'</h3><p class="muted">'+esc(L2('سجلات بتاريخ نقل واحد، للعرض فقط. ليست فترات من وإلى.','Read-only transfers with a single date, not date ranges.'))+'</p>'
-    +(records.length?'<div class="tablebox">'+tbl([L2('العامل','Worker'),L2('تاريخ النقل','Transfer date'),L2('المشروع المسجل','Recorded project')],records.map(x=>[(eligible.get(String(x.emp))||'')+' ('+String(x.emp)+')',dmy(x.date),x.to||L2('بدون مشروع مسجل','No project recorded')]))+'</div>':'<p class="muted">'+esc(L2('لا يوجد نقل سابق في النطاق ده.','No previous transfers in scope.'))+'</p>')+'</section>';
+    +(records.length?'<div class="tablebox">'+tbl([L2('العامل','Worker'),L2('تاريخ النقل','Transfer date'),L2('المشروع المسجل','Recorded project')],records.map(x=>[(eligible.get(String(x.emp))||'')+' ('+String(x.emp)+')',dmy(x.date),x.to||L2('بدون مشروع مسجل','No project recorded')]))+'</div>':'<p class="muted">'+esc(L2('لا يوجد نقل سابق في هذا النطاق.','No previous transfers in scope.'))+'</p>')+'</section>';
 }
 function pjEstMonth(){try{var m=$('#mMonth');if(m&&m.value)return m.value}catch(e){}var d=new Date(),p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)}
 function pjEstFmt(v){try{return (+v||0).toLocaleString('en-US')}catch(e){return String(v||0)}}
 async function pjEstSave(name,key,v){
-  if(!pestCanEdit()){toast(L2('تعديل التقديرات من حساب الأدمن بس','Only an admin account can edit the estimates'));return}
+  if(!pestCanEdit()){toast(L2('تعديل التقديرات من حساب المدير فقط','Only an admin account can edit the estimates'));return}
   var want=(v==null||String(v).trim()===''||isNaN(+v))?null:Math.max(0,+v);
   try{
     var plan=await pestWrite(name,[key],[want]);
@@ -5564,7 +5565,7 @@ async function pjEstSave(name,key,v){
     try{if(window.__ik&&window.__ik.ST){window.__ik.ST.c.settings=window.__ik.ST.c.settings||{};window.__ik.ST.c.settings.plan=JSON.parse(JSON.stringify(plan));window.__ik.ST.d['settings/plan']=JSON.parse(JSON.stringify(plan))}}catch(e){}
     renderProjects();try{renderMonthly()}catch(e){}try{renderExec()}catch(e){}
     toast(L2('اتحفظت خطة '+name,'Plan saved'));
-  }catch(e){toast(typeof pestFailMsg==='function'?pestFailMsg():L2('الرقم لم يثبت على السيرفر، جرّب تاني','The number did not stick on the server, try again'))}
+  }catch(e){toast(typeof pestFailMsg==='function'?pestFailMsg():L2('لم يثبت الرقم على السيرفر، أعد المحاولة','The number did not stick on the server, try again'))}
 }
 function renderProjects(){
   const box=$('#pjMgr');if(!box)return;
@@ -5582,10 +5583,10 @@ function renderProjects(){
     const act=ed?'<button class="btn sm primary" data-pja="save|'+id+'">'+L2('حفظ','Save')+'</button><button class="btn sm" data-pja="cancel|'+id+'">'+L2('إلغاء','Cancel')+'</button>'
       :'<button class="btn sm" data-pja="edit|'+id+'">'+L2('تعديل','Edit')+'</button><button class="btn sm" data-pja="toggle|'+id+'">'+(off?L2('تفعيل','Enable'):L2('تعطيل','Disable'))+'</button><button class="btn sm" data-pja="plan|'+id+'">'+L2('خطة تقدير','Estimate')+'</button><button class="btn sm danger" data-pja="del|'+id+'">'+(arm?L2('تأكيد الحذف','Confirm delete'):L2('حذف','Delete'))+'</button>';
     return '<div class="tr-row">'+nm+'<span class="pill" style="--c:var(--accent)">'+n+' '+L2('عامل','workers')+'</span><span class="pill" style="--c:'+(estT>0?'var(--accent)':'var(--off)')+'">'+L2('خطة','Plan')+': '+(estT>0?pjEstFmt(estT):L2('بدون','none'))+'</span><span class="pill" style="--c:'+(off?'var(--off)':'var(--ok)')+'">'+(off?L2('معطّل','Disabled'):L2('فعّال','Active'))+'</span><span style="display:flex;gap:6px;flex-wrap:wrap">'+act+'</span></div>'
-      +(arm?'<div class="muted" style="font-size:12.5px;margin:-4px 4px 8px">'+L2('هيتشال من القائمة بس، وبيانات العمال اللي عليه مش هتتغير.','Removed from the list only; workers keep it.')+'</div>':'')
+      +(arm?'<div class="muted" style="font-size:12.5px;margin:-4px 4px 8px">'+L2('سيُزال من القائمة فقط، ولن تتغير بيانات العمال المسجلين عليه.','Removed from the list only; workers keep it.')+'</div>':'')
       +(PJP===p.id?('<div class="tr-add" data-pjn="'+esc(p.name)+'"><div class="field"><label for="pjEstM">'+L2('تقدير الشهر ','Estimate for ')+pjEstMonth()+'</label><input id="pjEstM" type="number" min="0" step="1" value="'+(estM||'')+'"></div><div class="field"><label for="pjEstT">'+L2('الإجمالي','Total')+'</label><input id="pjEstT" type="number" min="0" step="1" value="'+(estT||'')+'"></div><button class="btn sm" data-pja="plan|'+id+'">'+L2('إغلاق','Close')+'</button></div>'):'');
   }).join('');
-  box.innerHTML='<h2 style="margin:0 0 6px">'+L2('المشاريع','Projects')+'</h2><p class="muted" style="margin:0 0 10px;font-size:13px">'+L2('أضف المشاريع (المواقع)، وبعدها اختار مشروع كل عامل من قسم الموظفين أو من «تعيين المشروع للمحددين». تعطيل مشروع بيخفيه من الاختيارات الجديدة بس.','Add projects (sites), then set each worker\u2019s project. Disabling only hides it from new picks.')+'</p>'
+  box.innerHTML='<h2 style="margin:0 0 6px">'+L2('المشاريع','Projects')+'</h2><p class="muted" style="margin:0 0 10px;font-size:13px">'+L2('أضف المشاريع (المواقع)، ثم اختر مشروع كل عامل من قسم الموظفين أو من «تعيين المشروع للمحددين». تعطيل المشروع يخفيه من الاختيارات الجديدة فقط.','Add projects (sites), then set each worker\u2019s project. Disabling only hides it from new picks.')+'</p>'
     +'<div class="tr-add"><div class="field"><label for="pjNewN">'+L2('اسم المشروع','Project name')+'</label><input id="pjNewN"></div><button class="btn primary" data-pja="add|">'+L2('إضافة','Add')+'</button></div>'
     +(rows||'<div class="empty">'+L2('لا توجد مشاريع بعد.','No projects yet.')+'</div>')
     ;
@@ -5596,7 +5597,7 @@ function pjToday(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.ge
 function pjTrDateHint(){
   const dd=$('#pjTrDate'),h=$('#pjTrDateHint');if(!dd||!h)return;
   const v=dd.value;
-  h.textContent=v?(L2('التاريخ المسجّل: ','Date: ')+dmyW(v)+(v===pjToday()?L2(' (اليوم)',' (today)'):'')):L2('اختار تاريخ النقل','Pick the move date');
+  h.textContent=v?(L2('التاريخ المسجّل: ','Date: ')+dmyW(v)+(v===pjToday()?L2(' (اليوم)',' (today)'):'')):L2('اختر تاريخ النقل','Pick the move date');
   h.style.color=v?'var(--ok)':'var(--bad)';
 }
 function pjTrDateSet(v){
@@ -5626,7 +5627,7 @@ async function docVerify(path,fn){const st=await pestState();return fn((st.data&
 function pjTrRec(emp,date,to){return {id:'x'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),emp:String(emp),date:String(date),to:String(to)}}
 async function pjAddTransfers(recs){
   if(!recs||!recs.length)return true;
-  if(!pestCanEdit()){toast(L2('تسجيل النقل من حساب الأدمن بس','Only an admin can record a move'));return false}
+  if(!pestCanEdit()){toast(L2('تسجيل النقل من حساب المدير فقط','Only an admin can record a move'));return false}
   let doc=null;
   const okk=await safe(async function(){doc=await docWrite('settings/projects','settings',function(d){
     d.list=Array.isArray(d.list)?d.list:[];
@@ -5642,8 +5643,8 @@ async function pjAddTransfers(recs){
   return conf;
 }
 function pjTrBlockHtml(){if(typeof EGM!=='undefined'&&EGM)return '';return '<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"><h3 style="margin:0 0 6px;font-size:15px">'+L2('نقل عامل بين المشاريع','Move a worker between projects')+'</h3>'
-    +'<p class="muted" style="margin:0 0 8px;font-size:12.5px">'+L2('اختار العامل وتاريخ النقل والمشروع الجديد. العامل يقدر ينقل أكتر من مرة، وكل نقل بيتسجل بالتاريخ.','Pick the worker, the move date and the new project. A worker can move more than once and every move is kept with its date.')+'</p>'
-    +'<div class="tr-add"><div class="field" style="flex:1 1 100%"><label for="pjTrQ">'+L2('بحث عن العامل: الاسم أو الكود أو رقم الإقامة','Search the worker: name, code or iqama')+'</label><input id="pjTrQ" type="search" autocomplete="off" placeholder="'+L2('اكتب للتصفية','Type to narrow')+'"></div>'
+    +'<p class="muted" style="margin:0 0 8px;font-size:12.5px">'+L2('اختر العامل وتاريخ النقل والمشروع الجديد. يمكن نقل العامل أكثر من مرة، ويُسجَّل كل نقل بتاريخه.','Pick the worker, the move date and the new project. A worker can move more than once and every move is kept with its date.')+'</p>'
+    +'<div class="tr-add"><div class="field" style="flex:1 1 100%"><label for="pjTrQ">'+L2('بحث عن العامل: الاسم أو الكود أو رقم الإقامة','Search the worker: name, code or iqama')+'</label><input id="pjTrQ" type="search" autocomplete="off" placeholder="'+L2('أدخل نصاً للتصفية','Type to narrow')+'"></div>'
     +'<div class="field"><label for="pjTrEmp">'+L2('العامل','Worker')+'</label><select id="pjTrEmp"></select></div>'
     +'<div class="field" style="flex:1 1 100%"><label for="pjTrDate">'+L2('تاريخ النقل — يوم/شهر/سنة','Move date - dd/mm/yyyy')+'</label>'
     +'<div style="display:flex;gap:8px;align-items:stretch"><input type="date" id="pjTrDate" style="flex:1 1 auto;min-width:0;min-height:44px;font-size:16px">'
@@ -5657,7 +5658,7 @@ function pjTrFill(){
   const h=$('#pjTrHost');if(!h)return;
   if(!h.innerHTML)h.innerHTML=pjTrBlockHtml();
   const se=$('#pjTrEmp');if(se){const cur=se.value;se.innerHTML=pjTrOpts(($('#pjTrQ')||{}).value||'');if(cur&&se.querySelector('option[value="'+cur+'"]'))se.value=cur}
-  pjFill('#pjTrTo',L2('اختار المشروع','Choose a project'));
+  pjFill('#pjTrTo',L2('اختر المشروع','Choose a project'));
   pjTrDateSet(PJTD);
   const lst=$('#pjTrList');if(lst)lst.innerHTML=pjTrRows();
 }
@@ -5669,7 +5670,7 @@ function pjTrOpts(q){
   return list.map(e=>'<option value="'+esc(e.code)+'">'+esc(e.name)+' — '+L2('حاليًا: ','now: ')+esc(pjCur(e))+'</option>').join('');
 }
 function pjInvRisk(ds){  const m=String(ds||'').slice(0,7);if(!/^\d{4}-\d{2}$/.test(m))return null;  try{const L=(window.IK&&window.IK.locks)?window.IK.locks():[];if(L&&L.some(function(x){return x&&x.status==='closed'&&String(x.month)===m}))return{kind:'closed',month:m}}catch(e){}  let hit=null;  try{(S.invs||[]).forEach(function(x){if(hit||!x)return;if(invSt(x)!=='approved')return;const f=String(x.from||''),t=String(x.to||'');if(f&&t&&ds>=f&&ds<=t)hit={kind:'inv',month:m,no:String(x.no||'')}})}catch(e){}  return hit;}
-function pjRiskText(r,btn){  if(!r)return '';  const b=btn||L2('تأكيد النقل','Confirm the move');  const head=r.kind==='closed'    ?L2('الشهر ده مقفول','This month is closed')    :L2('على الشهر ده فاتورة معتمدة','This month has an approved invoice')+(r.no?' ('+r.no+')':'');  return head+L2(' — النقل هيغيّر توزيع المشروع في تقرير الشهر ده. اضغط «',' - the move will change the project split in that month report. Tap "')+b+L2('» لو ماشي.','" to go ahead.');}
+function pjRiskText(r,btn){  if(!r)return '';  const b=btn||L2('تأكيد النقل','Confirm the move');  const head=r.kind==='closed'    ?L2('هذا الشهر مغلق','This month is closed')    :L2('يوجد على هذا الشهر فاتورة معتمدة','This month has an approved invoice')+(r.no?' ('+r.no+')':'');  return head+L2(' — النقل سيغيّر توزيع المشروع في تقرير هذا الشهر. اضغط «',' - the move will change the project split in that month report. Tap "')+b+L2('» لو ماشي.','" to go ahead.');}
 function pjTrArmReset(){PJARM='';const w=document.getElementById('pjTrWarn');if(w){w.style.display='none';w.textContent=''}const bt=document.getElementById('pjTrAdd');if(bt)bt.textContent=L2('تسجيل النقل','Record the move')}
 function pjTrRows(){
   const l=pjTransfers().slice().sort((a,b)=>a.date<b.date?1:-1);
@@ -5701,9 +5702,9 @@ const pjClick=async e=>{
   if(op==='trtoday'){pjTrDateSet('');return}
   if(op==='tradd'){
     const emp=$('#pjTrEmp').value,dt=$('#pjTrDate').value,pj=$('#pjTrTo').value;
-    if(!emp||!dt||!pj){toast(L2('اختار العامل والتاريخ والمشروع','Pick the worker, the date and the project'));return}
+    if(!emp||!dt||!pj){toast(L2('اختر العامل والتاريخ والمشروع','Pick the worker, the date and the project'));return}
     const e=S.emps.find(y=>String(y.code)===String(emp));
-    if(e&&pj===pjCur(e)){toast(L2('العامل بالفعل على المشروع ده','The worker is already on this project'));return}
+    if(e&&pj===pjCur(e)){toast(L2('العامل مسجل بالفعل على هذا المشروع','The worker is already on this project'));return}
     const risk=pjInvRisk(dt),armKey=String(emp)+'|'+String(dt)+'|'+String(pj);
     if(risk&&PJARM!==armKey){
       PJARM=armKey;const w=$('#pjTrWarn');if(w){w.style.display='';w.textContent=pjRiskText(risk)}
@@ -5986,7 +5987,7 @@ document.addEventListener('change',function(ev){var t=ev.target;if(t&&t.id==='br
 
 /* ---------- language ---------- */
 const BUILD_ID='p2439perf';
-let LANG='ar';const EN={"القائمة":"Menu","إجازات ومأموريات":"Leaves and Missions","قسيمة الراتب · اختيار العامل والشهر":"Payslip · pick worker and month","قسيمة الراتب":"Payslip","بحث: الاسم أو الكود أو رقم الإقامة":"Search: name, code or iqama","طباعة":"Print","طباعة الكشف":"Print payslip","طباعة الكل":"Print all payslips","المهن":"Trades","الرئيسية":"Home","لوحة المتابعة":"Monitoring Dashboard","المشروع":"Project","المشروع للمحددين":"Project for selected","تعيين المشروع للمحددين":"Set project for selected","استرجاع":"Restore","استرجاع نسخة احتياطية":"Restore a backup","استرجاع واستبدال البيانات":"Restore and replace data","إلغاء":"Cancel","التنبيهات":"Alerts","المهنة للمضافين (اختياري)":"Trade for added workers (optional)","تصفية بالمهنة":"Filter by trade","تعيين المهنة للمحددين":"Set trade for selected","مركز التحكم":"Control Center","الملخص":"Summary","الرسوم والتحليلات":"Charts & Analytics","لوحة التحكم":"Control Panel","الحضور من الإجمالي":"Present out of total","نسبة الحضور":"Attendance rate","غياب":"Absent","من الإجمالي":"of total","ساعة:دقيقة · الساعات الفعلية":"hh:mm · actual hours","تكلفة اليوم":"Today cost","يوم جمعة: الساعات بالمضاعف":"Friday: hours multiplied","حسب الساعات المحتسبة وسعر الساعة":"Counted hours × hourly rate","متوسط الحضور لآخر 7 أيام":"7-day average attendance","عامل في اليوم":"workers per day","أيام":"days","يوم":"day","عمل":"working","آخر يوم بصمات":"Last punch day","العمالة الخارجية فقط.":"External labor only.","لا توجد بصمات لليوم الحالي، فالأرقام لآخر يوم فيه بيانات.":"No punches for today; figures are for the latest day with data.","دقيقة":"min","لوحة الإدارة":"Management Dashboard","الساعات اليومية وحضور العمال":"Daily hours and workers on site","التكلفة حسب المهنة":"Cost by profession","حصة الشركات":"Share by company","أهم الملاحظات":"Key insights","ملخص حسب المهنة":"Summary by profession","كل الشركات":"All companies","إعادة ضبط":"Reset","نسبة الحضور":"Attendance rate","إجمالي الساعات":"Total hours","تكلفة العمالة (ريال سعودي)":"Labor cost (SAR)","تكلفة الوجبات (ريال سعودي)":"Meals cost (SAR)","متوسط تكلفة العامل (ريال سعودي)":"Avg cost per worker (SAR)","عن الشهر السابق":"vs previous month","نقطة":"pts","متوسط الساعات للعامل":"Avg hours per worker","الحصة":"Share","لا توجد بيانات لهذه الفلاتر.":"No data for these filters.","الساعات (محور الشمال)":"Hours (left axis)","عدد حضور العمال":"Workers on site","أعلى مهنة تكلفة":"Top cost profession","شركة":"company","تفاصيل إضافية (الإجماليات حسب الوردية وجدول العاملين)":"More details (shift totals and workers table)","تفصيل كل عامل":"Per-worker detail","حد الساعات للعمالة":"Hours cap for external labor","مثال 10":"e.g. 10","احسب للعمالة":"Apply to labor","إلغاء الحد":"Remove cap","اكتب عدد الساعات أولاً":"Enter the number of hours first","تأكيد: تحديد":"Confirm: set","عامل بـ":"workers to","إجمالي الوجبات اليومي":"Daily meals total","التفصيل لكل عامل":"Per-worker detail","فطار (عدد)":"Breakfast (qty)","فطار (قيمة)":"Breakfast (value)","غداء (عدد)":"Lunch (qty)","غداء (قيمة)":"Lunch (value)","عشاء (عدد)":"Dinner (qty)","عشاء (قيمة)":"Dinner (value)","إجمالي اليوم":"Day total","سعر الفطار":"Breakfast price","سعر الغداء":"Lunch price","سعر العشاء":"Dinner price","استثناء يوم":"Exclude a day","الوجبة":"Meal","كل الوجبات":"All meals","فطار":"Breakfast","غداء":"Lunch","عشاء":"Dinner","إضافة استثناء":"Add exception","عدد الوجبات":"Meals count","بند الوجبات":"Meals line","بدون":"None","إضافة للفاتورة":"Add to invoice","خصم من الفاتورة":"Deduct from invoice","أيام مستثناة":"Excluded days","لا توجد أيام مستثناة.":"No excluded days.","سجل الفواتير":"Invoice Register","فاتورة مقاول":"Contractor invoice","فاتورة وجبات":"Meals invoice","إصدار وتحميل PDF":"Issue & download PDF","تحميل مسودة PDF":"Download draft PDF","مسودة فاتورة PDF":"Draft invoice PDF","إصدار الفاتورة المختصرة PDF":"Issue short invoice PDF","تأكيد: إصدار فاتورة جديدة":"Confirm: issue a new invoice","الرقم":"No.","تاريخ الإصدار":"Issue date","قبل الضريبة":"Before VAT","الضريبة":"VAT","عدد الفواتير":"Invoices count","إجمالي الفواتير (ريال سعودي)":"Total invoices (SAR)","لا توجد فواتير مصدرة بعد.":"No invoices issued yet.","وجبات":"Meals","مقاول":"Contractor","ملخص اليوم":"Today summary","الحضور حسب الوظيفة":"Attendance by position","اضغط على وظيفة لتصفية الجدول":"Click a position to filter the table","اضغط على وظيفة لتصفية التقرير":"Click a position to filter the report","تكلفة اليوم (ريال سعودي)":"Today cost (SAR)","لا توجد بيانات لهذه الفئة.":"No data for this category.","ريال سعودي":"SAR","توزيع التكلفة حسب":"Cost distribution by","اضغط على أي شريط لتصفية التقرير كله":"Click any bar to filter the whole report","الساعات اليومية":"Daily hours","أعلى يوم":"Peak day","نسبة الضريبة % (اختياري)":"VAT % (optional)","تقرير تفصيلي PDF":"Detailed report PDF","فاتورة مختصرة PDF":"Short invoice PDF","الفاتورة المختصرة":"Short invoice","الوجبات":"Meals","تقرير الوجبات":"Meals Report","اسم المطعم":"Restaurant name","سعر الوجبات لليوم (ريال)":"Daily meals price (SAR)","سعر الوجبات لليوم":"Daily meals price","إجمالي أيام الحضور":"Total attendance days","المبلغ المستحق للمطعم":"Amount due to the restaurant","أيام الحضور":"Attendance days","سعر اليوم (ريال)":"Day price (SAR)","المبلغ (ريال)":"Amount (SAR)","يُحوَّل مبلغ":"Amount transferred:","إلى مطعم":"to restaurant","عن الفترة":"for the period","روابط المشاركة":"Share links","نسخ":"Copy","واتساب":"WhatsApp","إرسال واتساب":"Send WhatsApp","إرسال ايميل":"Send Email","مشاهدة كاملة":"Full view (read only)","مشاهدة كاملة (كل الشاشات بدون تعديل)":"Full view (read only, every screen)","حسابك للمشاهدة فقط":"Your account is view-only","حسابك للمشاهدة الكاملة: لا يمكن التعديل":"Your account is full view: changes are not allowed","البرنامج (الصفحة الرئيسية)":"Program (home)","الرابط":"Link","الصفحة":"Page","مقارنة الفاتورة بإجمالي المهن في التقرير الشهري":"Invoice vs monthly profession totals","ساعات الفاتورة":"Invoice hours","ساعات الشهري":"Monthly hours","فرق الساعات":"Hours diff","مبلغ الفاتورة":"Invoice amount","مبلغ الشهري":"Monthly amount","الفرق":"Difference","تفاصيل العمال (للمطابقة مع التقرير الشهري)":"Worker details (to reconcile with the monthly report)","الفترة المحسوبة":"Period counted","أيام الحضور":"Attendance days","تحويلهم لعمالة خارجية":"Convert them to external labor","تأكيد: تحويل":"Confirm: convert","عامل لعمالة خارجية":"workers to external labor","تم التحويل":"Converted","إجمالي كل مهنة":"Total per profession","عدد العمال":"Workers","نفس فترة التقرير الشهري":"Same period as monthly report","فاتورة المقاول لنفس الفترة":"Contractor invoice for this period","اسم المقاول (يظهر في الفاتورة)":"Contractor name (shown on invoice)","اكتب الاسم هنا":"Type the name here","كل العمالة الخارجية":"All external labor","فاتورة المقاول":"Contractor Invoice","من تاريخ":"From date","إلى تاريخ":"To date","نسبة الضريبة %":"VAT %","مستخدم (مشاهدة فقط)":"User (view only)","مستخدم":"User","حسابك للمشاهدة فقط":"Your account is view-only","طلب الدخول":"Access request","دخول المدير":"Admin sign-in","إرسال الاسم":"Send name","اسمك (اختياري)":"Your name (optional)","قبول":"Approve","رفض":"Reject","إيقاف":"Revoke","طلبات الدخول والأجهزة":"Access requests & devices","بانتظار الموافقة":"Pending","مسموح":"Allowed","مرفوض":"Rejected","الجهاز":"Device","إجمالي التكلفة":"Total cost","متوسط التكلفة للحاضر":"Avg cost per present","الجدول التفصيلي":"Detail table","تكلفة اليوم حسب":"Today's cost by","التكلفة (ريال)":"Cost (SAR)","الحضور":"Present","الراتب = الساعات المحتسبة × سعر الساعة (الجمعة بالمضاعف).":"Salary = counted hours × hourly rate (Friday uses the multiplier).","حاضر على نظام معين أو بدون سعر ساعة غير محسوبين.":"present on salaried system or without hourly rate, not costed.","إجمالي":"Total","تسجيل الدخول":"Sign in","دخول":"Enter","خروج":"Log out","إنشاء الحساب":"Create account","إنشاء حساب المدير":"Create admin account","اسم المستخدم":"Username","كلمة المرور":"Password","تأكيد كلمة المرور":"Confirm password","المستخدمون":"Users","مدير":"Admin","مشاهدة":"View only","الصلاحية":"Role","إضافة / تغيير كلمة المرور":"Add / change password","كل المهن":"All professions","إجمالي الحضور":"Total present","حاضر":"present","من يوم":"From day","إلى يوم":"To day","نسخة احتياطية":"Backup","أيام ناقصة بصمة":"Days missing a punch","يوم ناقص بصمة":"days missing a punch","محسوب بصفر ساعات حتى تعدّل الساعات يدوياً":"counted as 0 hours until you adjust hours manually","تم حفظ النسخة الاحتياطية":"Backup saved","حضور اليوم حسب":"Today's attendance by","اضغط على كارت لتصفية الجدول":"Click a card to filter the table","تصفية":"Filter","تقسيم حسب":"Group by","الفئة":"Category","لا توجد بيانات. غيّر الفئة أو أضف الوظيفة والجنسية وشركة التوريد في بيانات العمال.":"No data. Change the category or add profession, nationality and supplier to worker records.","حضور اليوم حسب المهنة":"Today's attendance by profession","اضغط على وظيفة لتصفية الجدول":"Click a position to filter the table","تصفية بالمهنة":"Filtered by profession","إلغاء التصفية":"Clear filter","متابعة الحضور": "Attendance Tracking", "تقرير يومي من بصمات الماكينة: حضر، غياب": "Daily report from machine punches: present, absent", "تقرير اليوم": "Daily Report", "الموظفين": "Employees", "الموظفون": "Employees", "الموظف": "Employee", "موظفين": "employees", "موظف": "employee", "عمالة خارجية": "External Labor", "تقرير العمالة الخارجية": "External Labor Report", "تفاصيل الحسبة": "Calculation Details", "مأموريات وإجازات": "Missions & Leaves", "البصمات": "Punches", "التقرير الشهري": "Monthly Report", "الإعدادات": "Settings", "اليوم السابق": "Previous day", "اليوم التالي": "Next day", "اليوم": "Today", "التاريخ": "Date", "بحث": "Search", "اسم أو كود": "Name or code", "اسم أو كود أو قسم": "Name, code or dept", "كل الأقسام": "All departments", "القسم": "Department", "الوردية": "Shift", "الأولى": "First", "الثانية": "Second", "الكل": "All", "نظام الحساب": "Pay system", "معين": "Salaried", "يومية": "Daily wage", "غير محدد": "Unspecified", "نسخ ملخص اليوم": "Copy day summary", "نسخ إجمالي اليوم": "Copy day total", "نسخ ملخص الشهر": "Copy month summary", "ملف للطباعة": "Print file", "تحميل PDF": "Download PDF", "إلغاء الفلاتر": "Clear filters", "الإجماليات حسب الوردية ونظام الحساب": "Totals by shift and pay system", "الإجماليات": "Totals", "الإجمالي": "Total", "الحالة": "Status", "حضور": "In", "انصراف": "Out", "تأخير": "Late", "إضافي / ساعات / ملاحظة": "Overtime / hours / note", "العدد": "Count", "حضر": "Present", "غياب": "Absent", "مأمورية": "Mission", "إجازة رسمية": "Public holiday", "إجازة مرضية": "Sick leave", "إجازة": "Leave", "مرضي": "Sick", "سفر": "Travel", "متأخرين": "Late", "متأخرون": "Late arrivals", "ساعات العمل": "Work hours", "النظام": "System", "عدد العاملين": "Workers", "أيام الحضور": "Attendance days", "أيام الغياب": "Absence days", "دقائق التأخير": "Late minutes", "ساعات الإضافي": "Overtime hours", "المحتسبة": "Counted", "مرات التأخير": "Late times", "عطلة أسبوعية": "Weekend", "إضافة موظف": "Add employee", "تعديل موظف": "Edit employee", "كود البصمة (رقم الموظف على الماكينة)": "Punch code (machine ID)", "الكود": "Code", "الاسم": "Name", "بداية الدوام": "Shift start", "نهاية الدوام": "Shift end", "النوع": "Type", "الوردية الأولى": "First shift", "الوردية الثانية": "Second shift", "الأولى (افتراضي)": "First (default)", "سعر الساعة": "Hourly rate", "الجنسية": "Nationality", "رقم الإقامة": "Residency no.", "تاريخ بدء العمل": "Start date", "بدء العمل": "Start", "المهنة": "Profession", "شركة توريد العمالة": "Labor supplier company", "شركة التوريد": "Supplier company", "حفظ الإعدادات": "Save settings", "حفظ": "Save", "إلغاء التعديل": "Cancel edit", "تعديل": "Edit", "تأكيد الحذف": "Confirm delete", "حذف": "Delete", "الدوام": "Hours", "اترك بداية ونهاية الدوام فارغة ليأخذ الموظف الدوام العام من الإعدادات.": "Leave shift start/end empty to use the default shift from settings.", "إضافة جماعية": "Bulk add", "إضافة الكل": "Add all", "رفع شيت Excel بالموظفين": "Upload employees Excel sheet", "ملف Excel": "Excel file", "تحميل نموذج الأعمدة": "Download column template", "استيراد الموظفين": "Import employees", "استيراد": "Import", "تعيين الوردية للمحددين": "Set shift for selected", "تعيين نظام الحساب للمحددين": "Set pay system for selected", "تعيين سعر الساعة للمحددين": "Set hourly rate for selected", "بدون تغيير": "No change", "تطبيق على المحدد": "Apply to selected", "المحدد": "Selected", "الشهر": "Month", "إضافة عامل": "Add worker", "العامل": "Worker", "عامل": "worker", "الجهة / القسم": "Entity / Dept", "أول بصمة": "First punch", "آخر بصمة": "Last punch", "المضاعف": "Multiplier", "ملخص الشهر": "Month summary", "ساعات الأيام العادية": "Regular-day hours", "ساعات الجمعة": "Friday hours", "الساعات المحتسبة": "Counted hours", "الساعات الفعلية": "Actual hours", "الساعات": "Hours", "ساعات": "hours", "ساعة": "hour", "لا يوجد": "None", "الفئة": "Category", "الموظفون فقط": "Employees only", "المبلغ المستحق": "Amount due", "المبلغ": "Amount", "ريال": "SAR", "إجمالي المبلغ المستحق": "Total amount due", "إجمالي الساعات": "Total hours", "إجمالي الرواتب المنصرفة": "Total external labor cost", "تكلفة العمالة الخارجية المحتسبة": "External labor cost (computed)", "رواتب المعينين غير مدخلة": "Salaried staff wages not entered", "الراتب": "Salary", "التفاصيل": "Details", "تفاصيل": "Details of", "تسجيل مأمورية أو إجازة أو سفر": "Record mission, leave or travel", "من": "From", "إلى": "To", "ملاحظة": "Note", "تسجيل": "Record", "كل الموظفين": "All employees", "إجازة رسمية (لكل الموظفين)": "Public holiday (all employees)", "استيراد بصمات الماكينة": "Import machine punches", "مسح البصمات": "Clear punches", "نطاق المسح": "Clear scope", "يوم محدد": "Specific day", "فترة معينة": "Period", "كل البصمات": "All punches", "مسح": "Clear", "تأكيد المسح": "Confirm clear", "إضافة الأسماء غير المسجلة تلقائياً من الملف (الاسم والإقامة والإدارة)": "Auto-add unregistered names from file (name, residency, dept)", "تسجيلهم كعمالة خارجية": "Register them as external labor", "قواعد الدوام": "Shift rules", "بداية الوردية الأولى": "First shift start", "نهاية الوردية الأولى": "First shift end", "بداية الوردية الثانية": "Second shift start", "نهاية الوردية الثانية": "Second shift end", "سماح التأخير (دقيقة)": "Late grace (min)", "الإضافي بعد (دقيقة)": "Overtime after (min)", "مضاعف الجمعة للعمالة الخارجية": "Friday multiplier (external)", "سعر الساعة الافتراضي": "Default hourly rate", "أيام العطلة الأسبوعية": "Weekend days", "ربط ماكينة ZKTeco": "ZKTeco machine link", "نسخ السكريبت": "Copy script", "الأحد": "Sunday", "الإثنين": "Monday", "الثلاثاء": "Tuesday", "الأربعاء": "Wednesday", "الخميس": "Thursday", "الجمعة": "Friday", "السبت": "Saturday", "تأكيد استلام البيانات": "Confirm data received", "إلغاء الاستلام": "Cancel receipt", "تأكيد الإلغاء": "Confirm cancel", "تم استلام بيانات": "Data received:", "لم تُستلم بيانات": "Data not received:", "بواسطة": "by", "كشف الساعات اليومية للعمالة (31 يوم)": "Daily hours sheet for workers (31 days)", "كشف الساعات اليومية (31 يوم)": "Daily hours sheet (31 days)", "حسب المهنة": "By profession", "حسب الجنسية": "By nationality", "حسب شركة التوريد": "By supplier company", "اضغط على أي مهنة أو جنسية أو شركة توريد لتصفية التقرير.": "Click any profession, nationality or supplier to filter the report.", "الرواتب = الساعات من أول بصمة حضور لآخر بصمة انصراف × سعر الساعة (الجمعة بالمضاعف).": "Salary = hours from first check-in punch to last check-out punch × hourly rate (Friday uses multiplier).", "لا توجد بيانات لهذه الفلاتر.": "No data for these filters.", "لا توجد بيانات.": "No data.", "لا توجد نتائج لهذا الفلتر.": "No results for this filter.", "لا توجد عمالة خارجية.": "No external labor.", "تقرير الحضور اليومي": "Daily Attendance Report", "تقرير الحضور الشهري": "Monthly Attendance Report", "تقرير الحضور": "Attendance Report", "الرواتب (ريال)": "Salaries (SAR)", "تفصيل العاملين": "Workers detail", "استلام البيانات": "Data receipt", "شهر": "Month", "الرواتب": "Salaries", "سعر الساعة (ريال)": "Hourly rate (SAR)", "المبلغ المستحق (ريال)": "Amount due (SAR)", "تم النسخ": "Copied", "تم الحفظ": "Saved", "تم حفظ ملف PDF": "PDF saved", "جاري تجهيز ملف PDF...": "Preparing PDF...", "تعذر إنشاء ملف PDF": "Could not create PDF", "تعذر التنزيل": "Download failed", "التنزيل غير متاح في هذا العرض": "Download not available in this view", "تعذر تحميل مكتبة PDF، تأكد من الاتصال بالإنترنت": "Could not load PDF library, check your connection", "تم تأكيد الاستلام": "Receipt confirmed", "تمت إضافة": "Added", "تم تعيين": "Assigned", "الكود والاسم مطلوبان": "Code and name are required", "بدون بصمة انصراف": "No check-out punch", "بدون بصمة حضور": "No check-in punch", "انصراف مبكر": "Early leave", "إضافي": "Overtime", "عمالة": "labor", "غ = غياب، إ = إجازة، م = مأمورية، س = سفر": "A = absent", "وردية": "shift", "لا توجد": "No"};
+let LANG='ar';const EN={"القائمة":"Menu","إجازات ومأموريات":"Leaves and Missions","قسيمة الراتب · اختيار العامل والشهر":"Payslip · pick worker and month","قسيمة الراتب":"Payslip","بحث: الاسم أو الكود أو رقم الإقامة":"Search: name, code or iqama","طباعة":"Print","طباعة الكشف":"Print payslip","طباعة الكل":"Print all payslips","المهن":"Trades","الرئيسية":"Home","لوحة المتابعة":"Monitoring Dashboard","المشروع":"Project","المشروع للمحددين":"Project for selected","تعيين المشروع للمحددين":"Set project for selected","استرجاع":"Restore","استرجاع نسخة احتياطية":"Restore a backup","استرجاع واستبدال البيانات":"Restore and replace data","إلغاء":"Cancel","التنبيهات":"Alerts","المهنة للمضافين (اختياري)":"Trade for added workers (optional)","تصفية بالمهنة":"Filter by trade","تعيين المهنة للمحددين":"Set trade for selected","مركز التحكم":"Control Center","الملخص":"Summary","الرسوم والتحليلات":"Charts & Analytics","لوحة التحكم":"Control Panel","الحضور من الإجمالي":"Present out of total","نسبة الحضور":"Attendance rate","غياب":"Absent","من الإجمالي":"of total","ساعة:دقيقة · الساعات الفعلية":"hh:mm · actual hours","تكلفة اليوم":"Today cost","يوم جمعة: الساعات بالمضاعف":"Friday: hours multiplied","حسب الساعات المحتسبة وسعر الساعة":"Counted hours × hourly rate","متوسط الحضور لآخر 7 أيام":"7-day average attendance","عامل في اليوم":"workers per day","أيام":"days","يوم":"day","عمل":"working","آخر يوم بصمات":"Last punch day","العمالة الخارجية فقط.":"External labor only.","لا توجد بصمات لليوم الحالي؛ لذا تعرض الأرقام آخر يوم به بيانات.":"No punches for today; figures are for the latest day with data.","دقيقة":"min","لوحة الإدارة":"Management Dashboard","الساعات اليومية وحضور العمال":"Daily hours and workers on site","التكلفة حسب المهنة":"Cost by profession","حصة الشركات":"Share by company","أهم الملاحظات":"Key insights","ملخص حسب المهنة":"Summary by profession","كل الشركات":"All companies","إعادة ضبط":"Reset","نسبة الحضور":"Attendance rate","إجمالي الساعات":"Total hours","تكلفة العمالة (ريال سعودي)":"Labor cost (SAR)","تكلفة الوجبات (ريال سعودي)":"Meals cost (SAR)","متوسط تكلفة العامل (ريال سعودي)":"Avg cost per worker (SAR)","عن الشهر السابق":"vs previous month","نقطة":"pts","متوسط الساعات للعامل":"Avg hours per worker","الحصة":"Share","لا توجد بيانات لهذه الفلاتر.":"No data for these filters.","الساعات (محور الشمال)":"Hours (left axis)","عدد حضور العمال":"Workers on site","أعلى مهنة تكلفة":"Top cost profession","شركة":"company","تفاصيل إضافية (الإجماليات حسب الوردية وجدول العاملين)":"More details (shift totals and workers table)","تفصيل كل عامل":"Per-worker detail","حد الساعات للعمالة":"Hours cap for external labor","مثال 10":"e.g. 10","احسب للعمالة":"Apply to labor","إلغاء الحد":"Remove cap","أدخل عدد الساعات أولاً":"Enter the number of hours first","تأكيد: تحديد":"Confirm: set","عامل بـ":"workers to","إجمالي الوجبات اليومي":"Daily meals total","التفصيل لكل عامل":"Per-worker detail","فطار (عدد)":"Breakfast (qty)","فطار (قيمة)":"Breakfast (value)","غداء (عدد)":"Lunch (qty)","غداء (قيمة)":"Lunch (value)","عشاء (عدد)":"Dinner (qty)","عشاء (قيمة)":"Dinner (value)","إجمالي اليوم":"Day total","سعر الفطار":"Breakfast price","سعر الغداء":"Lunch price","سعر العشاء":"Dinner price","استثناء يوم":"Exclude a day","الوجبة":"Meal","كل الوجبات":"All meals","فطار":"Breakfast","غداء":"Lunch","عشاء":"Dinner","إضافة استثناء":"Add exception","عدد الوجبات":"Meals count","بند الوجبات":"Meals line","بدون":"None","إضافة للفاتورة":"Add to invoice","خصم من الفاتورة":"Deduct from invoice","أيام مستثناة":"Excluded days","لا توجد أيام مستثناة.":"No excluded days.","سجل الفواتير":"Invoice Register","فاتورة مقاول":"Contractor invoice","فاتورة وجبات":"Meals invoice","إصدار وتحميل PDF":"Issue & download PDF","تحميل مسودة PDF":"Download draft PDF","مسودة فاتورة PDF":"Draft invoice PDF","إصدار الفاتورة المختصرة PDF":"Issue short invoice PDF","تأكيد: إصدار فاتورة جديدة":"Confirm: issue a new invoice","الرقم":"No.","تاريخ الإصدار":"Issue date","قبل الضريبة":"Before VAT","الضريبة":"VAT","عدد الفواتير":"Invoices count","إجمالي الفواتير (ريال سعودي)":"Total invoices (SAR)","لا توجد فواتير مصدرة بعد.":"No invoices issued yet.","وجبات":"Meals","مقاول":"Contractor","ملخص اليوم":"Today summary","الحضور حسب الوظيفة":"Attendance by position","اضغط على وظيفة لتصفية الجدول":"Click a position to filter the table","اضغط على وظيفة لتصفية التقرير":"Click a position to filter the report","تكلفة اليوم (ريال سعودي)":"Today cost (SAR)","لا توجد بيانات لهذه الفئة.":"No data for this category.","ريال سعودي":"SAR","توزيع التكلفة حسب":"Cost distribution by","اضغط على أي شريط لتصفية التقرير كله":"Click any bar to filter the whole report","الساعات اليومية":"Daily hours","أعلى يوم":"Peak day","نسبة الضريبة % (اختياري)":"VAT % (optional)","تقرير تفصيلي PDF":"Detailed report PDF","فاتورة مختصرة PDF":"Short invoice PDF","الفاتورة المختصرة":"Short invoice","الوجبات":"Meals","تقرير الوجبات":"Meals Report","اسم المطعم":"Restaurant name","سعر الوجبات لليوم (ريال)":"Daily meals price (SAR)","سعر الوجبات لليوم":"Daily meals price","إجمالي أيام الحضور":"Total attendance days","المبلغ المستحق للمطعم":"Amount due to the restaurant","أيام الحضور":"Attendance days","سعر اليوم (ريال)":"Day price (SAR)","المبلغ (ريال)":"Amount (SAR)","يُحوَّل مبلغ":"Amount transferred:","إلى مطعم":"to restaurant","عن الفترة":"for the period","روابط المشاركة":"Share links","نسخ":"Copy","واتساب":"WhatsApp","إرسال واتساب":"Send WhatsApp","إرسال ايميل":"Send Email","مشاهدة كاملة":"Full view (read only)","مشاهدة كاملة (كل الشاشات بدون تعديل)":"Full view (read only, every screen)","حسابك للمشاهدة فقط":"Your account is view-only","حسابك للمشاهدة الكاملة: لا يمكن التعديل":"Your account is full view: changes are not allowed","البرنامج (الصفحة الرئيسية)":"Program (home)","الرابط":"Link","الصفحة":"Page","مقارنة الفاتورة بإجمالي المهن في التقرير الشهري":"Invoice vs monthly profession totals","ساعات الفاتورة":"Invoice hours","ساعات الشهري":"Monthly hours","فرق الساعات":"Hours diff","مبلغ الفاتورة":"Invoice amount","مبلغ الشهري":"Monthly amount","الفرق":"Difference","تفاصيل العمال (للمطابقة مع التقرير الشهري)":"Worker details (to reconcile with the monthly report)","الفترة المحسوبة":"Period counted","أيام الحضور":"Attendance days","تحويلهم لعمالة خارجية":"Convert them to external labor","تأكيد: تحويل":"Confirm: convert","عامل لعمالة خارجية":"workers to external labor","تم التحويل":"Converted","إجمالي كل مهنة":"Total per profession","عدد العمال":"Workers","نفس فترة التقرير الشهري":"Same period as monthly report","فاتورة المقاول لنفس الفترة":"Contractor invoice for this period","اسم المقاول (يظهر في الفاتورة)":"Contractor name (shown on invoice)","أدخل الاسم هنا":"Type the name here","كل العمالة الخارجية":"All external labor","فاتورة المقاول":"Contractor Invoice","من تاريخ":"From date","إلى تاريخ":"To date","نسبة الضريبة %":"VAT %","مستخدم (مشاهدة فقط)":"User (view only)","مستخدم":"User","حسابك للمشاهدة فقط":"Your account is view-only","طلب الدخول":"Access request","دخول المدير":"Admin sign-in","إرسال الاسم":"Send name","اسمك (اختياري)":"Your name (optional)","قبول":"Approve","رفض":"Reject","إيقاف":"Revoke","طلبات الدخول والأجهزة":"Access requests & devices","بانتظار الموافقة":"Pending","مسموح":"Allowed","مرفوض":"Rejected","الجهاز":"Device","إجمالي التكلفة":"Total cost","متوسط التكلفة للحاضر":"Avg cost per present","الجدول التفصيلي":"Detail table","تكلفة اليوم حسب":"Today's cost by","التكلفة (ريال)":"Cost (SAR)","الحضور":"Present","الراتب = الساعات المحتسبة × سعر الساعة (الجمعة بالمضاعف).":"Salary = counted hours × hourly rate (Friday uses the multiplier).","حاضر على نظام معين أو بدون سعر ساعة غير محسوبين.":"present on salaried system or without hourly rate, not costed.","إجمالي":"Total","تسجيل الدخول":"Sign in","دخول":"Enter","خروج":"Log out","إنشاء الحساب":"Create account","إنشاء حساب المدير":"Create admin account","اسم المستخدم":"Username","كلمة المرور":"Password","تأكيد كلمة المرور":"Confirm password","المستخدمون":"Users","مدير":"Admin","مشاهدة":"View only","الصلاحية":"Role","إضافة / تغيير كلمة المرور":"Add / change password","كل المهن":"All professions","إجمالي الحضور":"Total present","حاضر":"present","من يوم":"From day","إلى يوم":"To day","نسخة احتياطية":"Backup","أيام ناقصة بصمة":"Days missing a punch","يوم ناقص بصمة":"days missing a punch","محسوب بصفر ساعات حتى يتم تعديل الساعات يدوياً":"counted as 0 hours until you adjust hours manually","تم حفظ النسخة الاحتياطية":"Backup saved","حضور اليوم حسب":"Today's attendance by","اضغط على كارت لتصفية الجدول":"Click a card to filter the table","تصفية":"Filter","تقسيم حسب":"Group by","الفئة":"Category","لا توجد بيانات. غيّر الفئة أو أضف الوظيفة والجنسية وشركة التوريد في بيانات العمال.":"No data. Change the category or add profession, nationality and supplier to worker records.","حضور اليوم حسب المهنة":"Today's attendance by profession","اضغط على وظيفة لتصفية الجدول":"Click a position to filter the table","تصفية بالمهنة":"Filtered by profession","إلغاء التصفية":"Clear filter","متابعة الحضور": "Attendance Tracking", "تقرير يومي من بصمات الماكينة: حضر، غياب": "Daily report from machine punches: present, absent", "تقرير اليوم": "Daily Report", "الموظفين": "Employees", "الموظفون": "Employees", "الموظف": "Employee", "موظفين": "employees", "موظف": "employee", "عمالة خارجية": "External Labor", "تقرير العمالة الخارجية": "External Labor Report", "تفاصيل الحسبة": "Calculation Details", "مأموريات وإجازات": "Missions & Leaves", "البصمات": "Punches", "التقرير الشهري": "Monthly Report", "الإعدادات": "Settings", "اليوم السابق": "Previous day", "اليوم التالي": "Next day", "اليوم": "Today", "التاريخ": "Date", "بحث": "Search", "اسم أو كود": "Name or code", "اسم أو كود أو قسم": "Name, code or dept", "كل الأقسام": "All departments", "القسم": "Department", "الوردية": "Shift", "الأولى": "First", "الثانية": "Second", "الكل": "All", "نظام الحساب": "Pay system", "معين": "Salaried", "يومية": "Daily wage", "غير محدد": "Unspecified", "نسخ ملخص اليوم": "Copy day summary", "نسخ إجمالي اليوم": "Copy day total", "نسخ ملخص الشهر": "Copy month summary", "ملف للطباعة": "Print file", "تحميل PDF": "Download PDF", "إلغاء الفلاتر": "Clear filters", "الإجماليات حسب الوردية ونظام الحساب": "Totals by shift and pay system", "الإجماليات": "Totals", "الإجمالي": "Total", "الحالة": "Status", "حضور": "In", "انصراف": "Out", "تأخير": "Late", "إضافي / ساعات / ملاحظة": "Overtime / hours / note", "العدد": "Count", "حضر": "Present", "غياب": "Absent", "مأمورية": "Mission", "إجازة رسمية": "Public holiday", "إجازة مرضية": "Sick leave", "إجازة": "Leave", "مرضي": "Sick", "سفر": "Travel", "متأخرين": "Late", "متأخرون": "Late arrivals", "ساعات العمل": "Work hours", "النظام": "System", "عدد العاملين": "Workers", "أيام الحضور": "Attendance days", "أيام الغياب": "Absence days", "دقائق التأخير": "Late minutes", "ساعات الإضافي": "Overtime hours", "المحتسبة": "Counted", "مرات التأخير": "Late times", "عطلة أسبوعية": "Weekend", "إضافة موظف": "Add employee", "تعديل موظف": "Edit employee", "كود البصمة (رقم الموظف على الماكينة)": "Punch code (machine ID)", "الكود": "Code", "الاسم": "Name", "بداية الدوام": "Shift start", "نهاية الدوام": "Shift end", "النوع": "Type", "الوردية الأولى": "First shift", "الوردية الثانية": "Second shift", "الأولى (افتراضي)": "First (default)", "سعر الساعة": "Hourly rate", "الجنسية": "Nationality", "رقم الإقامة": "Residency no.", "تاريخ بدء العمل": "Start date", "بدء العمل": "Start", "المهنة": "Profession", "شركة توريد العمالة": "Labor supplier company", "شركة التوريد": "Supplier company", "حفظ الإعدادات": "Save settings", "حفظ": "Save", "إلغاء التعديل": "Cancel edit", "تعديل": "Edit", "تأكيد الحذف": "Confirm delete", "حذف": "Delete", "الدوام": "Hours", "اترك بداية ونهاية الدوام فارغة ليأخذ الموظف الدوام العام من الإعدادات.": "Leave shift start/end empty to use the default shift from settings.", "إضافة جماعية": "Bulk add", "إضافة الكل": "Add all", "رفع شيت Excel بالموظفين": "Upload employees Excel sheet", "ملف Excel": "Excel file", "تحميل نموذج الأعمدة": "Download column template", "استيراد الموظفين": "Import employees", "استيراد": "Import", "تعيين الوردية للمحددين": "Set shift for selected", "تعيين نظام الحساب للمحددين": "Set pay system for selected", "تعيين سعر الساعة للمحددين": "Set hourly rate for selected", "بدون تغيير": "No change", "تطبيق على المحدد": "Apply to selected", "المحدد": "Selected", "الشهر": "Month", "إضافة عامل": "Add worker", "العامل": "Worker", "عامل": "worker", "الجهة / القسم": "Entity / Dept", "أول بصمة": "First punch", "آخر بصمة": "Last punch", "المضاعف": "Multiplier", "ملخص الشهر": "Month summary", "ساعات الأيام العادية": "Regular-day hours", "ساعات الجمعة": "Friday hours", "الساعات المحتسبة": "Counted hours", "الساعات الفعلية": "Actual hours", "الساعات": "Hours", "ساعات": "hours", "ساعة": "hour", "لا يوجد": "None", "الفئة": "Category", "الموظفون فقط": "Employees only", "المبلغ المستحق": "Amount due", "المبلغ": "Amount", "ريال": "SAR", "إجمالي المبلغ المستحق": "Total amount due", "إجمالي الساعات": "Total hours", "إجمالي الرواتب المنصرفة": "Total external labor cost", "تكلفة العمالة الخارجية المحتسبة": "External labor cost (computed)", "رواتب المعينين غير مدخلة": "Salaried staff wages not entered", "الراتب": "Salary", "التفاصيل": "Details", "تفاصيل": "Details of", "تسجيل مأمورية أو إجازة أو سفر": "Record mission, leave or travel", "من": "From", "إلى": "To", "ملاحظة": "Note", "تسجيل": "Record", "كل الموظفين": "All employees", "إجازة رسمية (لكل الموظفين)": "Public holiday (all employees)", "استيراد بصمات الماكينة": "Import machine punches", "مسح البصمات": "Clear punches", "نطاق المسح": "Clear scope", "يوم محدد": "Specific day", "فترة معينة": "Period", "كل البصمات": "All punches", "مسح": "Clear", "تأكيد المسح": "Confirm clear", "إضافة الأسماء غير المسجلة تلقائياً من الملف (الاسم والإقامة والإدارة)": "Auto-add unregistered names from file (name, residency, dept)", "تسجيلهم كعمالة خارجية": "Register them as external labor", "قواعد الدوام": "Shift rules", "بداية الوردية الأولى": "First shift start", "نهاية الوردية الأولى": "First shift end", "بداية الوردية الثانية": "Second shift start", "نهاية الوردية الثانية": "Second shift end", "سماح التأخير (دقيقة)": "Late grace (min)", "الإضافي بعد (دقيقة)": "Overtime after (min)", "مضاعف الجمعة للعمالة الخارجية": "Friday multiplier (external)", "سعر الساعة الافتراضي": "Default hourly rate", "أيام العطلة الأسبوعية": "Weekend days", "ربط ماكينة ZKTeco": "ZKTeco machine link", "نسخ السكريبت": "Copy script", "الأحد": "Sunday", "الإثنين": "Monday", "الثلاثاء": "Tuesday", "الأربعاء": "Wednesday", "الخميس": "Thursday", "الجمعة": "Friday", "السبت": "Saturday", "تأكيد استلام البيانات": "Confirm data received", "إلغاء الاستلام": "Cancel receipt", "تأكيد الإلغاء": "Confirm cancel", "تم استلام بيانات": "Data received:", "لم تُستلم بيانات": "Data not received:", "بواسطة": "by", "كشف الساعات اليومية للعمالة (31 يوم)": "Daily hours sheet for workers (31 days)", "كشف الساعات اليومية (31 يوم)": "Daily hours sheet (31 days)", "حسب المهنة": "By profession", "حسب الجنسية": "By nationality", "حسب شركة التوريد": "By supplier company", "اضغط على أي مهنة أو جنسية أو شركة توريد لتصفية التقرير.": "Click any profession, nationality or supplier to filter the report.", "الرواتب = الساعات من أول بصمة حضور لآخر بصمة انصراف × سعر الساعة (الجمعة بالمضاعف).": "Salary = hours from first check-in punch to last check-out punch × hourly rate (Friday uses multiplier).", "لا توجد بيانات لهذه الفلاتر.": "No data for these filters.", "لا توجد بيانات.": "No data.", "لا توجد نتائج لهذا الفلتر.": "No results for this filter.", "لا توجد عمالة خارجية.": "No external labor.", "تقرير الحضور اليومي": "Daily Attendance Report", "تقرير الحضور الشهري": "Monthly Attendance Report", "تقرير الحضور": "Attendance Report", "الرواتب (ريال)": "Salaries (SAR)", "تفصيل العاملين": "Workers detail", "استلام البيانات": "Data receipt", "شهر": "Month", "الرواتب": "Salaries", "سعر الساعة (ريال)": "Hourly rate (SAR)", "المبلغ المستحق (ريال)": "Amount due (SAR)", "تم النسخ": "Copied", "تم الحفظ": "Saved", "تم حفظ ملف PDF": "PDF saved", "جاري تجهيز ملف PDF...": "Preparing PDF...", "تعذر إنشاء ملف PDF": "Could not create PDF", "تعذر التنزيل": "Download failed", "التنزيل غير متاح في هذا العرض": "Download not available in this view", "تعذر تحميل مكتبة PDF، تأكد من الاتصال بالإنترنت": "Could not load PDF library, check your connection", "تم تأكيد الاستلام": "Receipt confirmed", "تمت إضافة": "Added", "تم تعيين": "Assigned", "الكود والاسم مطلوبان": "Code and name are required", "بدون بصمة انصراف": "No check-out punch", "بدون بصمة حضور": "No check-in punch", "انصراف مبكر": "Early leave", "إضافي": "Overtime", "عمالة": "labor", "غ = غياب، إ = إجازة، م = مأمورية، س = سفر": "A = absent", "وردية": "shift", "لا توجد": "No"};
 Object.assign(EN,{"الموظفون داخل الفترة":"Employees in period","المسجلون":"Registered","داخل الفترة":"In period","مستبعدون":"Excluded","المستبعدون":"Excluded","داخل اليوم":"Inside the day","الحضور من داخل اليوم":"Present inside the day","بدون بصمات":"No punches"});
 const ENX={
 "بحث: الاسم أو الكود أو رقم الإقامة":"Search: name, code or iqama no.",
@@ -6015,7 +6016,7 @@ const ENX={
 "لو فاضي: الحضور الدائم يسري على كل الأيام. لو محدد: الأيام قبله تفضل بحالتها الحقيقية.":"Empty: permanent attendance applies to all days. Set: earlier days keep their real status.",
 "لما يكون مفعّل: يتحسب حاضر في كل يوم عمل من غير بصمة، والجمعة تفضل عطلة زي العادة. اقفل الاختيار لو رجع يبصم.":"When on: counted present every workday without a punch; Friday stays a holiday. Turn off once he punches again.",
 "تاريخ النقل — يوم/شهر/سنة":"Transfer date — day/month/year",
-"لو غيّرت المشروع، النقل بيتسجل بالتاريخ ده":"If you change the project, the move is recorded on this date",
+"عند تغيير المشروع يُسجَّل النقل بهذا التاريخ":"If you change the project, the move is recorded on this date",
 "شركة توريد العمالة":"Labor supply company",
 "تعيين المشروع للمحددين":"Set project for selected",
 "تعيين المهنة للمحددين":"Set profession for selected",
@@ -6068,7 +6069,7 @@ const ENX={
 "موظف":"Staff",
 "حفظ":"Save",
 "إلغاء التعديل":"Cancel edit",
-"المستبعدين":"Excluded",
+"المستبعدون":"Excluded",
 "المعينين":"Staff list",
 "الهيكل الوظيفي":"Org chart",
 "— بدون —":"— none —",
@@ -6090,7 +6091,7 @@ const ENX={
 "سنين الخبرة":"Years of experience",
 "الإيميل":"Email",
 "استبعاد":"Exclude",
-"حقل تاريخ انتهاء جديد (ينبّه قبل 60 يوم من تاريخه، للموظفين الدائمين)":"A new expiry date field (alerts 60 days before it, for permanent staff)",
+"حقل تاريخ انتهاء جديد (ينبّه قبل 60 يوماً من تاريخه، للموظفين الدائمين)":"A new expiry date field (alerts 60 days before it, for permanent staff)",
 "اترك بداية ونهاية الدوام فارغة ليأخذ الموظف الدوام العام من الإعدادات. العمالة الخارجية تُحسب ساعاتها من أول بصمة حتى آخر بصمة، ويوم الجمعة يُضرب في المضاعف المحدد في الإعدادات.":"Leave shift start/end empty so the employee uses the default shift from settings. Outside labor hours are counted from the first punch to the last punch, and Friday is multiplied by the factor set in settings.",
 "النموذج بنفس أعمدة شيت المعينين (٤٥ عموداً). املأه ثم ارفعه من «رفع شيت Excel بالموظفين» أسفل الصفحة.":"The template has the same columns as the staff sheet (45 columns). Fill it, then upload it from “Upload employees Excel sheet” at the bottom of the page.",
 "إجازات ومأموريات":"Leaves and Missions",
@@ -6103,7 +6104,7 @@ const ENX={
 "أيام تُضاف":"Days to add","إضافة للرصيد":"Add to balance",
 "رصيد الإجازات لكل موظف":"Leave balance per worker",
 "بحث بالكود أو الاسم أو اسم الشركة":"Search by code, name or company",
-"اكتب جزء من الكود أو الاسم أو الشركة":"Type part of the code, name or company",
+"أدخل جزءاً من الكود أو الاسم أو الشركة":"Type part of the code, name or company",
 "مثال: زيارة عميل في الإسكندرية":"e.g. a client visit in Alexandria",
 "الموظف":"Worker","جهة جديدة":"New employer","إضافة جهة":"Add employer",
 "كل المعينين":"All salaried","لا يوجد رصيد":"No balance","لا توجد نتائج.":"No results.",
@@ -6131,7 +6132,7 @@ Object.assign(ENX,{
  "كل الحالات":"All cases","بدون بصمة في الماكينة":"No machine punch",
  "حضور بدون انصراف":"In without out punch","انصراف بدون حضور":"Out without in punch",
  "إضافي كبير":"Large overtime","متابعة التجديدات":"Renewal follow-up",
- "كود مش مسجل":"Unregistered code","لا توجد حالات محتاجة قرار في اليوم ده.":"No decisions needed for this day."
+ "كود غير مسجل":"Unregistered code","لا توجد حالات بحاجة إلى قرار في هذا اليوم.":"No decisions needed for this day."
 });
 function setLang(l){LANG=l;const w=$('.wrap');w.dir=l==='en'?'ltr':'rtl';w.lang=l;$('#langBtn').textContent=l==='en'?'عربي':'English';walk(document.body);renderAll();try{localStorage.setItem('lang',l)}catch(e){}}
 $('#langBtn').addEventListener('click',()=>setLang(LANG==='en'?'ar':'en'));
@@ -6151,9 +6152,9 @@ $('#dBody').addEventListener('click',async ev=>{
   const b=ev.target.closest('.adjsv');if(!b)return;
   const inp=b.parentNode.querySelector('.adjin'),c=inp.dataset.c,d=inp.dataset.d,id=c+'_'+d;
   let v=String(inp.value).trim().replace(',','.'),mins=null;
-  if(v){const m=v.match(/^(\d+):(\d{1,2})$/);mins=m?(+m[1])*60+(+m[2]):Math.round(parseFloat(v)*60);if(!(mins>=0)){toast('اكتب عدد الساعات بشكل صحيح، مثال 8 أو 8:30');return}}
+  if(v){const m=v.match(/^(\d+):(\d{1,2})$/);mins=m?(+m[1])*60+(+m[2]):Math.round(parseFloat(v)*60);if(!(mins>=0)){toast('أدخل عدد الساعات بشكل صحيح، مثال 8 أو 8:30');return}}
   if(!needDb())return;
-  if(mins==null){if(await safe(()=>DB.collection('hadj').doc(id).delete()))toast('اتشال التعديل ورجع الحساب من البصمات')}
+  if(mins==null){if(await safe(()=>DB.collection('hadj').doc(id).delete()))toast('أُزيل التعديل ورجع الحساب إلى البصمات')}
   else if(await safe(()=>DB.collection('hadj').doc(id).set({code:c,date:d,mins:mins})))toast('تم تعديل الساعات');
 });
 /* ---------- executive HR analytics dashboard (added) ---------- */
@@ -6506,7 +6507,7 @@ function exFiltBar(){
 function exPlanCard(C,plan){
   const rows=plan.map(x=>'<tr><td class="ex-nm">'+esc(exLbl(x.k))+'</td><td><input type="number" min="0" step="1" class="ex-pin" data-explan="'+esc(x.k)+'" value="'+(x.pl||'')+'" aria-label="'+esc(exLbl(x.k))+'"></td><td>'+x.rg+'</td><td>'+x.ac+'</td><td class="'+(x.pl&&x.ac<x.pl?'ex-neg':'')+'">'+(x.pl?(x.ac-x.pl>0?'+':'')+(x.ac-x.pl):'—')+'</td></tr>').join('');
   const T=plan.reduce((a,x)=>({pl:a.pl+x.pl,rg:a.rg+x.rg,ac:a.ac+x.ac}),{pl:0,rg:0,ac:0});
-  return '<div class="ex-card"><h3>'+L2('تخطيط القوى العاملة','Workforce planning')+'</h3><p class="ex-sub">'+L2('اكتب العدد المخطط لكل مهنة ويُحفظ تلقائياً. الفعلي = من حضر في الفترة، المسجل = عدد الموظفين النشطين.','Type the planned headcount per profession; it saves automatically. Actual = attended in the period, Registered = active employees.')+'</p><div class="tablebox"><table class="ex-tbl"><thead><tr><th>'+L2('المهنة','Profession')+'</th><th>'+L2('المخطط','Planned')+'</th><th>'+L2('المسجل','Registered')+'</th><th>'+L2('الفعلي','Actual')+'</th><th>'+L2('الفرق (الفعلي - المخطط)','Gap (Actual - Planned)')+'</th></tr></thead><tbody>'+rows+'<tr class="ex-tot"><td>'+L2('الإجمالي','Total')+'</td><td>'+T.pl+'</td><td>'+T.rg+'</td><td>'+T.ac+'</td><td>'+(T.pl?(T.ac-T.pl>0?'+':'')+(T.ac-T.pl):'—')+'</td></tr></tbody></table></div></div>';
+  return '<div class="ex-card"><h3>'+L2('تخطيط القوى العاملة','Workforce planning')+'</h3><p class="ex-sub">'+L2('أدخل العدد المخطط لكل مهنة ويُحفظ تلقائياً. الفعلي = من حضر في الفترة، المسجل = عدد الموظفين النشطين.','Type the planned headcount per profession; it saves automatically. Actual = attended in the period, Registered = active employees.')+'</p><div class="tablebox"><table class="ex-tbl"><thead><tr><th>'+L2('المهنة','Profession')+'</th><th>'+L2('المخطط','Planned')+'</th><th>'+L2('المسجل','Registered')+'</th><th>'+L2('الفعلي','Actual')+'</th><th>'+L2('الفرق (الفعلي - المخطط)','Gap (Actual - Planned)')+'</th></tr></thead><tbody>'+rows+'<tr class="ex-tot"><td>'+L2('الإجمالي','Total')+'</td><td>'+T.pl+'</td><td>'+T.rg+'</td><td>'+T.ac+'</td><td>'+(T.pl?(T.ac-T.pl>0?'+':'')+(T.ac-T.pl):'—')+'</td></tr></tbody></table></div></div>';
 }
 /* ===== accordion لوحة التحليلات: كل كارت يفتح ويقفل بالدوس — عرض فقط، لا يوجد أي حساب ===== */
 const EXACC_KEY='icon_exacc';
@@ -6580,7 +6581,7 @@ function renderExec(){
   const kd=EXK.find(k=>k.k===EX.kpi)||EXK[3],kr=BJ.map(o=>({label:exLbl(o.k),v:[kd.g(o)],tip:exLbl(o.k)+': '+kd.f(kd.g(o)),attr:' data-exj="'+esc(o.k)+'"',on:EX.drill===o.k})).sort((a,b)=>b.v[0]-a.v[0]);
   const _seg='<span class="ex-seg noprint" role="group" aria-label="'+L2('فصل المعينين عن العمالة الخارجية','Hired vs daily')+'">'+[['',L2('الكل','All')],['staff',L2('المعينون','Hired')],['ext',L2('العمالة الخارجية','Daily labor')]].map(function(x){return '<button type="button" data-exjk="'+x[0]+'" aria-pressed="'+(_jk===x[0])+'" class="'+(_jk===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</span>';
   const _zero=_jk==='staff'&&EX.kpi==='cost'&&BJ.reduce((x,o)=>x+(o.a||0),0)<0.005;
-  const _zeroMsg=L2('رواتب المعينين غير مدخلة بعد، فتكلفة المعينين صفر لكل مهنة. أول ما شيت الرواتب يدخل، القسم ده هو اللي هيعرض تكلفة المعينين الحقيقية.','Hired wages are not entered yet, so hired cost is zero for every profession. Once the payroll sheet is in, this is where the real hired cost appears.');
+  const _zeroMsg=L2('رواتب المعينين غير مدخلة بعد، فتكلفة المعينين صفر لكل مهنة. بمجرد إدخال شيت الرواتب سيعرض هذا القسم تكلفة المعينين الفعلية.','Hired wages are not entered yet, so hired cost is zero for every profession. Once the payroll sheet is in, this is where the real hired cost appears.');
   $('#exKpiDet').innerHTML=exCard(L2(kd.l[0],kd.l[1])+' · '+L2('حسب المهنة','by profession')+(_jk==='staff'?(' · '+L2('المعينون','hired only')):(_jk==='ext'?(' · '+L2('العمالة الخارجية','daily labor only')):'')),L2('اضغط على أي كارت أعلاه لتغيير المؤشر','Click any KPI card above to change the indicator')+_seg,_zero?('<div style="padding:30px 16px;text-align:center;font-size:14px;line-height:1.9;color:#b45309">'+_zeroMsg+'</div>'):exHBars(kr,[{n:'',c:kd.c,f:kd.f}]));
   $('#exIns').innerHTML='<div class="ex-card ex-ins"><h3>'+L2('الملخص التنفيذي','Executive summary')+'</h3><ul>'+exInsights(C).map(x=>'<li><span class="bull">\u2022</span> '+x+'</li>').join('')+'</ul></div>';
   const cmpRows=[[L2('إجمالي تكلفة العمالة','Total labor cost')+' ('+exSar()+')',A.a,P.a,money,0],[L2('إجمالي ساعات العمل','Total working hours'),A.h,P.h,m=>hrs(Math.round(m)),0],[L2('حجم القوى العاملة (حضروا فعلياً)','Workforce size (attended)'),A.wf,P.wf,exNum,0],[L2('متوسط التكلفة لكل عامل خارجي','Avg cost per external worker'),(A.gs&&A.gs.ex.hc?A.a/A.gs.ex.hc:0),(P.gs&&P.gs.ex.hc?P.a/P.gs.ex.hc:0),money,0],[L2('ساعات الإضافي','Overtime hours'),A.ot,P.ot,m=>hrs(Math.round(m)),1],[L2('أيام الغياب','Absence days'),A.ab,P.ab,exNum,1]];
@@ -6673,7 +6674,7 @@ function empSheetReason(e,d,r){
     if(ot>0)return '';
     if(r.noOut)return 'بصمة دخول بدون خروج';
     if(r.noIn)return 'بصمة خروج بدون دخول';
-    if(r.in!=null&&r.out!=null&&r.out<r.in)return 'خروج بعد منتصف الليل (مش محسوب)';
+    if(r.in!=null&&r.out!=null&&r.out<r.in)return 'خروج بعد منتصف الليل (غير محتسب)';
     return 'خرج قبل 17:00';
   }
   if(r.key==='weekend')return 'راحة أسبوعية (جمعة)';
@@ -6712,7 +6713,7 @@ function empSheetRender(){
   empSheetMount();
   var box=document.getElementById('empSheetWrap');if(!box)return;
   var list=empSheetEmpList();
-  if(!list.length){box.innerHTML='<div class="card" style="margin-top:12px"><p class="muted" style="margin:0">مفيش موظفين نشطين.</p></div>';return}
+  if(!list.length){box.innerHTML='<div class="card" style="margin-top:12px"><p class="muted" style="margin:0">لا يوجد موظفون نشطون.</p></div>';return}
   var defR=(COID==='sa'&&typeof stOtCycleRange==='function')?stOtCycleRange(stOtCycleYm()):null;
   var a=S.esFrom||(defR&&defR[0])||(String(TODAY).slice(0,8)+'01');
   var b=S.esTo||(defR&&defR[1])||TODAY;
@@ -6722,7 +6723,7 @@ function empSheetRender(){
   var opts=list.map(function(x){return '<option value="'+esc(String(x.code))+'"'+(String(x.code)===String(S.esCode)?' selected':'')+'>'+esc(String(x.code)+' — '+(x.name||''))+'</option>'}).join('');
   var M=empSheetCalc(S.esCode,a,b);
   var head='<div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px">'
-    +'<div style="position:relative"><div class="muted" style="font-size:12px">الموظف</div><input id="esQ" type="text" autocomplete="off" placeholder="اكتب كود أو اسم أو رقم إقامة…" value="'+esc(S.esQ||'')+'" style="min-width:300px;max-width:380px"><div id="esRes" style="display:none;position:absolute;top:100%;right:0;margin-top:4px;z-index:60;background:#fff;border:1px solid #cfd9e4;border-radius:8px;box-shadow:0 8px 22px rgba(4,62,109,.18);max-height:300px;overflow:auto;min-width:380px;text-align:right"></div><div class="muted" style="font-size:12px;margin-top:4px">المختار: <b id="esSel" style="color:#0B3A66">'+esc(String(S.esCode)+' — '+((list.filter(function(x){return String(x.code)===String(S.esCode)})[0]||{}).name||''))+'</b></div></div>'
+    +'<div style="position:relative"><div class="muted" style="font-size:12px">الموظف</div><input id="esQ" type="text" autocomplete="off" placeholder="أدخل كوداً أو اسماً أو رقم إقامة…" value="'+esc(S.esQ||'')+'" style="min-width:300px;max-width:380px"><div id="esRes" style="display:none;position:absolute;top:100%;right:0;margin-top:4px;z-index:60;background:#fff;border:1px solid #cfd9e4;border-radius:8px;box-shadow:0 8px 22px rgba(4,62,109,.18);max-height:300px;overflow:auto;min-width:380px;text-align:right"></div><div class="muted" style="font-size:12px;margin-top:4px">المختار: <b id="esSel" style="color:#0B3A66">'+esc(String(S.esCode)+' — '+((list.filter(function(x){return String(x.code)===String(S.esCode)})[0]||{}).name||''))+'</b></div></div>'
     +'<div><div class="muted" style="font-size:12px">من</div><input type="date" id="esFrom" value="'+esc(a)+'" style="max-width:150px"></div>'
     +'<div><div class="muted" style="font-size:12px">إلى</div><input type="date" id="esTo" value="'+esc(b)+'" style="max-width:150px"></div>'
     +'<button class="btn sm" id="esGo">عرض</button>'
@@ -6741,14 +6742,14 @@ function empSheetRender(){
     return '<tr'+bg+'><td>'+esc(r.d)+'</td><td>'+wdn+'</td><td>'+(r.i!=null?stMinTxt(r.i):'—')+'</td><td>'+(r.o!=null?stMinTxt(r.o):'—')+'</td><td>'+(r.ot>0?hrs(r.ot):'0:00')+'</td><td>'+(r.ok?'✔':'—')+'</td><td>'+esc(r.why||'—')+'</td></tr>';
   }).join('');
   var style='<style>#empSheetWrap table.es{width:100%;border-collapse:collapse;background:#fff;font-variant-numeric:tabular-nums}#empSheetWrap table.es thead th{background:#043E6D;color:#fff;font-size:12px;font-weight:800;padding:9px 8px;text-align:center;border-bottom:3px solid #D71F27;white-space:nowrap}#empSheetWrap table.es td{padding:7px 8px;border-bottom:1px solid #E3E9F0;text-align:center;font-size:12.5px;color:#0b1a2b;font-weight:600}#empSheetWrap{padding-top:4px;scroll-margin-top:96px}#empSheetWrap .card{scroll-margin-top:96px}#empSheetWrap .eswrap{overflow-x:auto;border-radius:10px;box-shadow:0 1px 3px rgba(4,62,109,.10)}</style>';
-  box.innerHTML='<div class="card" style="margin-top:12px"><h2 style="margin:0 0 4px;font-size:17px">كشف الموظف — يوم بيوم</h2><div class="muted" style="font-size:12.5px;margin-bottom:10px">'+esc((M&&M.e&&M.e.name)||'')+' · كود '+esc(String(S.esCode))+' · من '+esc(a)+' إلى '+esc(b)+'</div>'+head+cards+style+'<div class="eswrap"><table class="es"><thead><tr><th>التاريخ</th><th>اليوم</th><th>دخول</th><th>خروج</th><th>ساعات بعد 5</th><th>محسوب</th><th>السبب</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7">مفيش أيام في الفترة</td></tr>')+'</tbody></table></div></div>';
+  box.innerHTML='<div class="card" style="margin-top:12px"><h2 style="margin:0 0 4px;font-size:17px">كشف الموظف — يوم بيوم</h2><div class="muted" style="font-size:12.5px;margin-bottom:10px">'+esc((M&&M.e&&M.e.name)||'')+' · كود '+esc(String(S.esCode))+' · من '+esc(a)+' إلى '+esc(b)+'</div>'+head+cards+style+'<div class="eswrap"><table class="es"><thead><tr><th>التاريخ</th><th>اليوم</th><th>دخول</th><th>خروج</th><th>ساعات بعد 5</th><th>محسوب</th><th>السبب</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7">لا توجد أيام في الفترة</td></tr>')+'</tbody></table></div></div>';
   var q=document.getElementById('esQ'),res=document.getElementById('esRes');
   if(q&&res){
     var norm=function(s){return String(s==null?'':s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647').replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-1632)}).replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-1776)}).replace(/\s+/g,' ').trim()};
     var fill=function(){
       var t=norm(q.value);
       var hit=list.filter(function(x){if(!t)return true;return norm(x.code).indexOf(t)>=0||norm(x.name).indexOf(t)>=0||norm(x.iqama).indexOf(t)>=0});
-      if(!hit.length){res.innerHTML='<div style="padding:10px 12px;color:#a11;font-size:12.5px">مفيش نتايج — جرّب كود أو اسم أو رقم إقامة تاني</div>'}
+      if(!hit.length){res.innerHTML='<div style="padding:10px 12px;color:#a11;font-size:12.5px">لا توجد نتائج — استخدم كوداً أو اسماً أو رقم إقامة آخر</div>'}
       else{res.innerHTML=hit.slice(0,50).map(function(x){return '<div class="esrow" data-code="'+esc(String(x.code))+'" style="padding:7px 12px;border-bottom:1px solid #eef2f6;cursor:pointer;font-size:12.5px"><b style="color:#0B3A66;display:inline-block;min-width:40px">'+esc(String(x.code))+'</b>'+esc(String(x.name||''))+(x.iqama?'<span style="color:#6b7b8c;font-size:11px"> · إقامة '+esc(String(x.iqama))+'</span>':'')+'</div>'}).join('')}
       res.style.display='block';
     };
@@ -6809,7 +6810,7 @@ function stOtRender(){
   var _bl=stOtBanList(),_btxt=_bl.map(function(cd){var _e=activeEmps().filter(function(x){return String(x.code)===String(cd)})[0];return String(cd)+(_e?(' — '+_e.name):'')}).join(' \u00b7 ');
   var stAmt=function(r){return Math.round(((r.m+otManGet(M,r.e.code)*60)/60)*stRate(r.e))},totAmt=M.rows.reduce(function(a,r){return a+stAmt(r)},0);var _manTot=M.rows.reduce(function(a,r){return a+otManGet(M,r.e.code)*60},0);
   var head='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h2 style="margin:0;font-size:17px">'+esc(L2('تقرير الإضافي — المعينين','Overtime report — appointed staff'))+'</h2>'+(COID==='sa'?'<div class="muted" style="font-size:12.5px;margin-top:3px" id="exStOtCyc">'+esc((M.mode==='r'?'الفترة: ':'الدورة: ')+M.label+(M.mode==='r'?' · من تاريخ لتاريخ':' · آخر دورة كاملة افتراضيًا'))+'</div>':'')
-      +(COID==='sa'&&M.excl?'<div style="font-size:12px;margin-top:4px;color:#8a5a00;background:#fff7e6;border:1px solid #ffe1a8;border-radius:8px;padding:5px 9px;display:inline-block" id="exStOtExcl">'+esc('مستثنى بالقاعدة (مش داخلين في التقرير): '+M.excl+' — فرع الرياض '+M.exclRyd+' · سعودي '+M.exclSau)+'</div>':'')
+      +(COID==='sa'&&M.excl?'<div style="font-size:12px;margin-top:4px;color:#8a5a00;background:#fff7e6;border:1px solid #ffe1a8;border-radius:8px;padding:5px 9px;display:inline-block" id="exStOtExcl">'+esc('مستثنون بالقاعدة (غير مشمولين في التقرير): '+M.excl+' — فرع الرياض '+M.exclRyd+' · سعودي '+M.exclSau)+'</div>':'')
     +(COID==='sa'?'<button class="btn sm" id="exStOtBanE" title="إدارة قائمة المستثنين" style="font-size:12px">إدارة المستثنين</button>':'')+'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="muted" style="font-size:12.5px">'+(COID==='sa'?esc(L2('بعد 17:00 (آخر الشيفت)','After 17:00 (shift end)')):esc(L2('بعد','after'))+' '+esc(c.ot))+'</label>'
     +(M.mode==='d'
       ?'<input type="date" id="exStOtDay" value="'+esc(M.date)+'" style="max-width:150px">'
@@ -6878,7 +6879,7 @@ function stOtPrintSa(){
    +'<div class="meta">الدورة: '+esc(M.label)+' &nbsp;·&nbsp; تاريخ الطباعة: '+dt+' &nbsp;·&nbsp; الإضافي بعد 17:00 (آخر الشيفت)</div></div><div class="rule"></div>'
    +'<table><thead><tr><th style="width:52px">كود</th><th>اسم الموظف</th><th style="width:112px">قطاع / إدارة</th><th style="width:84px">الجنسية</th><th style="width:76px">أيام الحضور</th><th style="width:86px">ساعات الإضافي</th><th style="width:70px">ساعات يدوية</th><th style="width:70px">الإجمالي (س)</th><th style="width:92px">القيمة (ريال)</th></tr></thead><tbody>'+rowsHtml+'</tbody>'
    +'<tfoot><tr><td colspan="4">الإجمالي ('+M.rows.length+' معين)</td><td class="n">'+totPres+'</td><td class="n">'+hrs(tot)+'</td><td class="n">'+hrs(_manT)+'</td><td class="n">'+hrs(tot+_manT)+'</td><td class="n">'+money(totAmt)+'</td></tr></tfoot></table>'
-   +((M.excl)?'<div class="ft">مستثنى بالقاعدة (فرع الرياض '+M.exclRyd+' · سعودي '+M.exclSau+'): '+M.excl+' موظف — مش داخلين في التقرير</div>':'')+'<div class="ft">سعر الساعة: 10 ريال للمصري، 5 لغير المصري، 8 لأكواد 11 و17 و24 &nbsp;·&nbsp; الإضافي بعد 17:00 &nbsp;·&nbsp; الساعات اليدوية معلّمة «يدوي» في الشيت</div>'
+   +((M.excl)?'<div class="ft">مستثنى بالقاعدة (فرع الرياض '+M.exclRyd+' · سعودي '+M.exclSau+'): '+M.excl+' موظف — غير مشمولين في التقرير</div>':'')+'<div class="ft">سعر الساعة: 10 ريال للمصري، 5 لغير المصري، 8 لأكواد 11 و17 و24 &nbsp;·&nbsp; الإضافي بعد 17:00 &nbsp;·&nbsp; الساعات اليدوية معلّمة «يدوي» في الشيت</div>'
    +((typeof __ksaSigLine==='function')?__ksaSigLine():'')
    +'</body></html>';
   var w=window.open('','_blank');
@@ -6899,7 +6900,7 @@ function stOtXls(){
   var M=stOtModel();
   var _H=[L2('\u0627\u0644\u0627\u0633\u0645','Name'),L2('\u0627\u0644\u0643\u0648\u062f','Code')];if(COID==='sa')_H.push(L2('\u0631\u0642\u0645 \u0627\u0644\u0625\u0642\u0627\u0645\u0629','Iqama No.'));_H=_H.concat([L2('\u0627\u0644\u062c\u0646\u0633\u064a\u0629','Nationality'),L2('\u0633\u0627\u0639\u0627\u062a \u0627\u0644\u0625\u0636\u0627\u0641\u064a','Overtime hours'),L2('\u0633\u0627\u0639\u0627\u062a \u0628\u0627\u0644\u062f\u0642\u0627\u0626\u0642','Overtime minutes'),L2('\u0633\u0627\u0639\u0627\u062a \u064a\u062f\u0648\u064a\u0629','Manual hours'),L2('\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a (\u0633)','Total hours'),L2('\u0633\u0639\u0631 \u0627\u0644\u0633\u0627\u0639\u0629','Rate'),L2('\u0627\u0644\u0645\u0628\u0644\u063a (\u0631\u064a\u0627\u0644)','Amount (SAR)'),L2('\u0645\u0644\u0627\u062d\u0638\u0629','Note')]);var rows=[_H];
   var _a=function(r){return Math.round(((r.m+otManGet(M,r.e.code)*60)/60)*stRate(r.e))},_t=0,_tm=0;
-  M.rows.forEach(function(r){var v=_a(r);_t+=v;var _r=[r.e.name,String(r.e.code)];if(COID==='sa')_r.push(String(r.e.iqama||''));_r=_r.concat([r.e.nat||'',hrs(r.m),r.m,otManGet(M,r.e.code),hrs(r.m+otManGet(M,r.e.code)*60),stRate(r.e),v,(otManGet(M,r.e.code)>0?'يدوي':(r.m>0?'بصمات':(r.pres!=null&&r.pres>0?'صفر — مفيش يوم بعد 17:00':'صفر — مفيش بصمات في الدورة')))]);_tm+=otManGet(M,r.e.code)*60;rows.push(_r)});
+  M.rows.forEach(function(r){var v=_a(r);_t+=v;var _r=[r.e.name,String(r.e.code)];if(COID==='sa')_r.push(String(r.e.iqama||''));_r=_r.concat([r.e.nat||'',hrs(r.m),r.m,otManGet(M,r.e.code),hrs(r.m+otManGet(M,r.e.code)*60),stRate(r.e),v,(otManGet(M,r.e.code)>0?'يدوي':(r.m>0?'بصمات':(r.pres!=null&&r.pres>0?'صفر — لا يوجد يوم بعد 17:00':'صفر — لا توجد بصمات في الدورة')))]);_tm+=otManGet(M,r.e.code)*60;rows.push(_r)});
   var _T=[L2('\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a','Total'),''];if(COID==='sa')_T.push('');_T=_T.concat(['',hrs(M.tot),M.tot,hrs(_tm),hrs(M.tot+_tm),'','',_t,'']);rows.push(_T);
   var nm='appointed-overtime-'+(M.mode==='m'?M.ym:(M.mode==='r'?((S.stOtFrom||'')+'_'+(S.stOtTo||'')):M.date))+'.csv';
   try{saveFile(nm,toCsv(rows))}catch(e){}
@@ -7465,7 +7466,7 @@ function renderLv(){
 $('#lvQ').addEventListener('input',renderLv);
 $('#lvGo').addEventListener('click',async()=>{
   if(!needDb())return;
-  const n=+$('#lvAdd').value;if(!n||isNaN(n)){toast(L2('اكتب عدد الأيام المراد إضافتها','Type how many days to add'));return}
+  const n=+$('#lvAdd').value;if(!n||isNaN(n)){toast(L2('أدخل عدد الأيام المطلوب إضافتها','Type how many days to add'));return}
   const w=$('#lvEmp').value,list=activeEmps().filter(lvElig).filter(e=>w==='*'||String(e.code)===w);
   if(!list.length){toast(L2('لا يوجد موظفون مستحقون للرصيد','No workers are eligible for a balance'));return}
   for(const e of list){if(!await safe(()=>DB.collection('employees').doc(e.id).update({lvb:Math.round(((+e.lvb||0)+n)*100)/100})))return}
@@ -7586,7 +7587,7 @@ async function invSendApproval(){
   const d=invData();
   if(!d.lines.length){toast(invWhy(d));return}
   const mgr=String((S.cfg&&S.cfg.mgr)||'').trim();
-  if(!mgr){toast('اكتب إيميل المدير أولاً ثم اضغط إرسال للاعتماد');const el=document.getElementById('iMgr');if(el)el.focus();return}
+  if(!mgr){toast('أدخل بريد المدير أولاً ثم اضغط «إرسال للاعتماد»');const el=document.getElementById('iMgr');if(el)el.focus();return}
   const rec=invFind('contractor',d.name,d.from,d.to)[0];
   if(!rec){toast('أصدر الفاتورة أولاً (إصدار وتحميل PDF) ثم أرسلها للاعتماد');return}
   const btn=document.getElementById('iSend');const lbl=btn.textContent;btn.disabled=true;btn.textContent='جاري تجهيز الملفات...';
@@ -7775,16 +7776,16 @@ async function pestVerify(k,key,want){
   if(want==null)return got==null||got==='';
   return got!=null&&got!==''&&Math.abs(+got-want)<0.005;
 }
-const pestFailMsg=()=>L2('الرقم لم يثبت على السيرفر، جرّب تاني','The number did not stick on the server, try again');
+const pestFailMsg=()=>L2('لم يثبت الرقم على السيرفر، أعد المحاولة','The number did not stick on the server, try again');
 async function pestSaveOne(k,field,v,silent){
   if(!needDb())return false;
-  if(!pestCanEdit()){if(!silent)toast(L2('تعديل التقديرات من حساب الأدمن بس','Only an admin account can edit the estimates'));return false}
+  if(!pestCanEdit()){if(!silent)toast(L2('تعديل التقديرات من حساب المدير فقط','Only an admin account can edit the estimates'));return false}
   if(pestBusy){if(!silent)toast(L2('جاري الحفظ…','Saving…'));return false}
   const key=field==='total'?PEST_TK:$('#mMonth').value;
   const want=(v==null||String(v).trim()===''||isNaN(+v))?null:Math.max(0,+v);
   const cur=pestRec(k)[key];
   if(want==null&&(cur==null||cur===''))return true;                    /* empty box, nothing stored: nothing to do */
-  if(want==null){if(!silent){toast(L2('الخانة فاضية — الرقم المحفوظ زي ما هو. استخدم «مسح» لو عاوز تشيله','The box is empty - the saved number is unchanged. Use "Clear" to remove it'));renderPest()}return true}
+  if(want==null){if(!silent){toast(L2('الخانة فارغة — الرقم المحفوظ كما هو. استخدم «مسح» لإزالته','The box is empty - the saved number is unchanged. Use "Clear" to remove it'));renderPest()}return true}
   if(cur!=null&&cur!==''&&Math.abs(+cur-want)<0.005){if(!silent)renderPest();return true}   /* unchanged */
   pestBusy=true;
   let plan=null,confirmed=false;
@@ -7826,7 +7827,7 @@ async function pestFlush(silent){
 }
 async function pestClear(k){
   if(!needDb())return;
-  if(!pestCanEdit()){toast(L2('تعديل التقديرات من حساب الأدمن بس','Only an admin account can edit the estimates'));return}
+  if(!pestCanEdit()){toast(L2('تعديل التقديرات من حساب المدير فقط','Only an admin account can edit the estimates'));return}
   if(pestBusy){toast(L2('جاري الحفظ…','Saving…'));return}
   const m=$('#mMonth').value;
   pestBusy=true;let plan=null,conf=false;
@@ -8916,7 +8917,7 @@ function egDailySlipHtml(code,m){
       +'<div class="muted" style="font-size:12px">'+egShiftLine()+' · اليومية '+money(dr)+' ج.م · ساعة السهر '+money(nr)+' ج.م</div></div>'
       +'<div style="text-align:left"><div class="muted" style="font-size:12px">الصافي المستحق</div><div style="font-weight:900;font-size:22px;color:#0f766e">'+money(net)+' ج.م</div></div></div>'
       +'<div class="tablebox"><table style="width:100%"><thead><tr><th>اليوم</th><th>دخول</th><th>خروج</th><th>سهر (ساعة)</th><th>يومية</th><th>سهر (ج.م)</th><th>ملاحظة</th></tr></thead><tbody>'
-      +(body||'<tr><td colspan="7">لا توجد بصمات في الشهر ده.</td></tr>')
+      +(body||'<tr><td colspan="7">لا توجد بصمات في هذا الشهر.</td></tr>')
       +'</tbody><tfoot><tr><th>الإجمالي</th><th></th><th></th><th>'+nh2(tot.nh)+'</th><th>'+money(tot.da)+'</th><th>'+money(tot.na)+'</th><th>'+tot.d+' يوم</th></tr>'
       +'<tr><th colspan="6">الصافي المستحق ('+tot.d+' يوم حضور + '+nh2(tot.nh)+' ساعة سهر)</th><th style="font-size:15px">'+money(net)+' ج.م</th></tr></tfoot></table></div>'
       +hoursLine
@@ -9184,7 +9185,7 @@ function xs(){return (S.expx||[])}
 function renderExpX(){
   var box=document.getElementById('eExpX');if(!box)return;
   var keep={};[].forEach.call(box.querySelectorAll('input[data-expx]'),function(i){keep[i.dataset.expx]=i.value});
-  box.innerHTML=xs().map(function(x){return '<div class="field"><label for="eXp_'+esc(x.id)+'">'+esc(x.ar)+'</label><div style="display:flex;gap:4px"><input type="date" id="eXp_'+esc(x.id)+'" data-expx="'+esc(x.id)+'" style="flex:1">'+(admin()?'<button type="button" class="btn sm" data-expxdel="'+esc(x.id)+'" title="حذف الحقل" aria-label="حذف الحقل">×</button>':'')+'</div></div>'}).join('');var ab=document.getElementById('eExpAdd');if(ab)ab.innerHTML=(admin()?'<div class="field" style="grid-column:1/-1"><label for="eXpNew">حقل تاريخ انتهاء جديد (ينبّه قبل 60 يوم من تاريخه، للموظفين الدائمين)</label><div style="display:flex;gap:6px"><input id="eXpNew" placeholder="مثال: شهادة السلامة" style="flex:1"><button type="button" class="btn sm" id="eXpAdd">إضافة الحقل</button></div></div>':'');
+  box.innerHTML=xs().map(function(x){return '<div class="field"><label for="eXp_'+esc(x.id)+'">'+esc(x.ar)+'</label><div style="display:flex;gap:4px"><input type="date" id="eXp_'+esc(x.id)+'" data-expx="'+esc(x.id)+'" style="flex:1">'+(admin()?'<button type="button" class="btn sm" data-expxdel="'+esc(x.id)+'" title="حذف الحقل" aria-label="حذف الحقل">×</button>':'')+'</div></div>'}).join('');var ab=document.getElementById('eExpAdd');if(ab)ab.innerHTML=(admin()?'<div class="field" style="grid-column:1/-1"><label for="eXpNew">حقل تاريخ انتهاء جديد (ينبّه قبل 60 يوماً من تاريخه، للموظفين الدائمين)</label><div style="display:flex;gap:6px"><input id="eXpNew" placeholder="مثال: شهادة السلامة" style="flex:1"><button type="button" class="btn sm" id="eXpAdd">إضافة الحقل</button></div></div>':'');
   [].forEach.call(box.querySelectorAll('input[data-expx]'),function(i){if(keep[i.dataset.expx]!=null)i.value=keep[i.dataset.expx]});
 }
 window.__expxFill=function(x){xs().forEach(function(f){var i=document.getElementById('eXp_'+f.id);if(i)i.value=(x&&x['exp_'+f.id])||''})};
@@ -9448,7 +9449,7 @@ if(EGM){
     var bk=document.getElementById('bkCard');if(!bk)return;
     var card=document.createElement('div');card.id=CARD;
     card.innerHTML='<h2>تفريغ بيانات الشركة (مصر)</h2>'
-      +'<p>بيمسح كل بيانات الموظفين والحضور من شركة مصر: الموظفين، البصمات، تعديلات الساعات، الفواتير، إيصالات الاستلام، التنبيهات المحلولة، والأحداث. '
+      +'<p>يمسح كل بيانات الموظفين والحضور من شركة مصر: الموظفين، البصمات، تعديلات الساعات، الفواتير، إيصالات الاستلام، التنبيهات المحلولة، والأحداث. '
       +'الشيفت والمواقع وحساب الفواتير والمستخدمين وأجهزة الدخول وأقفال الشهور والنسخ الاحتياطية مش بتتأثر.</p>'
       +'<button type="button" id="egWipeBtn">تفريغ بيانات الشركة</button>';
     var anchor=document.getElementById('rsBtn');
@@ -9465,7 +9466,7 @@ if(EGM){
     b=document.createElement('div');b.id=BOX;
     b.innerHTML='<div id="egwDlg" role="dialog" aria-modal="true">'
       +'<h3>تفريغ بيانات الشركة (مصر)</h3>'
-      +'<p style="margin:0 0 6px;font-size:12.5px;color:#5c4a4a;line-height:1.8">ده بيمسح بيانات شركة مصر من البرنامج. لا يوجد رجوع بعد التأكيد إلا من نسخة احتياطية. البرنامج هياخد نسخة أمان على السيرفر وملف على جهازك الأول.</p>'
+      +'<p style="margin:0 0 6px;font-size:12.5px;color:#5c4a4a;line-height:1.8">هذا يمسح بيانات شركة مصر من البرنامج. لا يوجد رجوع بعد التأكيد إلا من نسخة احتياطية. سيأخذ البرنامج نسخة أمان على السيرفر وملفًا على جهازك أولًا.</p>'
       +'<div id="egwNums">بنقرأ الأرقام من السيرفر...</div>'
       +'<div id="egwKeep"></div>'
       +'<label for="egwWord" style="display:block;margin-top:10px;font-weight:800;font-size:12.5px">اكتب كلمة «تفريغ» للتأكيد</label>'
@@ -9617,7 +9618,7 @@ if(EGM){
   }
   function dd(id,label,k,field,extra){
     return '<div class="f"><label for="'+id+'">'+label+'</label><div class="row">'
-      +'<input id="'+id+'" list="'+id+'L" autocomplete="off" placeholder="اختر أو اكتب">'
+      +'<input id="'+id+'" list="'+id+'L" autocomplete="off" placeholder="اختر أو أدخل">'
       +'<datalist id="'+id+'L"></datalist>'
       +'<button type="button" data-add="'+id+'" title="إضافة قيمة للقائمة">＋</button></div></div>';
   }
@@ -9697,7 +9698,7 @@ if(EGM){
     var tok='';try{tok=(window.IK&&IK.token&&IK.token())||''}catch(e){}
     var d=null;
     try{d=await window.IK.rpc('att_get',{p_token:tok})}catch(e){}
-    if(!d||!d.ok||!d.data){say2('تعذر قراءة البيانات من السيرفر. مفيش حاجة اتغيرت.');if(go)go.disabled=false;return}
+    if(!d||!d.ok||!d.data){say2('تعذر قراءة البيانات من السيرفر. لم يتغير شيء.');if(go)go.disabled=false;return}
     var emps=(d.data.c||{}).employees||{};
     var dup=false;
     Object.keys(emps).forEach(function(k){if(String((emps[k]||{}).code)===String(code))dup=true});
@@ -9711,7 +9712,7 @@ if(EGM){
     nd.c.employees[id]=doc;
     var put=null;
     try{put=await window.IK.rpc('att_put',{p_token:tok,p_data:nd,p_ver:d.ver})}catch(e){}
-    if(!put||!put.ok){say2('السيرفر مرفض الحفظ ('+((put&&put.err)||'خطأ')+'). مفيش حاجة اتغيرت.');if(go)go.disabled=false;return}
+    if(!put||!put.ok){say2('السيرفر مرفض الحفظ ('+((put&&put.err)||'خطأ')+'). لم يتغير شيء.');if(go)go.disabled=false;return}
     say2('تم حفظ المعيّن: '+name+' ('+code+')');
     try{toast('تمت إضافة '+name+' كموظف معيّن')}catch(e){}
     setTimeout(function(){location.reload()},1400);
@@ -9757,7 +9758,7 @@ if(EGM){
   }
   function bPreview(list){
     var box=document.getElementById('egbPrevBox');if(!box)return;
-    if(!list||!list.length){bmsg('مفيش صفوف مقروءة',1);return}
+    if(!list||!list.length){bmsg('لا توجد صفوف مقروءة',1);return}
     var tok='';try{tok=(window.IK&&IK.token&&IK.token())||''}catch(e){}
     window.IK.rpc('att_get',{p_token:tok}).then(function(d){
       if(!d||!d.ok){bmsg('تعذر قراءة البيانات من السيرفر',1);return}
@@ -9794,7 +9795,7 @@ if(EGM){
         if(pvb)pvb.textContent=okN?('حفظ المعينين ('+okN+')'):'مراجعة الشيت';
       }catch(e){}
 
-      bmsg(okN?('راجع الصفوف وبعدين اضغط حفظ ('+okN+' جاهز)'):'مفيش صفوف صالحة للحفظ',!okN);
+      bmsg(okN?('راجع الصفوف ثم اضغط «حفظ» ('+okN+' جاهز)'):'لا توجد صفوف صالحة للحفظ',!okN);
     }).catch(function(){bmsg('تعذر قراءة البيانات من السيرفر',1)});
   }
   function bulkBind(card){
@@ -9817,13 +9818,13 @@ if(EGM){
     if(f)f.onchange=async function(){
       var file=f.files&&f.files[0];if(!file)return;
       var isX=/\.(xlsx|xls)$/i.test(file.name);
-      if(isX&&window.__lib){try{await window.__lib('xlsx')}catch(e){bmsg('تعذر تحميل مكتبة Excel. أعد تحميل الصفحة وجرب تاني.',1);return}}
+      if(isX&&window.__lib){try{await window.__lib('xlsx')}catch(e){bmsg('تعذر تحميل مكتبة Excel. أعد تحميل الصفحة وأعد المحاولة.',1);return}}
       var rd=new FileReader();
       rd.onload=function(){
         try{
           var rows=[];
           if(isX){
-            var X=window.XLSX;if(!X)throw new Error('مكتبة Excel مش متاحة');
+            var X=window.XLSX;if(!X)throw new Error('مكتبة Excel غير متاحة');
             var wb=X.read(new Uint8Array(rd.result),{type:'array'});
             var sh=wb.Sheets[wb.SheetNames[0]];
             rows=X.utils.sheet_to_json(sh,{header:1,blankrows:false});
@@ -9861,7 +9862,7 @@ if(EGM){
       var aoa=[H].concat(list.map(function(e){return [e.code||'',e.rc||'',e.name||'',e.sector||'',e.dept||'',e.sec||'',e.subsec||'',e.team||'',e.pos||'']}));
       if(window.__lib)await window.__lib('xlsx');
       var X=window.XLSX;
-      if(!X){bmsg('تعذر تحميل مكتبة Excel. أعد تحميل الصفحة وجرب تاني.',1);if(ex)ex.disabled=false;return}
+      if(!X){bmsg('تعذر تحميل مكتبة Excel. أعد تحميل الصفحة وأعد المحاولة.',1);if(ex)ex.disabled=false;return}
       var ws=X.utils.aoa_to_sheet(aoa);
       ws['!cols']=[{wch:10},{wch:16},{wch:32},{wch:16},{wch:18},{wch:14},{wch:14},{wch:14},{wch:22}];
       var wb=X.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
@@ -9869,7 +9870,7 @@ if(EGM){
       var out=X.write(wb,{type:'array',bookType:'xlsx',bookSST:true});
       var blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
       var DL=null;try{DL=await window.claude.use('downloads')}catch(e){}
-      if(!DL||!DL.save){bmsg('التنزيل مش متاح على الجهاز ده',1);if(ex)ex.disabled=false;return}
+      if(!DL||!DL.save){bmsg('التنزيل غير متاح على هذا الجهاز',1);if(ex)ex.disabled=false;return}
       await DL.save({filename:'permanent-staff.xlsx',data:blob});
       bmsg('تم تصدير '+list.length+' معيّن في ملف permanent-staff.xlsx',0);
       if(ex)ex.disabled=false;
@@ -9879,12 +9880,12 @@ if(EGM){
   }
   async function bulkSave(){
     var ok=BULK.filter(function(x){return x.st==='ok'});
-    if(!ok.length){bmsg('مفيش صفوف صالحة',1);return}
+    if(!ok.length){bmsg('لا توجد صفوف صالحة',1);return}
     var sv=document.getElementById('egbSave');if(sv)sv.disabled=true;
     bmsg('بنحفظ '+ok.length+' معيّن...',0);
     var tok='';try{tok=(window.IK&&IK.token&&IK.token())||''}catch(e){}
     var d=null;try{d=await window.IK.rpc('att_get',{p_token:tok})}catch(e){}
-    if(!d||!d.ok||!d.data){bmsg('تعذر قراءة البيانات من السيرفر. مفيش حاجة اتغيرت.',1);if(sv)sv.disabled=false;return}
+    if(!d||!d.ok||!d.data){bmsg('تعذر قراءة البيانات من السيرفر. لم يتغير شيء.',1);if(sv)sv.disabled=false;return}
     var emps=Object.assign({},(d.data.c||{}).employees||{});
     var byCode={};
     Object.keys(emps).forEach(function(k){byCode[String((emps[k]||{}).code).trim()]=k});
@@ -9898,7 +9899,7 @@ if(EGM){
     var nd={c:Object.assign({},d.data.c),d:Object.assign({},d.data.d)};
     nd.c.employees=emps;
     var put=null;try{put=await window.IK.rpc('att_put',{p_token:tok,p_data:nd,p_ver:d.ver})}catch(e){}
-    if(!put||!put.ok){bmsg('السيرفر مرفض الحفظ ('+((put&&put.err)||'خطأ')+'). مفيش حاجة اتغيرت.',1);if(sv)sv.disabled=false;return}
+    if(!put||!put.ok){bmsg('السيرفر مرفض الحفظ ('+((put&&put.err)||'خطأ')+'). لم يتغير شيء.',1);if(sv)sv.disabled=false;return}
     bmsg('تم حفظ '+added+' معيّن'+(skip.length?(' · اتخطى '+skip.length+' مكرر: '+skip.join('، ')):''),0);
     try{toast('تمت إضافة '+added+' معيّن')}catch(e){}
     setTimeout(function(){location.reload()},1600);

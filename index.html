@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2776',eg:'js/eg-extra.js?v=2776'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2777',eg:'js/eg-extra.js?v=2777'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2344,7 +2344,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2776"></script>
+<script src="app_v2729.js?v=2777"></script>
 
 <style id="polish">
 /* POLISH */
@@ -5439,7 +5439,7 @@ html:not([data-theme="dark"]) #p-daily #dTiles .tile b{color:#0b2136!important;f
 html:not([data-theme="dark"]) #p-daily #dTiles .tile span{color:#5b7291!important;font-size:11.5px!important;font-weight:600}
 html:not([data-theme="dark"]) #p-daily #dBanner .note{background:#fff8e8!important;border:1px solid #f2dcaa!important;border-radius:12px!important;color:#7a5300!important}
 html:not([data-theme="dark"]) #p-daily #dNoOut{background:#f8fafc!important;border:1px solid #e2e8f0!important;border-radius:12px!important;color:#3d5673!important}
-html:not([data-theme="dark"]) #p-daily .tablebox{border:1px solid #e3ddcd!important;border-radius:14px!important;background:#fff!important;box-shadow:0 1px 2px rgba(11,33,54,.06)!important;overflow:hidden}
+html:not([data-theme="dark"]) #p-daily .tablebox{border:1px solid #e3ddcd!important;border-radius:14px!important;background:#fff!important;box-shadow:0 1px 2px rgba(11,33,54,.06)!important;overflow-x:auto;overflow-y:auto}
 html:not([data-theme="dark"]) #p-daily #dTbl thead th{background:#f4efe2!important;color:#0b2136!important;font-weight:700!important;border-bottom:1px solid #d7e3f1!important;font-size:12px}
 html:not([data-theme="dark"]) #p-daily #dTbl tbody tr:nth-child(even){background:#faf8f2}
 html:not([data-theme="dark"]) #p-daily #dTbl tbody tr:hover{background:#f7f2e6}
@@ -5717,7 +5717,7 @@ html[data-theme="dark"] #p-daily #dTiles .tile b{color:#e9e2d2!important;font-si
 html[data-theme="dark"] #p-daily #dTiles .tile span{color:#9db0c3!important;font-size:11.5px!important;font-weight:600}
 html[data-theme="dark"] #p-daily #dBanner .note{background:#2a2416!important;border:1px solid #5a4a20!important;border-radius:12px!important;color:#ffd479!important}
 html[data-theme="dark"] #p-daily #dNoOut{background:#18242f!important;border:1px solid #26313d!important;border-radius:12px!important;color:#a8bccf!important}
-html[data-theme="dark"] #p-daily .tablebox{border:1px solid #26313d!important;border-radius:14px!important;background:#101a26!important;box-shadow:0 1px 2px rgba(0,0,0,0.10)!important;overflow:hidden}
+html[data-theme="dark"] #p-daily .tablebox{border:1px solid #26313d!important;border-radius:14px!important;background:#101a26!important;box-shadow:0 1px 2px rgba(0,0,0,0.10)!important;overflow-x:auto;overflow-y:auto}
 html[data-theme="dark"] #p-daily #dTbl thead th{background:#1b2836!important;color:#e9e2d2!important;font-weight:700!important;border-bottom:1px solid #33475b!important;font-size:12px}
 html[data-theme="dark"] #p-daily #dTbl tbody tr:nth-child(even){background:#16222f}
 html[data-theme="dark"] #p-daily #dTbl tbody tr:hover{background:#1b2836}
@@ -8966,6 +8966,7 @@ html[data-theme="dark"] #mKpi .kpi,html[data-theme="dark"] #dTiles .tile,html[da
 
 /* ---- long tables: readable rows + sticky header ---- */
 #p-daily .tablebox,#p-emps .tablebox{max-height:72vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+@media (max-width:760px){#p-daily .tablebox{max-height:none!important;overflow:visible!important}}
 #p-daily .tablebox table,#p-emps .tablebox table{width:100%;border-collapse:separate;border-spacing:0}
 #p-daily .tablebox thead th,#p-emps .tablebox thead th{position:sticky;top:0;z-index:4;background:#0B2230 !important;color:#E9F2F6 !important;font-weight:700;padding:10px 8px;border-bottom:2px solid #D99A2B;white-space:nowrap}
 #p-daily .tablebox tbody td,#p-emps .tablebox tbody td{padding:9px 8px;border-bottom:1px solid rgba(22,64,79,.85);color:#DCE8EF}

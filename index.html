@@ -1205,7 +1205,7 @@ button.ex-hr{cursor:pointer}button.ex-hr:hover{background:rgba(127,127,127,.08)}
 }
 </style>
 <script id="egCoBundle">(function(){
-var MAP={sa:'js/ksa-extra.js?v=2777',eg:'js/eg-extra.js?v=2777'},DONE={},tries=0,last='';
+var MAP={sa:'js/ksa-extra.js?v=2778',eg:'js/eg-extra.js?v=2778'},DONE={},tries=0,last='';
 function load(co){if(!co||!MAP[co]||DONE[co])return;DONE[co]=1;var s=document.createElement('script');s.src=MAP[co];s.async=true;document.head.appendChild(s)}
 function go(){tries++;var co='';try{co=String(window.COID||localStorage.getItem('icon_co')||'')}catch(e){}
  if(co&&co!==last){last=co;load(co)}
@@ -2344,7 +2344,7 @@ window.__cacheClearAll=cacheClearAll;
 
 
 
-<script src="app_v2729.js?v=2777"></script>
+<script src="app_v2729.js?v=2778"></script>
 
 <style id="polish">
 /* POLISH */
@@ -14101,6 +14101,30 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     var a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);
     return Math.round(R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)))}
   function pad(n){return ('0'+n).slice(-2)}
+  function stampTxt(){try{return new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}catch(e){return ''}}
+  function stampNow(){var e=document.getElementById('stStamp');if(e)e.textContent=stampTxt()}
+  function stToast(m){try{var t=document.getElementById('toast');if(!t)return;t.style.zIndex='100000';t.textContent=m;t.hidden=false;clearTimeout(window.__stTt);window.__stTt=setTimeout(function(){t.hidden=true},3500)}catch(e){}}
+  var PULLING=false;
+  async function pull(){
+    if(PULLING)return false;PULLING=true;
+    try{
+      var ik=window.IK;if(!ik||!ik.rpc)return false;
+      var tok='';try{tok=ik.token()}catch(e){}
+      var r=null;try{r=await ik.rpc('att_get',{p_token:tok})}catch(e){}
+      if(!r||!r.ok||!r.data)return false;
+      var S=st();
+      try{if(S&&r.data.c)S.c=r.data.c;if(S&&r.data.d)S.d=r.data.d;if(r.ver!=null&&S)S.ver=r.ver}catch(e){}
+      return true;
+    }finally{PULLING=false}
+  }
+  async function refreshNow(btn){
+    if(btn){btn.disabled=true;btn.textContent='جارٍ التحديث…'}
+    stampNow();render();
+    var okp=await pull();
+    render();stampNow();
+    if(btn){btn.disabled=false;btn.textContent='تحديث الآن'}
+    stToast(okp?'تم التحديث':'تم التحديث من الذاكرة — تعذر الاتصال بالسيرفر');
+  }
   function cfgOf(D){var d=(D||{}).d||{};return d['settings/supatt']||((D||{}).c&&D.c.settings&&D.c.settings.supatt)||{}}
   function lastPunch(D){
     var out={},c=(D||{}).c||{},P=c.punches||{};
@@ -14153,9 +14177,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     +'.stTbl{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}'
     +'.stTbl th{position:sticky;top:0;background:#f7fafd;color:#33475f;font-weight:700;padding:8px 5px;border-bottom:1px solid #e2e9f1;text-align:right;white-space:nowrap}'
     +'.stTbl td{padding:6px 5px;border-bottom:1px solid #f1f5f9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stTbl td.stNm{white-space:normal;line-height:1.25;font-size:11.5px}'
+    +'.stTbl td.stEmpty{white-space:normal!important;overflow:visible!important;padding:18px 12px!important;color:#5a6a85;font-size:12.5px}'
     +'.stPill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700}'
     +'.stIn{background:#e8f5ee;color:#1b7f4b}.stOut{background:#fdeaea;color:#b4232c}.stNo{background:#eef2f7;color:#5a6a85}'
-    +'@media(max-width:820px){.stBody{flex-direction:column}.stMap{flex:0 0 46vh}.stSide{max-width:none;flex:1}}';
+    +'@media(max-width:820px){.stBody{flex-direction:column}.stMap{flex:0 0 46vh}.stSide{max-width:none;flex:1}.stTbl{table-layout:auto}.stTbl th,.stTbl td{white-space:normal;font-size:11.5px}.stTbl col{width:auto!important}}';
     document.head.appendChild(s);
   }
   var MAP=null,MARKS=[],OV=null,TIMER=null;
@@ -14166,13 +14191,16 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     var inside=rows.filter(function(r){return r.status==='in'}).length,
         outside=rows.filter(function(r){return r.status==='out'}).length;
     var sum=document.getElementById('stSum');
-    if(sum)sum.innerHTML='سجّلوا من الموبايل: <b>'+rows.length+'</b> موظف · داخل النطاق: <b style="color:#1b7f4b">'+inside+'</b> · خارج النطاق: <b style="color:#b4232c">'+outside+'</b> · آخر تحديث: <b>'+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+'</b>';
+    if(sum)sum.innerHTML='سجّلوا من الموبايل: <b>'+rows.length+'</b> موظف · داخل النطاق: <b style="color:#1b7f4b">'+inside+'</b> · خارج النطاق: <b style="color:#b4232c">'+outside+'</b> · آخر تحديث: <b id="stStamp">'+stampTxt()+'</b>';
     var tb=document.getElementById('stBody');
     if(tb){
       tb.innerHTML=rows.length?rows.map(function(r){
         var pill=r.status==='in'?'<span class="stPill stIn">داخل النطاق</span>':(r.status==='out'?'<span class="stPill stOut">خارج النطاق</span>':'<span class="stPill stNo">'+(r.status==='nopunch'?'بدون بصمة':(r.status==='nogeo'?'بدون إحداثيات':'بدون موقع'))+'</span>');
         return '<tr><td class="stNm">'+esc(r.name)+' <span style="color:#8a97a8">· '+esc(r.code)+'</span></td><td dir="ltr" style="text-align:center">'+esc(r.last)+'</td><td>'+esc(r.site)+'</td><td>'+(r.dist!=null?(r.dist+' م'):'—')+'</td><td>'+pill+'</td></tr>';
-      }).join(''):'<tr><td colspan="5" style="padding:16px;text-align:center;color:#5a6a85">لا يوجد موظف سجّل من الموبايل حتى الآن.</td></tr>';
+      }).join(''):'';
+      var _em=document.getElementById('stEmpty'),_tw=document.getElementById('stTblWrap');
+      if(_em)_em.style.display=rows.length?'none':'';
+      if(_tw)_tw.style.display=rows.length?'':'none';
     }
     if(window.L&&MAP){
       MARKS.forEach(function(m){try{MAP.removeLayer(m)}catch(e){}});MARKS=[];
@@ -14204,10 +14232,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       OV.innerHTML='<div class="stHd"><b>تتبع المواقع</b><button type="button" id="stRefresh">تحديث الآن</button><button type="button" id="stClose">إغلاق</button></div>'
         +'<div class="stNote">ملاحظة: لا يوجد تتبع مستمر — هذه آخر نقطة معروفة فقط (وقت البصمة أو تسجيل الحضور). بصمات الماكينة لا تحمل إحداثيات، لذلك تظهر الماركرات فقط لمن سجّل من الموبايل أو من حضور المواقع.</div>'
         +'<div class="stBody"><div class="stMap" id="stMap"></div><div class="stSide"><div class="stSum" id="stSum">جارٍ التحميل…</div>'
-        +'<table class="stTbl"><colgroup><col style="width:29%"><col style="width:19%"><col style="width:18%"><col style="width:10%"><col style="width:24%"></colgroup><thead><tr><th>الموظف</th><th>آخر تسجيل</th><th>الموقع</th><th>المسافة</th><th>الحالة</th></tr></thead><tbody id="stBody"></tbody></table></div></div>';
+        +'<div id="stTblWrap"><table class="stTbl"><colgroup><col style="width:29%"><col style="width:19%"><col style="width:18%"><col style="width:10%"><col style="width:24%"></colgroup><thead><tr><th>الموظف</th><th>آخر تسجيل</th><th>الموقع</th><th>المسافة</th><th>الحالة</th></tr></thead><tbody id="stBody"></tbody></table></div>'
+        +'<div id="stEmpty" style="display:none;padding:22px 16px;text-align:center;color:#33475f;font-size:13px;line-height:1.9">لا يوجد موظف سجل من الموبايل حتى الآن — التحديث شغال.</div></div></div>';
       document.body.appendChild(OV);
       document.getElementById('stClose').addEventListener('click',close);
-      document.getElementById('stRefresh').addEventListener('click',render);
+      document.getElementById('stRefresh').addEventListener('click',function(){refreshNow(this)});
       var tries=0;
       (function initMap(){
         if(!window.L){
@@ -14227,9 +14256,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       })();
     }
     OV.style.display='flex';
-    render();
+    stampNow();render();
     if(TIMER)clearInterval(TIMER);
-    TIMER=setInterval(function(){try{if(OV&&OV.style.display!=='none')render()}catch(e){}},60000);
+    TIMER=setInterval(function(){try{if(OV&&OV.style.display!=='none')pull().then(function(){render()})}catch(e){}},60000);
   }
   function close(){if(OV)OV.style.display='none';if(TIMER){clearInterval(TIMER);TIMER=null}}
   function boot(){
